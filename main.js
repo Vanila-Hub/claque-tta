@@ -10,7 +10,7 @@ import { leerCube, LOOKS, medir, PERFILES } from './nucleo/color.js'
 import { duracion, fin } from './nucleo/tiempo.js'
 import { servir } from './nucleo/servidor.js'
 import { blender, buscar, fcpxml } from './nucleo/programas.js'
-import { lineas, transcribir } from './nucleo/voz.js'
+import { limpiar, lineas, transcribir } from './nucleo/voz.js'
 import { Charla } from './nucleo/charla.js'
 import { tocados } from './nucleo/tiempo.js'
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), PRUEBA = process.env.CLIPPER_PRUEBA
@@ -85,6 +85,12 @@ const T = {
     const c = clip ? ed.p.clips.find(x => x.id === clip) ?? falla(`No existe el clip ${clip}`) : null, m = medioDe(c?.medio ?? medio); if (!m.audio) falla('No tiene sonido'); const v = c?.velocidad ?? 1, a = c ? c.desde ?? 0 : desde ?? 0, b = Math.min(m.dur, c ? a + c.dur * v : hasta ?? m.dur)
     const P = await transcribir(m, { desde: a, hasta: b, dir: path.join(app.getPath('userData'), 'modelos'), aviso: x => emitir('aviso', x), obrero: path.join(AQUI, 'nucleo', 'voz-obrero.cjs').replace('app.asar' + path.sep, 'app.asar.unpacked' + path.sep) }); ed.registrar(`Voz de ${c?.id ?? medio}: ${P.length} palabras`)
     return { texto: P.map(w => w[0]).join(' '), palabras: P, lineas_para_subtitulos: lineas(P, { max: palabras_por_linea, t0: a, v }), nota: 'Repasa nombres propios antes de usarlo' }
+  },
+  async limpiar({ medio, pausa, muletillas, repetidas, zooms = true, subtitulos = true, desde = 0, hasta, pista = 'V1' }, quien) {
+    const m = medioDe(medio); if (!m.audio) falla('No tiene sonido'); const { palabras: P } = await T.transcribir({ medio, desde, hasta }); if (!P.length) falla('No se oye a nadie hablar'); const { tramos, fuera } = limpiar(P, { pausa, muletillas, repetidas, dur: m.dur }), F = ed.p.fps, q = x => Math.round(x * F) / F, k = ed.p.pistas.find(k => k.id === pista) ?? falla(`No existe la pista ${pista}`)
+    let t = q(ed.p.clips.filter(c => c.pista === pista).reduce((a, c) => Math.max(a, fin(c)), 0)); const t0 = t, C = [], S = []; tramos.forEach((x, i) => { const d = Math.max(1 / F, q(Math.min(x.b, m.dur - 1 / F) - x.a)); C.push({ medio, desde: +x.a.toFixed(3), dur: d, voz: true, ...(zooms && k.tipo === 'video' && i % 2 && { encaje: { acercar: 1.12, foco: [.5, .35] } }) }); for (const w of x.p) S.push([w.w, t + w.a - x.a, t + Math.min(w.b, x.b) - x.a]); t = q(t + d) })
+    const ops = [{ op: 'secuencia', pista, inicio: t0, clips: C }]; if (subtitulos) { let g = ed.p.pistas.find(k => k.tipo === 'grafico' && !ed.p.clips.some(c => c.pista === k.id && fin(c) > t0))?.id; if (!g) { let n = 1; while (ed.p.pistas.some(k => k.id === 'G' + n)) n++; ops.push({ op: 'pista', id: g = 'G' + n, tipo: 'grafico' }) } ops.push({ op: 'poner', pista: g, tipo: 'subtitulos', inicio: t0, dur: t - t0, modo: 'caja', lineas: lineas(S, { t0 }).filter(l => l[0] < t - t0).map(l => [l[0], Math.min(l[1], t - t0), l[2], l[3]]) }) }
+    const r = await T.editar({ operaciones: ops, nota: `Corte limpio de ${medio}: ${fuera.length} fallos y ${(((hasta ?? m.dur) - desde) - (t - t0)).toFixed(1)} s fuera` }, quien ?? 'agente'); return { ...r, antes: +((hasta ?? m.dur) - desde).toFixed(2), despues: +(t - t0).toFixed(2), quitado: fuera.map(f => ({ ...f, de: +f.de.toFixed(2), a: +f.a.toFixed(2) })), texto: S.map(w => w[0]).join(' '), nota: 'Revisa lo quitado: una repeticion puede ser a proposito' }
   },
   async blender({ script, nombre = 'escena', fps }) {
     const exe = buscar().blender ?? falla('Blender no esta instalado en este ordenador')

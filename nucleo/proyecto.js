@@ -11,11 +11,11 @@ export const nuevo = (nombre = 'Sin título', formato = '9:16', fps = 30) => {
 const falla = m => { throw Error(m) }
 const CAMPOS = {
   comun: ['id', 'pista', 'inicio', 'dur', 'nota'],
-  video: ['medio', 'desde', 'velocidad', 'volumen', 'voz', 'encaje', 'color', 'opacidad', 'entra', 'sale'],
-  audio: ['medio', 'desde', 'velocidad', 'volumen', 'voz', 'entra', 'sale', 'bajar'],
+  video: ['medio', 'desde', 'velocidad', 'volumen', 'voz', 'mejorar', 'encaje', 'color', 'opacidad', 'entra', 'sale'],
+  audio: ['medio', 'desde', 'velocidad', 'volumen', 'voz', 'mejorar', 'entra', 'sale', 'bajar'],
   grafico: ['tipo', 'texto', 'antetitulo', 'html', 'css', 'lineas', 'modo', 'estilo', 'animacion', 'estatico']
 }
-const TR = ['fundido', 'negro', 'blanco', 'deslizar', 'subir'], ANIM = ['ninguna', 'fundido', 'subir', 'zoom', 'maquina', 'palabras', 'barrido']
+const TR = ['fundido', 'negro', 'blanco', 'deslizar', 'izquierda', 'subir', 'bajar', 'zoom', 'barrido', 'circulo'], ANIM = ['ninguna', 'fundido', 'subir', 'zoom', 'maquina', 'palabras', 'barrido']
 const MODOS = ['normal', 'karaoke', 'palabra', 'caja', 'pop']
 const ESTILO = ['fuente', 'tam', 'color', 'peso', 'alinear', 'x', 'y', 'ancho', 'caja', 'borde', 'sombra', 'mayusculas', 'separacion', 'interlinea', 'destacado']
 const solo = (o, ks, q) => { const m = Object.keys(o ?? {}).filter(k => !ks.includes(k)); if (m.length) falla(`${q}: campos desconocidos: ${m.join(', ')}. Validos: ${ks.join(', ')}`) }

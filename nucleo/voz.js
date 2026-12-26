@@ -20,6 +20,16 @@ export async function transcribir(m, { desde = 0, hasta = m.dur, dir, aviso, obr
   const d = await modelo(dir, aviso), wav = path.join(dir, `v${Date.now()}.f32`); await ff(['-ss', String(desde), '-t', String(hasta - desde), '-i', m.ruta, '-vn', '-ac', '1', '-ar', '16000', '-f', 'f32le', wav]); aviso('Escuchando la voz')
   try { return await new Promise((ok, mal) => { const p = fork(obrero, [d, wav], { env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }, windowsHide: true }); let r; p.on('message', x => { r = x }); p.on('error', mal); p.on('close', () => r?.palabras ? ok(r.palabras.map(([w, a, b]) => [w, +(a + desde).toFixed(2), +(b + desde).toFixed(2)])) : mal(Error(r?.error ?? 'Fallo al transcribir'))) }) } finally { fs.rmSync(wav, { force: true }) }
 }
+const MUL = new Set(['eh', 'ehm', 'em', 'mm', 'mmm', 'hmm', 'um', 'uh', 'uhm', 'erm', 'ah', 'euh']), n_ = w => w.toLowerCase().normalize('NFD').replace(/[^a-z0-9ñ]/g, '')
+/** Decide que se queda: fuera muletillas, pausas y frases repetidas (se queda la ultima toma). */
+export function limpiar(P, { pausa = .45, muletillas = true, repetidas = true, dur = Infinity } = {}) {
+  let W = P.map(([w, a, b]) => ({ w, a, b, k: n_(w) })); const fuera = [], saca = (x, por) => { fuera.push({ de: x[0].a, a: x.at(-1).b, texto: x.map(y => y.w).join(' '), por }) }
+  if (muletillas) W = W.filter(x => { const f = MUL.has(x.k); if (f) saca([x], 'muletilla'); return !f })
+  if (repetidas) for (let i = 0; i < W.length; i++) for (let n = Math.min(14, W.length - i - 3); n >= 1; n--) { // "voy a hablar de... voy a hablar de la IA"
+    const L = Math.min(n, 4); if (n < 3 && !(W[i].k === W[i + n]?.k && (n === 1 ? W[i].k.length > 1 : W[i + 1].k === W[i + n + 1]?.k) && W[i + n].a - W[i + n - 1].b > .12)) continue; let ok = true; for (let j = 0; j < L && ok; j++) ok = W[i + j].k === W[i + n + j]?.k; if (ok) { saca(W.splice(i, n), 'toma repetida'); n = Math.min(14, W.length - i - 3) + 1 } }
+  const T = []; for (const x of W) { const t = T.at(-1); if (t && x.a - t.b <= pausa && !fuera.some(f => f.de >= t.b - .05 && f.a <= x.a + .05)) { t.b = Math.max(t.b, x.b); t.p.push(x) } else T.push({ a: x.a, b: x.b, p: [x] }) }
+  T.forEach((t, i) => { t.a = Math.max(T[i - 1]?.b ?? 0, t.a - .07); t.b = Math.min(dur, t.b + .13, T[i + 1] ? T[i + 1].a - .02 : Infinity) }); return { tramos: T.filter(t => t.b - t.a > .12), fuera }
+}
 /** Agrupa palabras en lineas cortas de subtitulo. t0: segundo del medio que cae en 0 del clip. */
 export function lineas(P, { max = 3, letras = 18, t0 = 0, v = 1 } = {}) {
   const L = []; let g = []; const cerrar = () => { if (g.length) L.push(g); g = [] }

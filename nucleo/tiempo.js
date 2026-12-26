@@ -1,5 +1,5 @@
 // Que se ve en cada instante y donde. Lo comparten la vista previa y la exportacion.
-export const EXTIENDE = new Set(['fundido', 'deslizar', 'subir'])
+export const EXTIENDE = new Set(['fundido', 'deslizar', 'izquierda', 'subir', 'bajar', 'zoom', 'barrido', 'circulo'])
 export const suave = p => { p = Math.min(1, Math.max(0, p)); return p * p * (3 - 2 * p) }
 export const valor = (v, t, d) => {
   if (!Array.isArray(v)) return v ?? d

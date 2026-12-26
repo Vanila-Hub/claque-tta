@@ -5,7 +5,7 @@ try {
   for (let a = 0; a < x.length;) {
     let e = Math.min(x.length, a + 30 * S); if (e < x.length) { let m = Infinity, k = e; for (let i = e - 6 * S; i < e; i += 800) { let q = 0; for (let j = i; j < i + 3200 && j < x.length; j++) q += Math.abs(x[j]); if (q < m) { m = q; k = i + 1600 } } e = k }
     const st = R.createStream(); st.acceptWaveform({ sampleRate: S, samples: x.slice(a, e) }); R.decode(st); const r = R.getResult(st), W = []
-    r.tokens.forEach((t, i) => { const h = a / S + r.timestamps[i]; if (/^[ \u2581]/.test(t) || !W.length) W.push([t.replace(/^[ \u2581]+/, ''), h, h + .2]); else { W.at(-1)[0] += t; W.at(-1)[2] = h + .15 } }); W.forEach((w, i) => { w[2] = Math.min(W[i + 1]?.[1] ?? e / S, Math.max(w[2], w[1] + .25)) }); P.push(...W.filter(w => w[0])); a = e
+    r.tokens.forEach((t, i) => { const h = a / S + r.timestamps[i]; if (/^[ \u2581]/.test(t) || !W.length) W.push([t.replace(/^[ \u2581]+/, ''), h, h + .2]); else { W.at(-1)[0] += t; if (!/^[.,;:!?…¿¡]+$/.test(t)) W.at(-1)[2] = h + .15 } }); W.forEach((w, i) => { w[2] = Math.min(W[i + 1]?.[1] ?? e / S, Math.max(w[2], w[1] + .25)) }); P.push(...W.filter(w => w[0])); a = e
   }
   process.send({ palabras: P }, () => process.exit(0))
 } catch (e) { process.send({ error: e.message }, () => process.exit(1)) }
