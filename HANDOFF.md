@@ -106,7 +106,7 @@ De Linux: `prueba/mcp.mjs`, `pantalla.mjs`, `completa.mjs` y `trans.mjs`, con `h
 - Elegir licencia para el código (ahora no lleva ninguna: se puede ver, no reutilizar). Mirar si el nombre "Clipper" está libre.
 
 ## Dónde está todo
-- Código: `Documentos\GitHub\claqueta`, publicado como `Vanila-Hub/claque-tta` (privado). La app se llamó Claqueta al principio; carpeta y repositorio conservan ese nombre.
+- Código: `Documentos\GitHub\claqueta`, publicado como `Vanila-Hub/claque-tta` (público desde el 26-12-2026). La app se llamó Claqueta al principio; carpeta y repositorio conservan ese nombre.
 - App lista: `Documentos\GitHub\Clipper`. El icono del Escritorio apunta ahí: no moverla.
 - Material del vídeo: `Documentos\GitHub\Clipper-material-mark-cuban`. Guion del montaje: `ejemplos/mark-cuban/montar.mjs`. Escenas 3D: `ejemplos/mark-cuban/blender/`.
 - Skill `montaje-vlog`: otra vía, sin la app, para los vlogs de Italia.
