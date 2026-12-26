@@ -1,15 +1,15 @@
 ---
 name: Claqueta
-base: VS Code Dark 2026 y su guía de diseño (.github/skills/design-system)
+base: Los negros de la ventana Agents de VS Code (tema del usuario) y su guía de diseño (.github/skills/design-system)
 colors:
-  fondo: "#0B0C0D"
-  superficie: "#121314"
-  barra: "#191A1B"
-  elevada: "#202122"
-  borde: "#2A2B2C"
-  borde-control: "#333536"
-  texto: "#D4D4D4"
-  texto-secundario: "#8C8C8C"
+  fondo: "#16191D"
+  superficie: "#1B1E23"
+  barra: "#1E2227"
+  elevada: "#23272E"
+  borde: "#2D323A"
+  borde-control: "#3D434D"
+  texto: "#D7DAE0"
+  texto-secundario: "#989FAB"
   acento-morado: "#E342F5"
   acento-naranja: "#FF8A2A"
   acento-verde: "#22C97D"

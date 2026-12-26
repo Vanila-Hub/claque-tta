@@ -30,7 +30,7 @@ function grafo(p, a, n, W, H, dir) {
     const R = ((e.rotar ?? 0) + 360) % 360; if (R) q.push({ 90: 'transpose=1', 180: 'hflip,vflip', 270: 'transpose=2' }[R])
     if (e.recorte) { const [l, t, r, d] = e.recorte; q.push(`crop=iw*${1 - l - r}:ih*${1 - t - d}:iw*${l}:ih*${t}`) }
     const dirz = c.entra && ['deslizar', 'subir'].includes(c.entra.tipo) && o < c.entra.dur, x = Array.isArray(e.x), y = Array.isArray(e.y), quieto = !Array.isArray(S) && !x && !y && !dirz, px = (.5 + (x ? 0 : e.x ?? 0)) * W - w / 2, py = (.5 + (y ? 0 : e.y ?? 0)) * H - h / 2
-    q.push(`scale=${w}:${h}:flags=bicubic:in_color_matrix=${m.matriz ?? 'bt709'}`, 'setsar=1', e.redondeo ? 'format=gbrap' : 'format=gbrp')
+    const A = e.acercar; if (A) { const f = e.foco ?? [.5, .5], ex = esc(A, 1).replaceAll('(t+', '(it+'); q.push(`scale=${w * 2}:${h * 2}:flags=bicubic:in_color_matrix=${m.matriz ?? 'bt709'}`, `zoompan=z='${ex}':x='(iw-iw/zoom)*${f[0]}':y='(ih-ih/zoom)*${f[1]}':d=1:s=${w}x${h}:fps=${fps}`, `setpts=N/${fps}/TB+${o}/TB`, 'setsar=1') } else q.push(`scale=${w}:${h}:flags=bicubic:in_color_matrix=${m.matriz ?? 'bt709'}`); q.push( 'setsar=1', e.redondeo ? 'format=gbrap' : 'format=gbrp')
     if (e.redondeo) { const f = mascara(dir, w, h, e.redondeo * E * sm); ent.push('-i', f); g.push(`[${k + 1}:v:0]format=gray[m${k}]`); q.push(`null[n${k}];[n${k}][m${k}]alphamerge`) }
     let ox = Math.round(px), oy = Math.round(py)
     if (quieto && (w > W || h > H)) { const cx = Math.max(0, -ox), cy = Math.max(0, -oy), cw = Math.min(w - cx, W - Math.max(0, ox)), ch = Math.min(h - cy, H - Math.max(0, oy)); if (cw < 1 || ch < 1) { ent.length = L0; continue } q.push(`crop=${cw}:${ch}:${cx}:${cy}`); ox = Math.max(0, ox); oy = Math.max(0, oy) }
@@ -64,6 +64,11 @@ export async function ver(p, ts, lienzo, { ancho } = {}) {
     if (n === 1) return (await ff(['-i', F[0], '-q:v', '3', '-f', 'mjpeg', '-'], { cwd: dir })).out
     return (await ff([...F.flatMap(f => ['-i', f]), '-filter_complex', `${F.map((_, i) => `[${i}]`).join('')}xstack=inputs=${n}:fill=0x202020:layout=${F.map((_, i) => `${(i % c) * W}_${Math.floor(i / c) * H}`).join('|')}`, '-frames:v', '1', '-q:v', '4', '-f', 'mjpeg', '-'], { cwd: dir })).out
   } finally { fs.rmSync(dir, { recursive: true, force: true }) }
+}
+/** Solo textos y graficos, en ProRes 4444 con transparencia. */
+export async function soloGraficos(p, salida, lienzo) {
+  const n = Math.round(duracion(p) * p.fps), entrada = async s => { for (let i = 0; i < n; i++) { const b = await lienzo(p, i / p.fps, p.ancho, p.alto); if (!s.write(b)) await new Promise(r => s.once('drain', r)) } s.end() }
+  return ff(['-f', 'rawvideo', '-pix_fmt', 'bgra', '-s', `${p.ancho}x${p.alto}`, '-r', String(p.fps), '-i', 'pipe:0', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuva444p10le', '-c:v', 'prores_ks', '-profile:v', '4444', ...BT, salida], { entrada })
 }
 /** Mezcla de sonido completa. */
 export async function sonido(p, salida, { lufs = -14, codec = ['-c:a', 'aac', '-b:a', '256k'], cwd } = {}) {
