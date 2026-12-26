@@ -29,7 +29,25 @@ const ed = new Editor(), EFECTOS = path.join(AQUI, 'efectos').replace('app.asar'
 const falla = m => { throw Error(m) }, emitir = (ev, d) => win && !win.isDestroyed() && win.webContents.send(ev, d), auto = () => path.join(app.getPath('userData'), 'autoguardado.json')
 let tGuardar; ed.alCambiar = () => { emitir('estado', vista()); for (const c of ed.p.clips) if (ed.p.medios[c.medio]) copias?.pedir(c.medio, ed.p.medios[c.medio]); clearTimeout(tGuardar); tGuardar = setTimeout(guardarAuto, 600) }
 const escribir = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f + '.tmp', JSON.stringify(o, null, 1)); fs.renameSync(f + '.tmp', f) }
-const guardarAuto = () => { try { escribir(auto(), { p: ed.p, ruta: ed.ruta }); if (ed.ruta) escribir(ed.ruta, ed.p) } catch (e) { emitir('aviso', 'No se pudo guardar: ' + e.message) } }
+const guardarAuto = () => { try { escribir(auto(), { p: ed.p, ruta: ed.ruta }); if (ed.ruta) { escribir(ed.ruta, ed.p); anotar(ed.ruta, ed.p) } } catch (e) { emitir('aviso', 'No se pudo guardar: ' + e.message) } }
+// ---- proyectos recientes, para la pantalla de inicio ----
+const RECIENTES = () => path.join(app.getPath('userData'), 'recientes.json'), carpetaMia = () => path.join(app.getPath('videos'), 'Clipper'), leeJson = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')) } catch { return null } }, claveR = f => crypto.createHash('sha1').update(path.resolve(f).toLowerCase()).digest('hex').slice(0, 16)
+const conAlgo = p => !!(p.clips.length || Object.keys(p.medios).length || p.guion?.length || p.notas.length), resumido = (f, p, fecha = Date.now()) => { const c = p.clips.filter(c => c.medio && p.medios[c.medio] && p.medios[c.medio].tipo !== 'audio').sort((a, b) => a.inicio - b.inicio)[0], m = c ? p.medios[c.medio] : Object.values(p.medios).find(m => m.tipo !== 'audio'); return { ruta: f, nombre: p.nombre, fecha, dur: +duracion(p).toFixed(2), medios: Object.keys(p.medios).length, vertical: p.alto > p.ancho, ...(m && { medio: { ruta: m.ruta, tipo: m.tipo, dur: m.dur }, t: Math.floor((c?.desde ?? 0) + Math.min(1, m.dur / 3)) }) } }
+const anotar = (f, p) => escribir(RECIENTES(), [resumido(f, p), ...(leeJson(RECIENTES()) ?? []).filter(x => x.ruta.toLowerCase() !== f.toLowerCase())].slice(0, 40))
+/** Los apuntados mas los que haya en Videos\Clipper de versiones anteriores. Solo los que siguen en su sitio. */
+let portadas = new Map(); function proyectos() {
+  const L = (leeJson(RECIENTES()) ?? []).filter(x => fs.existsSync(x.ruta)), ya = new Set(L.map(x => x.ruta.toLowerCase())); let otros = []; try { otros = fs.readdirSync(carpetaMia()).filter(f => /\.clipper$/i.test(f)).map(f => path.join(carpetaMia(), f)).filter(f => !ya.has(f.toLowerCase())).map(f => ({ f, t: fs.statSync(f).mtimeMs })).sort((a, b) => b.t - a.t).slice(0, 20) } catch {}
+  for (const { f, t } of otros) { const p = leeJson(f); try { if (p?.version === 1) L.push(resumido(f, p, t)) } catch {} } L.sort((a, b) => b.fecha - a.fecha); const act = conAlgo(ed.p) || ed.ruta ? { ...resumido(ed.ruta, ed.p, L.find(x => x.ruta === ed.ruta)?.fecha), abierto: true } : null
+  const R = [...(act ? [act] : []), ...L.filter(x => x.ruta !== ed.ruta)].slice(0, 24); portadas = new Map(R.filter(x => x.medio).map(x => [claveR(x.ruta ?? 'actual'), x])); return R.map(({ medio, t, ...x }) => ({ ...x, portada: medio ? claveR(x.ruta ?? 'actual') : null }))
+}
+/** Antes de cambiar de proyecto se guarda el actual, aunque nunca se le diera archivo. */
+function asegurar() { clearTimeout(tGuardar); if (!ed.ruta && conAlgo(ed.p)) ed.ruta = libre(path.join(carpetaMia(), nombreArchivo()), '.clipper'); if (ed.ruta) { escribir(ed.ruta, ed.p); anotar(ed.ruta, ed.p) } }
+const INICIO = {
+  lista: () => proyectos(),
+  async crear({ nombre, formato }) { nombre = String(nombre ?? '').trim().slice(0, 80) || 'Sin título'; const p = nuevo(nombre, formato ?? '9:16', 30); asegurar(); const limpio = nombre.replace(/[^\p{L}\d ._-]/gu, '').replace(/[ .]+$/, '').trim() || 'proyecto', f = libre(path.join(carpetaMia(), limpio), '.clipper'); escribir(f, p); ed.actividad.length = 0; ed.cargar(p, f); ed.registrar(`Proyecto nuevo: ${nombre}`, 'usuario'); return vista() },
+  async abrir(f) { const antes = ed.actividad.splice(0); try { await T.proyecto({ accion: 'abrir', ruta: f }, 'usuario') } catch (e) { ed.actividad.push(...antes); throw e } return vista() },
+  nombrar(n) { n = String(n ?? '').trim().slice(0, 80); if (n && n !== ed.p.nombre) { ed.p.nombre = n; ed.registrar(`Nombre: ${n}`, 'usuario') } return vista() }
+}
 const sello = p => crypto.createHash('sha1').update(JSON.stringify([p.clips, p.pistas, p.ancho, p.alto, p.fps])).digest('hex')
 const vista = () => ({ p: ed.p, sello: sello(ed.p), ruta: ed.ruta, actividad: ed.actividad.slice(-80), dur: duracion(ed.p), listas: Object.fromEntries(Object.entries(ed.p.medios).map(([k, m]) => [k, copias?.lista(m) ? 1 : copias?.estado.get(m.ruta) ?? 0])), deshacer: ed.atras.length, rehacer: ed.adelante.length, conectado: Date.now() - (puente?.ultimo ?? 0) < 180000, cliente: puente?.cliente ?? '' })
 
@@ -68,11 +86,11 @@ const medioDe = id => ed.p.medios[id] ?? falla(`No existe el medio "${id}"`), im
 const ficha = (id, m) => ({ id, tipo: m.tipo, dur: +m.dur.toFixed(2), medida: m.ancho ? `${m.ancho}x${m.alto}` : undefined, fps: m.fps || undefined, sonido: m.audio, log: m.log ?? undefined, fecha: m.fecha?.slice(0, 16), archivo: path.basename(m.ruta), aviso: m.aviso })
 const T = {
   estado: () => ({ ...resumen(ed), tareas: tareas.slice(-5).map(t => ({ ...t })), exportaciones: trabajos.slice(-5).map(({ proc, ...t }) => t) }),
-  async proyecto({ accion, nombre, formato, fps, ruta }) {
-    if (accion === 'nuevo') { formato ??= '9:16'; ed.cargar(nuevo(nombre, formato, fps)); ed.registrar(`Proyecto nuevo: ${ed.p.nombre}`) }
-    else if (accion === 'abrir') { const f = path.resolve(ruta ?? falla('Falta "ruta"')); ed.cargar(JSON.parse(fs.readFileSync(f, 'utf8')), f); const faltan = Object.values(ed.p.medios).filter(m => !fs.existsSync(m.ruta)).map(m => m.ruta); ed.registrar(`Abierto ${path.basename(f)}`); if (faltan.length) return { ...T.estado(), faltan } }
-    else if (accion === 'guardar') { let f = path.resolve(ruta ?? ed.ruta ?? path.join(app.getPath('videos'), 'Clipper', ed.p.nombre.replace(/[^\p{L}\d ._-]/gu, '') + '.clipper')); if (!/\.clipper$/i.test(f)) f += '.clipper'; if (f !== ed.ruta && fs.existsSync(f)) falla(`Ya existe ${f}. Usa otra ruta`); escribir(f, ed.p); ed.ruta = f; ed.registrar(`Guardado en ${f}`); return { guardado: f } }
-    else if (accion === 'duplicar') { const p = structuredClone(ed.p); if (ed.ruta) guardarAuto(); p.nombre = nombre ?? p.nombre + ' (copia)'; ed.cargar(p); if (formato || fps) ed.aplicar([{ op: 'formato', formato, fps }], `Version nueva: ${p.nombre}`); else ed.registrar(`Copia: ${p.nombre}`) }
+  async proyecto({ accion, nombre, formato, fps, ruta }, quien) {
+    if (accion === 'nuevo') { formato ??= '9:16'; const p = nuevo(nombre, formato, fps); asegurar(); ed.cargar(p); ed.registrar(`Proyecto nuevo: ${ed.p.nombre}`, quien) }
+    else if (accion === 'abrir') { const f = path.resolve(ruta ?? falla('Falta "ruta"')); asegurar(); ed.cargar(JSON.parse(fs.readFileSync(f, 'utf8')), f); anotar(f, ed.p); const faltan = Object.values(ed.p.medios).filter(m => !fs.existsSync(m.ruta)).map(m => m.ruta); ed.registrar(`Abierto ${path.basename(f)}`, quien); if (faltan.length) return { ...T.estado(), faltan } }
+    else if (accion === 'guardar') { let f = path.resolve(ruta ?? ed.ruta ?? libre(path.join(carpetaMia(), nombreArchivo()), '.clipper')); if (!/\.clipper$/i.test(f)) f += '.clipper'; if (f !== ed.ruta && fs.existsSync(f)) falla(`Ya existe ${f}. Usa otra ruta`); escribir(f, ed.p); ed.ruta = f; ed.registrar(`Guardado en ${f}`, quien); return { guardado: f } }
+    else if (accion === 'duplicar') { const p = structuredClone(ed.p); asegurar(); p.nombre = nombre ?? p.nombre + ' (copia)'; ed.cargar(p); if (formato || fps) ed.aplicar([{ op: 'formato', formato, fps }], `Version nueva: ${p.nombre}`); else ed.registrar(`Copia: ${p.nombre}`, quien) }
     else if (accion === 'copia') return { copia: guardarCopia() }
     else falla('accion: nuevo, abrir, guardar, duplicar o copia'); return T.estado()
   },
@@ -81,12 +99,12 @@ const T = {
     if (!duracion(ed.p)) falla('El proyecto esta vacio'); const copia = guardarCopia(), p0 = ed.p, t = encargar(structuredClone(p0), { destino: 'original' }), { id } = t; await colaX; const r = trabajos.find(x => x.id === id); if (r.estado !== 'lista') falla('No se ha podido hacer el vídeo: ' + (r.error ?? r.estado)); if (ed.p !== p0) falla('El proyecto ha cambiado mientras tanto. Vuelve a intentarlo')
     const m = await leer(r.salida), p = nuevo(p0.nombre + ' (vídeo final)', [p0.ancho, p0.alto], p0.fps); p.medios.final = m; ed.cargar(p); ed.aplicar([{ op: 'poner', pista: 'V1', medio: 'final', inicio: 0 }], 'Vídeo final en un solo clip'); return { copia, video: r.salida }
   },
-  async importar({ rutas }) {
+  async importar({ rutas }, quien) {
     const fs_ = (Array.isArray(rutas) ? rutas : [rutas ?? falla('Faltan "rutas"')]).flatMap(r => /^efecto:/.test(r) ? recorrer(path.join(EFECTOS, path.basename(r.slice(7)) + '.wav')) : recorrer(r)); if (fs_.length > 3000) falla(`Hay ${fs_.length} archivos: indica una carpeta mas concreta`)
     const ya = new Map(Object.entries(ed.p.medios).map(([k, m]) => [m.ruta, k])), r = [], mal = [], q = [...fs_]; let n = 0; const res = new Map()
     await Promise.all([...Array(6)].map(async () => { while (q.length) { const f = q.shift(); if (ya.has(f)) { res.set(f, null); continue } try { res.set(f, await leer(f)) } catch (e) { mal.push(e.message) } if (++n % 20 === 0) emitir('aviso', `Leyendo ${n} de ${fs_.length}`) } }))
     for (const f of fs_) { if (!res.has(f)) continue; const m = res.get(f), id = m ? idDe(f.startsWith(EFECTOS) ? 'efecto_' + path.basename(f) : f, ed.p.medios) : ya.get(f); if (m) ed.p.medios[id] = m; r.push(ficha(id, ed.p.medios[id])) }
-    ed.registrar(`Importados ${r.length} archivos`); return { importados: r.length, medios: r.slice(0, 400), ...(r.length > 400 && { nota: 'Lista cortada: usa "medios" con filtro' }), errores: mal.length ? mal.slice(0, 20) : undefined }
+    ed.registrar(`Importados ${r.length} archivos`, quien); return { importados: r.length, medios: r.slice(0, 400), ...(r.length > 400 && { nota: 'Lista cortada: usa "medios" con filtro' }), errores: mal.length ? mal.slice(0, 20) : undefined }
   },
   medios: ({ filtro } = {}) => Object.entries(ed.p.medios).filter(([k, m]) => !filtro || (k + m.ruta).toLowerCase().includes(filtro.toLowerCase())).slice(0, 400).map(([k, m]) => ficha(k, m)),
   async mirar({ medios, n, desde, hasta }) {
@@ -135,13 +153,13 @@ const T = {
     }).catch(e => { Object.assign(t, { estado: t.estado === 'cancelada' ? 'cancelada' : 'error', error: e.message }); ed.registrar(`Blender: ${n} ha fallado`) }); return { ...t, nota: 'Va en segundo plano: consulta "tareas"' }
   },
   tareas: ({ cancelar } = {}) => { if (cancelar) { const t = tareas.find(x => x.id === cancelar) ?? falla('No existe'); if (t.estado === 'en marcha') { t.estado = 'cancelada'; t.proc?.kill('SIGKILL') } } return tareas.map(t => ({ ...t })) },
-  async davinci({ salida } = {}) {
+  async davinci({ salida } = {}, quien) {
     if (!duracion(ed.p)) falla('El proyecto esta vacio'); const p = structuredClone(ed.p), b = salida ? path.resolve(salida).replace(/\.fcpxml$/i, '') : path.join(app.getPath('videos'), 'Clipper', nombreArchivo() + ' - DaVinci'), f = libre(b, '.fcpxml'); fs.mkdirSync(path.dirname(f), { recursive: true }); let g = null
-    if (hayGraficos(p, 0, duracion(p))) { emitir('aviso', 'Preparando los textos para DaVinci'); g = f.replace(/\.fcpxml$/, ' - graficos.mov'); await soloGraficos(p, g, lienzo) } fs.writeFileSync(f, fcpxml(p, g)); ed.registrar(`Para DaVinci: ${path.basename(f)}`)
+    if (hayGraficos(p, 0, duracion(p))) { emitir('aviso', 'Preparando los textos para DaVinci'); g = f.replace(/\.fcpxml$/, ' - graficos.mov'); await soloGraficos(p, g, lienzo) } fs.writeFileSync(f, fcpxml(p, g)); ed.registrar(`Para DaVinci: ${path.basename(f)}`, quien)
     return { archivo: f, graficos: g ?? undefined, nota: 'En DaVinci: File > Import > Timeline. Van los cortes, pistas, velocidades, volumen y textos (como video con transparencia). El color, el encaje y las transiciones se rehacen alli' }
   },
-  async referencia({ medio, voz }) {
-    const m = medioDe(medio), c = await cortesDe(m), d = [0, ...c, m.dur].map((x, i, a) => i ? +(x - a[i - 1]).toFixed(2) : 0).slice(1), o = [...d].sort((a, b) => a - b); m.referencia = true; ed.registrar(`Referencia estudiada: ${medio}`)
+  async referencia({ medio, voz }, quien) {
+    const m = medioDe(medio), c = await cortesDe(m), d = [0, ...c, m.dur].map((x, i, a) => i ? +(x - a[i - 1]).toFixed(2) : 0).slice(1), o = [...d].sort((a, b) => a - b); m.referencia = true; ed.registrar(`Referencia estudiada: ${medio}`, quien)
     const h = await hoja(m, { n: Math.min(24, Math.max(9, Math.round(m.dur))) }), so = m.audio ? await analizarAudio(m) : null, P = voz && m.audio ? await T.transcribir({ medio }) : null
     return imagen(h.img, JSON.stringify({ medio, formato: `${m.ancho}x${m.alto}`, dur: +m.dur.toFixed(2), cortes: c, planos: d.length, duracion_media_plano: +(m.dur / d.length).toFixed(2), plano_tipico: o[Math.floor(o.length / 2)], sonido: so && { lufs: so.lufs, ritmo: so.ritmo, silencios: so.silencios.length }, dice: P?.texto, fotogramas_en: h.tiempos, columnas: h.columnas }))
   },
@@ -172,9 +190,9 @@ const llamar = async (n, a, quien) => { if (!Object.hasOwn(T, n)) falla('Herrami
 
 // ---- miniaturas y ondas para la linea de tiempo ----
 const fila = []; let libres = 3; const turnoMini = async f => { if (!libres) await new Promise(r => fila.push(r)); libres--; try { return await f() } finally { libres++; fila.shift()?.() } }, haciendo = new Map(), una = (k, f) => { if (!haciendo.has(k)) haciendo.set(k, f().finally(() => haciendo.delete(k))); return haciendo.get(k) }
-async function mini(id, t, req) {
-  const m = ed.p.medios[id]; if (!m || m.tipo === 'audio') return new Response('', { status: 404 }); const f = copias.ruta(m).replace(/\.\w+$/, `-${t}.jpg`)
-  if (!fs.existsSync(f)) try { await una(f, () => turnoMini(() => ff([...(m.tipo === 'imagen' ? [] : ['-ss', String(Math.min(t, Math.max(0, m.dur - .2)))]), '-i', copias.lista(m) ?? m.ruta, '-frames:v', '1', '-vf', 'scale=-2:96', '-q:v', '5', '-f', 'mjpeg', f]))) } catch { return new Response('', { status: 404 }) } return archivo(f, req)
+const mini = (id, t, req) => miniDe(ed.p.medios[id], t, req); async function miniDe(m, t, req, px = 96) {
+  if (!m || m.tipo === 'audio') return new Response('', { status: 404 }); const f = copias.ruta(m).replace(/\.\w+$/, `-${t}${px === 96 ? '' : '-' + px}.jpg`)
+  if (!fs.existsSync(f)) try { await una(f, () => turnoMini(() => ff([...(m.tipo === 'imagen' ? [] : ['-ss', String(Math.min(t, Math.max(0, m.dur - .2)))]), '-i', copias.lista(m) ?? m.ruta, '-frames:v', '1', '-vf', `scale=-2:${px}`, '-q:v', '5', '-f', 'mjpeg', f]))) } catch { return new Response('', { status: 404 }) } return archivo(f, req)
 }
 async function onda(id) {
   const m = ed.p.medios[id]; if (!m?.audio) return new Response('', { status: 404 }); const f = copias.ruta(m).replace(/\.\w+$/, '.onda')
@@ -192,6 +210,7 @@ app.whenReady().then(async () => {
     if ((m = /^\/medio\/(.+)$/.exec(r))) { const x = ed.p.medios[m[1]], f = x && copias.lista(x); return f ? archivo(f, req) : new Response('', { status: 404 }) }
     if ((m = /^\/lut\/(.+)$/.exec(r))) { const c = ed.p.clips.find(c => c.id === m[1]); if (!c) return new Response('', { status: 404 }); try { const t = lut(c.color ?? {}, ed.p.medios[c.medio] ?? { completo: true }), o = new Uint8Array(t.length / 3 * 4); for (let i = 0, j = 0; i < t.length; i += 3) { for (let k = 0; k < 3; k++) o[j++] = Math.round(t[i + k] * 255); o[j++] = 255 } return new Response(o) } catch (e) { return new Response(e.message, { status: 500 }) } }
     if ((m = /^\/mini\/(.+)\/(\d+)$/.exec(r))) return mini(m[1], +m[2], req)
+    if ((m = /^\/portada\/(\w+)\/?/.exec(r))) { const x = portadas.get(m[1]); return x ? miniDe(x.medio, x.t, req, 432) : new Response('', { status: 404 }) }
     if ((m = /^\/onda\/(.+)$/.exec(r))) return onda(m[1])
     const f = path.normalize(path.join(AQUI, r)); return ['ui', 'nucleo', 'fuentes'].some(d => f.startsWith(path.join(AQUI, d) + path.sep)) ? archivo(f, req) : new Response('', { status: 404 })
   })
@@ -203,6 +222,7 @@ app.whenReady().then(async () => {
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); win.webContents.on('will-navigate', e => e.preventDefault()); win.on('closed', () => { win = null; app.quit() })
   const deVentana = f => (e, ...a) => e.senderFrame?.url.startsWith('clipper://app/ui/index.html') ? f(...a) : falla('origen no valido')
   ipcMain.handle('llamar', deVentana(async (n, a) => { try { return { ok: await llamar(n, a, 'usuario') } } catch (e) { return { error: e.message } } })); ipcMain.handle('vista', deVentana(() => vista()))
+  ipcMain.handle('inicio', deVentana(async (q, a) => { try { return { ok: await (Object.hasOwn(INICIO, q) ? INICIO[q] : falla)(a) } } catch (e) { return { error: e.message } } }))
   ipcMain.handle('nota', deVentana(n => { let i = 1; while (ed.p.notas.some(x => x.id === 'n' + i)) i++; ed.p.notas.push({ id: 'n' + i, t: +(+n.t).toFixed(2), texto: String(n.texto).slice(0, 1000), ...(n.x != null && { punto: [+(+n.x).toFixed(3), +(+n.y).toFixed(3)] }), clips: n.clip ? [n.clip] : ed.p.clips.filter(c => n.t >= c.inicio && n.t < fin(c)).map(c => c.id) }); ed.registrar(`Nota en ${(+n.t).toFixed(1)} s: ${n.texto}`, 'usuario') }))
   ipcMain.handle('elegir', deVentana(async q => { const r = q === 'abrir' ? await dialog.showOpenDialog(win, { filters: [{ name: tx('Proyecto'), extensions: ['clipper', 'claqueta'] }], properties: ['openFile'] }) : await dialog.showOpenDialog(win, { properties: [q === 'carpeta' ? 'openDirectory' : 'openFile', 'multiSelections'] }); return r.canceled ? [] : r.filePaths }))
   const cifra = safeStorage.isEncryptionAvailable(), ch = new Charla({ dir: app.getPath('userData'), cifrar: x => { if (!cifra) return null; return safeStorage.encryptString(x).toString('base64') }, descifrar: x => safeStorage.decryptString(Buffer.from(x, 'base64')), llamar: (n, a) => llamar(n, a, 'agente'), emitir: x => emitir('charla', x), defs: JSON.parse(fs.readFileSync(path.join(AQUI, 'nucleo', 'herramientas.json'), 'utf8')) })

@@ -39,13 +39,15 @@ La ventana es para mirar: Claude monta y tú ves el vídeo, lees lo que hace y d
 7. **El color nunca va solo:** el estado también se dice con palabras.
 8. **Radios por función:** 7 px en controles, 10 px en tarjetas, 14 px en ventanas y 4 px en clips.
 9. **Los deslizadores son el Slider de HeroUI v3**, con los colores de Clipper y el tirador blanco (`componentes/`). El resto de controles siguen el estilo de shadcn y HeroUI con CSS propio, al final de `ui/estilo.css`. El foco lleva un halo del acento; los botones ceden un poco al pulsar.
-10. **Dos modos, un proyecto.** Fácil enseña charla, vídeo y una tira. Pro añade pistas, capas y ajustes. Nada se pierde al cambiar. Lo nuevo entra en Pro salvo que lo necesite quien nunca ha editado.
+10. **Dos modos, un proyecto.** Fácil enseña chat, vídeo y una tira. Pro añade pistas, capas y ajustes. Nada se pierde al cambiar. Lo nuevo entra en Pro salvo que lo necesite quien nunca ha editado.
 11. **Curvas, colores del plano y medidor de volumen** solo en Pro. El medidor usa verde, ámbar y rojo; el acento queda para la selección.
 12. **Revisar propone, el usuario decide.** Cada aviso dice qué pasa, cuándo y qué cambiaría. El acento va solo en el botón que arregla todo.
 13. **Pro es un editor completo con diseño propio.** Toma de otros editores lo que se puede hacer, no su aspecto. Cada herramienta manual tiene su camino con la IA.
 14. **El chat se lee como un texto, no como globos.** La IA escribe en markdown a todo el ancho; solo lo tuyo va en globo. La caja de escribir es un solo marco: texto arriba, mandos abajo y un botón redondo que envía o para.
 15. **Sin barra de Windows:** la cabecera hace de barra de título.
 16. **Material ordenado por tipo.** Vídeos y fotos en miniatura, audio en lista con su onda. Con más de 4 archivos, buscador y filtro. Añadir y Referencias siempre a la vista.
+17. **El inicio pone primero lo último.** Un solo botón con acento: Continuar, o Crear si aún no hay proyectos.
+18. **Cada cual con su avatar**, una vez por turno: la IA, la marca de Clipper con el acento; la persona, una silueta neutra. Los pasos llevan icono y texto discreto.
 
 ## Temas
 | Tema | Acento | Uso |
