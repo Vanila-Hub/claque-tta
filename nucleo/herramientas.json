@@ -146,7 +146,7 @@
   },
   {
    "name": "editar",
-   "description": "Aplica operaciones en orden; si una falla no se aplica ninguna. \"nota\" es la frase que lee el usuario.\n{op:\"secuencia\",pista:\"V1\",inicio?,comun?,clips:[{medio,desde,dur,...}]} coloca seguidos (comun: campos para todos).\n{op:\"poner\",pista,inicio,dur,...} uno solo. {op:\"cambiar\",id|ids,...campos} (null borra un campo). {op:\"quitar\",ids,cerrar?} cerrar junta el hueco. {op:\"cortar\",id,en}. {op:\"desplazar\",desde,por,pistas?}. {op:\"pista\",id,tipo?,volumen?,silenciada?,oculta?}. {op:\"formato\",formato,fps?,fondo?}.\nPistas: V1,V2 video/foto; G1 graficos; A1 audio; crea mas con op pista (tipo video|grafico|audio).\nVideo/foto: medio, desde, dur, velocidad, volumen(dB, -90 mudo), voz(true si alguien habla: baja la musica), mejorar(true: quita ruido de fondo y da cuerpo a la voz; se oye al exportar), opacidad, encaje{modo:\"cubrir\"|\"contener\",x,y,escala,rotar,recorte:[izq,arr,der,ab],redondeo(px),acercar(zoom por dentro, admite claves),foco:[x,y]} con x,y desplazamiento en fraccion del cuadro; x,y,escala admiten claves [[t,valor],...]. entra{tipo:\"fundido\"|\"deslizar\"|\"izquierda\"|\"subir\"|\"bajar\"|\"zoom\"|\"barrido\"|\"circulo\"|\"negro\"|\"blanco\",dur} (todos menos negro y blanco solapan con el anterior: necesita material de sobra), sale{tipo:\"fundido\"|\"negro\"|\"blanco\",dur}. color{perfil,look,...}: mejor con \"revelar\".\nAudio: medio, desde, dur, volumen, entra{dur}, sale{dur}, bajar{db:-14} (baja bajo los clips con voz).\nTexto (G1): tipo:\"texto\", texto, antetitulo?, estilo{fuente:Montserrat|Anton|Playfair Display|Caveat|Bebas Neue|Archivo,tam(96, sobre 1080p),color,peso,alinear,x,y(0-1, centro),ancho,caja,borde,sombra,mayusculas,separacion,interlinea}, animacion{entra,sale:fundido|subir|zoom|barrido|maquina|palabras|ninguna,dur}.\nSubtitulos: tipo:\"subtitulos\", lineas:[[ini,fin,texto]] relativas al clip, modo:\"normal\"|\"karaoke\" (cambia color)|\"palabra\" (de 3 en 3)|\"caja\" (recuadro en la palabra, el clasico de CapCut)|\"pop\" (la palabra salta), estilo.destacado. Cuarto valor opcional de cada linea: segundos de inicio de cada palabra (lo da \"transcribir\").\nHTML: tipo:\"html\", html, css. Lienzo a tamano del proyecto con var(--ancho),--alto,--u,--dur; anima solo con CSS @keyframes; sin script ni red.",
+   "description": "Aplica operaciones en orden; si una falla no se aplica ninguna. \"nota\" es la frase que lee el usuario.\n{op:\"secuencia\",pista:\"V1\",inicio?,comun?,clips:[{medio,desde,dur,...}]} coloca seguidos (comun: campos para todos).\n{op:\"poner\",pista,inicio,dur,...} uno solo. {op:\"cambiar\",id|ids,...campos} (null borra un campo). {op:\"quitar\",ids,cerrar?} cerrar junta el hueco. {op:\"cortar\",id,en}. {op:\"desplazar\",desde,por,pistas?}. {op:\"pista\",id,tipo?,volumen?,silenciada?,oculta?}. {op:\"formato\",formato,fps?,fondo?}.\nPistas: V1,V2 video/foto; G1 graficos; A1 audio; crea mas con op pista (tipo video|grafico|audio).\nVideo/foto: medio, desde, dur, velocidad, volumen(dB, -90 mudo), voz(true si alguien habla: baja la musica), mejorar(true: quita ruido de fondo y da cuerpo a la voz; se oye al exportar), opacidad, encaje{modo:\"cubrir\"|\"contener\",x,y,escala,rotar,recorte:[izq,arr,der,ab],redondeo(px),acercar(zoom por dentro, admite claves),foco:[x,y]} con x,y desplazamiento en fraccion del cuadro; x,y,escala admiten claves [[t,valor,curva?],...], curva: suave (por defecto)|lineal|entrar|salir|rebote (se pasa y vuelve)|fija (salta).\nvelocidad tambien admite claves [[t,v],...] (de 0.1 a 16, sin curva) para acelerar o frenar dentro del plano; ese clip va SIN sonido. fusion:\"pantalla\"|\"multiplicar\"|\"sumar\": mezcla el clip con lo de debajo (luces, humo, grano o texturas sobre negro: pantalla o sumar; sobre blanco: multiplicar).\nCapa de ajuste: {op:\"poner\",pista:\"V2\",ajuste:true,inicio,dur,color:{look,...},opacidad?,entra?,sale?}, sin medio: da color a todo lo que tiene debajo.\nMas campos de video/foto: entra{tipo:\"fundido\"|\"deslizar\"|\"izquierda\"|\"subir\"|\"bajar\"|\"zoom\"|\"barrido\"|\"circulo\"|\"negro\"|\"blanco\",dur} (todos menos negro y blanco solapan con el anterior: necesita material de sobra), sale{tipo:\"fundido\"|\"negro\"|\"blanco\",dur}. color{perfil,look,...}: mejor con \"revelar\".\nAudio: medio, desde, dur, volumen, entra{dur}, sale{dur}, bajar{db:-14} (baja bajo los clips con voz).\nTexto (G1): tipo:\"texto\", texto, antetitulo?, estilo{fuente:Montserrat|Anton|Playfair Display|Caveat|Bebas Neue|Archivo,tam(96, sobre 1080p),color,peso,alinear,x,y(0-1, centro),ancho,caja,borde,sombra,mayusculas,separacion,interlinea}, animacion{entra,sale:fundido|subir|zoom|barrido|maquina|palabras|ninguna,dur}.\nSubtitulos: tipo:\"subtitulos\", lineas:[[ini,fin,texto]] relativas al clip, modo:\"normal\"|\"karaoke\" (cambia color)|\"palabra\" (de 3 en 3)|\"caja\" (recuadro en la palabra, el clasico de CapCut)|\"pop\" (la palabra salta), estilo.destacado. Cuarto valor opcional de cada linea: segundos de inicio de cada palabra (lo da \"transcribir\").\nHTML: tipo:\"html\", html, css. Lienzo a tamano del proyecto con var(--ancho),--alto,--u,--dur; anima solo con CSS @keyframes; sin script ni red.",
    "input_schema": {
     "type": "object",
     "properties": {
@@ -266,6 +266,13 @@
      },
      "lufs": {
       "type": "number"
+     },
+     "formatos": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "varias versiones de una vez, p. ej. [\"9:16\",\"16:9\",\"1:1\"]. Recorta por el centro: comprueba antes que nada importante quede fuera"
      }
     },
     "required": [
@@ -475,6 +482,35 @@
     "additionalProperties": false
    },
    "titulo": "Analizar video de referencia"
+  },
+  {
+   "name": "ritmo",
+   "description": "Monta el material propio con el mismo numero de planos y las mismas duraciones que un video de referencia. No usa la imagen ni el sonido de la referencia. Sin \"medios\": todo el material propio, por turnos. Despues mira el resultado y elige mejor que se ve en cada plano.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "referencia": {
+      "type": "string"
+     },
+     "medios": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "inicio": {
+      "type": "number"
+     },
+     "pista": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "referencia"
+    ],
+    "additionalProperties": false
+   },
+   "titulo": "Copiar el ritmo de una referencia"
   },
   {
    "name": "guion",
