@@ -12,15 +12,21 @@ Gustos confirmados: negros `#1e2227` y `#23272e`, morado `#e342f5` por defecto, 
 2. Abre Claude Code **en esta carpeta** (`Documentos\GitHub\claqueta`). `.mcp.json` ya registra el puente: acepta el servidor `clipper` cuando pregunte. Se comprueba con `/mcp`.
 3. Prueba: "Usa clipper: dime el estado y pon un título de 3 segundos".
 
-No hace falta instalar `clipper.mcpb`; esa extensión es para la app de escritorio de Claude y ahí se atascó Franky.
+No hace falta instalar `clipper.mcpb`: Clipper se conecta solo desde "Conectar IA".
 
 Para desarrollar: `npm install`, `node herramientas/puente.mjs`, `npm start`. Hacen falta Node 22 y `ffmpeg`/`ffprobe` en el PATH; sirven los de `Documentos\GitHub\Clipper\resources\ff`. La versión de desarrollo y la empaquetada usan la misma carpeta de datos (`%APPDATA%\Clipper`): no abras las dos a la vez.
 
 ## Primero que hay que hacer
-1. **Comprobar que abre en Windows.** No se ha ejecutado nunca allí; solo en Linux.
-2. Probar el **chat interno** con una clave real. Se probó con un servidor simulado (`prueba/api.mjs`). La clave la escribe Franky en la app, nunca en un chat ni en un archivo.
-3. Probar **Blender** 5.3 y **DaVinci Resolve** de su PC. Están instalados; After Effects y CapCut no aparecieron.
-4. Simplificar la conexión. Franky se perdió buscando dónde instalar la extensión: "Instalar extensión" debería guiar mejor.
+1. **Nombre.** Franky pidió ideas: Montora, Tomavera, Cortia y Klaket. Falta que elija y mirar si está libre. Mientras, sigue siendo Clipper.
+2. Probar el chat con **claves reales** de Claude, OpenAI y Gemini. Las escribe Franky en la app, nunca en un chat ni en un archivo.
+3. Probar **Blender** (aviso de permiso) e importar un FCPXML en **DaVinci**. La app los detecta a los dos.
+4. Probar los subtítulos en español: hay que bajar el modelo de voz (490 MB).
+
+## Interfaz y conexión (26 de diciembre)
+- **Dos modos**, Fácil y Pro (`data-modo` en `<html>`, se recuerda). Se edita con el ratón: mover, recortar por los bordes, cortar (C), quitar (Supr; con Mayús cierra el hueco) y Ctrl + rueda para el zoom. Las cuentas están en `ui/gestos.js`.
+- **Cualquier IA** en el chat: `nucleo/ias.js` traduce a tres formas de hablar. OpenAI va por Responses porque sus modelos nuevos no usan herramientas por Chat Completions. Al cambiar de IA empieza una conversación nueva; el proyecto sigue igual. Las claves van cifradas en `ia.json` (hereda `claude.json`).
+- **Aplicaciones y CLIs**: `nucleo/conectar.js`. El puente se lanza con el propio `Clipper.exe` haciendo de Node (`ELECTRON_RUN_AS_NODE`), así nadie instala Node. Sustituye a "Instalar extensión".
+- No ofrecer "entrar con tu cuenta de Claude" dentro de Clipper: Anthropic no lo permite. Con cuenta, se habla desde su aplicación o consola.
 
 ## Cómo está hecho
 | Archivo | Qué hace |
@@ -32,25 +38,30 @@ Para desarrollar: `npm install`, `node herramientas/puente.mjs`, `npm start`. Ha
 | `nucleo/color.js` | Perfiles log, looks y LUT |
 | `nucleo/medios.js` | Importar, copias ligeras, hojas de fotogramas, ritmo y silencios |
 | `nucleo/voz.js`, `voz-obrero.cjs` | Transcripción local (Parakeet v3) y corte limpio |
-| `nucleo/charla.js` | Chat con la API de Claude; clave cifrada con `safeStorage` |
+| `nucleo/charla.js`, `ias.js` | Chat con cualquier IA; claves cifradas con `safeStorage` |
+| `nucleo/conectar.js` | Alta de Clipper en aplicaciones y consolas de IA |
 | `nucleo/programas.js` | Blender y FCPXML para DaVinci |
 | `nucleo/servidor.js` | Puerta local en 127.0.0.1 con clave nueva en cada arranque |
 | `nucleo/herramientas.js` | Definición de las 24 herramientas, para el puente y el chat |
-| `ui/` | `app.js` ventana, `gl.js` vista previa WebGL2, `graficos.js` textos y HTML |
+| `ui/` | `app.js` ventana, `gestos.js` edición con el ratón, `gl.js` vista previa WebGL2, `graficos.js` textos y HTML |
 | `puente/mcp.js` | Fuente del puente. `puente/clipper.mjs` es el compilado: no se edita |
 
 **Regla clave:** lo que cambie la imagen se escribe dos veces, en `render.js` (FFmpeg) y en `gl.js`/`app.js` (vista previa), y se compara con `ver`. Los textos solo se escriben una vez, en `graficos.js`, y dependen únicamente del tiempo.
 
 ## Probado y sin probar
-| Probado en Linux | Sin probar |
+| Probado | Sin probar |
 | --- | --- |
-| Editar, deshacer, color, exportar | Todo en Windows |
+| En Windows: abrir, puente, títulos, vídeo real con transición, exportar, gestos, dos modos | Claves reales de Claude, OpenAI y Gemini |
+| Chat con un modelo real de Ollama; alta en CLIs con carpetas de prueba | Pulsar "Conectar" en cada aplicación real |
+| Editar, deshacer, color, exportar | |
 | Vídeo de Mark Cuban hecho con la app empaquetada | API real de Claude |
 | Transiciones iguales en vista previa y exportación | Importar el FCPXML en DaVinci |
 | Subtítulos automáticos en inglés | Subtítulos y muletillas en español con voz real |
 | Blender con su motor 5.3.1 (`bpy`) | Blender instalado, y su aviso de permiso |
 
-Pruebas: `prueba/mcp.mjs`, `pantalla.mjs`, `completa.mjs` y `trans.mjs`, con `herramientas/probar.sh`. Son para Linux y llevan rutas de aquella máquina (`/home/claude/...`): hay que adaptarlas.
+Pruebas en Windows: `node prueba/gestos.mjs`, `node prueba/ia.mjs` y `node prueba/fotos.mjs` (abre una copia aparte y deja capturas en `prueba/sal`).
+
+De Linux: `prueba/mcp.mjs`, `pantalla.mjs`, `completa.mjs` y `trans.mjs`, con `herramientas/probar.sh`. Son para Linux y llevan rutas de aquella máquina (`/home/claude/...`): hay que adaptarlas.
 
 ## Límites conocidos
 - `mejorar` (limpiar la voz) solo se oye al exportar.

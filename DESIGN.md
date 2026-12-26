@@ -20,7 +20,7 @@ typography:
   seccion: { fontSize: 13px, fontWeight: 600 }
   cuerpo: { fontSize: 13px, fontWeight: 400 }
   etiqueta: { fontSize: 11px, fontWeight: 400 }
-rounded: { control: 4px, tarjeta: 6px, panel: 8px }
+rounded: { control: 7px, tarjeta: 10px, ventana: 14px, clip: 4px }
 spacing: [2, 4, 6, 8, 12, 16, 24]
 stroke: 1px
 ---
@@ -37,7 +37,10 @@ La ventana es para mirar: Claude monta y tú ves el vídeo, lees lo que hace y d
 5. **Un trazo por borde**, de 1 px. Primero espacio, después línea.
 6. **Dos pesos:** 400 y 600. Sin etiquetas en mayúsculas ni texto por debajo de 11 px.
 7. **El color nunca va solo:** el estado también se dice con palabras.
-8. **Radios por función:** 4 px en controles, 6 px en tarjetas y clips, 8 px en paneles.
+8. **Radios por función:** 7 px en controles, 10 px en tarjetas, 14 px en ventanas y 4 px en clips.
+9. **Componentes al estilo de shadcn y HeroUI**, hechos con CSS propio (la app no usa React): están juntos al final de `ui/estilo.css`. El foco lleva un halo del acento; los botones ceden un poco al pulsar.
+10. **Dos modos, un proyecto.** Fácil enseña charla, vídeo y una tira. Pro añade pistas, capas y ajustes. Nada se pierde al cambiar. Lo nuevo entra en Pro salvo que lo necesite quien nunca ha editado.
+11. **Sin barra de Windows:** la cabecera hace de barra de título.
 
 ## Temas
 | Tema | Acento | Uso |

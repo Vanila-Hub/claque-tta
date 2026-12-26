@@ -2,10 +2,11 @@ CLIPPER 0.2
 
 1. Descomprime la carpeta entera donde quieras.
 2. Abre Clipper.exe. Windows puede avisar de que no conoce la app porque no lleva firma: Mas informacion > Ejecutar de todas formas.
-3. Pulsa "Conectar con Claude" y elige:
-   - Clave de la API: hablas con Claude dentro de Clipper y pagas a Anthropic lo que uses.
-   - App de Claude: pulsa "Instalar extension" y habla con Claude desde su app.
+3. Pulsa "Conectar IA" y elige:
+   - Hablar dentro de Clipper: con una clave (Claude, OpenAI, Gemini, OpenRouter u otra) o con Ollama o LM Studio en tu ordenador.
+   - Usar la que ya tienes: Claude, Claude Code, ChatGPT/Codex, Gemini CLI, OpenCode, Copilot CLI, VS Code, Cursor o LM Studio.
 4. Anade una referencia o tu material y cuentale que video quieres.
+5. Arriba a la izquierda cambias entre Facil (hablas y ves) y Pro (pistas, capas, color y ajustes).
 
 Los subtitulos automaticos bajan un modelo de 490 MB la primera vez.
 Tus originales nunca se modifican. Los videos se guardan en Videos\Clipper.
