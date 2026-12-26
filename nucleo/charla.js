@@ -34,9 +34,9 @@ export class Charla {
   async conectar({ ia, clave, url } = {}) {
     const q = Object.hasOwn(IAS, ia ?? '') ? IAS[ia] : null; if (!q) throw Error('IA desconocida'); if (this.corte) throw Error('Espera a que termine o pulsa Parar'); const k = String(clave ?? '').trim(); if (!k && !q.sinClave) throw Error('Pega aquí tu clave')
     if (ia === 'claude') { await this.#prueba(k); this.c.claude = { ...this.c.claude, clave: k, lista: true } } else {
-      let L, u, err; for (const x of url ? [limpiaUrl(url)] : q.pideUrl ? [limpiaUrl('')] : [q.url, ...(q.otras ?? [])]) try { L = await modelos(u = x, k, q.nombre); break } catch (e) { err ??= e }
+      let L, u, err; for (const x of url ? [limpiaUrl(url)] : q.pideUrl ? [limpiaUrl('')] : [q.url, ...(q.otras ?? [])]) try { L = await modelos(u = x, k, q.nombre, q.comprueba); break } catch (e) { err ??= e }
       if (!L) throw ia === 'local' ? Error('No encuentro Ollama ni LM Studio en marcha. Abre uno de los dos y vuelve a probar') : err; if (!L.length) throw Error(ia === 'local' ? 'Está en marcha, pero no tiene ningún modelo descargado' : `${q.nombre} no ofrece ningún modelo que sirva para editar`)
-      const antes = this.c[ia]?.modelo; this.c[ia] = { clave: k || null, url: u, modelos: L, modelo: L.includes(antes) ? antes : L[0], lista: true }
+      const antes = this.c[ia]?.modelo; this.c[ia] = { clave: k || null, url: u, modelos: L, modelo: L.includes(antes) ? antes : L.find(m => q.prefiere?.test(m)) ?? L[0], lista: true }
     }
     this.#cambia(ia); return this.estado()
   }

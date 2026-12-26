@@ -1,0 +1,12 @@
+// Una edicion de verdad con un modelo de Ollama. Uso: node prueba/ollama.mjs [modelo]. Puede tardar varios minutos.
+import { spawn } from 'node:child_process'
+import fs from 'node:fs'
+import path from 'node:path'
+import electron from 'electron'
+const D = path.resolve('prueba/sal/ollama'), PU = 9349, M = process.argv[2] ?? 'qwen3.5:4b-16k'; fs.rmSync(D, { recursive: true, force: true }); fs.mkdirSync(D, { recursive: true }); const app = spawn(electron, ['.', `--remote-debugging-port=${PU}`], { env: { ...process.env, CLIPPER_PRUEBA: D, PATH: path.resolve('../Clipper/resources/ff') + path.delimiter + process.env.PATH }, stdio: ['ignore', 'pipe', 'pipe'] }); let log = ''; app.stdout.on('data', d => { log += d }); setTimeout(() => { console.log('FALLO: mas de 9 minutos'); app.kill(); process.exit(1) }, 540000).unref()
+while (!log.includes('LISTA')) await new Promise(r => setTimeout(r, 250)); const pg = (await (await fetch(`http://127.0.0.1:${PU}/json`)).json()).find(p => p.url.includes('index.html')), ws = new WebSocket(pg.webSocketDebuggerUrl); await new Promise(r => { ws.onopen = r }); let n = 0; const esp = new Map(); ws.onmessage = m => { const j = JSON.parse(m.data); esp.get(j.id)?.(j.result) }
+const js = e => new Promise((r, x) => { esp.set(++n, q => q.exceptionDetails ? x(Error(q.exceptionDetails.exception?.description)) : r(q.result.value)); ws.send(JSON.stringify({ id: n, method: 'Runtime.evaluate', params: { expression: e, awaitPromise: true, returnByValue: true } })) }), t0 = Date.now()
+try {
+  await js(`clipper.inicio('crear',{nombre:'Prueba',formato:'9:16'}).then(()=>clipper.charla('conectar',{ia:'local'})).then(()=>clipper.charla('modelo',${JSON.stringify(M)}))`); await js(`window.L=[];clipper.al('charla',x=>L.push(x));0`); await js(`clipper.charla('enviar','Pon un título que diga HOLA durante 3 segundos al principio del vídeo.')`)
+  const r = await js(`clipper.vista().then(v=>({clips:v.p.clips.map(c=>[c.pista,c.texto,c.inicio,c.dur]),usa:L.filter(x=>x.tipo==='hace').map(x=>x.nombre),fallos:L.filter(x=>x.tipo==='hecho'&&x.error).map(x=>x.error.slice(0,300)),error:L.filter(x=>x.tipo==='error').map(x=>x.texto),dice:L.filter(x=>x.tipo==='texto').map(x=>x.texto).join('').slice(-300)}))`); console.log(M, Math.round((Date.now() - t0) / 1000) + ' s', JSON.stringify(r, null, 1)); console.log(r.clips.some(c => /hola/i.test(c[1])) ? 'ollama: bien' : 'FALLO: no ha puesto el titulo')
+} catch (e) { console.log('FALLO', e.message) } app.kill(); process.exit()

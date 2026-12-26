@@ -1,10 +1,11 @@
 // Las IA que sabe usar el chat. Tres formas de hablar: Claude, OpenAI (Responses) y la compatible que entienden casi todas las demas.
 // La conversacion se guarda siempre con los bloques de Claude; aqui se traduce al salir y al volver.
+// prefiere: con que modelo se empieza; el mas nuevo de la lista puede ser uno raro o caro
 export const IAS = {
   claude: { nombre: 'Claude', tipo: 'claude', url: 'https://api.anthropic.com', web: 'https://platform.claude.com/settings/keys', pista: 'sk-ant-…' },
-  openai: { nombre: 'OpenAI', tipo: 'respuestas', url: 'https://api.openai.com/v1', web: 'https://platform.openai.com/api-keys', pista: 'sk-…' },
-  gemini: { nombre: 'Gemini', tipo: 'chat', url: 'https://generativelanguage.googleapis.com/v1beta/openai', web: 'https://aistudio.google.com/apikey', pista: 'Clave de Google AI Studio' },
-  openrouter: { nombre: 'OpenRouter', tipo: 'chat', url: 'https://openrouter.ai/api/v1', web: 'https://openrouter.ai/keys', pista: 'sk-or-…' },
+  openai: { nombre: 'OpenAI', tipo: 'respuestas', url: 'https://api.openai.com/v1', web: 'https://platform.openai.com/api-keys', prefiere: /^gpt-\d+(\.\d+)?$/, pista: 'sk-…' },
+  gemini: { nombre: 'Gemini', tipo: 'chat', url: 'https://generativelanguage.googleapis.com/v1beta/openai', web: 'https://aistudio.google.com/apikey', prefiere: /^gemini-flash-latest$|^gemini-[\d.]+-flash$/, pista: 'Clave de Google AI Studio' },
+  openrouter: { nombre: 'OpenRouter', tipo: 'chat', url: 'https://openrouter.ai/api/v1', web: 'https://openrouter.ai/keys', comprueba: '/key', prefiere: /^openrouter\/auto$/, pista: 'sk-or-…' },
   local: { nombre: 'En mi ordenador', tipo: 'chat', url: 'http://127.0.0.1:11434/v1', otras: ['http://127.0.0.1:1234/v1'], sinClave: true },
   otra: { nombre: 'Otra', tipo: 'chat', url: '', sinClave: true, pideUrl: true, pista: 'Déjala vacía si no hace falta' }
 }
@@ -16,7 +17,8 @@ export const limpiaUrl = u => {
   return x.href.replace(/\/+$/, '').replace(/\/chat\/completions$/, '')
 }
 /** Pregunta que modelos hay; sirve tambien para comprobar la clave. */
-export async function modelos(url, clave, nombre) {
+export async function modelos(url, clave, nombre, comprueba) { // comprueba: donde mirar la clave si la lista de modelos es publica
+  if (comprueba) { const r = await fetch(url + comprueba, { headers: { authorization: 'Bearer ' + clave }, signal: AbortSignal.timeout(20000) }).catch(() => { throw Error(`Sin conexión con ${nombre}`) }); if (!r.ok) throw Error([400, 401, 403].includes(r.status) ? 'Esa clave no es válida' : `${nombre} ha respondido ${r.status}`) }
   const r = await fetch(url + '/models', { headers: clave ? { authorization: 'Bearer ' + clave } : {}, signal: AbortSignal.timeout(20000) }).catch(() => { throw Error(`Sin conexión con ${nombre}`) })
   if (!r.ok) throw Error([400, 401, 403].includes(r.status) ? 'Esa clave no es válida' : `${nombre} ha respondido ${r.status}`)
   const j = await r.json().catch(() => ({})), L = (j.data ?? []).filter(m => m?.id && !NO_CHARLA.test(m.id) && !(m.supported_parameters && !m.supported_parameters.includes('tools')))
