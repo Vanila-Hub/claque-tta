@@ -24,6 +24,7 @@ Para desarrollar: `npm install`, `node herramientas/puente.mjs`, `npm start`. Ha
 
 ## Versiones 0.3 y 0.4 (26 de diciembre)
 - **Siempre se entrega un `.exe`** (`npm run instalador`) que funcione en un ordenador recién puesto, con todo dentro. Se instala por usuario en `%LOCALAPPDATA%\Programs\Clipper`. No lleva firma. Lo único que se baja después es el modelo de voz.
+- **La 0.4 no tiene instalador ni está instalada (26 de diciembre).** El PC de Franky tiene activo el Control inteligente de aplicaciones, que bloquea los `.exe` sin firma nuevos: el instalador provisional de electron-builder (`spawn UNKNOWN`) y el propio `Clipper.exe` 0.4. La 0.3 sí se llegó a crear. No esquivarlo (ni cambiando solo `app.asar` en la carpeta instalada). La solución es firmar la app. En otros PC con ese control también se bloqueará, sin botón para seguir. Sigue instalada la 0.2; copia de datos e icono en `Documentos\GitHub\Clipper-copia-0.4`.
 - **Ideas tomadas de Tesseract (Mirage)**, programadas desde cero. Su licencia prohíbe usarlo para hacer un producto que compita: no instalarlo ni copiar sus archivos.
   - `velocidad` con claves (`avance` e `inverso` en `tiempo.js`); ese clip va sin sonido. `rampa()` conserva duración y material.
   - Curvas en las claves (tercer valor): están escritas dos veces, `CURVAS` en `tiempo.js` y `CURVA` en `render.js`.
@@ -84,7 +85,7 @@ De Linux: `prueba/mcp.mjs`, `pantalla.mjs`, `completa.mjs` y `trans.mjs`, con `h
 - Los subtítulos automáticos bajan unos 490 MB la primera vez.
 
 ## Ideas pendientes
-- Firma digital, para que Windows no avise al instalar.
+- **Lo primero: firma digital.** Sin ella no se puede instalar en PC con el Control inteligente de aplicaciones.
 - Máscaras con forma y encuadre que siga a la persona al cambiar de formato.
 - Imágenes de archivo (B-roll) y generación de vídeo con IA. Higgsfield cobra créditos por cada generación.
 - Voz en off para vídeos explicativos.
