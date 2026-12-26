@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<!-- Un play cortado en dos, como un clip en la mesa de montaje, y una chispa: la IA -->
+<rect width="512" height="512" rx="116" fill="#16191d"/>
+<g transform="translate(-52 -26) scale(1.1)" fill="#e342f5" stroke="#e342f5" stroke-width="36" stroke-linejoin="round">
+<path d="M136 138V374L212 330V182Z"/>
+<path d="M278 220V292L340 256Z"/>
+</g>
+<path id="chispa" transform="translate(-6 6)" fill="#fff" d="M378 84C384 122 396 134 434 140C396 146 384 158 378 196C372 158 360 146 322 140C360 134 372 122 378 84Z"/>
+</svg>
