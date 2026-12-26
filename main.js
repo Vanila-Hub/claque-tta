@@ -1,0 +1,111 @@
+import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, protocol, shell } from 'electron'
+import fs from 'node:fs'
+import path from 'node:path'
+import { Readable } from 'node:stream'
+import { fileURLToPath } from 'node:url'
+import { Editor, FORMATOS, nuevo, resumen } from './nucleo/proyecto.js'
+import { analizarAudio, bin, Copias, hoja, idDe, leer, matarTodo, pixeles, recorrer } from './nucleo/medios.js'
+import { DESTINOS, exportar, hayGraficos, lut, ver } from './nucleo/render.js'
+import { leerCube, LOOKS, medir, PERFILES } from './nucleo/color.js'
+import { duracion, fin } from './nucleo/tiempo.js'
+import { servir } from './nucleo/servidor.js'
+const AQUI = path.dirname(fileURLToPath(import.meta.url)), PRUEBA = process.env.CLAQUETA_PRUEBA
+if (PRUEBA) app.setPath('userData', PRUEBA)
+if (!PRUEBA && !app.requestSingleInstanceLock()) app.quit()
+protocol.registerSchemesAsPrivileged([{ scheme: 'claqueta', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }])
+const ext = process.platform === 'win32' ? '.exe' : '', propios = path.join(process.resourcesPath ?? '', 'ff'); for (const k of ['ffmpeg', 'ffprobe']) { const f = path.join(propios, k + ext); if (fs.existsSync(f)) bin[k] = f }
+const ed = new Editor(); let win, copias, puente, lz, trabajos = []
+const falla = m => { throw Error(m) }, emitir = (ev, d) => win && !win.isDestroyed() && win.webContents.send(ev, d), auto = () => path.join(app.getPath('userData'), 'autoguardado.json')
+let tGuardar; ed.alCambiar = () => { emitir('estado', vista()); for (const c of ed.p.clips) if (ed.p.medios[c.medio]) copias?.pedir(c.medio, ed.p.medios[c.medio]); clearTimeout(tGuardar); tGuardar = setTimeout(guardarAuto, 600) }
+const escribir = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f + '.tmp', JSON.stringify(o, null, 1)); fs.renameSync(f + '.tmp', f) }
+const guardarAuto = () => { try { escribir(auto(), { p: ed.p, ruta: ed.ruta }); if (ed.ruta) escribir(ed.ruta, ed.p) } catch (e) { emitir('aviso', 'No se pudo guardar: ' + e.message) } }
+const vista = () => ({ p: ed.p, ruta: ed.ruta, actividad: ed.actividad.slice(-80), dur: duracion(ed.p), listas: Object.fromEntries(Object.entries(ed.p.medios).map(([k, m]) => [k, copias?.lista(m) ? 1 : copias?.estado.get(m.ruta) ?? 0])), deshacer: ed.atras.length, rehacer: ed.adelante.length, conectado: Date.now() - (puente?.ultimo ?? 0) < 180000 })
+
+// ---- lienzo de graficos: ventana oculta que pinta un instante exacto ----
+let turno = Promise.resolve()
+async function abrirLienzo() {
+  lz = new BrowserWindow({ show: false, width: 640, height: 360, frame: false, transparent: true, webPreferences: { offscreen: true, sandbox: true, backgroundThrottling: false } }); await lz.loadURL('claqueta://app/ui/lienzo.html')
+  for (let i = 0; i < 100 && !await lz.webContents.executeJavaScript('!!window.lista'); i++) await new Promise(r => setTimeout(r, 50)); const d = lz.webContents.debugger; d.attach('1.3'); await d.sendCommand('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } }); lz.ult = {}
+}
+const lienzo = (p, t, W, H) => (turno = turno.catch(() => {}).then(async () => {
+  if (!lz || lz.isDestroyed()) await abrirLienzo(); const u = lz.ult, w = lz.webContents, d = w.debugger
+  if (u.p !== p || u.W !== W || u.H !== H) { if (u.W !== W || u.H !== H) await d.sendCommand('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false }); const q = { ...p, medios: {}, clips: p.clips.filter(c => !c.medio), notas: [] }; await w.executeJavaScript(`poner(${JSON.stringify(q).replace(/</g, '\\u003c')},${W / p.ancho})`); Object.assign(u, { p, W, H, k: null }) }
+  const k = await w.executeJavaScript(`pintar(${t})`); if (k === u.k) return u.b
+  const { data } = await d.sendCommand('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true, clip: { x: 0, y: 0, width: W, height: H, scale: 1 } }); const im = nativeImage.createFromBuffer(Buffer.from(data, 'base64'), { scaleFactor: 1 }), s = im.getSize(); if (s.width !== W || s.height !== H) throw Error(`Lienzo de ${s.width}x${s.height}, esperaba ${W}x${H}`); u.b = im.toBitmap(); u.k = k; return u.b
+}))
+
+// ---- herramientas: las mismas para el agente (MCP) y para la ventana ----
+const medioDe = id => ed.p.medios[id] ?? falla(`No existe el medio "${id}"`), imagen = (b, texto) => ({ imagen: b.toString('base64'), texto })
+const ficha = (id, m) => ({ id, tipo: m.tipo, dur: +m.dur.toFixed(2), medida: m.ancho ? `${m.ancho}x${m.alto}` : undefined, fps: m.fps || undefined, sonido: m.audio, log: m.log ?? undefined, fecha: m.fecha?.slice(0, 16), archivo: path.basename(m.ruta), aviso: m.aviso })
+const T = {
+  estado: () => ({ ...resumen(ed), exportaciones: trabajos.slice(-5).map(({ proc, ...t }) => t) }),
+  async proyecto({ accion, nombre, formato, fps, ruta }) {
+    if (accion === 'nuevo') { ed.cargar(nuevo(nombre, formato, fps)); ed.registrar(`Proyecto nuevo: ${ed.p.nombre}`) }
+    else if (accion === 'abrir') { const f = path.resolve(ruta ?? falla('Falta "ruta"')); ed.cargar(JSON.parse(fs.readFileSync(f, 'utf8')), f); const faltan = Object.values(ed.p.medios).filter(m => !fs.existsSync(m.ruta)).map(m => m.ruta); ed.registrar(`Abierto ${path.basename(f)}`); if (faltan.length) return { ...T.estado(), faltan } }
+    else if (accion === 'guardar') { let f = path.resolve(ruta ?? ed.ruta ?? path.join(app.getPath('videos'), 'Claqueta', ed.p.nombre.replace(/[^\p{L}\d ._-]/gu, '') + '.claqueta')); if (!/\.claqueta$/i.test(f)) f += '.claqueta'; if (f !== ed.ruta && fs.existsSync(f)) falla(`Ya existe ${f}. Usa otra ruta`); escribir(f, ed.p); ed.ruta = f; ed.registrar(`Guardado en ${f}`); return { guardado: f } }
+    else if (accion === 'duplicar') { const p = structuredClone(ed.p); if (ed.ruta) guardarAuto(); p.nombre = nombre ?? p.nombre + ' (copia)'; ed.cargar(p); if (formato || fps) ed.aplicar([{ op: 'formato', formato, fps }], `Version nueva: ${p.nombre}`); else ed.registrar(`Copia: ${p.nombre}`) }
+    else falla('accion: nuevo, abrir, guardar o duplicar'); return T.estado()
+  },
+  async importar({ rutas }) {
+    const fs_ = (Array.isArray(rutas) ? rutas : [rutas ?? falla('Faltan "rutas"')]).flatMap(r => recorrer(r)); if (fs_.length > 3000) falla(`Hay ${fs_.length} archivos: indica una carpeta mas concreta`)
+    const ya = new Map(Object.entries(ed.p.medios).map(([k, m]) => [m.ruta, k])), r = [], mal = [], q = [...fs_]; let n = 0; const res = new Map()
+    await Promise.all([...Array(6)].map(async () => { while (q.length) { const f = q.shift(); if (ya.has(f)) { res.set(f, null); continue } try { res.set(f, await leer(f)) } catch (e) { mal.push(e.message) } if (++n % 20 === 0) emitir('aviso', `Leyendo ${n} de ${fs_.length}`) } }))
+    for (const f of fs_) { if (!res.has(f)) continue; const m = res.get(f), id = m ? idDe(f, ed.p.medios) : ya.get(f); if (m) ed.p.medios[id] = m; r.push(ficha(id, ed.p.medios[id])) }
+    ed.registrar(`Importados ${r.length} archivos`); return { importados: r.length, medios: r.slice(0, 400), ...(r.length > 400 && { nota: 'Lista cortada: usa "medios" con filtro' }), errores: mal.length ? mal.slice(0, 20) : undefined }
+  },
+  medios: ({ filtro } = {}) => Object.entries(ed.p.medios).filter(([k, m]) => !filtro || (k + m.ruta).toLowerCase().includes(filtro.toLowerCase())).slice(0, 400).map(([k, m]) => ficha(k, m)),
+  async mirar({ medios, n, desde, hasta }) {
+    const L = Array.isArray(medios) ? medios : [medios]; if (L.length === 1) { const m = medioDe(L[0]); if (m.tipo === 'audio') falla('Es solo sonido: usa "escuchar"'); const h = await hoja(m, { n, desde, hasta }); return Buffer.isBuffer(h) ? imagen(h, L[0]) : imagen(h.img, `${L[0]}: ${h.tiempos.length} fotogramas en ${h.columnas} columnas, segundos ${h.tiempos.join(', ')}`) }
+    if (L.length > 12) falla('Como mucho 12 medios por llamada'); const r = []; for (const id of L) r.push(await T.mirar({ medios: [id], n: Math.min(n ?? 3, 3), desde, hasta })); return { varias: r }
+  },
+  async escuchar({ medio, umbral, minimo }) { const m = medioDe(medio); if (!m.audio) falla(`${medio} no tiene sonido`); return analizarAudio(m, { umbral, minimo }) },
+  editar({ operaciones, nota }, quien) { if (!Array.isArray(operaciones) || !operaciones.length) falla('Falta "operaciones": [{op, ...}]'); const creados = ed.aplicar(operaciones, nota, quien); return { ok: true, creados, duracion: +duracion(ed.p).toFixed(2) } },
+  async revelar({ clips, perfil, look, noche }) {
+    const cs = (clips ?? ed.p.clips.filter(c => ed.p.pistas.find(k => k.id === c.pista)?.tipo === 'video').map(c => c.id)).map(id => ed.p.clips.find(c => c.id === id) ?? falla(`No existe el clip ${id}`)), ops = [], r = {}
+    for (const c of cs) { const m = medioDe(c.medio), pf = perfil ?? c.color?.perfil ?? m.log ?? 'rec709', a = medir(await pixeles(m, (c.desde ?? 0) + c.dur * (c.velocidad ?? 1) / 2), pf, m.completo, /\.cube$/i.test(pf) ? leerCube(fs.readFileSync(pf, 'utf8')) : null, noche); ops.push({ op: 'cambiar', id: c.id, color: { perfil: pf, ...(look && { look }), ...a } }); r[c.id] = { perfil: pf, ...a } }
+    if (!ops.length) falla('No hay clips de video'); ed.aplicar(ops, `Color en ${ops.length} clips${look ? ': ' + look : ''}`); return r
+  },
+  async ver({ tiempos, ancho }) { const D = duracion(ed.p); if (!D) falla('El proyecto esta vacio'); const t = (Array.isArray(tiempos) ? tiempos : tiempos != null ? [tiempos] : [...Array(9)].map((_, i) => D * (i + .5) / 9)).slice(0, 24).map(Number); if (t.some(Number.isNaN)) falla('tiempos: segundos'); return imagen(await ver(ed.p, t, lienzo, { ancho: ancho && Math.min(1920, ancho) }), `Montaje en ${t.map(x => x.toFixed(2)).join(', ')} s (de ${D.toFixed(2)})`) },
+  exportar({ destino = 'youtube', salida, lufs }) {
+    if (!DESTINOS[destino]) falla(`destino: ${Object.keys(DESTINOS).join(', ')}`); if (!duracion(ed.p)) falla('El proyecto esta vacio'); const e = destino === 'prores' ? '.mov' : '.mp4'; let f = path.resolve(salida ?? path.join(app.getPath('videos'), 'Claqueta', `${ed.p.nombre.replace(/[^\p{L}\d ._-]/gu, '')} - ${destino}`)); if (path.extname(f).toLowerCase() !== e) f += e
+    const b = f.slice(0, -e.length); for (let i = 2; fs.existsSync(f) || trabajos.some(t => t.salida === f && ['cola', 'en marcha'].includes(t.estado)); i++) f = `${b} (${i})${e}`
+    const t = { id: 'x' + (trabajos.length + 1), destino, salida: f, estado: 'cola', progreso: 0 }, p = structuredClone(ed.p); trabajos.push(t); colaX = colaX.then(async () => {
+      if (t.estado === 'cancelada') return; t.estado = 'en marcha'; emitir('exportacion', t); try { const r = await exportar(p, f, destino, lienzo, { lufs, seguir: q => Object.defineProperty(t, 'proc', { value: q, configurable: true, enumerable: false }), vivo: () => { if (t.estado === 'cancelada') throw Error('cancelada') }, alProgreso: x => { t.progreso = +x.toFixed(3); emitir('exportacion', { ...t }) } }); Object.assign(t, r, { estado: 'lista', progreso: 1 }); ed.registrar(`Exportado: ${path.basename(f)}`) } catch (x) { if (t.estado !== 'cancelada') Object.assign(t, { estado: 'error', error: x.message }) } emitir('exportacion', { ...t })
+    }); return { ...t, nota: 'Va en segundo plano: consulta "estado" o "exportaciones"' }
+  },
+  exportaciones: ({ cancelar } = {}) => { if (cancelar) { const t = trabajos.find(x => x.id === cancelar) ?? falla('No existe'); if (['cola', 'en marcha'].includes(t.estado)) { t.estado = 'cancelada'; t.proc?.kill('SIGKILL'); emitir('exportacion', { ...t }) } } return trabajos.map(t => ({ ...t })) },
+  deshacer: (_, q) => (ed.deshacer(q), T.estado()), rehacer: (_, q) => (ed.rehacer(q), T.estado()),
+  notas({ hechas } = {}) { if (hechas) { for (const id of hechas) (ed.p.notas.find(n => n.id === id) ?? falla(`No existe la nota ${id}`)).hecha = true; ed.registrar(`Resueltas ${hechas.length} notas`) } return ed.p.notas.filter(n => !n.hecha) },
+  mostrar({ tiempo }) { emitir('ir', +tiempo || 0); return { ok: true } },
+  opciones: () => ({ formatos: FORMATOS, destinos: Object.keys(DESTINOS), perfiles: Object.keys(PERFILES), looks: Object.keys(LOOKS) })
+}
+let colaX = Promise.resolve()
+const llamar = async (n, a, quien) => { if (!Object.hasOwn(T, n)) falla('Herramienta desconocida: ' + n); return T[n](a ?? {}, quien) }
+
+// ---- ventana ----
+const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.mp4': 'video/mp4', '.m4a': 'audio/mp4', '.svg': 'image/svg+xml' }
+function archivo(f, req) {
+  const s = fs.statSync(f, { throwIfNoEntry: false }); if (!s?.isFile()) return new Response('', { status: 404 }); const m = /bytes=(\d*)-(\d*)/.exec(req.headers.get('range') ?? ''), a = m?.[1] ? +m[1] : 0, b = m?.[2] ? Math.min(+m[2], s.size - 1) : s.size - 1; if (a > b) return new Response('', { status: 416 })
+  return new Response(Readable.toWeb(fs.createReadStream(f, { start: a, end: b })), { status: m ? 206 : 200, headers: { 'Content-Type': TIPOS[path.extname(f).toLowerCase()] ?? 'application/octet-stream', 'Content-Length': String(b - a + 1), 'Accept-Ranges': 'bytes', ...(m && { 'Content-Range': `bytes ${a}-${b}/${s.size}` }), 'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src 'self'; connect-src 'self'" } })
+}
+app.whenReady().then(async () => {
+  protocol.handle('claqueta', req => {
+    const u = new URL(req.url), r = decodeURIComponent(u.pathname); let m
+    if ((m = /^\/medio\/(.+)$/.exec(r))) { const x = ed.p.medios[m[1]], f = x && copias.lista(x); return f ? archivo(f, req) : new Response('', { status: 404 }) }
+    if ((m = /^\/lut\/(.+)$/.exec(r))) { const c = ed.p.clips.find(c => c.id === m[1]); if (!c) return new Response('', { status: 404 }); try { const t = lut(c.color ?? {}, ed.p.medios[c.medio]), o = new Uint8Array(t.length / 3 * 4); for (let i = 0, j = 0; i < t.length; i += 3) { for (let k = 0; k < 3; k++) o[j++] = Math.round(t[i + k] * 255); o[j++] = 255 } return new Response(o) } catch (e) { return new Response(e.message, { status: 500 }) } }
+    const f = path.normalize(path.join(AQUI, r)); return ['ui', 'nucleo', 'fuentes'].some(d => f.startsWith(path.join(AQUI, d) + path.sep)) ? archivo(f, req) : new Response('', { status: 404 })
+  })
+  copias = new Copias(path.join(app.getPath('userData'), 'copias'), id => { const e = copias.estado.get(ed.p.medios[id]?.ruta); if (e?.startsWith('error')) emitir('aviso', `${id}: ${e}`); emitir('estado', vista()) })
+  try { const a = JSON.parse(fs.readFileSync(auto(), 'utf8')); ed.cargar(a.p, a.ruta) } catch {}
+  Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }]) : null)
+  win = new BrowserWindow({ width: 1440, height: 900, minWidth: 980, minHeight: 620, backgroundColor: '#26282b', title: 'Claqueta', show: !PRUEBA, icon: path.join(AQUI, 'icono.png'), webPreferences: { preload: path.join(AQUI, 'preload.cjs'), sandbox: true, contextIsolation: true, backgroundThrottling: false } })
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); win.webContents.on('will-navigate', e => e.preventDefault()); win.on('closed', () => { win = null; app.quit() })
+  const deVentana = f => (e, ...a) => e.senderFrame?.url.startsWith('claqueta://app/ui/index.html') ? f(...a) : falla('origen no valido')
+  ipcMain.handle('llamar', deVentana(async (n, a) => { try { return { ok: await llamar(n, a, 'usuario') } } catch (e) { return { error: e.message } } })); ipcMain.handle('vista', deVentana(() => vista()))
+  ipcMain.handle('nota', deVentana(n => { let i = 1; while (ed.p.notas.some(x => x.id === 'n' + i)) i++; ed.p.notas.push({ id: 'n' + i, t: +(+n.t).toFixed(2), texto: String(n.texto).slice(0, 1000), ...(n.x != null && { punto: [+(+n.x).toFixed(3), +(+n.y).toFixed(3)] }), clips: ed.p.clips.filter(c => n.t >= c.inicio && n.t < fin(c)).map(c => c.id) }); ed.registrar(`Nota en ${(+n.t).toFixed(1)} s: ${n.texto}`, 'usuario') }))
+  ipcMain.handle('elegir', deVentana(async q => { const r = q === 'abrir' ? await dialog.showOpenDialog(win, { filters: [{ name: 'Proyecto', extensions: ['claqueta'] }], properties: ['openFile'] }) : await dialog.showOpenDialog(win, { properties: [q === 'carpeta' ? 'openDirectory' : 'openFile', 'multiSelections'] }); return r.canceled ? [] : r.filePaths }))
+  ipcMain.handle('ensenar', deVentana(f => { if (trabajos.some(t => t.salida === f)) shell.showItemInFolder(f) })); ipcMain.handle('instalarPuente', deVentana(() => shell.openPath(path.join(process.resourcesPath, 'claqueta.mcpb'))))
+  puente = await servir(app.getPath('userData'), (n, a) => llamar(n, a, 'agente'), { exe: process.env.PORTABLE_EXECUTABLE_FILE ?? process.execPath, args: app.isPackaged ? [] : [AQUI] }, () => emitir('conectado', true)); await win.loadURL('claqueta://app/ui/index.html'); if (PRUEBA) console.log('LISTA')
+})
+app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus() } }); app.on('window-all-closed', () => app.quit())
+app.on('before-quit', () => { clearTimeout(tGuardar); if (copias) guardarAuto(); puente?.cerrar(); matarTodo(); lz && !lz.isDestroyed() && lz.destroy() })

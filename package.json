@@ -1,0 +1,24 @@
+{
+  "name": "claqueta",
+  "version": "0.1.0",
+  "description": "Editor de video manejado por Claude",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "puente": "node herramientas/puente.mjs",
+    "prueba": "node prueba/mcp.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "dependencies": {},
+  "productName": "Claqueta",
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "electron": "^45.8.2",
+    "esbuild": "^0.28.2",
+    "zod": "^4.6.7"
+  }
+}

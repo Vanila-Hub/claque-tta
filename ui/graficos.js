@@ -1,0 +1,43 @@
+// Textos, subtitulos y graficos HTML. Todo depende solo de t, para que vista previa y exportacion coincidan.
+import { fin, suave } from '../nucleo/tiempo.js'
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sal = p => 1 - (1 - cl(p)) ** 3
+export class Graficos {
+  constructor(raiz) { this.raiz = raiz; this.mapa = new Map() }
+  proyecto(p) {
+    this.p = p; this.u = Math.sqrt(p.ancho * p.alto / 2073600); Object.assign(this.raiz.style, { width: p.ancho + 'px', height: p.alto + 'px' })
+    const vis = new Set(), orden = p.pistas.filter(k => k.tipo === 'grafico' && !k.oculta).map(k => k.id)
+    for (const c of p.clips) { const z = orden.indexOf(c.pista); if (z < 0) continue; vis.add(c.id); const clave = JSON.stringify([c, z, p.ancho, p.alto]); let m = this.mapa.get(c.id); if (m?.clave !== clave) { m?.host.remove(); m = this.montar(c, z); m.clave = clave; this.mapa.set(c.id, m) } }
+    for (const [id, m] of this.mapa) if (!vis.has(id)) { m.host.remove(); this.mapa.delete(id) }
+  }
+  montar(c, z) {
+    const host = document.createElement('div'); host.style.cssText = `position:absolute;inset:0;z-index:${z};visibility:hidden;contain:strict`; const r = host.attachShadow({ mode: 'open' }); this.raiz.append(host); const m = { c, host, r }
+    if (c.tipo === 'html') { r.innerHTML = `<style>:host{--ancho:${this.p.ancho}px;--alto:${this.p.alto}px;--u:${this.u}px;--dur:${c.dur}s;font-family:Montserrat,sans-serif;color:#fff}*{box-sizing:border-box}${c.css ?? ''}</style><div style="position:absolute;inset:0">${c.html}</div>`; r.querySelectorAll('script,iframe,object,embed,link').forEach(e => e.remove()); return m }
+    const V = this.p.alto > this.p.ancho, sub = c.tipo === 'subtitulos', e = { fuente: 'Montserrat', tam: sub ? (V ? 68 : 54) : 96, color: '#ffffff', peso: sub ? 600 : 800, alinear: 'centro', x: .5, y: sub ? (V ? .74 : .9) : .5, ancho: .86, sombra: true, separacion: 0, interlinea: 1.12, destacado: '#ffd54a', ...c.estilo }; m.e = e
+    const al = { izquierda: 'left', centro: 'center', derecha: 'right' }[e.alinear] ?? 'center', d = document.createElement('div'), tx = al === 'left' ? 0 : al === 'right' ? -100 : -50
+    d.style.cssText = `position:absolute;left:${e.x * 100}%;top:${e.y * 100}%;transform:translate(${tx}%,-50%);width:max-content;max-width:${e.ancho * 100}%;text-align:${al};white-space:pre-line;text-wrap:balance`; d.style.fontFamily = `"${e.fuente}",Montserrat,sans-serif`; Object.assign(d.style, { fontWeight: e.peso, color: e.color, lineHeight: e.interlinea, letterSpacing: e.separacion + 'em', textTransform: e.mayusculas ? 'uppercase' : 'none' })
+    if (e.sombra && !e.caja) d.style.textShadow = `0 ${2 * this.u}px ${18 * this.u}px rgba(0,0,0,.55),0 0 ${3 * this.u}px rgba(0,0,0,.35)`; if (e.borde) { d.style.webkitTextStroke = `${e.borde * 2 * this.u}px #000`; d.style.paintOrder = 'stroke fill' }
+    const st = document.createElement('style'); st.textContent = '.p{display:inline-block;white-space:pre}.caja{border-radius:.16em;padding:.1em .34em .14em;-webkit-box-decoration-break:clone;box-decoration-break:clone}.ante{display:block;font-size:.36em;font-weight:600;letter-spacing:.2em;margin-bottom:.5em}'; r.append(st, d); m.d = d; m.ajustar = () => { let t = e.tam; const mx = this.p.ancho * e.ancho; do { d.style.fontSize = t * this.u + 'px'; t *= .94 } while (d.scrollWidth > mx + 1 && t > 10) }
+    m.palabras = (txt, on) => { d.replaceChildren(); if (c.antetitulo && !sub) { const a = document.createElement('span'); a.className = 'ante'; a.textContent = c.antetitulo; d.append(a) } const w = document.createElement('span'); if (e.caja) { w.className = 'caja'; w.style.background = e.caja } d.append(w); m.w = txt.split(/(\s+)/).filter(Boolean).map(s => { if (/^\s+$/.test(s)) { w.append(s); return null } const p = document.createElement('span'); p.className = 'p'; p.textContent = s; w.append(p); return p }).filter(Boolean); if (on != null) m.w.forEach((p, i) => p.style.color = i === on ? e.destacado : ''); m.ajustar() }
+    if (!sub) m.palabras(c.texto); return m
+  }
+  /** Pinta el instante t. Devuelve una clave: si no cambia, la imagen tampoco. */
+  pintar(t) {
+    let k = ''
+    for (const m of this.mapa.values()) {
+      const c = m.c, l = t - c.inicio, on = l >= -1e-6 && t < fin(c) - 1e-6; m.host.style.visibility = on ? 'visible' : 'hidden'; if (!on) continue
+      if (c.tipo === 'html') { const A = m.r.getAnimations(); for (const a of A) { a.pause(); a.currentTime = l * 1000 } k += `|${c.id}:${A.length && !c.estatico ? l.toFixed(4) : 0}`; continue }
+      if (c.tipo === 'subtitulos') {
+        const L = c.lineas.find(([a, b]) => l >= a && l < b); let s = '', on = null, ini = null
+        if (L) { s = L[2]; if (c.modo && c.modo !== 'normal') { const w = s.split(/\s+/); let i = 0; if (L[3]) while (i < w.length - 1 && l >= L[3][i + 1]) i++; else { const tot = w.reduce((a, x) => a + x.length + 2, 0); let q = (l - L[0]) / (L[1] - L[0]) * tot; while (i < w.length - 1 && q > w[i].length + 2) q -= w[i++].length + 2 } if (c.modo === 'palabra') { const g = Math.floor(i / 3) * 3; s = w.slice(g, g + 3).join(' '); on = i - g } else on = i; ini = L[3]?.[i] ?? null } }
+        const q = s + '#' + on; if (m.q !== q) { m.q = q; m.palabras(s, on) } m.d.style.visibility = s ? 'inherit' : 'hidden'; let z = 1
+        if (s && (c.modo === 'pop' || c.modo === 'caja')) { if (m.t0 !== q) { m.t0 = q; m.ini = ini } const e = cl((l - (c.modo === 'pop' ? ini ?? L[0] : L[0])) / .16); z = c.modo === 'pop' ? 1 + .16 * Math.sin(e * Math.PI) * (1 - e * .3) : .86 + .14 * sal(e); if (c.modo === 'pop') m.w.forEach((p, i) => p.style.transform = i === on ? `scale(${z})` : ''); else { m.d.style.transform = m.d.style.transform.replace(/ scale.*$/, '') + ` scale(${z})`; m.w.forEach((p, i) => { p.style.background = i === on ? m.e.destacado : ''; p.style.color = i === on ? '#0b0c0d' : ''; p.style.boxShadow = i === on ? `0 0 0 .1em ${m.e.destacado}` : ''; p.style.borderRadius = '.08em'; p.style.textShadow = i === on ? 'none' : '' }) } }
+        k += `|${c.id}:${q}:${z.toFixed(3)}`; continue
+      }
+      const a = { entra: 'fundido', sale: 'fundido', dur: .4, ...c.animacion }, D = Math.min(a.dur, c.dur / 2), pe = a.entra === 'ninguna' ? 1 : cl(l / D), ps = a.sale === 'ninguna' ? 1 : cl((c.dur - l) / D), d = m.d, tx = d.style.transform.match(/translate\((-?\d+)%/)[1]; let op = 1, y = 0, z = 1, clip = 'none'
+      const fx = (tipo, p, sg) => { if (tipo === 'fundido') op *= suave(p); else if (tipo === 'subir') { op *= suave(p); y += (1 - sal(p)) * 60 * this.u * sg } else if (tipo === 'zoom') { op *= suave(p); z *= .82 + .18 * sal(p) } else if (tipo === 'barrido') clip = sg > 0 ? `inset(-20% ${(1 - sal(p)) * 100}% -20% -5%)` : `inset(-20% -5% -20% ${(1 - sal(p)) * 100}%)`; else if (tipo === 'maquina') { const n = Math.round(p * m.w.reduce((a, w) => a + w.textContent.length, 0)); let q = 0; for (const w of m.w) { const L = w.textContent.length, v = cl((n - q) / L); w.style.clipPath = `inset(-20% ${(1 - v) * 100}% -20% 0)`; q += L } } else if (tipo === 'palabras') m.w.forEach((w, i) => { const v = sal(cl(p * (1 + m.w.length * .35) - i * .35)); w.style.opacity = v; w.style.transform = `translateY(${(1 - v) * .5}em)` }) }
+      if (['maquina', 'palabras'].includes(a.entra) && pe < 1 && a.entra !== a.sale) ps < 1 && 0; fx(a.entra, pe, 1); if (ps < 1) fx(a.sale, ps, -1)
+      d.style.opacity = op; d.style.clipPath = clip; d.style.transform = `translate(${tx}%,-50%) translateY(${y}px) scale(${z})`; k += `|${c.id}:${pe < 1 || ps < 1 ? l.toFixed(4) : 'fijo'}`
+    }
+    return k
+  }
+}

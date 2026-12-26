@@ -1,0 +1,49 @@
+---
+name: Claqueta
+base: VS Code Dark 2026 y su guía de diseño (.github/skills/design-system)
+colors:
+  fondo: "#0B0C0D"
+  superficie: "#121314"
+  barra: "#191A1B"
+  elevada: "#202122"
+  borde: "#2A2B2C"
+  borde-control: "#333536"
+  texto: "#D4D4D4"
+  texto-secundario: "#8C8C8C"
+  acento-morado: "#E342F5"
+  acento-naranja: "#FF8A2A"
+  acento-verde: "#22C97D"
+  sobre-acento: "#0B0C0D"
+typography:
+  familia: "Segoe WPC, Segoe UI, system-ui, sans-serif"
+  titulo: { fontSize: 26px, fontWeight: 600 }
+  seccion: { fontSize: 13px, fontWeight: 600 }
+  cuerpo: { fontSize: 13px, fontWeight: 400 }
+  etiqueta: { fontSize: 11px, fontWeight: 400 }
+rounded: { control: 4px, tarjeta: 6px, panel: 8px }
+spacing: [2, 4, 6, 8, 12, 16, 24]
+stroke: 1px
+---
+
+# Diseño de Claqueta
+
+La ventana es para mirar: Claude monta y tú ves el vídeo, lees lo que hace y dejas notas.
+
+## Reglas
+1. **Manda el vídeo.** El visor es lo más grande y su fondo es el más negro. Los paneles se apartan antes que él.
+2. **Los neutros ordenan, el acento señala.** El acento marca solo la acción principal, el cursor de tiempo, la selección, el foco y las notas del usuario. No se usa de adorno.
+3. **Texto oscuro sobre el acento.** El blanco sobre `#E342F5` no llega al contraste mínimo de 4.5:1; `#0B0C0D` sí, con los tres colores.
+4. **El foco se ve siempre** con un borde del acento. Hover, selección y foco son distintos.
+5. **Un trazo por borde**, de 1 px. Primero espacio, después línea.
+6. **Dos pesos:** 400 y 600. Sin etiquetas en mayúsculas ni texto por debajo de 11 px.
+7. **El color nunca va solo:** el estado también se dice con palabras.
+8. **Radios por función:** 4 px en controles, 6 px en tarjetas y clips, 8 px en paneles.
+
+## Temas
+| Tema | Acento | Uso |
+| --- | --- | --- |
+| Morado | `#E342F5` | Por defecto |
+| Naranja | `#FF8A2A` | Opción |
+| Verde | `#22C97D` | Opción. Aproximación al verde de *Owari no Seraph*; no hay un código oficial |
+
+El tema cambia solo el acento. Los colores de las pistas son fijos, para reconocerlas siempre: vídeo `#6E4C8F`, gráficos `#8A6428`, sonido `#2F6F73`.
