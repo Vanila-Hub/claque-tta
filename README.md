@@ -1,6 +1,6 @@
 # Clipper
 
-Editor de vídeo para quien no sabe editar. Pones tus vídeos de referencia y tu material, hablas con la IA que prefieras, acordáis el guion y él lo monta delante de ti.
+Editor de vídeo para quien no sabe editar. En español e inglés. Pones tus vídeos de referencia y tu material, hablas con la IA que prefieras, acordáis el guion y él lo monta delante de ti.
 
 | Carpeta | Qué hay |
 | --- | --- |

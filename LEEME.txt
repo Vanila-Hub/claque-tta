@@ -14,3 +14,7 @@ Tus originales nunca se modifican. Los videos se guardan en Videos\Clipper.
 FFmpeg (licencia GPL, https://ffmpeg.org) va incluido como programa aparte.
 Deslizadores: HeroUI (licencia Apache 2.0, https://heroui.com). Chat: Streamdown (Apache 2.0, https://streamdown.ai).
 Modelo de voz: NVIDIA Parakeet (CC-BY-4.0). Fuentes: licencia OFL.
+
+ENGLISH
+Clipper speaks English too: pick the language at the top right.
+Connect an AI, add your videos and tell it what you want.
