@@ -19,6 +19,8 @@ function codexDeExtension() {
   const L = []; for (const e of ['.vscode', '.vscode-insiders', '.cursor', '.windsurf']) { const d = path.join(casa(), e, 'extensions'); try { for (const x of fs.readdirSync(d)) if (/^openai\.chatgpt-/.test(x)) for (const b of fs.readdirSync(path.join(d, x, 'bin'))) { const f = path.join(d, x, 'bin', b, W ? 'codex.exe' : 'codex'); if (existe(f)) L.push([fs.statSync(f).mtimeMs, f]) } } catch {} }
   return L.sort((a, b) => b[0] - a[0])[0]?.[1] ?? null
 }
+/** Antigravity y Kiro tienen consola y ventana; las dos leen el mismo archivo. */
+const ventana = n => { const f = path.join(local(), 'Programs', n, n[0].toUpperCase() + n.slice(1) + '.exe'); return existe(f) ? f : null }
 const LISTA = [
   { id: 'claude-app', nombre: 'Claude (aplicación)', clase: 'app', hay: carpetaClaude, archivo: () => path.join(carpetaClaude(), 'claude_desktop_config.json'), llave: 'mcpServers', luego: 'Cierra Claude del todo (también junto al reloj) y ábrelo otra vez.' },
   { id: 'claude-code', nombre: 'Claude Code', clase: 'cli', orden: 'claude', mira: () => path.join(casa(), '.claude.json'), antes: ['mcp', 'remove', '-s', 'user', 'clipper'], alta: (v, c) => ['mcp', 'add', '-s', 'user', 'clipper', ...v.flatMap(x => ['-e', x]), '--', ...c] },
@@ -30,11 +32,11 @@ const LISTA = [
   { id: 'cursor', nombre: 'Cursor', clase: 'app', hay: () => existe(path.join(casa(), '.cursor')), archivo: () => path.join(casa(), '.cursor', 'mcp.json'), llave: 'mcpServers', luego: 'Reinicia Cursor.' },
   { id: 'lmstudio', nombre: 'LM Studio', clase: 'app', hay: () => existe(path.join(casa(), '.lmstudio')), archivo: () => path.join(casa(), '.lmstudio', 'mcp.json'), llave: 'mcpServers', luego: 'Activa "clipper" en la lista de herramientas del chat.' },
   { id: 'warp', nombre: 'Warp', clase: 'app', hay: () => existe(path.join(casa(), '.warp')) || existe(path.join(local(), 'Programs', 'Warp')), archivo: () => path.join(casa(), '.warp', '.mcp.json'), llave: 'mcpServers', luego: 'Reinicia Warp y activa "clipper" en Settings > Agents > MCP servers.' },
-  { id: 'antigravity', nombre: 'Google Antigravity', clase: 'cli', orden: 'agy', archivo: () => path.join(casa(), '.gemini', 'config', 'mcp_config.json'), llave: 'mcpServers' },
+  { id: 'antigravity', nombre: 'Google Antigravity', clase: 'cli', orden: 'agy', app: 'antigravity', luego: 'Si lo tienes abierto, reinícialo.', archivo: () => path.join(casa(), '.gemini', 'config', 'mcp_config.json'), llave: 'mcpServers' },
   { id: 'qwen', nombre: 'Qwen Code', clase: 'cli', orden: 'qwen', archivo: () => path.join(casa(), '.qwen', 'settings.json'), llave: 'mcpServers' },
   { id: 'kimi', nombre: 'Kimi CLI', clase: 'cli', orden: 'kimi', archivo: () => path.join(casa(), '.kimi', 'mcp.json'), llave: 'mcpServers' },
   { id: 'droid', nombre: 'Factory Droid', clase: 'cli', orden: 'droid', archivo: () => path.join(casa(), '.factory', 'mcp.json'), llave: 'mcpServers', extra: { type: 'stdio' } },
-  { id: 'kiro', nombre: 'Kiro', clase: 'cli', orden: 'kiro-cli', archivo: () => path.join(casa(), '.kiro', 'settings', 'mcp.json'), llave: 'mcpServers' },
+  { id: 'kiro', nombre: 'Kiro', clase: 'cli', orden: 'kiro-cli', app: 'kiro', luego: 'Si lo tienes abierto, reinícialo.', archivo: () => path.join(casa(), '.kiro', 'settings', 'mcp.json'), llave: 'mcpServers' },
   { id: 'devin', nombre: 'Devin y Windsurf', clase: 'cli', orden: 'devin', archivo: () => path.join(W ? datos() : path.join(casa(), '.config'), 'devin', 'mcp_config.json'), llave: 'mcpServers' },
   { id: 'cline', nombre: 'Cline', clase: 'cli', orden: 'cline', archivo: () => path.join(process.env.CLINE_MCP_SETTINGS_PATH ?? path.join(casa(), '.cline', 'data', 'settings', 'cline_mcp_settings.json')), llave: 'mcpServers' }
 ]
@@ -42,8 +44,9 @@ const LISTA = [
 const guias = a => a.id === 'claude-code' ? ['.claude'] : a.id === 'cline' ? ['.cline'] : a.id === 'vscode' ? ['.copilot'] : ['claude-app', 'lmstudio', 'warp', 'cursor'].includes(a.id) ? [] : ['.agents']
 const de = id => LISTA.find(a => a.id === id) ?? (() => { throw Error('Aplicación desconocida') })()
 const programa = a => enPath(a.orden) ?? a.otra?.() ?? null
-const instalada = a => a.orden ? !!programa(a) : !!a.hay()
-export const apps = () => LISTA.filter(instalada).map(a => ({ id: a.id, nombre: a.nombre, clase: a.clase, conectada: /["[.]clipper["\]]/.test(lee(a.archivo ? a.archivo() : a.mira())) }))
+const clase = a => a.app && !programa(a) ? 'app' : a.clase
+const instalada = a => a.orden ? !!programa(a) || !!(a.app && ventana(a.app)) : !!a.hay()
+export const apps = () => LISTA.filter(instalada).map(a => ({ id: a.id, nombre: a.nombre, clase: clase(a), conectada: /["[.]clipper["\]]/.test(lee(a.archivo ? a.archivo() : a.mira())) }))
 /** Lo que hay que escribir a mano en una aplicacion que no este en la lista. */
 export const manual = ({ exe, puente }) => JSON.stringify({ mcpServers: { clipper: { command: exe, args: [puente], env: { ELECTRON_RUN_AS_NODE: '1' } } } }, null, 2)
 /** Los .cmd de Windows necesitan cmd.exe; las comillas se ponen aqui a mano. */
@@ -64,7 +67,7 @@ export async function conectar(id, { exe, puente, guia }) {
     fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f + '.tmp', JSON.stringify(j, null, 2)); fs.renameSync(f + '.tmp', f)
   }
   if (guia) for (const d of guias(a)) try { const f = path.join(casa(), d, 'skills', 'clipper', 'SKILL.md'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, fs.readFileSync(guia, 'utf8')) } catch {} // sin ella tambien funciona
-  return { nombre: a.nombre, clase: a.clase, luego: a.luego ?? null }
+  return { nombre: a.nombre, clase: clase(a), luego: a.luego ?? null }
 }
 /** Abre la consola de esa IA en una ventana nueva. */
 export function abrir(id, carpeta) {
