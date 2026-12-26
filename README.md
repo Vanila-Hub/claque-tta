@@ -76,6 +76,6 @@ Para publicar una versión: sube el número en `package.json`, escribe `docs/ver
 
 ## Créditos
 
-[FFmpeg](https://ffmpeg.org) va incluido como programa aparte, con licencia GPL ([binarios](https://github.com/eugeneware/ffmpeg-static), [código](https://github.com/FFmpeg/FFmpeg)). [Electron](https://electronjs.org) (MIT), [HeroUI](https://heroui.com) y [Streamdown](https://streamdown.ai) (Apache 2.0), [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache 2.0), modelo de voz NVIDIA Parakeet (CC-BY-4.0) y fuentes con licencia OFL.
+[FFmpeg](https://ffmpeg.org) va incluido como programa aparte, con licencia GPL ([binarios](https://github.com/eugeneware/ffmpeg-static), [código](https://github.com/FFmpeg/FFmpeg)). Las skills de [LottieFiles](https://github.com/LottieFiles/motion-design-skill), [GreenSock](https://github.com/greensock/gsap-skills) y [CloudAI-X](https://github.com/CloudAI-X/threejs-skills) (MIT) y de [HyperFrames](https://github.com/heygen-com/hyperframes) (Apache 2.0) van en `skills/` con su licencia. [Electron](https://electronjs.org) (MIT), [HeroUI](https://heroui.com) y [Streamdown](https://streamdown.ai) (Apache 2.0), [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache 2.0), modelo de voz NVIDIA Parakeet (CC-BY-4.0) y fuentes con licencia OFL.
 
 Clipper no está asociado a las empresas de IA ni a los programas que se nombran aquí.

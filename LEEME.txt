@@ -13,6 +13,7 @@ Tus originales nunca se modifican. Los videos se guardan en Videos\Clipper.
 
 FFmpeg (licencia GPL, https://ffmpeg.org) va incluido como programa aparte.
 Deslizadores: HeroUI (licencia Apache 2.0, https://heroui.com). Chat: Streamdown (Apache 2.0, https://streamdown.ai).
+Skills incluidas: LottieFiles, GreenSock y CloudAI-X (MIT) y HeyGen HyperFrames (Apache 2.0). Cada una lleva su licencia en la carpeta skills.
 Modelo de voz: NVIDIA Parakeet (CC-BY-4.0). Fuentes: licencia OFL.
 
 ENGLISH

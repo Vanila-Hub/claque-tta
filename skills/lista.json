@@ -1,0 +1,8 @@
+[
+  { "id": "movimiento", "nombre": "Movimiento", "de": "LottieFiles", "repo": "LottieFiles/motion-design-skill", "version": "d77a9fc8cb371cab1ba5420df5bfd232cd14c9bb", "que": "Ritmo, curvas y entradas para que nada se mueva a lo tonto" },
+  { "id": "hyperframes", "nombre": "HyperFrames", "de": "HeyGen", "repo": "heygen-com/hyperframes", "version": "9beec91433ad28faa251f626143b296b6ded16c1", "que": "Transiciones que enlazan una escena con otra y subtítulos" },
+  { "id": "gsap", "nombre": "GSAP", "de": "GreenSock", "repo": "greensock/gsap-skills", "version": "aed9cfd3277740755f6bfc1155c7aa645403b760", "que": "Animaciones encadenadas y textos por partes" },
+  { "id": "threejs", "nombre": "Three.js", "de": "CloudAI-X", "repo": "CloudAI-X/threejs-skills", "version": "9dd1234d3a3bbc23be6d0d46bce63c2962b940c6", "que": "Luces, materiales y escenas en 3D" },
+  { "id": "remotion", "nombre": "Remotion", "de": "Remotion", "repo": "remotion-dev/skills", "version": "2d814248b8204fd4ee081ec67a8d334f020a3b88", "que": "Vídeos hechos con código. Las empresas de más de 3 personas pagan licencia", "baja": true, "primera": true },
+  { "id": "impeccable", "nombre": "Impeccable", "de": "Paul Bakaus", "repo": "pbakaus/impeccable", "version": "23bc80791c07cc1d34a3d7cac98b511fd7fa974b", "que": "Buen gusto al diseñar: color, letra y espacio", "baja": true }
+]

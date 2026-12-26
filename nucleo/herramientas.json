@@ -523,6 +523,23 @@
    "titulo": "Rehacer"
   },
   {
+   "name": "skills",
+   "description": "Guias de movimiento, transiciones, 3D y diseno que el usuario tiene en Clipper. Sin nada: la lista. \"nombre\": lee una. \"archivo\": otro archivo de esa skill. Miralas antes de hacer graficos animados, transiciones o escenas en 3D, o cuando el usuario nombre una; para cortes y arreglos sencillos no hacen falta.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "nombre": {
+      "type": "string"
+     },
+     "archivo": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   },
+   "titulo": "Leer skills"
+  },
+  {
    "name": "referencia",
    "description": "Estudia un video que el usuario quiere tomar como modelo: formato, cortes y su segundo, ritmo, sonido y fotogramas. Usalo para imitar ritmo y estructura; no copies textos, marcas ni imagenes ajenas.",
    "input_schema": {

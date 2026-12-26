@@ -19,6 +19,7 @@ import { Charla } from './nucleo/charla.js'
 import { cerrarTodas } from './nucleo/consolas.js'
 import { cual, ponIdioma, tx } from './nucleo/idioma.js'
 import { IAS } from './nucleo/ias.js'
+import { Skills } from './nucleo/skills.js'
 import * as conexion from './nucleo/conectar.js'
 import { tocados } from './nucleo/tiempo.js'
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), PRUEBA = process.env.CLIPPER_PRUEBA
@@ -43,7 +44,7 @@ let portadas = new Map(); function proyectos() {
   const R = [...(act ? [act] : []), ...L.filter(x => x.ruta !== ed.ruta)].slice(0, 24); portadas = new Map(R.filter(x => x.medio).map(x => [claveR(x.ruta ?? 'actual'), x])); return R.map(({ medio, t, ...x }) => ({ ...x, portada: medio ? claveR(x.ruta ?? 'actual') : null }))
 }
 /** Antes de cambiar de proyecto se guarda el actual, aunque nunca se le diera archivo. */
-const claveP = () => ed.ruta ? claveR(ed.ruta) : 'actual'; let ch // ch: el chat
+let skills; const claveP = () => ed.ruta ? claveR(ed.ruta) : 'actual'; let ch // ch: el chat
 function ponRuta(f) { const de = claveP(); ed.ruta = f; ch?.mudar(de, claveP()) }
 function asegurar() { clearTimeout(tGuardar); if (!ed.ruta && conAlgo(ed.p)) ponRuta(libre(path.join(carpetaMia(), nombreArchivo()), '.clipper')); if (!ed.ruta) ch?.olvidarProyecto('actual'); if (ed.ruta) { escribir(ed.ruta, ed.p); anotar(ed.ruta, ed.p) } }
 const INICIO = {
@@ -111,6 +112,7 @@ const T = {
     if (!duracion(ed.p)) falla('El proyecto esta vacio'); const copia = guardarCopia(), p0 = ed.p, t = encargar(structuredClone(p0), { destino: 'original' }), { id } = t; await colaX; const r = trabajos.find(x => x.id === id); if (r.estado !== 'lista') falla('No se ha podido hacer el vídeo: ' + (r.error ?? r.estado)); if (ed.p !== p0) falla('El proyecto ha cambiado mientras tanto. Vuelve a intentarlo')
     const m = await leer(r.salida), p = nuevo(p0.nombre + ' (vídeo final)', [p0.ancho, p0.alto], p0.fps); p.medios.final = m; asegurar(); ed.cargar(p); ed.aplicar([{ op: 'poner', pista: 'V1', medio: 'final', inicio: 0 }], 'Vídeo final en un solo clip'); return { copia, video: r.salida }
   },
+  skills: a => skills.leer(a),
   async importar({ rutas }, quien) {
     const fs_ = (Array.isArray(rutas) ? rutas : [rutas ?? falla('Faltan "rutas"')]).flatMap(r => /^efecto:/.test(r) ? recorrer(path.join(EFECTOS, path.basename(r.slice(7)) + '.wav')) : recorrer(r)); if (fs_.length > 3000) falla(`Hay ${fs_.length} archivos: indica una carpeta mas concreta`)
     const ya = new Map(Object.entries(ed.p.medios).map(([k, m]) => [m.ruta, k])), r = [], mal = [], q = [...fs_]; let n = 0; const res = new Map()
@@ -253,12 +255,14 @@ app.whenReady().then(async () => {
   const suCarpeta = PRUEBA ? path.resolve(PRUEBA) : process.env.PORTABLE_EXECUTABLE_DIR ?? (app.isPackaged ? path.dirname(process.execPath) : AQUI) // donde esta instalado: de ahi son las conversaciones de las consolas
   const cifra = safeStorage.isEncryptionAvailable(); ch = new Charla({ proyecto: claveP, enlace: { ...enlace, conectar: async id => { if (!conexion.apps().find(a => a.id === id)?.conectada) await conexion.conectar(id, enlace) } }, cwd: suCarpeta, dir: app.getPath('userData'), cifrar: x => { if (!cifra) return null; return safeStorage.encryptString(x).toString('base64') }, descifrar: x => safeStorage.decryptString(Buffer.from(x, 'base64')), llamar: (n, a) => llamar(n, a, 'agente'), emitir: x => emitir('charla', x), defs: JSON.parse(fs.readFileSync(path.join(AQUI, 'nucleo', 'herramientas.json'), 'utf8')) })
   ipcMain.handle('charla', deVentana(async (q, a, b) => { try { return { ok: await ({ estado: () => ch.estado(), conectar: () => ch.conectar(a), usar: () => ch.usar(a), olvidar: () => ch.olvidar(a), modelo: () => ch.poner(a), enviar: () => ch.enviar(a, b), sesiones: () => ch.sesiones(), sesion: () => ch.sesion(a), permiso: () => ch.responder(a), parar: () => ch.parar(), nueva: () => ch.nueva(), otra: () => ch.otra(), proyecto: () => ch.delProyecto() }[q] ?? falla)() } } catch (e) { return { error: e.message } } }))
+  skills = new Skills({ dir: app.getPath('userData'), base: app.isPackaged ? [path.dirname(process.execPath), process.resourcesPath].map(d => path.join(d, 'skills')).find(d => fs.existsSync(d)) : path.join(AQUI, 'skills'), ...(PRUEBA && { baja: async () => { throw Error() } }) })
+  ipcMain.handle('skills', deVentana(async (q, a) => { try { return { ok: await ({ lista: () => skills.lista(), poner: () => skills.poner(a), agregar: () => skills.agregar(a), carpeta: () => skills.agregarCarpeta(String(a)), quitar: () => skills.quitar(a) }[q] ?? falla)() } } catch (e) { return { error: e.message } } }))
   ipcMain.handle('idioma', deVentana(q => { ponIdioma(q); fs.writeFileSync(fIdioma, JSON.stringify(cual())); carga() }))
   ipcMain.handle('enlace', deVentana(async u => { u = new URL(String(u)); if (!/^https?:$/.test(u.protocol)) return; const r = await dialog.showMessageBox(win, { type: 'question', buttons: [tx('Cancelar'), tx('Abrir')], defaultId: 1, cancelId: 0, noLink: true, message: tx('¿Abrir este enlace en tu navegador?'), detail: u.href.slice(0, 600) }); if (r.response === 1) return shell.openExternal(u.href) }))
   ipcMain.handle('fuera', deVentana(q => { const u = Object.hasOwn(IAS, q) && IAS[q].web; if (u) return shell.openExternal(u) }))
   ipcMain.handle('conexion', deVentana(async (q, a) => { try { return { ok: await ({ apps: () => conexion.apps(), conectar: () => conexion.conectar(a, enlace), abrir: () => conexion.abrir(a, path.join(app.getPath('videos'), 'Clipper')), manual: () => conexion.manual(enlace) }[q] ?? falla)() } } catch (e) { return { error: e.message } } }))
   ipcMain.handle('ensenar', deVentana(f => { if (trabajos.some(t => t.salida === f)) shell.showItemInFolder(f) }))
-  puente = await servir(app.getPath('userData'), (n, a) => n === '_permiso' ? ch.permisoDe(a) : llamar(n, a, 'agente'), { exe: process.env.PORTABLE_EXECUTABLE_FILE ?? process.execPath, args: app.isPackaged ? [] : [AQUI] }, quien => emitir('conectado', quien)); await carga(); if (PRUEBA) console.log('LISTA')
+  puente = await servir(app.getPath('userData'), (n, a) => n === '_permiso' ? ch.permisoDe(a) : llamar(n, a, 'agente'), { exe: process.env.PORTABLE_EXECUTABLE_FILE ?? process.execPath, args: app.isPackaged ? [] : [AQUI] }, quien => emitir('conectado', quien)); await carga(); skills.primera(); if (PRUEBA) console.log('LISTA')
 })
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus() } }); app.on('window-all-closed', () => app.quit())
 app.on('before-quit', () => { clearTimeout(tGuardar); if (copias) guardarAuto(); puente?.cerrar(); cerrarTodas(); matarTodo(); lz && !lz.isDestroyed() && lz.destroy() })

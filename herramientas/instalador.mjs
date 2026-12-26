@@ -3,8 +3,8 @@
 import { build, Platform } from 'electron-builder'
 import fs from 'node:fs'
 import path from 'node:path'
-await import('./empaquetar.mjs')
-const d = path.resolve('dist/Clipper-win32-x64'), R = path.join(d, 'resources'), faltan = ['ff/ffmpeg.exe', 'ff/ffprobe.exe', 'app.asar', 'app.asar.unpacked/puente/clipper.mjs', 'app.asar.unpacked/node_modules/sherpa-onnx-win-x64/sherpa-onnx.node', 'app.asar.unpacked/node_modules/sherpa-onnx-win-x64/onnxruntime.dll', 'app.asar.unpacked/efectos'].filter(f => !fs.existsSync(path.join(R, f)))
+const { carpeta } = await import('./empaquetar.mjs')
+const d = carpeta, R = path.join(d, 'resources'), faltan = ['../skills/lista.json', '../skills/movimiento/motion-design/SKILL.md', 'ff/ffmpeg.exe', 'ff/ffprobe.exe', 'app.asar', 'app.asar.unpacked/puente/clipper.mjs', 'app.asar.unpacked/node_modules/sherpa-onnx-win-x64/sherpa-onnx.node', 'app.asar.unpacked/node_modules/sherpa-onnx-win-x64/onnxruntime.dll', 'app.asar.unpacked/efectos'].filter(f => !fs.existsSync(path.join(R, f)))
 if (faltan.length) throw Error('Faltan en el paquete: ' + faltan.join(', '))
 const [f] = await build({ targets: Platform.WINDOWS.createTarget('nsis'), prepackaged: d, publish: 'never', config: {
   appId: 'es.vanilahub.clipper', productName: 'Clipper', electronVersion: JSON.parse(fs.readFileSync('node_modules/electron/package.json')).version, npmRebuild: false, directories: { output: 'dist/instalador' }, artifactName: 'Clipper-Instalar-${version}.${ext}',
