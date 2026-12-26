@@ -20,6 +20,7 @@ Trabaja con las herramientas del servidor MCP `clipper`. La aplicación tiene qu
 ## Recetas
 - **Clips de IA:** quédate con el mejor trozo de cada uno (suelen fallar al principio o al final), planos de 1 a 3 s, mismo color para todos y una capa de ajuste encima para unirlos.
 - **Hablar a cámara:** `limpiar` quita silencios, muletillas y tomas repetidas y pone subtítulos. Lee lo que ha quitado.
+- **Quitar algo de lo que se dice:** `texto` da las frases del montaje con números de palabra; repite con `quitar` y el `sello`. Se van imagen, voz y subtítulos a la vez.
 - **Copiar un estilo:** `referencia` y después `ritmo`. Copia duraciones y estructura, no imágenes, textos ni marcas ajenas.
 - **Cámara rápida y lenta:** `velocidad` con claves, p. ej. `[[0,2.4],[0.9,2.4],[1.2,0.4],[2,0.4]]`. Ese clip va sin sonido.
 - **Luces, humo o grano sobre negro:** en una pista superior con `fusion:"pantalla"`.

@@ -14,6 +14,7 @@ import { avance, duracion, fin } from './nucleo/tiempo.js'
 import { servir } from './nucleo/servidor.js'
 import { blender, buscar, fcpxml } from './nucleo/programas.js'
 import { limpiar, lineas, transcribir } from './nucleo/voz.js'
+import { cortes, frases, palabras, pausas, usado } from './nucleo/texto.js'
 import { Charla } from './nucleo/charla.js'
 import { cual, ponIdioma, tx } from './nucleo/idioma.js'
 import { IAS } from './nucleo/ias.js'
@@ -68,6 +69,14 @@ const lienzo = (p, t, W, H) => (turno = turno.catch(() => {}).then(async () => {
 const hecho = new Map(), recuerda = (k, f) => { if (!hecho.has(k)) { if (hecho.size > 4000) hecho.clear(); const x = f(); hecho.set(k, x); x.catch(() => hecho.delete(k)) } return hecho.get(k) }
 const enFila = async (L, n, f) => { const r = []; let i = 0; await Promise.all([...Array(n)].map(async () => { while (i < L.length) { const k = i++; r[k] = await f(L[k]) } })); return r }
 const existe = m => !!m && fs.existsSync(m.ruta), ligero = p => ({ ...p, medios: Object.fromEntries(Object.entries(p.medios).map(([k, m]) => { const f = copias?.lista(m); return [k, f ? { ...m, ruta: f, matriz: 'bt709' } : m] })), clips: p.clips.filter(c => !c.medio || existe(p.medios[c.medio])) })
+const oir = (m, a, b) => transcribir(m, { desde: a, hasta: b, dir: path.join(app.getPath('userData'), 'modelos'), aviso: x => emitir('aviso', x), obrero: path.join(AQUI, 'nucleo', 'voz-obrero.cjs').replace('app.asar' + path.sep, 'app.asar.unpacked' + path.sep) })
+/** Palabras de un archivo, guardadas para no escucharlo dos veces. Los largos, solo el trozo que se usa. */
+const oyendo = new Map(); async function dicho(m, [a, b], escuchar) {
+  let q; try { const e = fs.statSync(m.ruta); q = crypto.createHash('sha1').update([m.ruta, e.size, e.mtimeMs].join('|')).digest('hex') } catch { falla(`No existe: ${m.ruta}`) }
+  const f = path.join(app.getPath('userData'), 'textos', q + '.json'), lee = () => { try { const j = JSON.parse(fs.readFileSync(f, 'utf8')); return j.a <= a + .05 && j.b >= b - .05 ? j.P : null } catch { return null } }
+  await oyendo.get(q)?.catch(() => {}); const ya = lee(); if (ya || !escuchar) return ya
+  const [x, y] = m.dur <= 900 ? [0, m.dur] : [Math.max(0, a - 30), Math.min(m.dur, b + 30)], t = oir(m, x, y).then(P => { escribir(f, { a: x, b: y, P }); return P }); oyendo.set(q, t); try { return await t } finally { oyendo.delete(q) }
+}
 const MED = {
   existe,
   async luz(p, ts) {
@@ -134,8 +143,20 @@ const T = {
   programas: () => ({ ...buscar(), nota: 'Los que no salen no estan instalados en este ordenador' }),
   async transcribir({ medio, desde, hasta, palabras_por_linea, clip }) {
     const c = clip ? ed.p.clips.find(x => x.id === clip) ?? falla(`No existe el clip ${clip}`) : null, m = medioDe(c?.medio ?? medio); if (!m.audio) falla('No tiene sonido'); if (Array.isArray(c?.velocidad)) falla('Ese clip cambia de velocidad y va sin sonido: usa "medio"'); const v = c?.velocidad ?? 1, a = c ? c.desde ?? 0 : desde ?? 0, b = Math.min(m.dur, c ? a + c.dur * v : hasta ?? m.dur)
-    const P = await transcribir(m, { desde: a, hasta: b, dir: path.join(app.getPath('userData'), 'modelos'), aviso: x => emitir('aviso', x), obrero: path.join(AQUI, 'nucleo', 'voz-obrero.cjs').replace('app.asar' + path.sep, 'app.asar.unpacked' + path.sep) }); ed.registrar(`Voz de ${c?.id ?? medio}: ${P.length} palabras`)
+    const P = await oir(m, a, b); ed.registrar(`Voz de ${c?.id ?? medio}: ${P.length} palabras`)
     return { texto: P.map(w => w[0]).join(' '), palabras: P, lineas_para_subtitulos: lineas(P, { max: palabras_por_linea, t0: a, v }), nota: 'Repasa nombres propios antes de usarlo' }
+  },
+  /** Lo que se dice en el montaje. Con "quitar" o "pausas" corta el video por esas palabras. */
+  async texto({ quitar, pausas: calla, sello: s, escuchar = true, detalle } = {}, quien) {
+    if (!duracion(ed.p)) falla('El proyecto esta vacio'); const corta = !!(quitar?.length || calla?.length); if (corta && s !== sello(ed.p)) falla('El montaje ha cambiado. Vuelve a leer el texto y repite')
+    const lee = async () => { const voz = {}, falta = []; for (const [id, r] of Object.entries(usado(ed.p))) { const P = await dicho(medioDe(id), r, escuchar); if (P) voz[id] = P; else falta.push(id) } return { voz, falta } }; let { voz, falta } = await lee(), P = palabras(ed.p, voz), quitado
+    if (corta) {
+      if (s !== sello(ed.p)) falla('El montaje ha cambiado. Vuelve a leer el texto y repite'); const n = P.length, entero = x => Number.isInteger(x) && x >= 0 && x < n
+      const Q = quitar ?? [], K = calla ?? []; if (!Array.isArray(Q) || Q.some(r => !(Array.isArray(r) && r.length === 2 && r.every(entero) && r[1] >= r[0]))) falla(`quitar: [[primera, ultima], ...] con numeros de palabra de 0 a ${n - 1}`); if (!Array.isArray(K) || !K.every(entero)) falla('pausas: numeros de la palabra anterior a cada pausa')
+      const tramos = cortes(ed.p, P, Q, K); if (!tramos.length) falla('No hay nada que cortar ahi'); const antes = duracion(ed.p), T0 = Q.map(([i, j]) => P.slice(i, j + 1).map(x => x.w).join(' ')).join(' … '), corto = T0.length > 60 ? T0.slice(0, 57).trimEnd() + '…' : T0
+      T.editar({ operaciones: [{ op: 'recortar', tramos }], nota: T0 ? `Cortado del texto: ${corto}` : `Pausas cortadas: ${K.length}` }, quien); quitado = { texto: T0, segundos: +(antes - duracion(ed.p)).toFixed(2) }; ({ voz, falta } = await lee()); P = palabras(ed.p, voz)
+    }
+    const r2 = x => +x.toFixed(2); return { sello: sello(ed.p), duracion: r2(duracion(ed.p)), ...(quitado && { quitado }), falta: falta.length ? falta : undefined, hay_voz: Object.keys(usado(ed.p)).length > 0, frases: frases(P).map(([i, j]) => ({ palabras: [i, j], desde: r2(P[i].a), hasta: r2(P[j].b), texto: P.slice(i, j + 1).map(x => x.w).join(' ') })), pausas: pausas(P), ...(detalle && { palabras: P.map(x => [x.w, r2(x.a), r2(x.b)]) }) }
   },
   async limpiar({ medio, pausa, muletillas, repetidas, zooms = true, subtitulos = true, desde = 0, hasta, pista = 'V1' }, quien) {
     const m = medioDe(medio); if (!m.audio) falla('No tiene sonido'); const { palabras: P } = await T.transcribir({ medio, desde, hasta }); if (!P.length) falla('No se oye a nadie hablar'); const { tramos, fuera } = limpiar(P, { pausa, muletillas, repetidas, dur: m.dur }), F = ed.p.fps, q = x => Math.round(x * F) / F, k = ed.p.pistas.find(k => k.id === pista) ?? falla(`No existe la pista ${pista}`)

@@ -45,6 +45,7 @@ Para desarrollar: `npm install`, `node herramientas/puente.mjs`, `npm start`. Ha
 - **Charla**: avatar una vez por turno y un icono por paso (`PASOS`). Las filas se reutilizan.
 - **IAs comprobadas de verdad**: `node prueba/servicios.mjs` (llega a cada servicio y una clave falsa se rechaza) y `node prueba/ollama.mjs` (edición real; el modelo de 4B acierta una de cada dos). Faltan claves reales.
 - **Guion y notas** comparten pestaña (`#guion`).
+- **Editar desde el texto** (pestaña Texto, en los dos modos; herramienta `texto` para la IA). Lo que se oye se guarda en `textos/` dentro de los datos de la app, para no escucharlo dos veces. El corte es la operación `recortar`: parte vídeo y voz, y acorta sin partir música, fotos y textos. Probado con voz sintética y el texto dado (`node prueba/texto.mjs`). Falta `node prueba/texto.mjs real`, que baja el modelo de voz. Aún sin versión publicada.
 - **Más IAs** en `conectar.js`, y la guía `habilidad/SKILL.md` se copia a su carpeta de skills. En el PC de Franky (26-12-2026), con `node prueba/conectadas.mjs` (cambia la configuración real): Claude Code y OpenCode editan de verdad; Claude de escritorio y Codex quedan dadas de alta y su puente responde, falta pedirles una edición. Las demás, solo con carpetas falsas. Claude guarda ahora sus datos en `%LOCALAPPDATA%\Claude-Data`; Codex puede venir dentro de la extensión de VS Code.
 
 ## Interfaz y conexión (26 de diciembre)
@@ -62,6 +63,7 @@ Para desarrollar: `npm install`, `node herramientas/puente.mjs`, `npm start`. Ha
 | `nucleo/render.js` | Grafo de FFmpeg, fotogramas, mezcla de sonido y exportación por tramos |
 | `nucleo/color.js` | Perfiles log, looks y LUT |
 | `nucleo/medios.js` | Importar, copias ligeras, hojas de fotogramas, ritmo y silencios |
+| `nucleo/texto.js` | Editar desde el texto: palabras del montaje y qué cortar para quitarlas |
 | `nucleo/voz.js`, `voz-obrero.cjs` | Transcripción local (Parakeet v3) y corte limpio |
 | `nucleo/charla.js`, `ias.js` | Chat con cualquier IA; claves cifradas con `safeStorage` |
 | `nucleo/conectar.js` | Alta de Clipper en aplicaciones y consolas de IA |

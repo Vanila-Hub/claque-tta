@@ -378,6 +378,38 @@
    "titulo": "Subtitulos automaticos"
   },
   {
+   "name": "texto",
+   "description": "Lee lo que se dice en el montaje, frase a frase, y corta el video quitando palabras: se van la imagen, la voz y sus subtitulos, y lo demas se junta. Usalo cuando pidan quitar una frase, una repeticion o una parte de lo que se dice. Primero llama sin \"quitar\": da las frases con sus numeros de palabra y un \"sello\". Despues, \"quitar\": [[primera, ultima], ...] y ese \"sello\". Con \"detalle\" da cada palabra y su segundo, para cortar dentro de una frase. \"pausas\": acorta silencios; pasa el primer numero de cada par de la lista \"pausas\". Los numeros cambian tras cada corte: usa los de la ultima respuesta. No cambies el sentido de lo que dijo una persona.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "quitar": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "number"
+       }
+      }
+     },
+     "pausas": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      }
+     },
+     "sello": {
+      "type": "string"
+     },
+     "detalle": {
+      "type": "boolean"
+     }
+    },
+    "additionalProperties": false
+   },
+   "titulo": "Editar desde el texto"
+  },
+  {
    "name": "limpiar",
    "description": "Para alguien hablando a camara: transcribe, quita pausas largas, muletillas y tomas repetidas, coloca los trozos buenos en la linea de tiempo, alterna un zoom suave para tapar los cortes y pone subtitulos con la palabra marcada. Devuelve lo que ha quitado para que lo revises.",
    "input_schema": {

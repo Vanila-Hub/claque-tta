@@ -48,6 +48,7 @@ La ventana es para mirar: Claude monta y tú ves el vídeo, lees lo que hace y d
 16. **Material ordenado por tipo.** Vídeos y fotos en miniatura, audio en lista con su onda. Con más de 4 archivos, buscador y filtro. Añadir y Referencias siempre a la vista.
 17. **El inicio pone primero lo último.** Un solo botón con acento: Continuar, o Crear si aún no hay proyectos.
 18. **Cada cual con su avatar**, una vez por turno: la IA, la marca de Clipper con el acento; la persona, una silueta neutra. Los pasos llevan icono y texto discreto.
+19. **El texto del vídeo se lee como un documento.** Frases con su segundo a la izquierda, pausas en pequeño. Lo elegido va en acento y el botón dice cuánto se corta antes de cortarlo.
 
 ## Temas
 | Tema | Acento | Uso |

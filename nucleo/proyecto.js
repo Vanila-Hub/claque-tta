@@ -1,6 +1,7 @@
 // El proyecto es un JSON. Todo cambio pasa por aplicar(): validado, en bloque y reversible.
 import { avance, cola, correr, CURVAS, dePista, duracion, fin, inverso } from './tiempo.js'
 import { LOOKS, PERFILES, BASE } from './color.js'
+import { recortar } from './texto.js'
 export const FORMATOS = { youtube: [1920, 1080], '4k': [3840, 2160], reel: [1080, 1920], tiktok: [1080, 1920], shorts: [1080, 1920], instagram: [1080, 1350], cuadrado: [1080, 1080], cine: [1920, 804], clasico: [1440, 1080] }
 const PROP = { '16:9': [1920, 1080], '9:16': [1080, 1920], '1:1': [1080, 1080], '4:5': [1080, 1350], '4:3': [1440, 1080], '21:9': [2520, 1080] }
 export const medida = f => Array.isArray(f) ? f : FORMATOS[f] ?? PROP[f] ?? (/^(\d+)x(\d+)$/i.exec(f ?? '')?.slice(1).map(Number)) ?? falla(`Formato desconocido: ${f}. Validos: ${[...Object.keys(FORMATOS), ...Object.keys(PROP)].join(', ')} o 1920x800`)
@@ -48,9 +49,11 @@ export class Editor {
       case 'quitar': { const ids = o.ids ?? [o.id]; ids.forEach(clip); if (o.cerrar) for (const c of ids.map(clip).sort((a, b) => b.inicio - a.inicio)) for (const x of p.clips) if (x.pista === c.pista && x.inicio >= fin(c) - 1e-6) x.inicio = f(x.inicio - c.dur); p.clips = p.clips.filter(c => !ids.includes(c.id)); break }
       case 'cortar': { const c = clip(o.id), t = f(o.en); if (t <= c.inicio || t >= fin(c)) falla(`${o.en}s no esta dentro de ${o.id}`); if (!c.medio && !c.ajuste) falla('Solo se cortan clips con medio'); const d = t - c.inicio, { entra, id, ...b } = structuredClone(c); c.dur = f(d); delete c.sale; if (b.encaje) for (const q of ['x', 'y', 'escala', 'acercar']) if (Array.isArray(b.encaje[q])) b.encaje[q] = correr(b.encaje[q], -d); if (Array.isArray(b.velocidad)) b.velocidad = correr(b.velocidad, -d); this.#poner(p, { ...b, inicio: t, dur: b.dur - d, ...(c.medio && { desde: (c.desde ?? 0) + avance(c.velocidad, d) }) }, creados); break }
       case 'desplazar': for (const c of p.clips) if ((!o.pistas || o.pistas.includes(c.pista)) && c.inicio >= o.desde - 1e-6) c.inicio = f(c.inicio + o.por); break
+      case 'recortar': { solo(o, ['tramos'], 'recortar'); if (!Array.isArray(o.tramos) || !o.tramos.length || o.tramos.some(x => !(Array.isArray(x) && x.length === 2 && x.every(Number.isFinite) && x[1] > x[0]))) falla('"tramos": [[desde, hasta], ...] en segundos del montaje')
+        recortar(p, o.tramos, (q, todos, k) => { const t = { video: 'v', audio: 'a' }[k]; let n = 1; while ([...todos, ...q.clips].some(c => c.id === t + n)) n++; creados.push(t + n); return t + n }); break }
       case 'pista': { const k = p.pistas.find(x => x.id === o.id); solo(o, ['id', 'tipo', 'volumen', 'silenciada', 'oculta', 'quitar'], 'pista'); if (o.quitar) { p.pistas = p.pistas.filter(x => x !== k); p.clips = p.clips.filter(c => c.pista !== o.id) } else if (k) Object.assign(k, o, { tipo: k.tipo }); else p.pistas.push({ id: o.id, tipo: ['video', 'grafico', 'audio'].includes(o.tipo) ? o.tipo : falla('tipo: video, grafico o audio'), ...o }); break }
       case 'formato': { solo(o, ['formato', 'fps', 'fondo', 'nombre'], 'formato'); if (o.formato) { const [w, h] = medida(o.formato); p.ancho = w; p.alto = h } if (o.fps) p.fps = o.fps; if (o.fondo) p.fondo = o.fondo; if (o.nombre) p.nombre = o.nombre; break }
-      default: falla(`Operacion desconocida: ${op}. Validas: poner, secuencia, cambiar, quitar, cortar, desplazar, pista, formato`)
+      default: falla(`Operacion desconocida: ${op}. Validas: poner, secuencia, cambiar, quitar, cortar, recortar, desplazar, pista, formato`)
     }
   }
 }
