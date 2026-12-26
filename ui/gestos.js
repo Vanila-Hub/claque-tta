@@ -46,7 +46,7 @@ export function gestos(x) {
     R.onpointercancel = () => { suelta(); x.repinta() }
     R.onpointerup = async () => {
       suelta(); if (!movido) { x.elige(c.id); return x.ir(s0) }
-      const p = x.p(), ops = lado ? (corte && Math.abs(corte.dur - c.dur) > CERCA ? [{ op: 'cambiar', id: c.id, ...corte }] : []) : moverOps(p, c, ini, fila); if (ops.length) await x.edita(ops, `${lado ? 'Recortar' : 'Mover'} ${x.nombre(c)}`.slice(0, 60)); x.repinta()
+      const p = x.p(), ops = lado ? (corte && Math.abs(corte.dur - c.dur) > CERCA ? [{ op: 'cambiar', id: c.id, ...corte }] : []) : moverOps(p, c, ini, fila); if (ops.length) await x.edita(ops, `${lado ? tx('Recortar') : tx('Mover')} ${x.nombre(c)}`.slice(0, 60)); x.repinta()
     }
   })
   R.addEventListener('pointermove', e => { if (R.onpointermove) return; const b = e.target.closest?.('.clip'); if (!b) return; const r = b.getBoundingClientRect(), z = r.width < 24 ? 0 : Math.min(9, r.width / 4); b.style.cursor = e.clientX - r.left < z && !b.classList.contains('k-subs') || r.right - e.clientX < z ? 'ew-resize' : 'grab' })
