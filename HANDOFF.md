@@ -1,6 +1,6 @@
 # Clipper: traspaso
 
-26 de diciembre de 2026, versión 0.6.0. Escrito por Claude al pasar el proyecto a Claude Code.
+26 de diciembre de 2026, versión 0.6.1. Escrito por Claude al pasar el proyecto a Claude Code.
 
 ## Qué quiere Franky
 Un editor de vídeo para gente que no sabe editar. Pones vídeos de referencia y tu material, hablas con Claude, acordáis el guion y él monta. Tiene que ser **abrir y usar**: sin buscar repos ni instalar piezas. Para canales, vídeos explicativos y redes, muy basado en CapCut, y combinado con Blender y DaVinci.
@@ -48,6 +48,8 @@ Para desarrollar: `npm install`, `node herramientas/puente.mjs`, `npm start`. Ha
 - **Editar desde el texto** (pestaña Texto, en los dos modos; herramienta `texto` para la IA). Lo que se oye se guarda en `textos/` dentro de los datos de la app, para no escucharlo dos veces. El corte es la operación `recortar`: parte vídeo y voz, y acorta sin partir música, fotos y textos. Probado con voz sintética y el texto dado (`node prueba/texto.mjs`). `node prueba/texto.mjs real` usa el modelo de verdad (lo baja la primera vez): texto exacto y pausas a menos de 0,02 s. El modelo adelanta las palabras tras un silencio; `ajustar()` en `voz.js` las pega al sonido.
 - **Interfaz en tarjetas (bento)**, regla 20 de `DESIGN.md`, al final de `ui/estilo.css`. `encajar()` cuenta con los huecos.
 - **Más IAs** en `conectar.js`, y la guía `habilidad/SKILL.md` se copia a su carpeta de skills. En el PC de Franky (26-12-2026), con `node prueba/conectadas.mjs` (cambia la configuración real): Claude Code y OpenCode editan de verdad; Claude de escritorio y Codex quedan dadas de alta y su puente responde, falta pedirles una edición. Ollama con `qwen3.5:4b-16k` también edita (217 s). OpenCode va bien con Nemotron (26 s), no con su modelo por defecto en este PC (Ollama de 36 GB). Antigravity y Kiro se detectan también si solo está su ventana (después de la 0.6.0). Las demás, solo con carpetas falsas. Claude guarda ahora sus datos en `%LOCALAPPDATA%\Claude-Data`; Codex puede venir dentro de la extensión de VS Code.
+- **Pedido de verdad a las otras tres (26-12-2026)**: Antigravity puso el título (pide permiso en su ventana la primera vez). VS Code arranca el puente, pero la suscripción de Copilot de Franky ha terminado; Warp responde que no le queda uso de IA. Ninguno de los dos llegó a editar, así que siguen sin probar.
+- **Bridge** (otro proyecto de Franky, instalado en `%LOCALAPPDATA%\Programs\Bridge Monitor\resources\bridge`, en Python; solo leer): conversa con las consolas sin abrir ventana, usando la sesión que ya tiene cada una. Lo que sirve para el chat de Clipper, que hoy solo va por clave o Ollama: `claude -p --output-format stream-json --verbose --resume <id>`, `agy --print <texto> --output-format stream-json --conversation <id>` y el servidor HTTP de OpenCode (`/api/session`, `/prompt`, `/permission`, `/interrupt`). Los permisos de Claude Code le llegan con `--permission-prompt-tool`. No tiene Codex. Aún no hay nada de esto en Clipper.
 
 ## Interfaz y conexión (26 de diciembre)
 - **Dos modos**, Fácil y Pro (`data-modo` en `<html>`, se recuerda). Se edita con el ratón: mover, recortar por los bordes, cortar (C), quitar (Supr; con Mayús cierra el hueco) y Ctrl + rueda para el zoom. Las cuentas están en `ui/gestos.js`.
