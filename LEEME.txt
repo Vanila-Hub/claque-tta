@@ -1,10 +1,10 @@
-CLIPPER 0.2
+CLIPPER 0.3
 
-1. Descomprime la carpeta entera donde quieras.
-2. Abre Clipper.exe. Windows puede avisar de que no conoce la app porque no lleva firma: Mas informacion > Ejecutar de todas formas.
+1. Abre Clipper-Instalar.exe. Instala todo y deja un icono en el Escritorio.
+2. Windows puede avisar de que no conoce la app porque no lleva firma: Mas informacion > Ejecutar de todas formas.
 3. Pulsa "Conectar IA" y elige:
    - Hablar dentro de Clipper: con una clave (Claude, OpenAI, Gemini, OpenRouter u otra) o con Ollama o LM Studio en tu ordenador.
-   - Usar la que ya tienes: Claude, Claude Code, ChatGPT/Codex, Gemini CLI, OpenCode, Copilot CLI, VS Code, Cursor o LM Studio.
+   - Usar la que ya tienes: Claude, Claude Code, ChatGPT/Codex, Gemini CLI, OpenCode, Copilot CLI, VS Code, Cursor, LM Studio, Warp, Antigravity, Qwen Code, Kimi, Droid, Kiro, Devin o Cline.
 4. Anade una referencia o tu material y cuentale que video quieres.
 5. Arriba a la izquierda cambias entre Facil (hablas y ves) y Pro (pistas, capas, color y ajustes).
 

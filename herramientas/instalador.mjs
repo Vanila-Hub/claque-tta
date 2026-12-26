@@ -1,0 +1,14 @@
+// Crea dist/Clipper-Instalar-<version>.exe: un solo archivo para un Windows recien puesto. Uso: npm run instalador
+// Lleva dentro todo lo que hace falta (Electron, FFmpeg, voz, puente, guia y efectos). Se instala por usuario, sin permisos de administrador.
+import { build, Platform } from 'electron-builder'
+import fs from 'node:fs'
+import path from 'node:path'
+await import('./empaquetar.mjs')
+const d = path.resolve('dist/Clipper-win32-x64'), R = path.join(d, 'resources'), faltan = ['ff/ffmpeg.exe', 'ff/ffprobe.exe', 'app.asar', 'app.asar.unpacked/puente/clipper.mjs', 'app.asar.unpacked/node_modules/sherpa-onnx-win-x64/sherpa-onnx.node', 'app.asar.unpacked/node_modules/sherpa-onnx-win-x64/onnxruntime.dll', 'app.asar.unpacked/efectos'].filter(f => !fs.existsSync(path.join(R, f)))
+if (faltan.length) throw Error('Faltan en el paquete: ' + faltan.join(', '))
+const [f] = await build({ targets: Platform.WINDOWS.createTarget('nsis'), prepackaged: d, publish: 'never', config: {
+  appId: 'es.vanilahub.clipper', productName: 'Clipper', electronVersion: JSON.parse(fs.readFileSync('node_modules/electron/package.json')).version, npmRebuild: false, directories: { output: 'dist/instalador' }, artifactName: 'Clipper-Instalar-${version}.${ext}',
+  win: { icon: 'icono.ico', signAndEditExecutable: false },
+  nsis: { oneClick: true, perMachine: false, createDesktopShortcut: 'always', createStartMenuShortcut: true, runAfterFinish: true, deleteAppDataOnUninstall: false, installerLanguages: ['es_ES'], language: '3082', differentialPackage: false, uninstallDisplayName: 'Clipper' }
+} })
+const s = path.resolve('dist', path.basename(f)); fs.copyFileSync(f, s); console.log('Instalador:', s, Math.round(fs.statSync(s).size / 1e6) + ' MB')

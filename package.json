@@ -1,13 +1,14 @@
 {
   "name": "clipper",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Editor de video manejado por Claude",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "puente": "node herramientas/puente.mjs",
-    "prueba": "node prueba/mcp.mjs",
-    "empaquetar": "node herramientas/empaquetar.mjs"
+    "prueba": "node prueba/gestos.mjs && node prueba/motor.mjs && node prueba/ia.mjs",
+    "empaquetar": "node herramientas/empaquetar.mjs",
+    "instalador": "node herramientas/instalador.mjs"
   },
   "keywords": [],
   "author": "",
@@ -22,6 +23,7 @@
     "@electron/packager": "^20.3.1",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2",
     "zod": "^4.6.7"
   }

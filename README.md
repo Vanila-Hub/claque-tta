@@ -9,19 +9,21 @@ Editor de vídeo para quien no sabe editar. Pones tus vídeos de referencia y tu
 | `efectos/` | Efectos de sonido propios |
 | `herramientas/` | Empaquetado, icono y pruebas |
 | `puente/` | Puente MCP entre la IA y la app |
+| `habilidad/` | Guía de uso (skill) que Clipper deja a cada IA al conectarla |
 | `prueba/` | Prueba de punta a punta |
 | `DESIGN.md` | Guía de diseño, basada en la de VS Code |
 
 ## Usarla
-Descarga la versión para Windows, descomprímela y abre `Clipper.exe`. Lleva FFmpeg dentro. Tiene dos modos: **Fácil** (charla, vídeo y una tira de clips) y **Pro** (pistas, capas, color y ajustes). Para conectar una IA, botón "Conectar IA":
+Abre `Clipper-Instalar-<versión>.exe`: instala todo lo necesario y deja un icono en el Escritorio. Tiene dos modos: **Fácil** (charla, vídeo y una tira de clips) y **Pro** (pistas, capas, color y ajustes). Para conectar una IA, botón "Conectar IA":
 
 - **Dentro de Clipper:** con clave (Claude, OpenAI, Gemini, OpenRouter o cualquier servicio compatible con OpenAI) o con Ollama o LM Studio.
-- **Desde su aplicación o consola:** Claude, Claude Code, ChatGPT y Codex, Gemini CLI, OpenCode, Copilot CLI, VS Code, Cursor y LM Studio, con un botón. Para otras, los datos listos para copiar.
+- **Desde su aplicación o consola:** Claude, Claude Code, ChatGPT y Codex, Gemini CLI, OpenCode, Copilot CLI, VS Code, Cursor, LM Studio, Warp, Google Antigravity, Qwen Code, Kimi, Factory Droid, Kiro, Devin y Cline, con un botón. Para otras, los datos listos para copiar.
 
 ## Desarrollo
 ```
 npm install
 node herramientas/puente.mjs      # compila el puente
 npm start                         # hacen falta ffmpeg y ffprobe en el PATH
-node herramientas/empaquetar.mjs win32
+npm run prueba                    # gestos, motor y conexiones
+npm run instalador                # crea dist/Clipper-Instalar-<versión>.exe
 ```
