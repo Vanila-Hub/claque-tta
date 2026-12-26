@@ -43,7 +43,8 @@ La ventana es para mirar: Claude monta y tú ves el vídeo, lees lo que hace y d
 11. **Curvas, colores del plano y medidor de volumen** solo en Pro. El medidor usa verde, ámbar y rojo; el acento queda para la selección.
 12. **Revisar propone, el usuario decide.** Cada aviso dice qué pasa, cuándo y qué cambiaría. El acento va solo en el botón que arregla todo.
 13. **Pro es un editor completo con diseño propio.** Toma de otros editores lo que se puede hacer, no su aspecto. Cada herramienta manual tiene su camino con la IA.
-14. **Sin barra de Windows:** la cabecera hace de barra de título.
+14. **El chat se lee como un texto, no como globos.** La IA escribe en markdown a todo el ancho; solo lo tuyo va en globo. La caja de escribir es un solo marco: texto arriba, mandos abajo y un botón redondo que envía o para.
+15. **Sin barra de Windows:** la cabecera hace de barra de título.
 
 ## Temas
 | Tema | Acento | Uso |

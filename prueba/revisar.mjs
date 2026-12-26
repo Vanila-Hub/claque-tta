@@ -5,11 +5,12 @@ import fs from 'node:fs'
 import path from 'node:path'
 import electron from 'electron'
 const PARTE = process.argv[2] ?? 'todo', D = path.resolve('prueba/sal/revision-' + PARTE), PU = { imagen: 9341, sonido: 9342 }[PARTE] ?? 9343, FF = path.resolve('../Clipper/resources/ff'), env = { ...process.env, CLIPPER_PRUEBA: D, PATH: FF + path.delimiter + process.env.PATH }, dorme = s => new Promise(r => setTimeout(r, s * 1000))
-fs.rmSync(D, { recursive: true, force: true }); fs.mkdirSync(D, { recursive: true })
+fs.rmSync(D, { recursive: true, force: true, maxRetries: 20, retryDelay: 500 }); fs.mkdirSync(D, { recursive: true })
 const hacer = (n, v, a) => execFileSync('ffmpeg', ['-v', 'error', '-y', ...(v ? ['-f', 'lavfi', '-i', v] : []), ...(a ? ['-f', 'lavfi', '-i', a] : []), '-pix_fmt', 'yuv420p', path.join(D, n)].filter((x, i, L) => v || !(x === '-pix_fmt' || L[i - 1] === '-pix_fmt')), { env })
 hacer('uno.mp4', 'testsrc2=s=1080x1920:r=30:d=8'); hacer('dos.mp4', 'testsrc2=s=1080x1920:r=30:d=8,hue=h=90'); hacer('noche.mp4', 'testsrc2=s=1080x1920:r=30:d=8,colorlevels=romax=0.16:gomax=0.16:bomax=0.16'); hacer('chico.mp4', 'testsrc2=s=180x320:r=30:d=8,hue=h=180')
 hacer('alto.wav', null, 'sine=f=300:d=6,volume=2'); hacer('bajo.wav', null, 'sine=f=300:d=6,volume=0.2'); hacer('musica.wav', null, 'sine=f=700:d=30,volume=2')
 const app = spawn(electron, ['.', `--remote-debugging-port=${PU}`], { env, stdio: ['ignore', 'pipe', 'pipe'] }); let log = ''; for (const s of [app.stdout, app.stderr]) s.on('data', d => { log += d })
+const tope = setTimeout(() => { console.log('FALLO: atascada'); app.kill(); process.exit(1) }, 90000); tope.unref()
 try {
   for (let i = 0; i < 80 && !log.includes('LISTA'); i++) await dorme(.25); assert.ok(log.includes('LISTA'), 'no abre: ' + log.slice(-800))
   const pg = (await (await fetch(`http://127.0.0.1:${PU}/json`)).json()).find(p => p.url.includes('index.html')), ws = new WebSocket(pg.webSocketDebuggerUrl); await new Promise(r => { ws.onopen = r }); let n = 0; const esp = new Map(); ws.onmessage = m => { const j = JSON.parse(m.data); if (j.id) esp.get(j.id)(j.result ?? j); else if (j.method === 'Runtime.exceptionThrown') { console.log('EXCEPCION', j.params.exceptionDetails.exception?.description); process.exitCode = 1 } }

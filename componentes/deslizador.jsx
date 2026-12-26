@@ -1,4 +1,4 @@
-// El Slider de HeroUI v3 para una ventana que no es de React. Se compila en ui/heroui.js con `npm run componentes`
+// El Slider de HeroUI v3 para una ventana que no es de React. Se compila en ui/componentes.js con `npm run componentes`
 import { Label } from '@heroui/react/label'
 import { Slider } from '@heroui/react/slider'
 import { useEffect, useRef, useState } from 'react'

@@ -7,7 +7,7 @@
     "start": "electron .",
     "puente": "node herramientas/puente.mjs",
     "componentes": "node herramientas/componentes.mjs",
-    "prueba": "node prueba/gestos.mjs && node prueba/motor.mjs && node prueba/ia.mjs && node prueba/revisar.mjs && node prueba/deslizadores.mjs",
+    "prueba": "node prueba/gestos.mjs && node prueba/motor.mjs && node prueba/ia.mjs && node prueba/revisar.mjs && node prueba/deslizadores.mjs && node prueba/chat.mjs",
     "empaquetar": "node herramientas/empaquetar.mjs",
     "instalador": "node herramientas/instalador.mjs"
   },
@@ -34,6 +34,7 @@
     "react-aria": "^3.54.0",
     "react-aria-components": "^1.23.0",
     "react-dom": "^19.3.1",
+    "streamdown": "^2.8.4",
     "tailwindcss": "^4.3.5",
     "zod": "^4.6.7"
   }

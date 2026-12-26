@@ -1,4 +1,4 @@
-/* Entrada de Tailwind v4 para los componentes de HeroUI. Sale en ui/heroui.css con `npm run componentes`.
+/* Entrada de Tailwind v4 para los componentes de React. Sale en ui/componentes.css con `npm run componentes`.
    Sin preflight ni la base de HeroUI: la ventana ya tiene la suya y no debe cambiar. */
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
@@ -8,6 +8,7 @@
 @import "@heroui/styles/themes/default" layer(theme);
 @import "@heroui/styles/utilities";
 @import "@heroui/styles/variants";
+@import "streamdown/styles.css" layer(components);
 @source "./deslizador.jsx";
 
 /* Los colores de HeroUI salen de los de Clipper, asi siguen al tema elegido. */

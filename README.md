@@ -25,6 +25,6 @@ npm install
 node herramientas/puente.mjs      # compila el puente
 npm start                         # hacen falta ffmpeg y ffprobe en el PATH
 npm run prueba                    # gestos, motor y conexiones
-npm run componentes               # recompila las piezas de React (HeroUI)
+npm run componentes               # recompila las piezas de React (sliders y chat)
 npm run instalador                # crea dist/Clipper-Instalar-<versión>.exe
 ```

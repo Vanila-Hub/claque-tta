@@ -5,8 +5,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import electron from 'electron'
 const D = path.resolve('prueba/sal/deslizadores'), PU = 9344, env = { ...process.env, CLIPPER_PRUEBA: D, PATH: path.resolve('../Clipper/resources/ff') + path.delimiter + process.env.PATH }, dorme = s => new Promise(r => setTimeout(r, s * 1000))
-fs.rmSync(D, { recursive: true, force: true }); fs.mkdirSync(D, { recursive: true }); execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=540x960:r=30:d=8', '-f', 'lavfi', '-i', 'sine=f=300:d=8', '-pix_fmt', 'yuv420p', path.join(D, 'uno.mp4')], { env })
+fs.rmSync(D, { recursive: true, force: true, maxRetries: 20, retryDelay: 500 }); fs.mkdirSync(D, { recursive: true }); execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=540x960:r=30:d=8', '-f', 'lavfi', '-i', 'sine=f=300:d=8', '-pix_fmt', 'yuv420p', path.join(D, 'uno.mp4')], { env })
 const app = spawn(electron, ['.', `--remote-debugging-port=${PU}`], { env, stdio: ['ignore', 'pipe', 'pipe'] }); let log = ''; for (const s of [app.stdout, app.stderr]) s.on('data', d => { log += d })
+const tope = setTimeout(() => { console.log('FALLO: atascada'); app.kill(); process.exit(1) }, 90000); tope.unref()
 try {
   for (let i = 0; i < 80 && !log.includes('LISTA'); i++) await dorme(.25); assert.ok(log.includes('LISTA'), 'no abre: ' + log.slice(-800))
   const pg = (await (await fetch(`http://127.0.0.1:${PU}/json`)).json()).find(p => p.url.includes('index.html')), ws = new WebSocket(pg.webSocketDebuggerUrl); await new Promise(r => { ws.onopen = r }); let n = 0; const esp = new Map(), malos = []; ws.onmessage = m => { const j = JSON.parse(m.data); if (j.id) esp.get(j.id)(j.result ?? j); else if (j.method === 'Runtime.exceptionThrown') malos.push(j.params.exceptionDetails.exception?.description) }
