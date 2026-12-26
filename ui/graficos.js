@@ -20,6 +20,17 @@ export class Graficos {
     m.palabras = (txt, on) => { d.replaceChildren(); if (c.antetitulo && !sub) { const a = document.createElement('span'); a.className = 'ante'; a.textContent = c.antetitulo; d.append(a) } const w = document.createElement('span'); if (e.caja) { w.className = 'caja'; w.style.background = e.caja } d.append(w); m.w = txt.split(/(\s+)/).filter(Boolean).map(s => { if (/^\s+$/.test(s)) { w.append(s); return null } const p = document.createElement('span'); p.className = 'p'; p.textContent = s; w.append(p); return p }).filter(Boolean); if (on != null) m.w.forEach((p, i) => p.style.color = i === on ? e.destacado : ''); m.ajustar() }
     if (!sub) m.palabras(c.texto); return m
   }
+  /** Caja que ocupa cada texto, de 0 a 1 del cuadro. En subtitulos, la de todas sus lineas juntas y el segundo de la que mas sobresale. */
+  medidas() {
+    const R = this.raiz.getBoundingClientRect(), r = []
+    for (const m of this.mapa.values()) {
+      if (!m.d) continue; const c = m.c, sub = c.tipo === 'subtitulos', L = sub ? c.lineas.flatMap(l => { const w = l[2].split(/\s+/); return c.modo === 'palabra' ? w.map((_, i) => i % 3 ? null : [l[0], w.slice(i, i + 3).join(' ')]).filter(Boolean) : [[l[0], l[2]]] }) : [[0, null]], b = { x0: 9, y0: 9, x1: -9, y1: -9 }; let peor = -9, l0 = 0
+      const tf = m.d.style.transform; m.d.style.transform = tf.match(/translate\([^)]*\)/)[0]
+      for (const [l, x] of L) { if (sub) m.palabras(x); const q = m.d.getBoundingClientRect(), k = { x0: (q.left - R.left) / R.width, y0: (q.top - R.top) / R.height, x1: (q.right - R.left) / R.width, y1: (q.bottom - R.top) / R.height }, s = Math.max(-k.x0, -k.y0, k.x1 - 1, k.y1 - 1); if (s > peor) { peor = s; l0 = l } b.x0 = Math.min(b.x0, k.x0); b.y0 = Math.min(b.y0, k.y0); b.x1 = Math.max(b.x1, k.x1); b.y1 = Math.max(b.y1, k.y1) }
+      m.d.style.transform = tf; m.q = m.t0 = null; if (L.length) r.push({ id: c.id, l: l0, x: m.e.x, y: m.e.y, tam: m.e.tam, ...b })
+    }
+    return r
+  }
   /** Pinta el instante t. Devuelve una clave: si no cambia, la imagen tampoco. */
   pintar(t) {
     let k = ''

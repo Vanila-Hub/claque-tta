@@ -56,6 +56,10 @@ export async function hoja(m, { n = 9, desde = 0, hasta } = {}) {
   return { img: (await ff([...ent, '-filter_complex', g, '-map', '[o]', '-frames:v', '1', '-q:v', '4', '-f', 'mjpeg', '-'])).out, tiempos: ts.map(t => +t.toFixed(2)), columnas: c }
 }
 export const pixeles = async (m, t) => (await ff([...(m.tipo === 'imagen' ? [] : ['-ss', Math.max(0, t).toFixed(3)]), '-i', m.ruta, '-frames:v', '1', '-vf', `scale=160:90:in_color_matrix=${m.matriz ?? 'bt709'}`, '-pix_fmt', 'rgb24', '-f', 'rawvideo', '-'])).out
+/** Volumen medio (LUFS) de un tramo. */
+export async function nivel(m, desde, dur) { const { err } = await ff(['-ss', String(desde), '-t', String(dur), '-i', m.ruta, '-vn', '-af', 'ebur128', '-f', 'null', '-']); return +(/I:\s+(-?[\d.]+) LUFS\s+Threshold/.exec(err.slice(err.lastIndexOf('Summary')))?.[1] ?? -70) }
+/** Tramos en los que no suena nada: [[desde, hasta], ...]. */
+export async function callados(f, D, { umbral = -50, minimo = 1 } = {}) { const { err } = await ff(['-i', f, '-af', `silencedetect=n=${umbral}dB:d=${minimo}`, '-f', 'null', '-']), b = [...err.matchAll(/silence_end: ([\d.]+)/g)].map(x => +x[1]); return [...err.matchAll(/silence_start: (-?[\d.]+)/g)].map((x, i) => [Math.max(0, +x[1]), b[i] ?? D]) }
 /** Silencios, volumen y pulso. */
 export async function analizarAudio(m, { umbral = -35, minimo = .4 } = {}) {
   const { out, err } = await ff(['-i', m.ruta, '-vn', '-ac', '1', '-ar', '11025', '-af', `silencedetect=n=${umbral}dB:d=${minimo},ebur128`, '-f', 'f32le', '-'], { max: 1 << 29 }), sil = [], a = [...err.matchAll(/silence_start: (-?[\d.]+)/g)].map(x => Math.max(0, +x[1])), b = [...err.matchAll(/silence_end: ([\d.]+)/g)].map(x => +x[1]); a.forEach((x, i) => sil.push([+x.toFixed(2), +(b[i] ?? m.dur).toFixed(2)]))

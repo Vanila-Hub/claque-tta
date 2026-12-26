@@ -1,11 +1,14 @@
 import { app, BrowserWindow, dialog, safeStorage, ipcMain, Menu, nativeImage, protocol, shell } from 'electron'
+import crypto from 'node:crypto'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { Readable } from 'node:stream'
 import { fileURLToPath } from 'node:url'
 import { Editor, FORMATOS, medida, nuevo, resumen } from './nucleo/proyecto.js'
-import { analizarAudio, bin, ff, Copias, hoja, idDe, leer, matarTodo, pixeles, recorrer } from './nucleo/medios.js'
-import { DESTINOS, exportar, hayGraficos, lut, soloGraficos, ver } from './nucleo/render.js'
+import { analizarAudio, bin, callados, ff, Copias, hoja, idDe, leer, matarTodo, nivel, pixeles, recorrer } from './nucleo/medios.js'
+import { DESTINOS, exportar, hayGraficos, lut, muestra, soloGraficos, sonido, ver } from './nucleo/render.js'
+import { resolver, revisar } from './nucleo/revisar.js'
 import { leerCube, LOOKS, medir, PERFILES } from './nucleo/color.js'
 import { avance, duracion, fin } from './nucleo/tiempo.js'
 import { servir } from './nucleo/servidor.js'
@@ -26,7 +29,8 @@ const falla = m => { throw Error(m) }, emitir = (ev, d) => win && !win.isDestroy
 let tGuardar; ed.alCambiar = () => { emitir('estado', vista()); for (const c of ed.p.clips) if (ed.p.medios[c.medio]) copias?.pedir(c.medio, ed.p.medios[c.medio]); clearTimeout(tGuardar); tGuardar = setTimeout(guardarAuto, 600) }
 const escribir = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f + '.tmp', JSON.stringify(o, null, 1)); fs.renameSync(f + '.tmp', f) }
 const guardarAuto = () => { try { escribir(auto(), { p: ed.p, ruta: ed.ruta }); if (ed.ruta) escribir(ed.ruta, ed.p) } catch (e) { emitir('aviso', 'No se pudo guardar: ' + e.message) } }
-const vista = () => ({ p: ed.p, ruta: ed.ruta, actividad: ed.actividad.slice(-80), dur: duracion(ed.p), listas: Object.fromEntries(Object.entries(ed.p.medios).map(([k, m]) => [k, copias?.lista(m) ? 1 : copias?.estado.get(m.ruta) ?? 0])), deshacer: ed.atras.length, rehacer: ed.adelante.length, conectado: Date.now() - (puente?.ultimo ?? 0) < 180000, cliente: puente?.cliente ?? '' })
+const sello = p => crypto.createHash('sha1').update(JSON.stringify([p.clips, p.pistas, p.ancho, p.alto, p.fps])).digest('hex')
+const vista = () => ({ p: ed.p, sello: sello(ed.p), ruta: ed.ruta, actividad: ed.actividad.slice(-80), dur: duracion(ed.p), listas: Object.fromEntries(Object.entries(ed.p.medios).map(([k, m]) => [k, copias?.lista(m) ? 1 : copias?.estado.get(m.ruta) ?? 0])), deshacer: ed.atras.length, rehacer: ed.adelante.length, conectado: Date.now() - (puente?.ultimo ?? 0) < 180000, cliente: puente?.cliente ?? '' })
 
 // ---- lienzo de graficos: ventana oculta que pinta un instante exacto ----
 let turno = Promise.resolve()
@@ -40,6 +44,23 @@ const lienzo = (p, t, W, H) => (turno = turno.catch(() => {}).then(async () => {
   const k = await w.executeJavaScript(`pintar(${t})`); if (k === u.k) return u.b
   const { data } = await d.sendCommand('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true, clip: { x: 0, y: 0, width: W, height: H, scale: 1 } }); const im = nativeImage.createFromBuffer(Buffer.from(data, 'base64'), { scaleFactor: 1 }), s = im.getSize(); if (s.width !== W || s.height !== H) throw Error(`Lienzo de ${s.width}x${s.height}, esperaba ${W}x${H}`); u.b = im.toBitmap(); u.k = k; return u.b
 }))
+
+// ---- medidas para "revisar": con las copias ligeras si estan, y sin repetir lo ya medido ----
+const hecho = new Map(), recuerda = (k, f) => { if (!hecho.has(k)) { if (hecho.size > 4000) hecho.clear(); const x = f(); hecho.set(k, x); x.catch(() => hecho.delete(k)) } return hecho.get(k) }
+const enFila = async (L, n, f) => { const r = []; let i = 0; await Promise.all([...Array(n)].map(async () => { while (i < L.length) { const k = i++; r[k] = await f(L[k]) } })); return r }
+const existe = m => !!m && fs.existsSync(m.ruta), ligero = p => ({ ...p, medios: Object.fromEntries(Object.entries(p.medios).map(([k, m]) => { const f = copias?.lista(m); return [k, f ? { ...m, ruta: f, matriz: 'bt709' } : m] })), clips: p.clips.filter(c => !c.medio || existe(p.medios[c.medio])) })
+const MED = {
+  existe,
+  async luz(p, ts) {
+    const q = ligero(p), r = new Map(); await enFila(ts, 4, async t => {
+      const C = q.clips.filter(c => (c.medio || c.ajuste) && c.inicio < t + 1 && fin(c) > t - 1 && q.pistas.find(k => k.id === c.pista)?.tipo === 'video')
+      try { r.set(t, await recuerda('luz' + JSON.stringify([C, t, p.ancho, p.alto, C.map(c => p.medios[c.medio]?.ruta), q.pistas]), async () => { const b = await muestra(q, t), Y = []; for (let i = 0; i + 2 < b.length; i += 3) Y.push((b[i] * .2126 + b[i + 1] * .7152 + b[i + 2] * .0722) / 255); if (!Y.length) throw Error('sin imagen'); const o = [...Y].sort((a, b) => a - b); return { media: Y.reduce((a, y) => a + y, 0) / Y.length, lineal: Y.reduce((a, y) => a + y ** 2.2, 0) / Y.length, alto: o[Math.floor(o.length * .95)] } })) } catch {}
+    }); return r
+  },
+  niveles: (L, p) => enFila(L, 4, c => { const m = ligero(p).medios[c.medio], a = [c.desde ?? 0, c.dur * (c.velocidad ?? 1)]; return recuerda('nivel' + JSON.stringify([p.medios[c.medio].ruta, ...a]), () => nivel(m, ...a)).catch(() => -70) }),
+  callados: p => { const q = ligero(p); return recuerda('mudo' + JSON.stringify([q.clips.filter(c => p.medios[c.medio]?.audio), q.pistas, duracion(p)]), async () => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'clipper-')), f = path.join(dir, 's.wav'); try { await sonido(q, f, { lufs: null, codec: ['-c:a', 'pcm_s16le'] }); return await callados(f, duracion(p)) } finally { fs.rmSync(dir, { recursive: true, force: true }) } }) },
+  textos: p => p.clips.some(c => c.tipo === 'texto' || c.tipo === 'subtitulos') ? turno = turno.catch(() => {}).then(async () => { if (!lz || lz.isDestroyed()) await abrirLienzo(); lz.ult = {}; const q = { ...p, medios: {}, clips: p.clips.filter(c => !c.medio && !c.ajuste), notas: [] }; return lz.webContents.executeJavaScript(`poner(${JSON.stringify(q).replace(/</g, '\\u003c')},1).then(()=>medir())`) }) : Promise.resolve([])
+}
 
 // ---- herramientas: las mismas para el agente (MCP) y para la ventana ----
 const medioDe = id => ed.p.medios[id] ?? falla(`No existe el medio "${id}"`), imagen = (b, texto) => ({ imagen: b.toString('base64'), texto })
@@ -77,6 +98,12 @@ const T = {
     const cs = (clips ?? ed.p.clips.filter(c => ed.p.pistas.find(k => k.id === c.pista)?.tipo === 'video' && !c.ajuste).map(c => c.id)).map(id => ed.p.clips.find(c => c.id === id) ?? falla(`No existe el clip ${id}`)), ops = [], r = {}
     for (const c of cs) { const m = medioDe(c.medio), pf = perfil ?? c.color?.perfil ?? m.log ?? 'rec709', a = medir(await pixeles(m, (c.desde ?? 0) + avance(c.velocidad, c.dur / 2)), pf, m.completo, /\.cube$/i.test(pf) ? leerCube(fs.readFileSync(pf, 'utf8')) : null, noche); ops.push({ op: 'cambiar', id: c.id, color: { perfil: pf, ...(look && { look }), ...a } }); r[c.id] = { perfil: pf, ...a } }
     if (!ops.length) falla('No hay clips de video'); emitir('toca', { quien: 'agente', tipo: 'color', clips: ops.map(o => o.id) }); ed.aplicar(ops, `Color en ${ops.length} clips${look ? ': ' + look : ''}`); return r
+  },
+  async revisar({ arreglar, dejar, olvidar } = {}, quien) {
+    if (!duracion(ed.p)) falla('El proyecto esta vacio'); let extra = {}; if (olvidar) ed.p.vistos = []
+    if (dejar?.length) { ed.p.vistos = [...new Set([...(ed.p.vistos ?? []), ...dejar.map(String)])].slice(-500); ed.registrar(`Revisión: ${dejar.length} ${dejar.length > 1 ? 'avisos se quedan' : 'aviso se queda'} así`, quien) }
+    if (arreglar?.length) { const p0 = ed.p, x = await resolver(p0, arreglar.map(String), MED); if (ed.p !== p0) falla('El montaje ha cambiado mientras revisaba. Vuelve a revisar'); if (x.ops.length) T.editar({ operaciones: x.ops, nota: `Arreglado: ${[...new Set(x.hechos)].join(', ').toLowerCase()}` }, quien); extra = { arreglados: x.hechos.length, sin_arreglo: x.no.length ? x.no : undefined } }
+    const p = ed.p, L = await revisar(p, MED), no = new Set(p.vistos ?? []), r = { avisos: L.filter(x => !no.has(x.id)).map(({ ops, ...x }) => ({ ...x, arreglo: x.arreglo ?? null })), dejados: L.filter(x => no.has(x.id)).length, sello: sello(p), ...extra }; emitir('revision', r); return r
   },
   async ver({ tiempos, ancho }) { const D = duracion(ed.p); if (!D) falla('El proyecto esta vacio'); const t = (Array.isArray(tiempos) ? tiempos : tiempos != null ? [tiempos] : [...Array(9)].map((_, i) => D * (i + .5) / 9)).slice(0, 24).map(Number); if (t.some(Number.isNaN)) falla('tiempos: segundos'); return imagen(await ver(ed.p, t, lienzo, { ancho: ancho && Math.min(1920, ancho) }), `Montaje en ${t.map(x => x.toFixed(2)).join(', ')} s (de ${D.toFixed(2)})`) },
   exportar({ destino = 'youtube', salida, lufs, formatos }) {

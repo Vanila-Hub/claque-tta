@@ -30,8 +30,8 @@ export class Editor {
     const p = structuredClone(this.p), creados = []; ops.forEach((o, i) => { try { this.#op(p, o, creados) } catch (e) { falla(`Operacion ${i} (${o.op}): ${e.message}. No se ha aplicado ninguna.`) } })
     validar(p); this.atras.push(this.p); if (this.atras.length > 100) this.atras.shift(); this.adelante = []; this.p = p; this.registrar(nota || `${ops.length} cambio${ops.length > 1 ? 's' : ''}`, quien); return creados
   }
-  deshacer(q = 'agente') { if (!this.atras.length) falla('No hay nada que deshacer'); this.adelante.push(this.p); const m = this.p.medios, n = this.p.notas; this.p = { ...this.atras.pop() }; this.p.medios = { ...this.p.medios, ...m }; this.p.notas = n; this.registrar('Deshacer', q) }
-  rehacer(q = 'agente') { if (!this.adelante.length) falla('No hay nada que rehacer'); this.atras.push(this.p); this.p = { ...this.adelante.pop(), notas: this.p.notas }; this.registrar('Rehacer', q) }
+  deshacer(q = 'agente') { if (!this.atras.length) falla('No hay nada que deshacer'); this.adelante.push(this.p); const m = this.p.medios, n = this.p.notas, v = this.p.vistos; this.p = { ...this.atras.pop() }; if (v) this.p.vistos = v; this.p.medios = { ...this.p.medios, ...m }; this.p.notas = n; this.registrar('Deshacer', q) }
+  rehacer(q = 'agente') { if (!this.adelante.length) falla('No hay nada que rehacer'); this.atras.push(this.p); this.p = { ...this.adelante.pop(), notas: this.p.notas, ...(this.p.vistos && { vistos: this.p.vistos }) }; this.registrar('Rehacer', q) }
   #id(p, t) { let n = 1; while (p.clips.some(c => c.id === t + n)) n++; return t + n }
   #poner(p, c, creados) {
     const k = p.pistas.find(x => x.id === c.pista) ?? falla(`No existe la pista ${c.pista}. Hay: ${p.pistas.map(x => x.id).join(', ')}`), f = x => Math.round(x * p.fps) / p.fps

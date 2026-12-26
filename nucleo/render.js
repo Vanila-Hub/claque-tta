@@ -80,6 +80,8 @@ export async function ver(p, ts, lienzo, { ancho } = {}) {
     return (await ff([...F.flatMap(f => ['-i', f]), '-filter_complex', `${F.map((_, i) => `[${i}]`).join('')}xstack=inputs=${n}:fill=0x202020:layout=${F.map((_, i) => `${(i % c) * W}_${Math.floor(i / c) * H}`).join('|')}`, '-frames:v', '1', '-q:v', '4', '-f', 'mjpeg', '-'], { cwd: dir })).out
   } finally { fs.rmSync(dir, { recursive: true, force: true }) }
 }
+/** Un fotograma del montaje sin textos, pequeño y en RGB, para medir su luz. */
+export async function muestra(p, t) { const dir = tmp(), q = { ...p, clips: p.clips.filter(c => c.medio || c.ajuste) }, W = 160, H = Math.max(2, Math.round(W * p.alto / p.ancho / 2) * 2); try { return (await tramo(q, Math.round(t * p.fps) / p.fps, 1, W, H, dir, null, 'format=rgb24', ['-frames:v', '1', '-f', 'rawvideo', '-'])).out } finally { fs.rmSync(dir, { recursive: true, force: true }) } }
 /** Solo textos y graficos, en ProRes 4444 con transparencia. */
 export async function soloGraficos(p, salida, lienzo) {
   const n = Math.round(duracion(p) * p.fps), entrada = async s => { for (let i = 0; i < n; i++) { const b = await lienzo(p, i / p.fps, p.ancho, p.alto); if (!s.write(b)) await new Promise(r => s.once('drain', r)) } s.end() }

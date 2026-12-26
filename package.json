@@ -6,7 +6,7 @@
   "scripts": {
     "start": "electron .",
     "puente": "node herramientas/puente.mjs",
-    "prueba": "node prueba/gestos.mjs && node prueba/motor.mjs && node prueba/ia.mjs",
+    "prueba": "node prueba/gestos.mjs && node prueba/motor.mjs && node prueba/ia.mjs && node prueba/revisar.mjs",
     "empaquetar": "node herramientas/empaquetar.mjs",
     "instalador": "node herramientas/instalador.mjs"
   },

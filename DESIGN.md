@@ -41,7 +41,9 @@ La ventana es para mirar: Claude monta y tú ves el vídeo, lees lo que hace y d
 9. **Componentes al estilo de shadcn y HeroUI**, hechos con CSS propio (la app no usa React): están juntos al final de `ui/estilo.css`. El foco lleva un halo del acento; los botones ceden un poco al pulsar.
 10. **Dos modos, un proyecto.** Fácil enseña charla, vídeo y una tira. Pro añade pistas, capas y ajustes. Nada se pierde al cambiar. Lo nuevo entra en Pro salvo que lo necesite quien nunca ha editado.
 11. **Curvas, colores del plano y medidor de volumen** solo en Pro. El medidor usa verde, ámbar y rojo; el acento queda para la selección.
-12. **Sin barra de Windows:** la cabecera hace de barra de título.
+12. **Revisar propone, el usuario decide.** Cada aviso dice qué pasa, cuándo y qué cambiaría. El acento va solo en el botón que arregla todo.
+13. **Pro es un editor completo con diseño propio.** Toma de otros editores lo que se puede hacer, no su aspecto. Cada herramienta manual tiene su camino con la IA.
+14. **Sin barra de Windows:** la cabecera hace de barra de título.
 
 ## Temas
 | Tema | Acento | Uso |

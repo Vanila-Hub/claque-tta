@@ -1,5 +1,5 @@
 {
- "guia": "Clipper es el editor de video de este ordenador. El usuario ve en directo lo que haces y deja notas. Los originales nunca se modifican.\nOrden: estado > proyecto nuevo > importar > mirar (MIRA los clips) > escuchar (silencios, ritmo) > editar > revelar (color) > ver (COMPRUEBA) > exportar. Tiempos en segundos. Para redes (9:16), estilo CapCut: gancho en los 2 primeros segundos, un cambio visual cada 1-3 s, subtitulos \"caja\" o \"pop\" con las palabras de \"transcribir\", zooms cortos con claves de escala, efectos de sonido en los cortes, y nada importante en el 15 % de arriba ni en el 20 % de abajo. Lee \"notas\" al empezar cada turno y marcalas hechas al resolverlas.",
+ "guia": "Clipper es el editor de video de este ordenador. El usuario ve en directo lo que haces y deja notas. Los originales nunca se modifican.\nOrden: estado > proyecto nuevo > importar > mirar (MIRA los clips) > escuchar (silencios, ritmo) > editar > revelar (color) > ver (COMPRUEBA) > revisar (busca fallos) > exportar. Tiempos en segundos. Para redes (9:16), estilo CapCut: gancho en los 2 primeros segundos, un cambio visual cada 1-3 s, subtitulos \"caja\" o \"pop\" con las palabras de \"transcribir\", zooms cortos con claves de escala, efectos de sonido en los cortes, y nada importante en el 15 % de arriba ni en el 20 % de abajo. Lee \"notas\" al empezar cada turno y marcalas hechas al resolverlas.",
  "lista": [
   {
    "name": "estado",
@@ -222,6 +222,33 @@
     "additionalProperties": false
    },
    "titulo": "Ver el montaje"
+  },
+  {
+   "name": "revisar",
+   "description": "Mide el montaje y busca fallos: huecos en negro, archivos que faltan, planos oscuros, apagados, repetidos o demasiado cortos, voz que no se oye o cambia de volumen, musica que la tapa, silencios largos, textos fuera del cuadro o que no da tiempo a leer, subtitulos rapidos, pisados o cortados. Cada aviso trae id, segundo, clips y \"arreglo\" (null: no hay arreglo automatico; hazlo tu con \"editar\"). Usalo antes de exportar. \"arreglar\": ids que quieres resolver, en un solo paso que se deshace de una vez; cuenta los avisos al usuario y arregla solo lo que acepte o te haya pedido. \"dejar\": ids que el usuario quiere asi y no deben volver a salir. No revisa ortografia, datos ni si cumple el encargo: eso compruebalo tu con \"ver\" y \"estado\".",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "arreglar": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "dejar": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "olvidar": {
+      "type": "boolean",
+      "description": "volver a mostrar lo que se dejo asi"
+     }
+    },
+    "additionalProperties": false
+   },
+   "titulo": "Revisar y arreglar"
   },
   {
    "name": "mostrar",

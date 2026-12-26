@@ -3,5 +3,5 @@ contextBridge.exposeInMainWorld('clipper', {
   llamar: async (n, a) => { const r = await ipcRenderer.invoke('llamar', n, a); if (r.error) throw Error(r.error); return r.ok },
   charla: async (q, a) => { const r = await ipcRenderer.invoke('charla', q, a); if (r.error) throw Error(r.error); return r.ok }, conexion: async (q, a) => { const r = await ipcRenderer.invoke('conexion', q, a); if (r.error) throw Error(r.error); return r.ok }, fuera: q => ipcRenderer.invoke('fuera', q),
   vista: () => ipcRenderer.invoke('vista'), nota: n => ipcRenderer.invoke('nota', n), elegir: q => ipcRenderer.invoke('elegir', q), ensenar: f => ipcRenderer.invoke('ensenar', f),
-  ruta: f => webUtils.getPathForFile(f), al: (ev, f) => { if (['estado', 'aviso', 'ir', 'exportacion', 'conectado', 'charla', 'toca'].includes(ev)) ipcRenderer.on(ev, (_, d) => f(d)) }
+  ruta: f => webUtils.getPathForFile(f), al: (ev, f) => { if (['estado', 'aviso', 'ir', 'exportacion', 'conectado', 'charla', 'toca', 'revision'].includes(ev)) ipcRenderer.on(ev, (_, d) => f(d)) }
 })

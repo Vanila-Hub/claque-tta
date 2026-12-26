@@ -14,7 +14,8 @@ Trabaja con las herramientas del servidor MCP `clipper`. La aplicación tiene qu
 4. `editar` por bloques pequeños, con una `nota` que el usuario entienda.
 5. `revelar` para igualar el color.
 6. `ver` siempre antes de dar algo por hecho: textos cortados, caras tapadas, planos repetidos.
-7. `exportar` y comprobar con `exportaciones` que acaba.
+7. `revisar` antes de exportar: busca huecos, planos oscuros, voz tapada y textos que no se leen. Cuenta los avisos y arregla solo lo que acepten o te hayan pedido. No mira ortografía ni si cumple el encargo: eso es cosa tuya.
+8. `exportar` y comprobar con `exportaciones` que acaba.
 
 ## Recetas
 - **Clips de IA:** quédate con el mejor trozo de cada uno (suelen fallar al principio o al final), planos de 1 a 3 s, mismo color para todos y una capa de ajuste encima para unirlos.

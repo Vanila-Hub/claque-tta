@@ -33,6 +33,8 @@ Para desarrollar: `npm install`, `node herramientas/puente.mjs`, `npm start`. Ha
 - **Pro**: curvas con botones, colores del plano y medidor de volumen, a partir de una captura que gustó a Franky.
 - **Propuesta "MotionIA"** (texto de ChatGPT que pasó Franky, son sugerencias). Creator es nuestro Fácil y Advanced nuestro Pro, sobre el mismo proyecto. Tomado de ahí: elegir duración, estilo, subtítulos y música antes de empezar (`PLAN` en `ui/app.js`), y la pregunta al pasar un montaje a Pro (completo, o solo el vídeo final con `aplanar`), siempre con copia en `Videos\Clipper\versiones`. Falta de lo propuesto: ruedas de color, scopes, máscaras, seguimiento y generar vídeo dentro de la app.
 - **La IA en Pro** recibe el clip elegido y el segundo de la línea (`conClip`). Se ve encima del mensaje y se puede quitar.
+- **Revisar y arreglar** (`nucleo/revisar.js`, pestaña "Revisar" y herramienta `revisar`): 18 comprobaciones de imagen, sonido y textos. Aquí solo se decide; `MED` en `main.js` mide y recuerda lo ya medido. Cada arreglo son operaciones de `editar`, en un solo paso de deshacer. Lo que se deja así va en `p.vistos`. No mira ortografía, sincronía de subtítulos ni si cumple el encargo. Prueba: `node prueba/revisar.mjs imagen` y `... sonido`, a la vez.
+- **Rumbo de Pro (Franky, 26 de diciembre):** un editor profesional completo, con la IA en todo el flujo, no solo un generador de vídeo. Reproducir lo que hacen los editores, sin copiar su interfaz ni su código. Orden acordado de la propuesta: revisar (hecho), editar desde el texto, guardar estilos, buscar escenas. La firma queda aparcada: no sacarla otra vez hasta que Franky lo pida.
 - **Más IAs** en `conectar.js`, y la guía `habilidad/SKILL.md` se copia a su carpeta de skills. Probadas con carpetas falsas, no con cada programa real.
 
 ## Interfaz y conexión (26 de diciembre)
@@ -55,7 +57,7 @@ Para desarrollar: `npm install`, `node herramientas/puente.mjs`, `npm start`. Ha
 | `nucleo/conectar.js` | Alta de Clipper en aplicaciones y consolas de IA |
 | `nucleo/programas.js` | Blender y FCPXML para DaVinci |
 | `nucleo/servidor.js` | Puerta local en 127.0.0.1 con clave nueva en cada arranque |
-| `nucleo/herramientas.js` | Definición de las 25 herramientas, para el puente y el chat |
+| `nucleo/herramientas.js` | Definición de las 26 herramientas, para el puente y el chat |
 | `ui/` | `app.js` ventana, `gestos.js` edición con el ratón, `gl.js` vista previa WebGL2, `graficos.js` textos y HTML |
 | `puente/mcp.js` | Fuente del puente. `puente/clipper.mjs` es el compilado: no se edita |
 
