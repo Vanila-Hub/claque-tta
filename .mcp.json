@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "clipper": { "command": "node", "args": ["puente/clipper.mjs"] }
+  }
+}
