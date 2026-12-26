@@ -44,6 +44,8 @@ const LISTA = [
 const guias = a => a.id === 'claude-code' ? ['.claude'] : a.id === 'cline' ? ['.cline'] : a.id === 'vscode' ? ['.copilot'] : ['claude-app', 'lmstudio', 'warp', 'cursor'].includes(a.id) ? [] : ['.agents']
 const de = id => LISTA.find(a => a.id === id) ?? (() => { throw Error('Aplicación desconocida') })()
 const programa = a => enPath(a.orden) ?? a.otra?.() ?? null
+/** El programa de consola de esa IA, si esta en este ordenador. */
+export const programaDe = id => { const f = programa(de(id)), w = path.join(local(), 'Microsoft', 'WinGet', 'Links', de(id).orden + '.exe'); return f ?? (W && existe(w) ? w : null) }
 const clase = a => a.app && !programa(a) ? 'app' : a.clase
 const instalada = a => a.orden ? !!programa(a) || !!(a.app && ventana(a.app)) : !!a.hay()
 export const apps = () => LISTA.filter(instalada).map(a => ({ id: a.id, nombre: a.nombre, clase: clase(a), conectada: /["[.]clipper["\]]/.test(lee(a.archivo ? a.archivo() : a.mira())) }))

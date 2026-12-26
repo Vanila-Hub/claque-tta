@@ -51,6 +51,7 @@ La ventana es para mirar: Claude monta y tú ves el vídeo, lees lo que hace y d
 18. **Cada cual con su avatar**, una vez por turno: la IA, la marca de Clipper con el acento; la persona, una silueta neutra. Los pasos llevan icono y texto discreto.
 19. **El texto del vídeo se lee como un documento.** Frases con su segundo a la izquierda, pausas en pequeño. Lo elegido va en acento y el botón dice cuánto se corta antes de cortarlo.
 20. **Bento.** Cada zona es una tarjeta (`.celda`) de 12 px de radio, con borde fino, título arriba a la izquierda y su dato a la derecha. Entre tarjetas, 8 px de fondo `#0B0D10`. Una tarjeta, un asunto; nunca tarjetas dentro de tarjetas salvo listas. Vale también en Inicio y en las ventanas.
+21. **Conversaciones y permisos.** La conversación va en una sola línea arriba del chat, con un + para empezar otra. Un permiso sale encima del mensaje, con borde de acento: quién quiere hacer qué, el dato exacto y dos botones.
 
 ## Temas
 | Tema | Acento | Uso |

@@ -1,9 +1,13 @@
-**Descarga `Clipper-Instalar-0.6.1.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.6.1.exe` and open it.** 64-bit Windows 10 or 11.
+**Descarga `Clipper-Instalar-0.7.0.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.7.0.exe` and open it.** 64-bit Windows 10 or 11.
 
 Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información* y *Ejecutar de todas formas*. Con el *Control inteligente de aplicaciones* activado no se puede abrir. / Clipper is not signed yet: if Windows warns you, choose *More info*, then *Run anyway*. It will not open with *Smart App Control* turned on.
 
 ### Novedades
-- Arreglado: Clipper no veía **Antigravity** ni **Kiro** si solo tenías su ventana instalada, sin su consola. Ahora salen en *Conectar IA*.
+- **Claude Code, OpenCode y Antigravity dentro del chat**, con la sesión que ya tienes iniciada y sin poner claves. Ves la respuesta mientras se escribe, te piden permiso y puedes parar.
+- **Cada proyecto tiene su conversación**: al abrirlo vuelve la suya. Solo salen las conversaciones de la carpeta de Clipper.
+- Estas consolas solo pueden editar en Clipper: no usan la terminal ni cambian tus archivos.
 
 ### What's new
-- Fixed: Clipper did not see **Antigravity** or **Kiro** when only their desktop app was installed, without the command line. They now show up in *Connect AI*.
+- **Claude Code, OpenCode and Antigravity inside the chat**, using the session you already have and no keys. Replies appear as they are written, they ask for permission and you can stop them.
+- **Every project has its own conversation**: it comes back when you open the project. Only conversations from Clipper's folder are shown.
+- These consoles can only edit in Clipper: they do not use the terminal or change your files.
