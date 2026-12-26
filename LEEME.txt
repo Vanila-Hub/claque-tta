@@ -12,4 +12,5 @@ Los subtitulos automaticos bajan un modelo de 490 MB la primera vez.
 Tus originales nunca se modifican. Los videos se guardan en Videos\Clipper.
 
 FFmpeg (licencia GPL, https://ffmpeg.org) va incluido como programa aparte.
+Deslizadores: HeroUI (licencia Apache 2.0, https://heroui.com).
 Modelo de voz: NVIDIA Parakeet (CC-BY-4.0). Fuentes: licencia OFL.

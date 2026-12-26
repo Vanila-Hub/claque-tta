@@ -6,7 +6,8 @@
   "scripts": {
     "start": "electron .",
     "puente": "node herramientas/puente.mjs",
-    "prueba": "node prueba/gestos.mjs && node prueba/motor.mjs && node prueba/ia.mjs && node prueba/revisar.mjs",
+    "componentes": "node herramientas/componentes.mjs",
+    "prueba": "node prueba/gestos.mjs && node prueba/motor.mjs && node prueba/ia.mjs && node prueba/revisar.mjs && node prueba/deslizadores.mjs",
     "empaquetar": "node herramientas/empaquetar.mjs",
     "instalador": "node herramientas/instalador.mjs"
   },
@@ -21,10 +22,19 @@
   "private": true,
   "devDependencies": {
     "@electron/packager": "^20.3.1",
+    "@heroui/react": "^3.2.9",
+    "@heroui/styles": "^3.2.9",
+    "@internationalized/date": "^3.12.4",
     "@modelcontextprotocol/sdk": "^1.32.3",
+    "@tailwindcss/cli": "^4.3.5",
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2",
+    "react": "^19.3.1",
+    "react-aria": "^3.54.0",
+    "react-aria-components": "^1.23.0",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
     "zod": "^4.6.7"
   }
 }

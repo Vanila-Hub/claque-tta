@@ -38,7 +38,7 @@ La ventana es para mirar: Claude monta y tú ves el vídeo, lees lo que hace y d
 6. **Dos pesos:** 400 y 600. Sin etiquetas en mayúsculas ni texto por debajo de 11 px.
 7. **El color nunca va solo:** el estado también se dice con palabras.
 8. **Radios por función:** 7 px en controles, 10 px en tarjetas, 14 px en ventanas y 4 px en clips.
-9. **Componentes al estilo de shadcn y HeroUI**, hechos con CSS propio (la app no usa React): están juntos al final de `ui/estilo.css`. El foco lleva un halo del acento; los botones ceden un poco al pulsar.
+9. **Los deslizadores son el Slider de HeroUI v3**, con los colores de Clipper y el tirador blanco (`componentes/`). El resto de controles siguen el estilo de shadcn y HeroUI con CSS propio, al final de `ui/estilo.css`. El foco lleva un halo del acento; los botones ceden un poco al pulsar.
 10. **Dos modos, un proyecto.** Fácil enseña charla, vídeo y una tira. Pro añade pistas, capas y ajustes. Nada se pierde al cambiar. Lo nuevo entra en Pro salvo que lo necesite quien nunca ha editado.
 11. **Curvas, colores del plano y medidor de volumen** solo en Pro. El medidor usa verde, ámbar y rojo; el acento queda para la selección.
 12. **Revisar propone, el usuario decide.** Cada aviso dice qué pasa, cuándo y qué cambiaría. El acento va solo en el botón que arregla todo.

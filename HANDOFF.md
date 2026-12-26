@@ -35,6 +35,7 @@ Para desarrollar: `npm install`, `node herramientas/puente.mjs`, `npm start`. Ha
 - **La IA en Pro** recibe el clip elegido y el segundo de la línea (`conClip`). Se ve encima del mensaje y se puede quitar.
 - **Revisar y arreglar** (`nucleo/revisar.js`, pestaña "Revisar" y herramienta `revisar`): 18 comprobaciones de imagen, sonido y textos. Aquí solo se decide; `MED` en `main.js` mide y recuerda lo ya medido. Cada arreglo son operaciones de `editar`, en un solo paso de deshacer. Lo que se deja así va en `p.vistos`. No mira ortografía, sincronía de subtítulos ni si cumple el encargo. Prueba: `node prueba/revisar.mjs imagen` y `... sonido`, a la vez.
 - **Rumbo de Pro (Franky, 26 de diciembre):** un editor profesional completo, con la IA en todo el flujo, no solo un generador de vídeo. Reproducir lo que hacen los editores, sin copiar su interfaz ni su código. Orden acordado de la propuesta: revisar (hecho), editar desde el texto, guardar estilos, buscar escenas. La firma queda aparcada: no sacarla otra vez hasta que Franky lo pida.
+- **HeroUI v3** (`@heroui/react`, React y Tailwind v4) solo se usa al compilar. `componentes/deslizador.jsx` y `componentes/heroui.css` salen en `ui/heroui.js` y `ui/heroui.css`, que se guardan en git. Tras tocar `componentes/`: `npm run componentes`. Sin preflight, para no cambiar el resto de la ventana. Prueba: `node prueba/deslizadores.mjs`.
 - **Más IAs** en `conectar.js`, y la guía `habilidad/SKILL.md` se copia a su carpeta de skills. Probadas con carpetas falsas, no con cada programa real.
 
 ## Interfaz y conexión (26 de diciembre)
@@ -58,6 +59,7 @@ Para desarrollar: `npm install`, `node herramientas/puente.mjs`, `npm start`. Ha
 | `nucleo/programas.js` | Blender y FCPXML para DaVinci |
 | `nucleo/servidor.js` | Puerta local en 127.0.0.1 con clave nueva en cada arranque |
 | `nucleo/herramientas.js` | Definición de las 26 herramientas, para el puente y el chat |
+| `componentes/` | Piezas de React que se compilan para la ventana |
 | `ui/` | `app.js` ventana, `gestos.js` edición con el ratón, `gl.js` vista previa WebGL2, `graficos.js` textos y HTML |
 | `puente/mcp.js` | Fuente del puente. `puente/clipper.mjs` es el compilado: no se edita |
 
