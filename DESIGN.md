@@ -40,7 +40,8 @@ La ventana es para mirar: Claude monta y tú ves el vídeo, lees lo que hace y d
 8. **Radios por función:** 7 px en controles, 10 px en tarjetas, 14 px en ventanas y 4 px en clips.
 9. **Componentes al estilo de shadcn y HeroUI**, hechos con CSS propio (la app no usa React): están juntos al final de `ui/estilo.css`. El foco lleva un halo del acento; los botones ceden un poco al pulsar.
 10. **Dos modos, un proyecto.** Fácil enseña charla, vídeo y una tira. Pro añade pistas, capas y ajustes. Nada se pierde al cambiar. Lo nuevo entra en Pro salvo que lo necesite quien nunca ha editado.
-11. **Sin barra de Windows:** la cabecera hace de barra de título.
+11. **Curvas, colores del plano y medidor de volumen** solo en Pro. El medidor usa verde, ámbar y rojo; el acento queda para la selección.
+12. **Sin barra de Windows:** la cabecera hace de barra de título.
 
 ## Temas
 | Tema | Acento | Uso |
