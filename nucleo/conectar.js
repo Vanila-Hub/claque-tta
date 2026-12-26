@@ -8,17 +8,18 @@ const W = process.platform === 'win32', casa = () => process.env.USERPROFILE ?? 
 const local = () => process.env.LOCALAPPDATA ?? path.join(casa(), 'AppData', 'Local')
 const enPath = n => { for (const d of (process.env.PATH ?? process.env.Path ?? '').split(path.delimiter).filter(Boolean)) for (const e of W ? ['.exe', '.cmd', '.bat'] : ['']) { const f = path.join(d.replace(/^"|"$/g, ''), n + e); try { if (fs.statSync(f).isFile()) return f } catch {} } return null }
 const lee = f => { try { return fs.readFileSync(f, 'utf8') } catch { return '' } }, existe = f => fs.existsSync(f)
-/** Claude de la tienda de Windows guarda sus datos en una carpeta propia. */
+/** Claude ha guardado sus datos en tres sitios segun la version. Al mudarse deja una marca ".user-data-left" en la carpeta vieja, que ya no lee. */
 function carpetaClaude() {
-  const P = path.join(process.env.LOCALAPPDATA ?? path.join(casa(), 'AppData', 'Local'), 'Packages'); let L = []; try { L = fs.readdirSync(P).filter(d => /^Claude_/.test(d)).map(d => path.join(P, d, 'LocalCache', 'Roaming', 'Claude')) } catch {}
-  return [...L, path.join(datos(), 'Claude'), path.join(casa(), 'Library', 'Application Support', 'Claude')].find(existe) ?? null
+  const hijas = (d, re) => { try { return fs.readdirSync(d).filter(x => re.test(x)).map(x => path.join(d, x)) } catch { return [] } }, dejada = d => hijas(d, /^\.user-data-left/).length > 0
+  const nuevas = hijas(path.join(local(), 'Claude-Data'), /^claude_/i), viejas = [...hijas(path.join(local(), 'Packages'), /^Claude_/).map(d => path.join(d, 'LocalCache', 'Roaming', 'Claude')), path.join(datos(), 'Claude'), path.join(casa(), 'Library', 'Application Support', 'Claude')].filter(existe)
+  return [...nuevas, ...viejas.filter(d => !dejada(d)), ...viejas][0] ?? null
 }
 const LISTA = [
   { id: 'claude-app', nombre: 'Claude (aplicación)', clase: 'app', hay: carpetaClaude, archivo: () => path.join(carpetaClaude(), 'claude_desktop_config.json'), llave: 'mcpServers', luego: 'Cierra Claude del todo (también junto al reloj) y ábrelo otra vez.' },
   { id: 'claude-code', nombre: 'Claude Code', clase: 'cli', orden: 'claude', mira: () => path.join(casa(), '.claude.json'), antes: ['mcp', 'remove', '-s', 'user', 'clipper'], alta: (v, c) => ['mcp', 'add', '-s', 'user', 'clipper', ...v.flatMap(x => ['-e', x]), '--', ...c] },
   { id: 'codex', nombre: 'ChatGPT y Codex', clase: 'cli', orden: 'codex', mira: () => path.join(casa(), '.codex', 'config.toml'), alta: (v, c) => ['mcp', 'add', 'clipper', ...v.flatMap(x => ['--env', x]), '--', ...c], luego: 'La aplicación de ChatGPT usa la misma lista: reiníciala.' },
   { id: 'gemini', nombre: 'Gemini CLI', clase: 'cli', orden: 'gemini', mira: () => path.join(casa(), '.gemini', 'settings.json'), alta: (v, c) => ['mcp', 'add', '-s', 'user', ...v.flatMap(x => ['-e', x]), 'clipper', ...c] },
-  { id: 'opencode', nombre: 'OpenCode', clase: 'cli', orden: 'opencode', mira: () => ['opencode.jsonc', 'opencode.json'].map(f => path.join(casa(), '.config', 'opencode', f)).find(existe) ?? '', alta: (v, c) => ['mcp', 'add', 'clipper', '--global', ...v.flatMap(x => ['--env', x]), '--', ...c] },
+  { id: 'opencode', nombre: 'OpenCode', clase: 'cli', orden: 'opencode', mira: () => ['opencode.jsonc', 'opencode.json'].map(f => path.join(casa(), '.config', 'opencode', f)).find(existe) ?? '', alta: (v, c) => ['mcp', 'add', 'clipper', '--global', ...v.flatMap(x => ['--env', x]), '--', ...c], despues: ['reload'], luego: 'Si usas un agente tuyo con permisos cerrados, permite en él las herramientas clipper_*.' },
   { id: 'copilot', nombre: 'GitHub Copilot CLI', clase: 'cli', orden: 'copilot', archivo: () => path.join(process.env.COPILOT_HOME ?? path.join(casa(), '.copilot'), 'mcp-config.json'), llave: 'mcpServers', extra: { type: 'stdio', tools: ['*'] } },
   { id: 'vscode', nombre: 'VS Code', clase: 'app', hay: () => existe(path.join(datos(), 'Code', 'User')), archivo: () => path.join(datos(), 'Code', 'User', 'mcp.json'), llave: 'servers', extra: { type: 'stdio' }, luego: 'En el chat de VS Code, elige el modo agente.' },
   { id: 'cursor', nombre: 'Cursor', clase: 'app', hay: () => existe(path.join(casa(), '.cursor')), archivo: () => path.join(casa(), '.cursor', 'mcp.json'), llave: 'mcpServers', luego: 'Reinicia Cursor.' },
@@ -50,6 +51,7 @@ export async function conectar(id, { exe, puente, guia }) {
   const a = de(id); if (!instalada(a)) throw Error(`${a.nombre} no está en este ordenador`)
   if (a.alta) {
     const f = enPath(a.orden); if (a.antes) await ejecuta(f, a.antes).catch(() => {}); await ejecuta(f, a.alta(['ELECTRON_RUN_AS_NODE=1'], [exe, puente])).catch(e => { if (!/already exists/i.test(e.message)) throw Error(`${a.nombre}: ${e.message}`) })
+    if (a.despues) await ejecuta(f, a.despues).catch(() => {}) // OpenCode tiene un servicio de fondo que no relee su configuracion solo
   } else {
     const f = a.archivo(), t = lee(f); let j = {}; if (t.trim()) try { j = JSON.parse(t) } catch { throw Error(`No entiendo la configuración de ${a.nombre} y no la he tocado. Usa "Otra aplicación"`) }
     if (t) fs.writeFileSync(f + '.antes-de-clipper', t); j[a.llave] = { ...j[a.llave], clipper: { ...a.extra, command: exe, args: [puente], env: { ELECTRON_RUN_AS_NODE: '1' } } }
