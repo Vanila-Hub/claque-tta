@@ -1,6 +1,6 @@
 # Clipper: traspaso
 
-26 de diciembre de 2026, versión 0.4.0. Escrito por Claude al pasar el proyecto a Claude Code.
+26 de diciembre de 2026, versión 0.5.0. Escrito por Claude al pasar el proyecto a Claude Code.
 
 ## Qué quiere Franky
 Un editor de vídeo para gente que no sabe editar. Pones vídeos de referencia y tu material, hablas con Claude, acordáis el guion y él monta. Tiene que ser **abrir y usar**: sin buscar repos ni instalar piezas. Para canales, vídeos explicativos y redes, muy basado en CapCut, y combinado con Blender y DaVinci.
@@ -24,7 +24,8 @@ Para desarrollar: `npm install`, `node herramientas/puente.mjs`, `npm start`. Ha
 
 ## Versiones 0.3 y 0.4 (26 de diciembre)
 - **Siempre se entrega un `.exe`** (`npm run instalador`) que funcione en un ordenador recién puesto, con todo dentro. Se instala por usuario en `%LOCALAPPDATA%\Programs\Clipper`. No lleva firma. Lo único que se baja después es el modelo de voz.
-- **La 0.4 no tiene instalador ni está instalada (26 de diciembre).** El PC de Franky tiene activo el Control inteligente de aplicaciones, que bloquea los `.exe` sin firma nuevos: el instalador provisional de electron-builder (`spawn UNKNOWN`) y el propio `Clipper.exe` 0.4. La 0.3 sí se llegó a crear. No esquivarlo (ni cambiando solo `app.asar` en la carpeta instalada). La solución es firmar la app. En otros PC con ese control también se bloqueará, sin botón para seguir. Sigue instalada la 0.2; copia de datos e icono en `Documentos\GitHub\Clipper-copia-0.4`.
+- **Publicar una versión:** subir una etiqueta `v0.0.0`. `.github/workflows/version.yml` crea el instalador en un Windows limpio, lo instala, pasa `prueba/instalado.mjs` y publica el `.exe` con las notas de `docs/version.md`. Capturas de la página: `node herramientas/capturas.mjs` (solo escenas propias, nunca la entrevista).
+- **En el PC de Franky no se puede crear ni instalar (26 de diciembre).** El PC de Franky tiene activo el Control inteligente de aplicaciones, que bloquea los `.exe` sin firma nuevos: el instalador provisional de electron-builder (`spawn UNKNOWN`) y el propio `Clipper.exe` 0.4. La 0.3 sí se llegó a crear. No esquivarlo (ni cambiando solo `app.asar` en la carpeta instalada). La solución es firmar la app. En otros PC con ese control también se bloqueará, sin botón para seguir. Sigue instalada la 0.2; copia de datos e icono en `Documentos\GitHub\Clipper-copia-0.4`.
 - **Ideas tomadas de Tesseract (Mirage)**, programadas desde cero. Su licencia prohíbe usarlo para hacer un producto que compita: no instalarlo ni copiar sus archivos.
   - `velocidad` con claves (`avance` e `inverso` en `tiempo.js`); ese clip va sin sonido. `rampa()` conserva duración y material.
   - Curvas en las claves (tercer valor): están escritas dos veces, `CURVAS` en `tiempo.js` y `CURVA` en `render.js`.
@@ -39,6 +40,10 @@ Para desarrollar: `npm install`, `node herramientas/puente.mjs`, `npm start`. Ha
 - **Chat en markdown** con Streamdown, de Vercel (`componentes/mensaje.jsx`). Se usa `streamdown/core`: el HTML se ve como texto, las imágenes de internet no se cargan y los enlaces preguntan antes de abrir el navegador. Baja solo mientras escribe y se suelta si la persona sube. Prueba: `node prueba/chat.mjs`.
 - **Español e inglés** (`nucleo/idioma.js`, `nucleo/ingles.js`). El español va escrito en el código; `tx` traduce lo que escribe la ventana y `tr` lo que llega hecho del motor, que habla siempre en español. Todo texto nuevo lleva `tx` y su línea en `ingles.js`: `node prueba/idiomas.mjs` avisa si falta. La primera vez usa el idioma del ordenador; se cambia arriba a la derecha y se guarda en `idioma.json`. El instalador sigue solo en español.
 - **Material** agrupa vídeos, fotos y audio. A partir de 5 archivos salen el buscador y el filtro (por tipo o sin usar). Los botones de añadir y las referencias no se mueven; solo se desplaza la lista. Se pintan 300 por tipo como mucho y las ondas se calculan al asomar. `node prueba/material.mjs`.
+- **Pantalla de inicio** (`#inicio`, `INICIO` en `main.js`): seguir el último, abrir o crear con nombre y forma. Los recientes van en `recientes.json`, más lo que haya en `Videos\Clipper`. `asegurar()` guarda el proyecto actual antes de cambiar, también cuando cambia la IA. Si una IA de fuera toca el proyecto, el inicio se cierra solo. Prueba: `node prueba/inicio.mjs`; las demás entran con `prueba.sal()`.
+- **En horizontal**, `encajar()` da a la línea de tiempo el alto que le sobra al vídeo.
+- **Charla**: avatar una vez por turno y un icono por paso (`PASOS`). Las filas se reutilizan.
+- **IAs comprobadas de verdad**: `node prueba/servicios.mjs` (llega a cada servicio y una clave falsa se rechaza) y `node prueba/ollama.mjs` (edición real; el modelo de 4B acierta una de cada dos). Faltan claves reales.
 - **Guion y notas** comparten pestaña (`#guion`).
 - **Más IAs** en `conectar.js`, y la guía `habilidad/SKILL.md` se copia a su carpeta de skills. Probadas con carpetas falsas, no con cada programa real.
 
@@ -98,7 +103,7 @@ De Linux: `prueba/mcp.mjs`, `pantalla.mjs`, `completa.mjs` y `trans.mjs`, con `h
 - Imágenes de archivo (B-roll) y generación de vídeo con IA. Higgsfield cobra créditos por cada generación.
 - Voz en off para vídeos explicativos.
 - Repartirla a otros: cada usuario pone su clave de API, o Franky paga el uso desde un servidor y cobra suscripción. Anthropic no permite que otras apps ofrezcan iniciar sesión con Claude.ai.
-- Antes de distribuir: revisar la licencia GPL del FFmpeg incluido y si el nombre "Clipper" está libre.
+- Elegir licencia para el código (ahora no lleva ninguna: se puede ver, no reutilizar). Mirar si el nombre "Clipper" está libre.
 
 ## Dónde está todo
 - Código: `Documentos\GitHub\claqueta`, publicado como `Vanila-Hub/claque-tta` (privado). La app se llamó Claqueta al principio; carpeta y repositorio conservan ese nombre.
