@@ -4,16 +4,24 @@ import path from 'node:path'
 import os from 'node:os'
 import { ff } from './medios.js'
 import { tabla, aCube, leerCube, sinColor } from './color.js'
-import { base, cola, dePista, duracion, fin, pistas, valor } from './tiempo.js'
+import { avance, base, cola, dePista, duracion, fin, pistas, valor } from './tiempo.js'
 export const DESTINOS = {
   youtube: { alto: 1080, crf: 18, max: '20M' }, youtube4k: { alto: 2160, crf: 18, max: '60M' }, tiktok: { alto: 1920, crf: 20, max: '12M' }, reels: { alto: 1920, crf: 20, max: '10M' }, shorts: { alto: 1920, crf: 20, max: '12M' },
   instagram: { crf: 20, max: '8M' }, x: { crf: 21, max: '10M' }, whatsapp: { corto: 1, alto: 720, crf: 27, max: '2M' }, borrador: { corto: 1, alto: 480, crf: 28, max: '3M' }, original: { crf: 16, max: '60M' }, prores: { prores: true }
 }
 const esc = (v, d, k = 1, o = 0) => { // fotogramas clave -> expresion de ffmpeg en t (tiempo del clip = t + o)
   if (!Array.isArray(v)) return String((v ?? d) * k); let e = String(v.at(-1)[1] * k)
-  for (let i = v.length - 1; i > 0; i--) { const [a, x] = v[i - 1], [b, y] = v[i], p = `clip((t+${o}-${a})/${b - a},0,1)`; e = `if(lt(t+${o},${b}),${x * k}+${(y - x) * k}*${p}*${p}*(3-2*${p}),${e})` } return e
+  for (let i = v.length - 1; i > 0; i--) { const [a, x] = v[i - 1], [b, y] = v[i], p = `clip((t+${o}-(${a}))/${b - a},0,1)`; e = `if(lt(t+${o},${b}),${x * k}+(${(y - x) * k})*${(CURVA[v[i][2]] ?? CURVA.suave)(p)},${e})` } return e
+}
+const CURVA = { suave: p => `${p}*${p}*(3-2*${p})`, lineal: p => p, entrar: p => `pow(${p},3)`, salir: p => `(1-pow(1-${p},3))`, rebote: p => `(1+2.7*pow(${p}-1,3)+1.7*pow(${p}-1,2))`, fija: () => '0' } // las mismas de tiempo.js
+/** Velocidad con claves: de segundo de material a segundo de salida, por tramos rectos en arbol. */
+function curvaTiempo(v, o, D) {
+  const n = Math.min(240, Math.max(12, Math.ceil(D * 24))), a0 = avance(v, o), P = [...Array(n + 1)].map((_, i) => [avance(v, o + D * i / n) - a0, D * i / n]), X = '((PTS-STARTPTS)*TB)'
+  const rama = (i, j) => { if (j - i === 1) { const [a, x] = P[i], [b, y] = P[j]; return `${x.toFixed(6)}+(${X}-${a.toFixed(6)})*${((y - x) / (b - a)).toFixed(6)}` } const m = i + j >> 1; return `if(lt(${X},${P[m][0].toFixed(6)}),${rama(i, m)},${rama(m, j)})` }
+  return `setpts='(${rama(0, n)})/TB'`
 }
 export function lut(c, m) { const cu = {}; for (const k of ['perfil', 'look']) if (/\.cube$/i.test(c[k] ?? '')) cu[k] = leerCube(fs.readFileSync(c[k], 'utf8')); return tabla(c, m.completo, cu) }
+const FUSION = { pantalla: ['screen', 'black'], multiplicar: ['multiply', 'white'], sumar: ['addition', 'black'] } // sobre un fondo que no altera lo de debajo
 const visibles = (p, a, b, tipo) => pistas(p, tipo).flatMap(k => dePista(p, k.id).filter(c => c.inicio < b - 1e-6 && fin(c) + (tipo === 'video' ? cola(p, c) : 0) > a + 1e-6))
 function mascara(dir, w, h, R) { // rectangulo redondeado con borde suave
   const f = `m${w}x${h}r${Math.round(R)}.pgm`, q = path.join(dir, f); if (fs.existsSync(q)) return f; R = Math.min(R, w / 2, h / 2); const b = Buffer.alloc(w * h, 255), n = Math.ceil(R)
@@ -23,10 +31,15 @@ function mascara(dir, w, h, R) { // rectangulo redondeado con borde suave
 function grafo(p, a, n, W, H, dir) {
   const fps = p.fps, b = a + n / fps, ent = [], g = [`color=c=${p.fondo.replace('#', '0x')}:s=${W}x${H}:r=${fps},trim=end_frame=${n},format=gbrp[z0]`], E = W / p.ancho; let z = 0
   for (const c of visibles(p, a, b, 'video')) {
-    const m = p.medios[c.medio], v = c.velocidad ?? 1, F = x => Math.round(x * fps), i0 = Math.max(F(a), F(c.inicio)), i1 = Math.min(F(a) + n, F(fin(c) + cola(p, c))), N = i1 - i0; if (N <= 0) continue
+    if (c.ajuste) { // tine todo lo que tiene debajo
+      const F = x => Math.round(x * fps), s = F(c.inicio) - F(a), u = Math.min(n, F(fin(c) + cola(p, c)) - F(a)); if (sinColor(c.color) || u <= Math.max(0, s)) continue; const f = `${c.id}.cube`; if (!fs.existsSync(path.join(dir, f))) fs.writeFileSync(path.join(dir, f), aCube(lut(c.color, { completo: true })))
+      const q = [`lut3d=${f}:interp=tetrahedral`, 'format=gbrap'], K = Math.max(0, -s / fps), S0 = Math.max(0, s / fps); if (K) q.push(`setpts=PTS+${K}/TB`); if (c.entra) q.push(`fade=in:st=${S0}:d=${c.entra.dur}:alpha=1`); if (c.sale) q.push(`fade=out:st=${S0 + c.dur - c.sale.dur}:d=${c.sale.dur}:alpha=1`); if ((c.opacidad ?? 1) < 1) q.push(`colorchannelmixer=aa=${c.opacidad}`); if (K) q.push(`setpts=PTS-${K}/TB`)
+      g.push(`[z${z}]split[p${z}][q${z}]`, `[q${z}]${q.join(',')}[j${z}]`, `[p${z}][j${z}]overlay=0:0:format=gbrp:enable='between(t,${(s - .5) / fps},${(u - .5) / fps})'[z${++z}]`); continue
+    }
+    const m = p.medios[c.medio], v = c.velocidad ?? 1, ramp = Array.isArray(v) && m.tipo !== 'imagen', F = x => Math.round(x * fps), i0 = Math.max(F(a), F(c.inicio)), i1 = Math.min(F(a) + n, F(fin(c) + cola(p, c))), N = i1 - i0; if (N <= 0) continue
     const o = (i0 - F(c.inicio)) / fps, e = c.encaje ?? {}, B = base(p, m, e), S = e.escala, sm = Array.isArray(S) ? Math.max(...S.map(k => k[1])) : S ?? 1, w = Math.max(2, Math.round(B.w * E * sm)), h = Math.max(2, Math.round(B.h * E * sm)), k = ent.filter(x => x === '-i').length, q = [], T = i0 / fps - a - o, L0 = ent.length
-    m.tipo === 'imagen' ? ent.push('-loop', '1', '-framerate', String(fps), '-t', String(N / fps + .1), '-i', m.ruta) : ent.push('-ss', ((c.desde ?? 0) + o * v).toFixed(4), '-t', (N / fps * v + .5).toFixed(3), '-i', m.ruta)
-    q.push(`setpts=(PTS-STARTPTS)/${v}`, `fps=${fps}`, 'tpad=stop_mode=clone:stop_duration=2', `trim=end_frame=${N}`, `setpts=N/${fps}/TB+${o}/TB`)
+    m.tipo === 'imagen' ? ent.push('-loop', '1', '-framerate', String(fps), '-t', String(N / fps + .1), '-i', m.ruta) : ent.push('-ss', ((c.desde ?? 0) + avance(v, o)).toFixed(4), '-t', (avance(v, o + N / fps) - avance(v, o) + .5).toFixed(3), '-i', m.ruta)
+    q.push(ramp ? curvaTiempo(v, o, N / fps) : `setpts=(PTS-STARTPTS)/${Array.isArray(v) ? 1 : v}`, `fps=${fps}`, 'tpad=stop_mode=clone:stop_duration=2', `trim=end_frame=${N}`, `setpts=N/${fps}/TB+${o}/TB`)
     const R = ((e.rotar ?? 0) + 360) % 360; if (R) q.push({ 90: 'transpose=1', 180: 'hflip,vflip', 270: 'transpose=2' }[R])
     if (e.recorte) { const [l, t, r, d] = e.recorte; q.push(`crop=iw*${1 - l - r}:ih*${1 - t - d}:iw*${l}:ih*${t}`) }
     const entra = c.entra && o < c.entra.dur ? c.entra.tipo : '', dirz = ['deslizar', 'subir', 'izquierda', 'bajar'].includes(entra), acerca = entra === 'zoom', corte = entra === 'barrido' || entra === 'circulo', x = Array.isArray(e.x), y = Array.isArray(e.y), quieto = !Array.isArray(S) && !x && !y && !dirz && !acerca, px = (.5 + (x ? 0 : e.x ?? 0)) * W - w / 2, py = (.5 + (y ? 0 : e.y ?? 0)) * H - h / 2
@@ -43,7 +56,8 @@ function grafo(p, a, n, W, H, dir) {
     if (Array.isArray(S) || acerca) { const pz = acerca ? `clip(t/${c.entra.dur},0,1)` : '', z = `(${Array.isArray(S) ? esc(S, 1, 1 / sm) : 1})` + (acerca ? `*(1.5-.5*${pz}*${pz}*(3-2*${pz}))` : ''); q.push(`scale=w='max(2,round(${w}*(${z})))':h='max(2,round(${h}*(${z})))':eval=frame:flags=bicubic`) }
     q.push(`setpts=PTS+${T}/TB`); const d = c.entra?.dur, pr = dirz ? `(1-clip((t-${T})/${d},0,1))` : '', s3 = dirz ? `*(${pr}*${pr}*(3-2*${pr}))` : ''
     const X = quieto ? ox : `${W}*(.5+${x ? esc(e.x, 0, 1, -T) : e.x ?? 0})-w/2` + (entra === 'deslizar' ? `+${W}${s3}` : entra === 'izquierda' ? `-${W}${s3}` : ''), Y = quieto ? oy : `${H}*(.5+${y ? esc(e.y, 0, 1, -T) : e.y ?? 0})-h/2` + (entra === 'subir' ? `+${H}${s3}` : entra === 'bajar' ? `-${H}${s3}` : '')
-    g.push(`[${k}:v:0]${q.join(',')}[c${k}]`, `[z${z}][c${k}]overlay=x='${X}':y='${Y}':eval=${quieto ? 'init' : 'frame'}:eof_action=pass:repeatlast=0:format=gbrp[z${++z}]`)
+    const pega = `overlay=x='${X}':y='${Y}':eval=${quieto ? 'init' : 'frame'}:eof_action=pass:repeatlast=0:format=gbrp`, fu = FUSION[c.fusion]; g.push(`[${k}:v:0]${q.join(',')}[c${k}]`)
+    if (fu) g.push(`color=c=${fu[1]}:s=${W}x${H}:r=${fps},trim=end_frame=${n},format=gbrp[f${k}]`, `[f${k}][c${k}]${pega}[h${k}]`, `[z${z}][h${k}]blend=all_mode=${fu[0]}[z${++z}]`); else g.push(`[z${z}][c${k}]${pega}[z${++z}]`)
   }
   return { ent, g, z, k: ent.filter(x => x === '-i').length }
 }
@@ -75,7 +89,7 @@ export async function soloGraficos(p, salida, lienzo) {
 export async function sonido(p, salida, { lufs = -14, codec = ['-c:a', 'aac', '-b:a', '256k'], cwd } = {}) {
   const D = duracion(p), ent = [], g = [], voz = p.clips.filter(c => c.voz && p.medios[c.medio]).map(c => [c.inicio, fin(c)]).sort((a, b) => a[0] - b[0]).reduce((r, [a, b]) => { if (r.length && a - r.at(-1)[1] < .5) r.at(-1)[1] = Math.max(b, r.at(-1)[1]); else r.push([a, b]); return r }, [])
   for (const k of p.pistas) if (k.tipo !== 'grafico' && !k.silenciada && !k.oculta) for (const c of dePista(p, k.id)) {
-    const m = p.medios[c.medio]; if (!m.audio || (c.volumen ?? 0) <= -90) continue; const v = c.velocidad ?? 1, i = ent.filter(x => x === '-i').length, q = [], a = c.entra?.dur ?? .02, s = c.sale?.dur ?? .02
+    const m = p.medios[c.medio]; if (!m?.audio || Array.isArray(c.velocidad) || (c.volumen ?? 0) <= -90) continue; const v = c.velocidad ?? 1, i = ent.filter(x => x === '-i').length, q = [], a = c.entra?.dur ?? .02, s = c.sale?.dur ?? .02
     ent.push('-ss', String(c.desde ?? 0), '-t', String(c.dur * v + .05), '-i', m.ruta); q.push('asetpts=PTS-STARTPTS', 'aresample=48000', 'aformat=channel_layouts=stereo'); let r = v; while (r > 2) { q.push('atempo=2'); r /= 2 } while (r < .5) { q.push('atempo=0.5'); r /= .5 } if (r !== 1) q.push(`atempo=${r}`)
     if (c.mejorar) q.push('highpass=f=85', 'afftdn=nr=20:nf=-38:tn=1', 'equalizer=f=250:t=q:w=1:g=-2', 'equalizer=f=3800:t=q:w=1.1:g=2.5', 'acompressor=threshold=-22dB:ratio=3:attack=6:release=130:makeup=2')
     q.push(`atrim=end=${c.dur}`, `volume=${(c.volumen ?? 0) + (k.volumen ?? 0)}dB`, `afade=in:d=${a}`, `afade=out:st=${Math.max(0, c.dur - s)}:d=${s}`)

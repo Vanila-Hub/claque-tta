@@ -3,11 +3,11 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { Readable } from 'node:stream'
 import { fileURLToPath } from 'node:url'
-import { Editor, FORMATOS, nuevo, resumen } from './nucleo/proyecto.js'
+import { Editor, FORMATOS, medida, nuevo, resumen } from './nucleo/proyecto.js'
 import { analizarAudio, bin, ff, Copias, hoja, idDe, leer, matarTodo, pixeles, recorrer } from './nucleo/medios.js'
 import { DESTINOS, exportar, hayGraficos, lut, soloGraficos, ver } from './nucleo/render.js'
 import { leerCube, LOOKS, medir, PERFILES } from './nucleo/color.js'
-import { duracion, fin } from './nucleo/tiempo.js'
+import { avance, duracion, fin } from './nucleo/tiempo.js'
 import { servir } from './nucleo/servidor.js'
 import { blender, buscar, fcpxml } from './nucleo/programas.js'
 import { limpiar, lineas, transcribir } from './nucleo/voz.js'
@@ -68,23 +68,20 @@ const T = {
   async escuchar({ medio, umbral, minimo }) { const m = medioDe(medio); if (!m.audio) falla(`${medio} no tiene sonido`); return analizarAudio(m, { umbral, minimo }) },
   editar({ operaciones, nota }, quien) { if (!Array.isArray(operaciones) || !operaciones.length) falla('Falta "operaciones": [{op, ...}]'); const creados = ed.aplicar(operaciones, nota, quien); emitir('toca', { quien: quien ?? 'agente', clips: [...new Set([...creados, ...tocados(operaciones)])].slice(0, 400) }); return { ok: true, creados, duracion: +duracion(ed.p).toFixed(2) } },
   async revelar({ clips, perfil, look, noche }) {
-    const cs = (clips ?? ed.p.clips.filter(c => ed.p.pistas.find(k => k.id === c.pista)?.tipo === 'video').map(c => c.id)).map(id => ed.p.clips.find(c => c.id === id) ?? falla(`No existe el clip ${id}`)), ops = [], r = {}
-    for (const c of cs) { const m = medioDe(c.medio), pf = perfil ?? c.color?.perfil ?? m.log ?? 'rec709', a = medir(await pixeles(m, (c.desde ?? 0) + c.dur * (c.velocidad ?? 1) / 2), pf, m.completo, /\.cube$/i.test(pf) ? leerCube(fs.readFileSync(pf, 'utf8')) : null, noche); ops.push({ op: 'cambiar', id: c.id, color: { perfil: pf, ...(look && { look }), ...a } }); r[c.id] = { perfil: pf, ...a } }
+    const cs = (clips ?? ed.p.clips.filter(c => ed.p.pistas.find(k => k.id === c.pista)?.tipo === 'video' && !c.ajuste).map(c => c.id)).map(id => ed.p.clips.find(c => c.id === id) ?? falla(`No existe el clip ${id}`)), ops = [], r = {}
+    for (const c of cs) { const m = medioDe(c.medio), pf = perfil ?? c.color?.perfil ?? m.log ?? 'rec709', a = medir(await pixeles(m, (c.desde ?? 0) + avance(c.velocidad, c.dur / 2)), pf, m.completo, /\.cube$/i.test(pf) ? leerCube(fs.readFileSync(pf, 'utf8')) : null, noche); ops.push({ op: 'cambiar', id: c.id, color: { perfil: pf, ...(look && { look }), ...a } }); r[c.id] = { perfil: pf, ...a } }
     if (!ops.length) falla('No hay clips de video'); emitir('toca', { quien: 'agente', tipo: 'color', clips: ops.map(o => o.id) }); ed.aplicar(ops, `Color en ${ops.length} clips${look ? ': ' + look : ''}`); return r
   },
   async ver({ tiempos, ancho }) { const D = duracion(ed.p); if (!D) falla('El proyecto esta vacio'); const t = (Array.isArray(tiempos) ? tiempos : tiempos != null ? [tiempos] : [...Array(9)].map((_, i) => D * (i + .5) / 9)).slice(0, 24).map(Number); if (t.some(Number.isNaN)) falla('tiempos: segundos'); return imagen(await ver(ed.p, t, lienzo, { ancho: ancho && Math.min(1920, ancho) }), `Montaje en ${t.map(x => x.toFixed(2)).join(', ')} s (de ${D.toFixed(2)})`) },
-  exportar({ destino = 'youtube', salida, lufs }) {
-    if (!DESTINOS[destino]) falla(`destino: ${Object.keys(DESTINOS).join(', ')}`); if (!duracion(ed.p)) falla('El proyecto esta vacio'); const e = destino === 'prores' ? '.mov' : '.mp4'; let f = path.resolve(salida ?? path.join(app.getPath('videos'), 'Clipper', `${ed.p.nombre.replace(/[^\p{L}\d ._-]/gu, '')} - ${destino}`)); if (path.extname(f).toLowerCase() !== e) f += e
-    const b = f.slice(0, -e.length); for (let i = 2; fs.existsSync(f) || trabajos.some(t => t.salida === f && ['cola', 'en marcha'].includes(t.estado)); i++) f = `${b} (${i})${e}`
-    const t = { id: 'x' + (trabajos.length + 1), destino, salida: f, estado: 'cola', progreso: 0 }, p = structuredClone(ed.p); trabajos.push(t); colaX = colaX.then(async () => {
-      if (t.estado === 'cancelada') return; t.estado = 'en marcha'; emitir('exportacion', t); try { const r = await exportar(p, f, destino, lienzo, { lufs, seguir: q => Object.defineProperty(t, 'proc', { value: q, configurable: true, enumerable: false }), vivo: () => { if (t.estado === 'cancelada') throw Error('cancelada') }, alProgreso: x => { t.progreso = +x.toFixed(3); emitir('exportacion', { ...t }) } }); Object.assign(t, r, { estado: 'lista', progreso: 1 }); ed.registrar(`Exportado: ${path.basename(f)}`) } catch (x) { if (t.estado !== 'cancelada') Object.assign(t, { estado: 'error', error: x.message }) } emitir('exportacion', { ...t })
-    }); return { ...t, nota: 'Va en segundo plano: consulta "estado" o "exportaciones"' }
+  exportar({ destino = 'youtube', salida, lufs, formatos }) {
+    if (formatos?.length) { const L = [...new Map(formatos.map(f => [medida(f).join('x'), f])).values()]; if (!DESTINOS[destino] || !duracion(ed.p)) return T.exportar({ destino }); return { versiones: L.map(f => { const [ancho, alto] = medida(f); return encargar({ ...structuredClone(ed.p), ancho, alto }, { destino, lufs, salida: salida && salida.replace(/\.(mp4|mov)$/i, '') + ` ${ancho}x${alto}`, cola: ` ${ancho}x${alto}` }) }), nota: 'Van en segundo plano: consulta "exportaciones"' } }
+    return encargar(structuredClone(ed.p), { destino, salida, lufs })
   },
   exportaciones: ({ cancelar } = {}) => { if (cancelar) { const t = trabajos.find(x => x.id === cancelar) ?? falla('No existe'); if (['cola', 'en marcha'].includes(t.estado)) { t.estado = 'cancelada'; t.proc?.kill('SIGKILL'); emitir('exportacion', { ...t }) } } return trabajos.map(t => ({ ...t })) },
   deshacer: (_, q) => (ed.deshacer(q), T.estado()), rehacer: (_, q) => (ed.rehacer(q), T.estado()),
   programas: () => ({ ...buscar(), nota: 'Los que no salen no estan instalados en este ordenador' }),
   async transcribir({ medio, desde, hasta, palabras_por_linea, clip }) {
-    const c = clip ? ed.p.clips.find(x => x.id === clip) ?? falla(`No existe el clip ${clip}`) : null, m = medioDe(c?.medio ?? medio); if (!m.audio) falla('No tiene sonido'); const v = c?.velocidad ?? 1, a = c ? c.desde ?? 0 : desde ?? 0, b = Math.min(m.dur, c ? a + c.dur * v : hasta ?? m.dur)
+    const c = clip ? ed.p.clips.find(x => x.id === clip) ?? falla(`No existe el clip ${clip}`) : null, m = medioDe(c?.medio ?? medio); if (!m.audio) falla('No tiene sonido'); if (Array.isArray(c?.velocidad)) falla('Ese clip cambia de velocidad y va sin sonido: usa "medio"'); const v = c?.velocidad ?? 1, a = c ? c.desde ?? 0 : desde ?? 0, b = Math.min(m.dur, c ? a + c.dur * v : hasta ?? m.dur)
     const P = await transcribir(m, { desde: a, hasta: b, dir: path.join(app.getPath('userData'), 'modelos'), aviso: x => emitir('aviso', x), obrero: path.join(AQUI, 'nucleo', 'voz-obrero.cjs').replace('app.asar' + path.sep, 'app.asar.unpacked' + path.sep) }); ed.registrar(`Voz de ${c?.id ?? medio}: ${P.length} palabras`)
     return { texto: P.map(w => w[0]).join(' '), palabras: P, lineas_para_subtitulos: lineas(P, { max: palabras_por_linea, t0: a, v }), nota: 'Repasa nombres propios antes de usarlo' }
   },
@@ -110,9 +107,17 @@ const T = {
     return { archivo: f, graficos: g ?? undefined, nota: 'En DaVinci: File > Import > Timeline. Van los cortes, pistas, velocidades, volumen y textos (como video con transparencia). El color, el encaje y las transiciones se rehacen alli' }
   },
   async referencia({ medio, voz }) {
-    const m = medioDe(medio); if (m.tipo !== 'video') falla('Tiene que ser un video'); const { err } = await ff(['-i', m.ruta, '-an', '-vf', "scale=320:-2,select='gt(scene,0.14)',showinfo", '-f', 'null', '-']), c = [...err.matchAll(/pts_time:([\d.]+)/g)].map(x => +(+x[1]).toFixed(2)), d = [0, ...c, m.dur].map((x, i, a) => i ? +(x - a[i - 1]).toFixed(2) : 0).slice(1), o = [...d].sort((a, b) => a - b); m.referencia = true; ed.registrar(`Referencia estudiada: ${medio}`)
+    const m = medioDe(medio), c = await cortesDe(m), d = [0, ...c, m.dur].map((x, i, a) => i ? +(x - a[i - 1]).toFixed(2) : 0).slice(1), o = [...d].sort((a, b) => a - b); m.referencia = true; ed.registrar(`Referencia estudiada: ${medio}`)
     const h = await hoja(m, { n: Math.min(24, Math.max(9, Math.round(m.dur))) }), so = m.audio ? await analizarAudio(m) : null, P = voz && m.audio ? await T.transcribir({ medio }) : null
     return imagen(h.img, JSON.stringify({ medio, formato: `${m.ancho}x${m.alto}`, dur: +m.dur.toFixed(2), cortes: c, planos: d.length, duracion_media_plano: +(m.dur / d.length).toFixed(2), plano_tipico: o[Math.floor(o.length / 2)], sonido: so && { lufs: so.lufs, ritmo: so.ritmo, silencios: so.silencios.length }, dice: P?.texto, fotogramas_en: h.tiempos, columnas: h.columnas }))
+  },
+  /** Mismo numero de planos y misma duracion que la referencia, con el material propio. */
+  async ritmo({ referencia, medios, inicio, pista = 'V1' }, quien) {
+    const r = medioDe(referencia), F = ed.p.fps, q = x => Math.round(x * F) / F, L = (medios ?? Object.keys(ed.p.medios).filter(k => k !== referencia && !ed.p.medios[k].referencia && ed.p.medios[k].tipo !== 'audio')).map(k => ({ k, m: medioDe(k), x: 0 })).filter(o => o.m.tipo !== 'audio'); if (!L.length) falla('Falta material propio: importa vídeos o fotos'); const corto = Math.max(.2, 2 / F), B = [0]
+    for (const c of await cortesDe(r)) if (c - B.at(-1) >= corto && r.dur - c >= corto) B.push(c); B.push(r.dur); const C = [], libre = (o, d) => o.m.tipo === 'imagen' || o.m.dur - o.x >= d + 1 / F; let i = 0
+    for (let j = 1; j < B.length; j++) { let d = q(B[j]) - q(B[j - 1]); const gira = f => { for (let n = 0; n < L.length; n++) { const o = L[(i + n) % L.length]; if (f(o)) { i = (i + n + 1) % L.length; return o } } }
+      while (d > 1e-6) { let o = gira(o => libre(o, d)); if (!o) { for (const y of L) y.x = 0; o = gira(o => libre(o, d)) ?? L.reduce((a, b) => b.m.dur > a.m.dur ? b : a) } const z = o.m.tipo === 'imagen' ? d : Math.min(d, Math.floor((o.m.dur - o.x) * F - 1) / F); if (!(z > 0)) falla(`${o.k} es demasiado corto`); C.push({ medio: o.k, dur: q(z), ...(o.m.tipo !== 'imagen' && { desde: +o.x.toFixed(3) }) }); o.x += z; d = q(d - z) } }
+    const t0 = inicio ?? ed.p.clips.filter(c => c.pista === pista).reduce((a, c) => Math.max(a, fin(c)), 0), e = T.editar({ operaciones: [{ op: 'secuencia', pista, inicio: t0, clips: C }], nota: `Ritmo de ${referencia}: ${C.length} planos` }, quien); return { ...e, planos: C.length, desde: t0, nota: 'Los planos van en orden, sin mirar que sale. Miralos y cambia "medio" o "desde" para que cada uno cuente algo' }
   },
   guion({ escenas } = {}, quien) { if (escenas) { ed.p.guion = escenas.slice(0, 200).map(e => ({ voz: String(e.voz ?? ''), plano: String(e.plano ?? ''), texto: String(e.texto ?? ''), dur: +e.dur || null })); ed.registrar(`Guion: ${escenas.length} escenas`, quien) } return { escenas: ed.p.guion ?? [], duracion: (ed.p.guion ?? []).reduce((a, e) => a + (e.dur ?? 0), 0) } },
   notas({ hechas } = {}) { if (hechas) { for (const id of hechas) (ed.p.notas.find(n => n.id === id) ?? falla(`No existe la nota ${id}`)).hecha = true; ed.registrar(`Resueltas ${hechas.length} notas`) } return ed.p.notas.filter(n => !n.hecha) },
@@ -120,6 +125,14 @@ const T = {
   opciones: () => ({ formatos: FORMATOS, destinos: Object.keys(DESTINOS), perfiles: Object.keys(PERFILES), looks: Object.keys(LOOKS), efectos: fs.readdirSync(EFECTOS).map(f => 'efecto:' + path.basename(f, '.wav')) })
 }
 let colaX = Promise.resolve()
+async function cortesDe(m) { if (m.tipo !== 'video') falla('Tiene que ser un video'); if (m.cortes) return m.cortes; const { err } = await ff(['-i', m.ruta, '-an', '-vf', "scale=320:-2,select='gt(scene,0.14)',showinfo", '-f', 'null', '-']); return m.cortes = [...err.matchAll(/pts_time:([\d.]+)/g)].map(x => +(+x[1]).toFixed(2)) }
+function encargar(p, { destino, salida, lufs, cola = '' }) {
+  if (!DESTINOS[destino]) falla(`destino: ${Object.keys(DESTINOS).join(', ')}`); if (!duracion(ed.p)) falla('El proyecto esta vacio'); const e = destino === 'prores' ? '.mov' : '.mp4'; let f = path.resolve(salida ?? path.join(app.getPath('videos'), 'Clipper', `${ed.p.nombre.replace(/[^\p{L}\d ._-]/gu, '')} - ${destino}${cola}`)); if (path.extname(f).toLowerCase() !== e) f += e
+  const b = f.slice(0, -e.length); for (let i = 2; fs.existsSync(f) || trabajos.some(t => t.salida === f && ['cola', 'en marcha'].includes(t.estado)); i++) f = `${b} (${i})${e}`
+  const t = { id: 'x' + (trabajos.length + 1), destino, salida: f, estado: 'cola', progreso: 0 }; trabajos.push(t); colaX = colaX.then(async () => {
+    if (t.estado === 'cancelada') return; t.estado = 'en marcha'; emitir('exportacion', t); try { const r = await exportar(p, f, destino, lienzo, { lufs, seguir: q => Object.defineProperty(t, 'proc', { value: q, configurable: true, enumerable: false }), vivo: () => { if (t.estado === 'cancelada') throw Error('cancelada') }, alProgreso: x => { t.progreso = +x.toFixed(3); emitir('exportacion', { ...t }) } }); Object.assign(t, r, { estado: 'lista', progreso: 1 }); ed.registrar(`Exportado: ${path.basename(f)}`) } catch (x) { if (t.estado !== 'cancelada') Object.assign(t, { estado: 'error', error: x.message }) } emitir('exportacion', { ...t })
+  }); return { ...t, nota: 'Va en segundo plano: consulta "estado" o "exportaciones"' }
+}
 const llamar = async (n, a, quien) => { if (!Object.hasOwn(T, n)) falla('Herramienta desconocida: ' + n); return T[n](a ?? {}, quien) }
 
 // ---- miniaturas y ondas para la linea de tiempo ----
@@ -142,7 +155,7 @@ app.whenReady().then(async () => {
   protocol.handle('clipper', req => {
     const u = new URL(req.url), r = decodeURIComponent(u.pathname); let m
     if ((m = /^\/medio\/(.+)$/.exec(r))) { const x = ed.p.medios[m[1]], f = x && copias.lista(x); return f ? archivo(f, req) : new Response('', { status: 404 }) }
-    if ((m = /^\/lut\/(.+)$/.exec(r))) { const c = ed.p.clips.find(c => c.id === m[1]); if (!c) return new Response('', { status: 404 }); try { const t = lut(c.color ?? {}, ed.p.medios[c.medio]), o = new Uint8Array(t.length / 3 * 4); for (let i = 0, j = 0; i < t.length; i += 3) { for (let k = 0; k < 3; k++) o[j++] = Math.round(t[i + k] * 255); o[j++] = 255 } return new Response(o) } catch (e) { return new Response(e.message, { status: 500 }) } }
+    if ((m = /^\/lut\/(.+)$/.exec(r))) { const c = ed.p.clips.find(c => c.id === m[1]); if (!c) return new Response('', { status: 404 }); try { const t = lut(c.color ?? {}, ed.p.medios[c.medio] ?? { completo: true }), o = new Uint8Array(t.length / 3 * 4); for (let i = 0, j = 0; i < t.length; i += 3) { for (let k = 0; k < 3; k++) o[j++] = Math.round(t[i + k] * 255); o[j++] = 255 } return new Response(o) } catch (e) { return new Response(e.message, { status: 500 }) } }
     if ((m = /^\/mini\/(.+)\/(\d+)$/.exec(r))) return mini(m[1], +m[2], req)
     if ((m = /^\/onda\/(.+)$/.exec(r))) return onda(m[1])
     const f = path.normalize(path.join(AQUI, r)); return ['ui', 'nucleo', 'fuentes'].some(d => f.startsWith(path.join(AQUI, d) + path.sep)) ? archivo(f, req) : new Response('', { status: 404 })

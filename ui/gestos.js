@@ -1,6 +1,6 @@
 // Editar con el raton en la linea de tiempo: mover, recortar por los bordes, partir y ordenar.
 // Las cuentas (moverOps, recortar) no tocan la pantalla, para poder probarlas aparte.
-import { dePista, fin } from '../nucleo/tiempo.js'
+import { avance, correr, dePista, fin, inverso } from '../nucleo/tiempo.js'
 const CERCA = 1e-3
 /** Operaciones para dejar un clip en otro sitio. Si cae encima de otro, le hace hueco y ordena la pista. */
 export function moverOps(p, c, ini, pista = c.pista) {
@@ -18,12 +18,12 @@ export function moverOps(p, c, ini, pista = c.pista) {
 }
 /** Nuevo inicio, duracion y punto de entrada al tirar de un borde hasta el segundo x. */
 export function recortar(p, c, lado, x) {
-  const m = c.medio && p.medios[c.medio], v = c.velocidad ?? 1, libre = !m || m.tipo === 'imagen', min = 2 / p.fps, f = s => Math.round(s * p.fps) / p.fps, L = p.pistas.find(k => k.id === c.pista)?.tipo === 'grafico' ? [] : dePista(p, c.pista).filter(o => o.id !== c.id)
+  const m = c.medio && p.medios[c.medio], v = c.velocidad, libre = !m || m.tipo === 'imagen', min = 2 / p.fps, f = s => Math.round(s * p.fps) / p.fps, L = p.pistas.find(k => k.id === c.pista)?.tipo === 'grafico' ? [] : dePista(p, c.pista).filter(o => o.id !== c.id)
   if (lado === 'izq') {
-    const antes = Math.max(0, ...L.filter(o => fin(o) <= c.inicio + CERCA).map(fin)), tope = libre ? 0 : c.inicio - (c.desde ?? 0) / v, a = Math.max(antes, Math.ceil(tope * p.fps - 1e-6) / p.fps, Math.min(fin(c) - min, f(x))), d = a - c.inicio
-    return { inicio: a, dur: c.dur - d, ...(!libre && { desde: Math.max(0, (c.desde ?? 0) + d * v) }) }
+    const antes = Math.max(0, ...L.filter(o => fin(o) <= c.inicio + CERCA).map(fin)), tope = libre ? 0 : c.inicio + inverso(v, -(c.desde ?? 0)), a = Math.max(antes, Math.ceil(tope * p.fps - 1e-6) / p.fps, Math.min(fin(c) - min, f(x))), d = a - c.inicio
+    return { inicio: a, dur: c.dur - d, ...(!libre && { desde: Math.max(0, (c.desde ?? 0) + avance(v, d)), ...(Array.isArray(v) && { velocidad: correr(v, -d) }) }) }
   }
-  const sig = Math.min(Infinity, ...L.filter(o => o.inicio >= fin(c) - CERCA).map(o => o.inicio)), tope = libre ? Infinity : c.inicio + Math.floor((m.dur - (c.desde ?? 0)) / v * p.fps + 1e-6) / p.fps
+  const sig = Math.min(Infinity, ...L.filter(o => o.inicio >= fin(c) - CERCA).map(o => o.inicio)), tope = libre ? Infinity : c.inicio + Math.floor(inverso(v, m.dur - (c.desde ?? 0)) * p.fps + 1e-6) / p.fps
   return { inicio: c.inicio, dur: Math.max(min, Math.min(sig, tope, f(x)) - c.inicio) }
 }
 /** Pone los gestos en la linea de tiempo. x: lo que hace falta de la ventana. */
