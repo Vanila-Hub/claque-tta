@@ -1,6 +1,6 @@
 # Clipper: traspaso
 
-26 de diciembre de 2026, versión 0.3.0. Escrito por Claude al pasar el proyecto a Claude Code.
+26 de diciembre de 2026, versión 0.4.0. Escrito por Claude al pasar el proyecto a Claude Code.
 
 ## Qué quiere Franky
 Un editor de vídeo para gente que no sabe editar. Pones vídeos de referencia y tu material, hablas con Claude, acordáis el guion y él monta. Tiene que ser **abrir y usar**: sin buscar repos ni instalar piezas. Para canales, vídeos explicativos y redes, muy basado en CapCut, y combinado con Blender y DaVinci.
@@ -17,12 +17,12 @@ No hace falta instalar `clipper.mcpb`: Clipper se conecta solo desde "Conectar I
 Para desarrollar: `npm install`, `node herramientas/puente.mjs`, `npm start`. Hacen falta Node 22 y `ffmpeg`/`ffprobe` en el PATH; sirven los de `Documentos\GitHub\Clipper\resources\ff`. La versión de desarrollo y la empaquetada usan la misma carpeta de datos (`%APPDATA%\Clipper`): no abras las dos a la vez.
 
 ## Primero que hay que hacer
-1. **Nombre.** Montora no vale: ya hay dos editores de vídeo llamados así (App Store y GitHub). Franky quiere uno que suene a IA, edición y generación de vídeo. Sin "Claude", que es marca de Anthropic. Sin uso conocido el 26 de diciembre (dominios `.com`, `.app` y `.ai`, App Store, GitHub y npm; falta el registro de marcas): Promptaje, Claquetia, Videomente, Clipmente y Montaprompt. Mientras, sigue siendo Clipper.
+1. **Nombre.** Montora no vale: ya hay dos editores de vídeo llamados así (App Store y GitHub). Franky quiere uno que suene a IA, edición y generación de vídeo. Sin "Claude", que es marca de Anthropic. Sin uso conocido el 26 de diciembre (dominios `.com`, `.app` y `.ai`, App Store, GitHub y npm; falta el registro de marcas): Promptaje, Claquetia, Videomente, Clipmente y Montaprompt. MotionIA (propuesta de ChatGPT): `.com` ocupado y muy parecido a Mootion, que hace vídeo con IA. Mientras, sigue siendo Clipper.
 2. Probar el chat con **claves reales** de Claude, OpenAI y Gemini. Las escribe Franky en la app, nunca en un chat ni en un archivo.
 3. Probar **Blender** (aviso de permiso) e importar un FCPXML en **DaVinci**. La app los detecta a los dos.
 4. Probar los subtítulos en español: hay que bajar el modelo de voz (490 MB).
 
-## Versión 0.3 (26 de diciembre)
+## Versiones 0.3 y 0.4 (26 de diciembre)
 - **Siempre se entrega un `.exe`** (`npm run instalador`) que funcione en un ordenador recién puesto, con todo dentro. Se instala por usuario en `%LOCALAPPDATA%\Programs\Clipper`. No lleva firma. Lo único que se baja después es el modelo de voz.
 - **Ideas tomadas de Tesseract (Mirage)**, programadas desde cero. Su licencia prohíbe usarlo para hacer un producto que compita: no instalarlo ni copiar sus archivos.
   - `velocidad` con claves (`avance` e `inverso` en `tiempo.js`); ese clip va sin sonido. `rampa()` conserva duración y material.
@@ -30,6 +30,8 @@ Para desarrollar: `npm install`, `node herramientas/puente.mjs`, `npm start`. Ha
   - `fusion` y capa de ajuste (`ajuste: true`, sin medio, en una pista de vídeo).
   - Herramienta `ritmo`: tu material con los cortes de una referencia. `exportar` con `formatos`: varias versiones, recortando por el centro.
 - **Pro**: curvas con botones, colores del plano y medidor de volumen, a partir de una captura que gustó a Franky.
+- **Propuesta "MotionIA"** (texto de ChatGPT que pasó Franky, son sugerencias). Creator es nuestro Fácil y Advanced nuestro Pro, sobre el mismo proyecto. Tomado de ahí: elegir duración, estilo, subtítulos y música antes de empezar (`PLAN` en `ui/app.js`), y la pregunta al pasar un montaje a Pro (completo, o solo el vídeo final con `aplanar`), siempre con copia en `Videos\Clipper\versiones`. Falta de lo propuesto: ruedas de color, scopes, máscaras, seguimiento y generar vídeo dentro de la app.
+- **La IA en Pro** recibe el clip elegido y el segundo de la línea (`conClip`). Se ve encima del mensaje y se puede quitar.
 - **Más IAs** en `conectar.js`, y la guía `habilidad/SKILL.md` se copia a su carpeta de skills. Probadas con carpetas falsas, no con cada programa real.
 
 ## Interfaz y conexión (26 de diciembre)

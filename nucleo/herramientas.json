@@ -23,7 +23,7 @@
   },
   {
    "name": "proyecto",
-   "description": "accion: nuevo, abrir, guardar, o duplicar (copia para adaptarla a otro formato). El trabajo se autoguarda; \"nuevo\" y \"abrir\" sustituyen lo que haya, asi que guarda antes.",
+   "description": "accion: nuevo, abrir, guardar, duplicar (copia para adaptarla a otro formato) o copia (guarda una version con fecha en Videos/Clipper/versiones y sigue en el mismo proyecto: usala antes de cambios grandes). El trabajo se autoguarda; \"nuevo\" y \"abrir\" sustituyen lo que haya, asi que guarda antes.",
    "input_schema": {
     "type": "object",
     "properties": {
@@ -33,7 +33,8 @@
        "nuevo",
        "abrir",
        "guardar",
-       "duplicar"
+       "duplicar",
+       "copia"
       ]
      },
      "nombre": {

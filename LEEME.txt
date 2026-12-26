@@ -1,4 +1,4 @@
-CLIPPER 0.3
+CLIPPER 0.4
 
 1. Abre Clipper-Instalar.exe. Instala todo y deja un icono en el Escritorio.
 2. Windows puede avisar de que no conoce la app porque no lleva firma: Mas informacion > Ejecutar de todas formas.

@@ -16,7 +16,7 @@ import { IAS } from './nucleo/ias.js'
 import * as conexion from './nucleo/conectar.js'
 import { tocados } from './nucleo/tiempo.js'
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), PRUEBA = process.env.CLIPPER_PRUEBA
-if (PRUEBA) app.setPath('userData', PRUEBA)
+if (PRUEBA) { app.setPath('userData', PRUEBA); app.setPath('videos', PRUEBA) } // las pruebas no escriben en los Videos del usuario
 if (!PRUEBA && !app.requestSingleInstanceLock()) app.quit()
 app.commandLine.appendSwitch('enable-unsafe-swiftshader') // ordenadores sin tarjeta grafica valida
 protocol.registerSchemesAsPrivileged([{ scheme: 'clipper', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }])
@@ -51,7 +51,13 @@ const T = {
     else if (accion === 'abrir') { const f = path.resolve(ruta ?? falla('Falta "ruta"')); ed.cargar(JSON.parse(fs.readFileSync(f, 'utf8')), f); const faltan = Object.values(ed.p.medios).filter(m => !fs.existsSync(m.ruta)).map(m => m.ruta); ed.registrar(`Abierto ${path.basename(f)}`); if (faltan.length) return { ...T.estado(), faltan } }
     else if (accion === 'guardar') { let f = path.resolve(ruta ?? ed.ruta ?? path.join(app.getPath('videos'), 'Clipper', ed.p.nombre.replace(/[^\p{L}\d ._-]/gu, '') + '.clipper')); if (!/\.clipper$/i.test(f)) f += '.clipper'; if (f !== ed.ruta && fs.existsSync(f)) falla(`Ya existe ${f}. Usa otra ruta`); escribir(f, ed.p); ed.ruta = f; ed.registrar(`Guardado en ${f}`); return { guardado: f } }
     else if (accion === 'duplicar') { const p = structuredClone(ed.p); if (ed.ruta) guardarAuto(); p.nombre = nombre ?? p.nombre + ' (copia)'; ed.cargar(p); if (formato || fps) ed.aplicar([{ op: 'formato', formato, fps }], `Version nueva: ${p.nombre}`); else ed.registrar(`Copia: ${p.nombre}`) }
-    else falla('accion: nuevo, abrir, guardar o duplicar'); return T.estado()
+    else if (accion === 'copia') return { copia: guardarCopia() }
+    else falla('accion: nuevo, abrir, guardar, duplicar o copia'); return T.estado()
+  },
+  /** Proyecto nuevo con el montaje ya hecho en un solo clip. El original queda en "versiones". Solo lo usa la ventana. */
+  async aplanar() {
+    if (!duracion(ed.p)) falla('El proyecto esta vacio'); const copia = guardarCopia(), p0 = ed.p, t = encargar(structuredClone(p0), { destino: 'original' }), { id } = t; await colaX; const r = trabajos.find(x => x.id === id); if (r.estado !== 'lista') falla('No se ha podido hacer el vídeo: ' + (r.error ?? r.estado)); if (ed.p !== p0) falla('El proyecto ha cambiado mientras tanto. Vuelve a intentarlo')
+    const m = await leer(r.salida), p = nuevo(p0.nombre + ' (vídeo final)', [p0.ancho, p0.alto], p0.fps); p.medios.final = m; ed.cargar(p); ed.aplicar([{ op: 'poner', pista: 'V1', medio: 'final', inicio: 0 }], 'Vídeo final en un solo clip'); return { copia, video: r.salida }
   },
   async importar({ rutas }) {
     const fs_ = (Array.isArray(rutas) ? rutas : [rutas ?? falla('Faltan "rutas"')]).flatMap(r => /^efecto:/.test(r) ? recorrer(path.join(EFECTOS, path.basename(r.slice(7)) + '.wav')) : recorrer(r)); if (fs_.length > 3000) falla(`Hay ${fs_.length} archivos: indica una carpeta mas concreta`)
@@ -125,6 +131,7 @@ const T = {
   opciones: () => ({ formatos: FORMATOS, destinos: Object.keys(DESTINOS), perfiles: Object.keys(PERFILES), looks: Object.keys(LOOKS), efectos: fs.readdirSync(EFECTOS).map(f => 'efecto:' + path.basename(f, '.wav')) })
 }
 let colaX = Promise.resolve()
+function guardarCopia() { const f = new Date(), z = n => String(n).padStart(2, '0'), r = libre(path.join(app.getPath('videos'), 'Clipper', 'versiones', `${nombreArchivo()} ${f.getFullYear()}-${z(f.getMonth() + 1)}-${z(f.getDate())} ${z(f.getHours())}.${z(f.getMinutes())}`), '.clipper'); escribir(r, ed.p); return r }
 async function cortesDe(m) { if (m.tipo !== 'video') falla('Tiene que ser un video'); if (m.cortes) return m.cortes; const { err } = await ff(['-i', m.ruta, '-an', '-vf', "scale=320:-2,select='gt(scene,0.14)',showinfo", '-f', 'null', '-']); return m.cortes = [...err.matchAll(/pts_time:([\d.]+)/g)].map(x => +(+x[1]).toFixed(2)) }
 function encargar(p, { destino, salida, lufs, cola = '' }) {
   if (!DESTINOS[destino]) falla(`destino: ${Object.keys(DESTINOS).join(', ')}`); if (!duracion(ed.p)) falla('El proyecto esta vacio'); const e = destino === 'prores' ? '.mov' : '.mp4'; let f = path.resolve(salida ?? path.join(app.getPath('videos'), 'Clipper', `${ed.p.nombre.replace(/[^\p{L}\d ._-]/gu, '')} - ${destino}${cola}`)); if (path.extname(f).toLowerCase() !== e) f += e

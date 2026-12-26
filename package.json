@@ -1,6 +1,6 @@
 {
   "name": "clipper",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Editor de video manejado por Claude",
   "main": "main.js",
   "scripts": {
