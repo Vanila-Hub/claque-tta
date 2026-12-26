@@ -2,6 +2,7 @@
 name: Clipper
 base: Los negros de la ventana Agents de VS Code (tema del usuario) y su guía de diseño (.github/skills/design-system)
 colors:
+  hueco: "#0B0D10"
   fondo: "#16191D"
   superficie: "#1B1E23"
   barra: "#1E2227"
@@ -20,7 +21,7 @@ typography:
   seccion: { fontSize: 13px, fontWeight: 600 }
   cuerpo: { fontSize: 13px, fontWeight: 400 }
   etiqueta: { fontSize: 11px, fontWeight: 400 }
-rounded: { control: 7px, tarjeta: 10px, ventana: 14px, clip: 4px }
+rounded: { control: 7px, tarjeta: 10px, celda: 12px, ventana: 14px, clip: 4px }
 spacing: [2, 4, 6, 8, 12, 16, 24]
 stroke: 1px
 ---
@@ -30,7 +31,7 @@ stroke: 1px
 La ventana es para mirar: Claude monta y tú ves el vídeo, lees lo que hace y dejas notas.
 
 ## Reglas
-1. **Manda el vídeo.** El visor es lo más grande y su fondo es el más negro. Los paneles se apartan antes que él.
+1. **Manda el vídeo.** El visor es lo más grande. Los paneles se apartan antes que él.
 2. **Los neutros ordenan, el acento señala.** El acento marca solo la acción principal, el cursor de tiempo, la selección, el foco y las notas del usuario. No se usa de adorno.
 3. **Texto oscuro sobre el acento.** El blanco sobre `#E342F5` no llega al contraste mínimo de 4.5:1; `#0B0C0D` sí, con los tres colores.
 4. **El foco se ve siempre** con un borde del acento. Hover, selección y foco son distintos.
@@ -49,6 +50,7 @@ La ventana es para mirar: Claude monta y tú ves el vídeo, lees lo que hace y d
 17. **El inicio pone primero lo último.** Un solo botón con acento: Continuar, o Crear si aún no hay proyectos.
 18. **Cada cual con su avatar**, una vez por turno: la IA, la marca de Clipper con el acento; la persona, una silueta neutra. Los pasos llevan icono y texto discreto.
 19. **El texto del vídeo se lee como un documento.** Frases con su segundo a la izquierda, pausas en pequeño. Lo elegido va en acento y el botón dice cuánto se corta antes de cortarlo.
+20. **Bento.** Cada zona es una tarjeta (`.celda`) de 12 px de radio, con borde fino, título arriba a la izquierda y su dato a la derecha. Entre tarjetas, 8 px de fondo `#0B0D10`. Una tarjeta, un asunto; nunca tarjetas dentro de tarjetas salvo listas. Vale también en Inicio y en las ventanas.
 
 ## Temas
 | Tema | Acento | Uso |
