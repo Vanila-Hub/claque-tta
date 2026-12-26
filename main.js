@@ -12,6 +12,8 @@ import { servir } from './nucleo/servidor.js'
 import { blender, buscar, fcpxml } from './nucleo/programas.js'
 import { limpiar, lineas, transcribir } from './nucleo/voz.js'
 import { Charla } from './nucleo/charla.js'
+import { IAS } from './nucleo/ias.js'
+import * as conexion from './nucleo/conectar.js'
 import { tocados } from './nucleo/tiempo.js'
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), PRUEBA = process.env.CLIPPER_PRUEBA
 if (PRUEBA) app.setPath('userData', PRUEBA)
@@ -24,7 +26,7 @@ const falla = m => { throw Error(m) }, emitir = (ev, d) => win && !win.isDestroy
 let tGuardar; ed.alCambiar = () => { emitir('estado', vista()); for (const c of ed.p.clips) if (ed.p.medios[c.medio]) copias?.pedir(c.medio, ed.p.medios[c.medio]); clearTimeout(tGuardar); tGuardar = setTimeout(guardarAuto, 600) }
 const escribir = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f + '.tmp', JSON.stringify(o, null, 1)); fs.renameSync(f + '.tmp', f) }
 const guardarAuto = () => { try { escribir(auto(), { p: ed.p, ruta: ed.ruta }); if (ed.ruta) escribir(ed.ruta, ed.p) } catch (e) { emitir('aviso', 'No se pudo guardar: ' + e.message) } }
-const vista = () => ({ p: ed.p, ruta: ed.ruta, actividad: ed.actividad.slice(-80), dur: duracion(ed.p), listas: Object.fromEntries(Object.entries(ed.p.medios).map(([k, m]) => [k, copias?.lista(m) ? 1 : copias?.estado.get(m.ruta) ?? 0])), deshacer: ed.atras.length, rehacer: ed.adelante.length, conectado: Date.now() - (puente?.ultimo ?? 0) < 180000 })
+const vista = () => ({ p: ed.p, ruta: ed.ruta, actividad: ed.actividad.slice(-80), dur: duracion(ed.p), listas: Object.fromEntries(Object.entries(ed.p.medios).map(([k, m]) => [k, copias?.lista(m) ? 1 : copias?.estado.get(m.ruta) ?? 0])), deshacer: ed.atras.length, rehacer: ed.adelante.length, conectado: Date.now() - (puente?.ultimo ?? 0) < 180000, cliente: puente?.cliente ?? '' })
 
 // ---- lienzo de graficos: ventana oculta que pinta un instante exacto ----
 let turno = Promise.resolve()
@@ -148,17 +150,19 @@ app.whenReady().then(async () => {
   copias = new Copias(path.join(app.getPath('userData'), 'copias'), id => { const e = copias.estado.get(ed.p.medios[id]?.ruta); if (e?.startsWith('error')) emitir('aviso', `${id}: ${e}`); emitir('estado', vista()) })
   try { const a = JSON.parse(fs.readFileSync(auto(), 'utf8')); ed.cargar(a.p, a.ruta) } catch {}
   Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }]) : null)
-  win = new BrowserWindow({ width: 1440, height: 900, minWidth: 1100, minHeight: 620, backgroundColor: '#16191d', title: 'Clipper', show: !PRUEBA || !!process.env.CLIPPER_VER, icon: path.join(AQUI, 'icono.png'), webPreferences: { preload: path.join(AQUI, 'preload.cjs'), sandbox: true, contextIsolation: true, backgroundThrottling: false } })
+  win = new BrowserWindow({ width: 1440, height: 900, minWidth: 1100, minHeight: 620, backgroundColor: '#16191d', title: 'Clipper', titleBarStyle: 'hidden', titleBarOverlay: { color: '#1a1d22', symbolColor: '#d7dae0', height: 37 }, show: !PRUEBA || !!process.env.CLIPPER_VER, icon: path.join(AQUI, 'icono.png'), webPreferences: { preload: path.join(AQUI, 'preload.cjs'), sandbox: true, contextIsolation: true, backgroundThrottling: false } })
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); win.webContents.on('will-navigate', e => e.preventDefault()); win.on('closed', () => { win = null; app.quit() })
   const deVentana = f => (e, ...a) => e.senderFrame?.url.startsWith('clipper://app/ui/index.html') ? f(...a) : falla('origen no valido')
   ipcMain.handle('llamar', deVentana(async (n, a) => { try { return { ok: await llamar(n, a, 'usuario') } } catch (e) { return { error: e.message } } })); ipcMain.handle('vista', deVentana(() => vista()))
   ipcMain.handle('nota', deVentana(n => { let i = 1; while (ed.p.notas.some(x => x.id === 'n' + i)) i++; ed.p.notas.push({ id: 'n' + i, t: +(+n.t).toFixed(2), texto: String(n.texto).slice(0, 1000), ...(n.x != null && { punto: [+(+n.x).toFixed(3), +(+n.y).toFixed(3)] }), clips: n.clip ? [n.clip] : ed.p.clips.filter(c => n.t >= c.inicio && n.t < fin(c)).map(c => c.id) }); ed.registrar(`Nota en ${(+n.t).toFixed(1)} s: ${n.texto}`, 'usuario') }))
   ipcMain.handle('elegir', deVentana(async q => { const r = q === 'abrir' ? await dialog.showOpenDialog(win, { filters: [{ name: 'Proyecto', extensions: ['clipper', 'claqueta'] }], properties: ['openFile'] }) : await dialog.showOpenDialog(win, { properties: [q === 'carpeta' ? 'openDirectory' : 'openFile', 'multiSelections'] }); return r.canceled ? [] : r.filePaths }))
   const cifra = safeStorage.isEncryptionAvailable(), ch = new Charla({ dir: app.getPath('userData'), cifrar: x => { if (!cifra) return null; return safeStorage.encryptString(x).toString('base64') }, descifrar: x => safeStorage.decryptString(Buffer.from(x, 'base64')), llamar: (n, a) => llamar(n, a, 'agente'), emitir: x => emitir('charla', x), defs: JSON.parse(fs.readFileSync(path.join(AQUI, 'nucleo', 'herramientas.json'), 'utf8')) })
-  ipcMain.handle('charla', deVentana(async (q, a) => { try { return { ok: await ({ estado: () => ch.estado(), clave: () => ch.clave(a), modelo: () => ch.poner(a), enviar: () => ch.enviar(a), parar: () => ch.parar(), nueva: () => ch.nueva() }[q] ?? falla)() } } catch (e) { return { error: e.message } } }))
-  ipcMain.handle('fuera', deVentana(q => shell.openExternal({ clave: 'https://platform.claude.com/settings/keys', app: 'https://claude.com/download' }[q])))
-  ipcMain.handle('ensenar', deVentana(f => { if (trabajos.some(t => t.salida === f)) shell.showItemInFolder(f) })); ipcMain.handle('instalarPuente', deVentana(() => shell.openPath(path.join(process.resourcesPath, 'clipper.mcpb'))))
-  puente = await servir(app.getPath('userData'), (n, a) => llamar(n, a, 'agente'), { exe: process.env.PORTABLE_EXECUTABLE_FILE ?? process.execPath, args: app.isPackaged ? [] : [AQUI] }, () => emitir('conectado', true)); await win.loadURL('clipper://app/ui/index.html'); if (PRUEBA) console.log('LISTA')
+  ipcMain.handle('charla', deVentana(async (q, a) => { try { return { ok: await ({ estado: () => ch.estado(), conectar: () => ch.conectar(a), usar: () => ch.usar(a), olvidar: () => ch.olvidar(a), modelo: () => ch.poner(a), enviar: () => ch.enviar(a), parar: () => ch.parar(), nueva: () => ch.nueva() }[q] ?? falla)() } } catch (e) { return { error: e.message } } }))
+  ipcMain.handle('fuera', deVentana(q => { const u = Object.hasOwn(IAS, q) && IAS[q].web; if (u) return shell.openExternal(u) }))
+  const enlace = { exe: process.execPath, puente: path.join(AQUI, 'puente', 'clipper.mjs').replace('app.asar' + path.sep, 'app.asar.unpacked' + path.sep) }
+  ipcMain.handle('conexion', deVentana(async (q, a) => { try { return { ok: await ({ apps: () => conexion.apps(), conectar: () => conexion.conectar(a, enlace), abrir: () => conexion.abrir(a, path.join(app.getPath('videos'), 'Clipper')), manual: () => conexion.manual(enlace) }[q] ?? falla)() } } catch (e) { return { error: e.message } } }))
+  ipcMain.handle('ensenar', deVentana(f => { if (trabajos.some(t => t.salida === f)) shell.showItemInFolder(f) }))
+  puente = await servir(app.getPath('userData'), (n, a) => llamar(n, a, 'agente'), { exe: process.env.PORTABLE_EXECUTABLE_FILE ?? process.execPath, args: app.isPackaged ? [] : [AQUI] }, quien => emitir('conectado', quien)); await win.loadURL('clipper://app/ui/index.html'); if (PRUEBA) console.log('LISTA')
 })
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus() } }); app.on('window-all-closed', () => app.quit())
 app.on('before-quit', () => { clearTimeout(tGuardar); if (copias) guardarAuto(); puente?.cerrar(); matarTodo(); lz && !lz.isDestroyed() && lz.destroy() })

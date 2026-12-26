@@ -36757,7 +36757,7 @@ var leer = (f) => {
   }
 };
 var pedir = (c, n, a) => new Promise((ok, mal) => {
-  const b = JSON.stringify(a ?? {}), q = http.request({ host: "127.0.0.1", port: c.puerto, path: "/" + n, method: "POST", headers: { Authorization: "Bearer " + c.clave, "Content-Type": "application/json", "Content-Length": Buffer.byteLength(b) } }, (r) => {
+  const b = JSON.stringify(a ?? {}), q = http.request({ host: "127.0.0.1", port: c.puerto, path: "/" + n, method: "POST", headers: { Authorization: "Bearer " + c.clave, "X-Cliente": encodeURIComponent(s.server.getClientVersion()?.title ?? s.server.getClientVersion()?.name ?? "").slice(0, 80), "Content-Type": "application/json", "Content-Length": Buffer.byteLength(b) } }, (r) => {
     const o2 = [];
     r.on("data", (d) => o2.push(d));
     r.on("end", () => {
