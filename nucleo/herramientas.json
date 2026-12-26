@@ -1,0 +1,473 @@
+{
+ "guia": "Clipper es el editor de video de este ordenador. El usuario ve en directo lo que haces y deja notas. Los originales nunca se modifican.\nOrden: estado > proyecto nuevo > importar > mirar (MIRA los clips) > escuchar (silencios, ritmo) > editar > revelar (color) > ver (COMPRUEBA) > exportar. Tiempos en segundos. Para redes (9:16), estilo CapCut: gancho en los 2 primeros segundos, un cambio visual cada 1-3 s, subtitulos \"caja\" o \"pop\" con las palabras de \"transcribir\", zooms cortos con claves de escala, efectos de sonido en los cortes, y nada importante en el 15 % de arriba ni en el 20 % de abajo. Lee \"notas\" al empezar cada turno y marcalas hechas al resolverlas.",
+ "lista": [
+  {
+   "name": "estado",
+   "description": "Proyecto completo en texto: formato, pistas, clips con sus id, huecos, avisos, notas pendientes y exportaciones.",
+   "input_schema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "titulo": "Ver el proyecto"
+  },
+  {
+   "name": "opciones",
+   "description": "Formatos, destinos de exportacion, perfiles log y looks disponibles.",
+   "input_schema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "titulo": "Ver opciones"
+  },
+  {
+   "name": "proyecto",
+   "description": "accion: nuevo, abrir, guardar, o duplicar (copia para adaptarla a otro formato). El trabajo se autoguarda; \"nuevo\" y \"abrir\" sustituyen lo que haya, asi que guarda antes.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "accion": {
+      "type": "string",
+      "enum": [
+       "nuevo",
+       "abrir",
+       "guardar",
+       "duplicar"
+      ]
+     },
+     "nombre": {
+      "type": "string"
+     },
+     "formato": {
+      "type": "string",
+      "description": "p. ej. 16:9, 9:16, 1:1, 4:5 o 1920x800"
+     },
+     "fps": {
+      "type": "number"
+     },
+     "ruta": {
+      "type": "string",
+      "description": "ruta absoluta .clipper"
+     }
+    },
+    "required": [
+     "accion"
+    ],
+    "additionalProperties": false
+   },
+   "titulo": "Crear, abrir o guardar proyecto"
+  },
+  {
+   "name": "importar",
+   "description": "Anade videos, fotos o audio por ruta absoluta de archivo o carpeta. Detecta el log de Sony y otros. No copia ni cambia los originales. Efectos de sonido incluidos: \"efecto:pop\", barrido, barrido-corto, clic, golpe, sello, subida, campana, teclas, muelle, motor (su id queda como efecto_pop).",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "rutas": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "required": [
+     "rutas"
+    ],
+    "additionalProperties": false
+   },
+   "titulo": "Añadir archivos"
+  },
+  {
+   "name": "medios",
+   "description": "Lista los medios importados, con filtro opcional por nombre o ruta.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "filtro": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   },
+   "titulo": "Buscar medios"
+  },
+  {
+   "name": "mirar",
+   "description": "Fotogramas del material original. Un medio: hoja con n fotogramas (hasta 24) del tramo desde-hasta. Varios (hasta 12): 3 de cada uno.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "medios": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "n": {
+      "type": "number"
+     },
+     "desde": {
+      "type": "number"
+     },
+     "hasta": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "medios"
+    ],
+    "additionalProperties": false
+   },
+   "titulo": "Mirar clips"
+  },
+  {
+   "name": "escuchar",
+   "description": "Silencios, volumen (LUFS) y ritmo (bpm, primer_pulso y pulso en segundos, para cortar a tempo). claridad menor de 2: ritmo poco fiable.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "medio": {
+      "type": "string"
+     },
+     "umbral": {
+      "type": "number"
+     },
+     "minimo": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "medio"
+    ],
+    "additionalProperties": false
+   },
+   "titulo": "Analizar sonido"
+  },
+  {
+   "name": "editar",
+   "description": "Aplica operaciones en orden; si una falla no se aplica ninguna. \"nota\" es la frase que lee el usuario.\n{op:\"secuencia\",pista:\"V1\",inicio?,comun?,clips:[{medio,desde,dur,...}]} coloca seguidos (comun: campos para todos).\n{op:\"poner\",pista,inicio,dur,...} uno solo. {op:\"cambiar\",id|ids,...campos} (null borra un campo). {op:\"quitar\",ids,cerrar?} cerrar junta el hueco. {op:\"cortar\",id,en}. {op:\"desplazar\",desde,por,pistas?}. {op:\"pista\",id,tipo?,volumen?,silenciada?,oculta?}. {op:\"formato\",formato,fps?,fondo?}.\nPistas: V1,V2 video/foto; G1 graficos; A1 audio; crea mas con op pista (tipo video|grafico|audio).\nVideo/foto: medio, desde, dur, velocidad, volumen(dB, -90 mudo), voz(true si alguien habla: baja la musica), opacidad, encaje{modo:\"cubrir\"|\"contener\",x,y,escala,rotar,recorte:[izq,arr,der,ab],redondeo(px),acercar(zoom por dentro, admite claves),foco:[x,y]} con x,y desplazamiento en fraccion del cuadro; x,y,escala admiten claves [[t,valor],...]. entra{tipo:\"fundido\"|\"deslizar\"|\"subir\"|\"negro\"|\"blanco\",dur} (los tres primeros solapan con el anterior), sale{tipo:\"fundido\"|\"negro\"|\"blanco\",dur}. color{perfil,look,...}: mejor con \"revelar\".\nAudio: medio, desde, dur, volumen, entra{dur}, sale{dur}, bajar{db:-14} (baja bajo los clips con voz).\nTexto (G1): tipo:\"texto\", texto, antetitulo?, estilo{fuente:Montserrat|Anton|Playfair Display|Caveat|Bebas Neue|Archivo,tam(96, sobre 1080p),color,peso,alinear,x,y(0-1, centro),ancho,caja,borde,sombra,mayusculas,separacion,interlinea}, animacion{entra,sale:fundido|subir|zoom|barrido|maquina|palabras|ninguna,dur}.\nSubtitulos: tipo:\"subtitulos\", lineas:[[ini,fin,texto]] relativas al clip, modo:\"normal\"|\"karaoke\" (cambia color)|\"palabra\" (de 3 en 3)|\"caja\" (recuadro en la palabra, el clasico de CapCut)|\"pop\" (la palabra salta), estilo.destacado. Cuarto valor opcional de cada linea: segundos de inicio de cada palabra (lo da \"transcribir\").\nHTML: tipo:\"html\", html, css. Lienzo a tamano del proyecto con var(--ancho),--alto,--u,--dur; anima solo con CSS @keyframes; sin script ni red.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "operaciones": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "op": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "op"
+       ],
+       "additionalProperties": {}
+      }
+     },
+     "nota": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "operaciones"
+    ],
+    "additionalProperties": false
+   },
+   "titulo": "Editar el montaje"
+  },
+  {
+   "name": "revelar",
+   "description": "Pasa el log a color normal, iguala exposicion y blancos de cada clip y aplica un look. Sin \"clips\": todos. perfil y look tambien aceptan la ruta de una LUT .cube.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "clips": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "perfil": {
+      "type": "string"
+     },
+     "look": {
+      "type": "string"
+     },
+     "noche": {
+      "type": "boolean"
+     }
+    },
+    "additionalProperties": false
+   },
+   "titulo": "Aplicar color"
+  },
+  {
+   "name": "ver",
+   "description": "Fotogramas del montaje terminado (color, textos y transiciones), identicos a los exportados. Sin tiempos: 9 repartidos.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "tiempos": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      }
+     },
+     "ancho": {
+      "type": "number"
+     }
+    },
+    "additionalProperties": false
+   },
+   "titulo": "Ver el montaje"
+  },
+  {
+   "name": "mostrar",
+   "description": "Mueve la ventana del usuario a ese segundo.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "tiempo": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "tiempo"
+    ],
+    "additionalProperties": false
+   },
+   "titulo": "Llevar la vista a un punto"
+  },
+  {
+   "name": "exportar",
+   "description": "Exporta en segundo plano; nunca sobreescribe. Por defecto en Videos/Clipper.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "destino": {
+      "type": "string",
+      "enum": [
+       "youtube",
+       "youtube4k",
+       "tiktok",
+       "reels",
+       "shorts",
+       "instagram",
+       "x",
+       "whatsapp",
+       "borrador",
+       "original",
+       "prores"
+      ]
+     },
+     "salida": {
+      "type": "string"
+     },
+     "lufs": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "destino"
+    ],
+    "additionalProperties": false
+   },
+   "titulo": "Exportar video"
+  },
+  {
+   "name": "exportaciones",
+   "description": "Progreso de las exportaciones. \"cancelar\" detiene una por id.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "cancelar": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   },
+   "titulo": "Ver exportaciones"
+  },
+  {
+   "name": "notas",
+   "description": "Notas que el usuario dejo sobre el video: segundo, punto de la imagen y clips afectados. \"hechas\" marca como resueltas.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "hechas": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "additionalProperties": false
+   },
+   "titulo": "Leer notas del usuario"
+  },
+  {
+   "name": "programas",
+   "description": "Que programas de video hay en el ordenador: Blender, DaVinci Resolve, After Effects, CapCut.",
+   "input_schema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "titulo": "Ver programas instalados"
+  },
+  {
+   "name": "transcribir",
+   "description": "Escucha la voz de un medio (desde-hasta) o de un clip y devuelve cada palabra con su segundo, y \"lineas_para_subtitulos\" listas para un clip de subtitulos que empiece a la vez que ese clip. En el propio ordenador, 25 idiomas europeos. La primera vez baja un modelo de 490 MB.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "medio": {
+      "type": "string"
+     },
+     "clip": {
+      "type": "string"
+     },
+     "desde": {
+      "type": "number"
+     },
+     "hasta": {
+      "type": "number"
+     },
+     "palabras_por_linea": {
+      "type": "number"
+     }
+    },
+    "additionalProperties": false
+   },
+   "titulo": "Subtitulos automaticos"
+  },
+  {
+   "name": "blender",
+   "description": "Ejecuta un script de Python (bpy) en el Blender del usuario, sin ventana, y anade el resultado a los medios. El usuario da permiso una vez por sesion. El script renderiza en la carpeta actual: secuencia en fotogramas/ (se convierte en video a \"fps\") o una imagen suelta. Escena vacia: bpy.ops.wm.read_factory_settings(use_empty=True). En segundo plano: consulta \"tareas\". No lo uses para nada que no sea crear la escena.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "script": {
+      "type": "string"
+     },
+     "nombre": {
+      "type": "string"
+     },
+     "fps": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "script"
+    ],
+    "additionalProperties": false
+   },
+   "titulo": "Crear escena en Blender"
+  },
+  {
+   "name": "tareas",
+   "description": "Estado de las escenas de Blender. \"cancelar\" detiene una.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "cancelar": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   },
+   "titulo": "Ver tareas"
+  },
+  {
+   "name": "davinci",
+   "description": "Guarda la linea de tiempo como FCPXML para abrirla en DaVinci Resolve (tambien la version gratuita), con los textos en un video con transparencia.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "salida": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   },
+   "titulo": "Llevar a DaVinci"
+  },
+  {
+   "name": "deshacer",
+   "description": "Deshace el ultimo cambio.",
+   "input_schema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "titulo": "Deshacer"
+  },
+  {
+   "name": "rehacer",
+   "description": "Rehace el ultimo cambio deshecho.",
+   "input_schema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "titulo": "Rehacer"
+  },
+  {
+   "name": "referencia",
+   "description": "Estudia un video que el usuario quiere tomar como modelo: formato, cortes y su segundo, ritmo, sonido y fotogramas. Usalo para imitar ritmo y estructura; no copies textos, marcas ni imagenes ajenas.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "medio": {
+      "type": "string"
+     },
+     "voz": {
+      "type": "boolean",
+      "description": "transcribir tambien lo que se dice"
+     }
+    },
+    "required": [
+     "medio"
+    ],
+    "additionalProperties": false
+   },
+   "titulo": "Analizar video de referencia"
+  },
+  {
+   "name": "guion",
+   "description": "Guarda el guion que el usuario ve y edita en la app. Sin \"escenas\" lo lee (el usuario puede haberlo cambiado). Escribelo y acuerdalo ANTES de montar.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "escenas": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "voz": {
+         "type": "string",
+         "description": "lo que se dice"
+        },
+        "plano": {
+         "type": "string",
+         "description": "lo que se ve"
+        },
+        "texto": {
+         "type": "string",
+         "description": "texto en pantalla"
+        },
+        "dur": {
+         "type": "number"
+        }
+       },
+       "additionalProperties": false
+      }
+     }
+    },
+    "additionalProperties": false
+   },
+   "titulo": "Escribir el guion"
+  }
+ ]
+}

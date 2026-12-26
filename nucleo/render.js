@@ -55,7 +55,7 @@ async function tramo(p, a, n, W, H, dir, lienzo, fuera, salida, op = {}) {
   const entrada = G && (async s => { for (let i = 0; i < n; i++) { op.vivo?.(); const b = await lienzo(p, a + i / p.fps, W, H); if (!s.write(b)) await new Promise(r => { const f = () => { s.off('drain', f); s.off('close', f); r() }; s.on('drain', f); s.on('close', f) }); if (s.destroyed) return } s.end() })
   try { return await ff([...ent, '-filter_complex_script', path.basename(txt), '-map', '[v]', ...salida], { cwd: dir, entrada: entrada || undefined, alProgreso: op.alProgreso, seguir: op.seguir }) } finally { fs.rmSync(txt, { force: true }) }
 }
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'claqueta-'))
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'clipper-'))
 /** Fotogramas ya compuestos. Devuelve JPEG. */
 export async function ver(p, ts, lienzo, { ancho } = {}) {
   const dir = tmp(), n = ts.length, vert = p.alto > p.ancho, c = n === 1 ? 1 : vert ? Math.min(5, n) : Math.min(n <= 4 ? 2 : 3, n), W = Math.round((ancho ?? (n === 1 ? (vert ? 720 : 1280) : 1500 / c)) / 2) * 2, H = Math.round(W * p.alto / p.ancho / 2) * 2, F = []

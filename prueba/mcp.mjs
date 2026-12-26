@@ -2,7 +2,7 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import fs from 'node:fs'
-const D = process.env.D, c = new Client({ name: 'prueba', version: '1' }); await c.connect(new StdioClientTransport({ command: 'node', args: ['dist/mcpb/server/index.mjs'], env: { ...process.env, CLAQUETA_DATOS: D } }))
+const D = process.env.D, c = new Client({ name: 'prueba', version: '1' }); await c.connect(new StdioClientTransport({ command: 'node', args: ['dist/mcpb/server/index.mjs'], env: { ...process.env, CLIPPER_DATOS: D } }))
 let k = 0; const u = async (n, a = {}) => { const t0 = Date.now(), r = await c.callTool({ name: n, arguments: a }, undefined, { timeout: 600000 }), im = r.content.filter(x => x.type === 'image'); im.forEach(x => fs.writeFileSync(`prueba/sal/${++k}-${n}.jpg`, Buffer.from(x.data, 'base64'))); const tx = r.content.filter(x => x.type === 'text').map(x => x.text).join('\n'); console.log(`${r.isError ? 'ERROR' : 'ok'} ${n} ${Date.now() - t0}ms ${tx.slice(0, +process.env.L || 420)}`); try { return JSON.parse(tx) } catch { return tx } }
 fs.mkdirSync('prueba/sal', { recursive: true }); console.log((await c.listTools()).tools.length, 'herramientas')
 await u('proyecto', { accion: 'nuevo', nombre: 'Prueba Italia', formato: '16:9', fps: 25 }); await u('importar', { rutas: ['/home/claude/t/mat/dia1', '/mnt/user-data/uploads/Downloads/songITA.mp3'] })

@@ -1,5 +1,5 @@
 ---
-name: Claqueta
+name: Clipper
 base: Los negros de la ventana Agents de VS Code (tema del usuario) y su guía de diseño (.github/skills/design-system)
 colors:
   fondo: "#16191D"
@@ -25,7 +25,7 @@ spacing: [2, 4, 6, 8, 12, 16, 24]
 stroke: 1px
 ---
 
-# Diseño de Claqueta
+# Diseño de Clipper
 
 La ventana es para mirar: Claude monta y tú ves el vídeo, lees lo que hace y dejas notas.
 

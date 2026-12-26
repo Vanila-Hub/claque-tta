@@ -1,4 +1,4 @@
-# Genera los efectos de sonido propios de Claqueta (sin material ajeno)
+# Genera los efectos de sonido propios de Clipper (sin material ajeno)
 import numpy as np, wave, os
 from scipy.signal import butter, sosfilt
 S=48000;R=np.random.default_rng(7);t=lambda d:np.arange(int(d*S))/S

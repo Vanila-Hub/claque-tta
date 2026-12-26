@@ -23,3 +23,5 @@ export function base(p, m, e = {}) {
   const [l = 0, a = 0, r = 0, b = 0] = e.recorte ?? [], g = Math.abs(e.rotar ?? 0) % 180 === 90, w0 = g ? m.alto : m.ancho, h0 = g ? m.ancho : m.alto, w = w0 * (1 - l - r), h = h0 * (1 - a - b)
   const s = e.modo === 'contener' ? Math.min(p.ancho / w, p.alto / h) : Math.max(p.ancho / w, p.alto / h); return { w: w * s, h: h * s, s }
 }
+/** Ids que menciona una lista de operaciones. */
+export const tocados = ops => ops.flatMap(o => o.op === 'quitar' ? [] : [o.id, ...(o.ids ?? [])]).filter(x => typeof x === 'string')

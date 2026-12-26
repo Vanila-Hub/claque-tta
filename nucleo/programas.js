@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url'
 import { cola, dePista, duracion } from './tiempo.js'
 export function buscar() {
   const r = {}, W = process.platform === 'win32', pf = [process.env.ProgramFiles, process.env['ProgramFiles(x86)']].filter(Boolean), hay = f => fs.existsSync(f) ? f : null
-  if (process.env.CLAQUETA_BLENDER) r.blender = process.env.CLAQUETA_BLENDER
+  if (process.env.CLIPPER_BLENDER) r.blender = process.env.CLIPPER_BLENDER
   else if (W) for (const p of pf) { const d = path.join(p, 'Blender Foundation'); if (fs.existsSync(d)) for (const v of fs.readdirSync(d).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))) r.blender ??= hay(path.join(d, v, 'blender.exe')) ?? undefined }
   else r.blender = ['/usr/bin/blender', '/Applications/Blender.app/Contents/MacOS/Blender'].find(hay)
   if (W) for (const p of pf) { r.davinci ??= hay(path.join(p, 'Blackmagic Design', 'DaVinci Resolve', 'Resolve.exe')) ?? undefined; const a = path.join(p, 'Adobe'); if (fs.existsSync(a)) for (const v of fs.readdirSync(a)) if (/^Adobe After Effects/.test(v)) r.aftereffects = path.join(a, v) }
@@ -21,7 +21,7 @@ export const blender = (exe, script, { cwd, alLinea, seguir }) => new Promise((o
 const X = s => String(s).replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' })[c])
 /** Linea de tiempo para DaVinci Resolve o Final Cut. Los graficos van como un video aparte si se pasa "capa". */
 export function fcpxml(p, capa) {
-  const F = p.fps, ntsc = Math.abs(F - Math.round(F)) > .001, [n, d] = ntsc ? [1001, Math.round(F) * 1000] : [1, Math.round(F)], T = s => { const k = Math.round(s * F); return k ? `${k * n}/${d}s` : '0s' }, ids = new Map(), R = [`<format id="r0" name="Claqueta" frameDuration="${n}/${d}s" width="${p.ancho}" height="${p.alto}" colorSpace="1-1-1 (Rec. 709)"/>`]
+  const F = p.fps, ntsc = Math.abs(F - Math.round(F)) > .001, [n, d] = ntsc ? [1001, Math.round(F) * 1000] : [1, Math.round(F)], T = s => { const k = Math.round(s * F); return k ? `${k * n}/${d}s` : '0s' }, ids = new Map(), R = [`<format id="r0" name="Clipper" frameDuration="${n}/${d}s" width="${p.ancho}" height="${p.alto}" colorSpace="1-1-1 (Rec. 709)"/>`]
   const usados = [...new Set(p.clips.map(c => c.medio).filter(Boolean))]; usados.forEach((id, i) => { const m = p.medios[id], r = `m${i + 1}`; ids.set(id, r); if (m.tipo !== 'audio') R.push(`<format id="f${i + 1}" width="${m.ancho}" height="${m.alto}"${m.fps && m.tipo === 'video' ? ` frameDuration="${Math.abs(m.fps - Math.round(m.fps)) > .001 ? `1001/${Math.round(m.fps) * 1000}` : `1/${Math.round(m.fps)}`}s"` : ''}/>`); R.push(`<asset id="${r}" name="${X(id)}" start="0s" duration="${m.tipo === 'imagen' ? '3600s' : T(m.dur)}"${m.tipo !== 'audio' ? ` hasVideo="1" format="f${i + 1}"` : ''}${m.audio ? ' hasAudio="1" audioSources="1" audioChannels="2" audioRate="48000"' : ''}><media-rep kind="original-media" src="${X(pathToFileURL(m.ruta).href)}"/></asset>`) })
   const D = duracion(p), S = []; if (capa) R.push(`<asset id="cg" name="Graficos" start="0s" duration="${T(D)}" hasVideo="1" format="r0"><media-rep kind="original-media" src="${X(pathToFileURL(capa).href)}"/></asset>`)
   const v = p.pistas.filter(k => k.tipo === 'video' && !k.oculta), a = p.pistas.filter(k => k.tipo === 'audio' && !k.silenciada); let carril = 0

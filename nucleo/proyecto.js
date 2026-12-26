@@ -4,7 +4,7 @@ import { LOOKS, PERFILES, BASE } from './color.js'
 export const FORMATOS = { youtube: [1920, 1080], '4k': [3840, 2160], reel: [1080, 1920], tiktok: [1080, 1920], shorts: [1080, 1920], instagram: [1080, 1350], cuadrado: [1080, 1080], cine: [1920, 804], clasico: [1440, 1080] }
 const PROP = { '16:9': [1920, 1080], '9:16': [1080, 1920], '1:1': [1080, 1080], '4:5': [1080, 1350], '4:3': [1440, 1080], '21:9': [2520, 1080] }
 export const medida = f => Array.isArray(f) ? f : FORMATOS[f] ?? PROP[f] ?? (/^(\d+)x(\d+)$/i.exec(f ?? '')?.slice(1).map(Number)) ?? falla(`Formato desconocido: ${f}. Validos: ${[...Object.keys(FORMATOS), ...Object.keys(PROP)].join(', ')} o 1920x800`)
-export const nuevo = (nombre = 'Sin titulo', formato = 'youtube', fps = 25) => {
+export const nuevo = (nombre = 'Sin título', formato = '9:16', fps = 30) => {
   const [ancho, alto] = medida(formato)
   return { version: 1, nombre, ancho, alto, fps, fondo: '#000000', medios: {}, pistas: [{ id: 'V1', tipo: 'video' }, { id: 'V2', tipo: 'video' }, { id: 'G1', tipo: 'grafico' }, { id: 'A1', tipo: 'audio' }], clips: [], notas: [] }
 }
@@ -23,7 +23,7 @@ const mezcla = (a, b) => { const r = { ...a }; for (const [k, v] of Object.entri
 
 export class Editor {
   constructor(p = nuevo()) { this.p = p; this.atras = []; this.adelante = []; this.actividad = []; this.ruta = null; this.alCambiar = () => {} }
-  cargar(p, ruta = null) { if (p?.version !== 1 || !Array.isArray(p.clips)) falla('No es un proyecto de Claqueta'); this.p = p; this.ruta = ruta; this.atras = []; this.adelante = []; this.alCambiar() }
+  cargar(p, ruta = null) { if (p?.version !== 1 || !Array.isArray(p.clips)) falla('No es un proyecto de Clipper'); this.p = p; this.ruta = ruta; this.atras = []; this.adelante = []; this.alCambiar() }
   registrar(texto, quien = 'agente') { this.actividad.push({ hora: Date.now(), texto, quien }); if (this.actividad.length > 300) this.actividad.shift(); this.alCambiar() }
   aplicar(ops, nota, quien = 'agente') {
     const p = structuredClone(this.p), creados = []; ops.forEach((o, i) => { try { this.#op(p, o, creados) } catch (e) { falla(`Operacion ${i} (${o.op}): ${e.message}. No se ha aplicado ninguna.`) } })

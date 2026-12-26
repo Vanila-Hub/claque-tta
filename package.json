@@ -1,12 +1,13 @@
 {
-  "name": "claqueta",
-  "version": "0.1.0",
+  "name": "clipper",
+  "version": "0.2.0",
   "description": "Editor de video manejado por Claude",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "puente": "node herramientas/puente.mjs",
-    "prueba": "node prueba/mcp.mjs"
+    "prueba": "node prueba/mcp.mjs",
+    "empaquetar": "node herramientas/empaquetar.mjs"
   },
   "keywords": [],
   "author": "",
@@ -14,10 +15,11 @@
   "dependencies": {
     "sherpa-onnx-node": "^2.0.4"
   },
-  "productName": "Claqueta",
+  "productName": "Clipper",
   "type": "module",
   "private": true,
   "devDependencies": {
+    "@electron/packager": "^20.3.1",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "electron": "^45.8.2",
     "esbuild": "^0.28.2",
