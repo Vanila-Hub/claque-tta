@@ -1,6 +1,6 @@
 # Clipper: traspaso
 
-26 de diciembre de 2026, versión 0.5.1. Escrito por Claude al pasar el proyecto a Claude Code.
+26 de diciembre de 2026, versión 0.6.0. Escrito por Claude al pasar el proyecto a Claude Code.
 
 ## Qué quiere Franky
 Un editor de vídeo para gente que no sabe editar. Pones vídeos de referencia y tu material, hablas con Claude, acordáis el guion y él monta. Tiene que ser **abrir y usar**: sin buscar repos ni instalar piezas. Para canales, vídeos explicativos y redes, muy basado en CapCut, y combinado con Blender y DaVinci.
@@ -20,7 +20,7 @@ Para desarrollar: `npm install`, `node herramientas/puente.mjs`, `npm start`. Ha
 1. **Nombre.** Montora no vale: ya hay dos editores de vídeo llamados así (App Store y GitHub). Franky quiere uno que suene a IA, edición y generación de vídeo. Sin "Claude", que es marca de Anthropic. Sin uso conocido el 26 de diciembre (dominios `.com`, `.app` y `.ai`, App Store, GitHub y npm; falta el registro de marcas): Promptaje, Claquetia, Videomente, Clipmente y Montaprompt. MotionIA (propuesta de ChatGPT): `.com` ocupado y muy parecido a Mootion, que hace vídeo con IA. Mientras, sigue siendo Clipper.
 2. Probar el chat con **claves reales** de Claude, OpenAI y Gemini. Las escribe Franky en la app, nunca en un chat ni en un archivo.
 3. Probar **Blender** (aviso de permiso) e importar un FCPXML en **DaVinci**. La app los detecta a los dos.
-4. Probar los subtítulos en español: hay que bajar el modelo de voz (490 MB).
+4. Probar la voz con una grabación real de Franky: con voz sintética en español acierta todas las palabras.
 
 ## Versiones 0.3 y 0.4 (26 de diciembre)
 - **Siempre se entrega un `.exe`** (`npm run instalador`) que funcione en un ordenador recién puesto, con todo dentro. Se instala por usuario en `%LOCALAPPDATA%\Programs\Clipper`. No lleva firma. Lo único que se baja después es el modelo de voz.
@@ -45,7 +45,8 @@ Para desarrollar: `npm install`, `node herramientas/puente.mjs`, `npm start`. Ha
 - **Charla**: avatar una vez por turno y un icono por paso (`PASOS`). Las filas se reutilizan.
 - **IAs comprobadas de verdad**: `node prueba/servicios.mjs` (llega a cada servicio y una clave falsa se rechaza) y `node prueba/ollama.mjs` (edición real; el modelo de 4B acierta una de cada dos). Faltan claves reales.
 - **Guion y notas** comparten pestaña (`#guion`).
-- **Editar desde el texto** (pestaña Texto, en los dos modos; herramienta `texto` para la IA). Lo que se oye se guarda en `textos/` dentro de los datos de la app, para no escucharlo dos veces. El corte es la operación `recortar`: parte vídeo y voz, y acorta sin partir música, fotos y textos. Probado con voz sintética y el texto dado (`node prueba/texto.mjs`). Falta `node prueba/texto.mjs real`, que baja el modelo de voz. Aún sin versión publicada.
+- **Editar desde el texto** (pestaña Texto, en los dos modos; herramienta `texto` para la IA). Lo que se oye se guarda en `textos/` dentro de los datos de la app, para no escucharlo dos veces. El corte es la operación `recortar`: parte vídeo y voz, y acorta sin partir música, fotos y textos. Probado con voz sintética y el texto dado (`node prueba/texto.mjs`). `node prueba/texto.mjs real` usa el modelo de verdad (lo baja la primera vez): texto exacto y pausas a menos de 0,02 s. El modelo adelanta las palabras tras un silencio; `ajustar()` en `voz.js` las pega al sonido.
+- **Interfaz en tarjetas (bento)**, regla 20 de `DESIGN.md`, al final de `ui/estilo.css`. `encajar()` cuenta con los huecos.
 - **Más IAs** en `conectar.js`, y la guía `habilidad/SKILL.md` se copia a su carpeta de skills. En el PC de Franky (26-12-2026), con `node prueba/conectadas.mjs` (cambia la configuración real): Claude Code y OpenCode editan de verdad; Claude de escritorio y Codex quedan dadas de alta y su puente responde, falta pedirles una edición. Las demás, solo con carpetas falsas. Claude guarda ahora sus datos en `%LOCALAPPDATA%\Claude-Data`; Codex puede venir dentro de la extensión de VS Code.
 
 ## Interfaz y conexión (26 de diciembre)

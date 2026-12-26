@@ -1,6 +1,6 @@
 CLIPPER 0.5
 
-1. Abre Clipper-Instalar-0.5.1.exe. Instala todo y deja un icono en el Escritorio.
+1. Abre Clipper-Instalar-0.6.0.exe. Instala todo y deja un icono en el Escritorio.
 2. Windows puede avisar de que no conoce la app porque no lleva firma: Mas informacion > Ejecutar de todas formas.
 3. Pulsa "Conectar IA" y elige:
    - Hablar dentro de Clipper: con una clave (Claude, OpenAI, Gemini, OpenRouter u otra) o con Ollama o LM Studio en tu ordenador.

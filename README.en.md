@@ -27,6 +27,7 @@ You need 64-bit Windows 10 or 11. Nothing else to install.
 ## What it does
 
 - **Edit by talking.** Cuts, pace, color, music, text and captions.
+- **Edit from the text.** Delete a sentence from what is said and it is cut from the video.
 - **Clean up recordings.** Removes silences, filler words and repeated takes.
 - **Automatic captions.** Made on your computer. The first time it downloads 490 MB.
 - **Copy the rhythm** of a reference video with your own footage.
