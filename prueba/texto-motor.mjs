@@ -22,4 +22,8 @@ e.aplicar([{ op: 'cambiar', id: 'v', velocidad: 2, dur: 4.5 }]); assert.equal(pa
 e = new Editor(); e.p.medios = hacer().p.medios; e.aplicar([{ op: 'poner', pista: 'V1', id: 'v', medio: 'cam', inicio: 0, dur: 9, volumen: -90 }, { op: 'poner', pista: 'A1', id: 'a', medio: 'cam', inicio: 0, dur: 9, voz: true }]); quita(e, [[3, 5]]); const X = k => e.p.clips.filter(c => c.pista === k).map(c => [c.inicio, c.dur, c.desde ?? 0]); assert.deepEqual(X('V1'), X('A1')); assert.equal(X('V1').length, 2)
 // una transicion que se queda sin material se quita en vez de fallar
 e = hacer(); e.aplicar([{ op: 'quitar', ids: ['f', 's'] }, { op: 'cambiar', id: 'v', dur: 7.5 }, { op: 'poner', pista: 'V1', id: 'w', medio: 'cam', inicio: 8.5, dur: 9, desde: 1, entra: { tipo: 'fundido', dur: 1 } }].map(o => o.id === 'w' ? { ...o, dur: 5 } : o)); quita(e, [[0, 5]]); assert.ok(e.p.clips.length >= 2)
-assert.throws(() => e.aplicar([{ op: 'recortar', tramos: [[3, 2]] }]), /tramos/); console.log('texto, motor: bien')
+assert.throws(() => e.aplicar([{ op: 'recortar', tramos: [[3, 2]] }]), /tramos/); 
+// las palabras se pegan al sonido de verdad; con ruido de fondo no se tocan
+{ const { ajustar } = await import('../nucleo/voz.js'), S = 16000, hace = fondo => { const x = new Float32Array(S * 5); for (let i = 0; i < x.length; i++) { const t = i / S, v = (t > .1 && t < 1.5) || (t > 2.6 && t < 4.5); x[i] = Math.sin(i * .2) * (v ? .3 : fondo) } return x }, W = [['Uno', .1, .8], ['dos.', .8, 1.85], ['Tres', 2.3, 2.9], ['cuatro.', 2.9, 4.8]]
+  const r = ajustar(W, hace(0)); assert.ok(Math.abs(r[1][2] - 1.5) < .03 && Math.abs(r[2][1] - 2.6) < .03 && Math.abs(r[3][2] - 4.5) < .03, JSON.stringify(r)); assert.equal(r[0][1], .1); assert.equal(r[2][2], 2.9); assert.deepEqual(ajustar(W, hace(.1)), W) }
+console.log('texto, motor: bien')

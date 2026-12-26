@@ -1,5 +1,6 @@
 // Editar con el raton en la linea de tiempo: mover, recortar por los bordes, partir y ordenar.
 // Las cuentas (moverOps, recortar) no tocan la pantalla, para poder probarlas aparte.
+import { tx } from '../nucleo/idioma.js'
 import { avance, correr, dePista, fin, inverso } from '../nucleo/tiempo.js'
 const CERCA = 1e-3
 /** Operaciones para dejar un clip en otro sitio. Si cae encima de otro, le hace hueco y ordena la pista. */

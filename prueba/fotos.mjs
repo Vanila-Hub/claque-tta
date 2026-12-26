@@ -11,7 +11,7 @@ let log = ''; for (const s of [app.stdout, app.stderr]) s.on('data', d => { log 
 const cerrar = c => { app.kill(); process.exit(c) }
 for (let i = 0; i < 80 && !log.includes('LISTA'); i++) await dorme(.25); if (!log.includes('LISTA')) { console.log('No abre:', log.slice(-2000)); cerrar(1) }
 const pg = (await (await fetch(`http://127.0.0.1:${PU}/json`)).json()).find(p => p.url.includes('index.html')), ws = new WebSocket(pg.webSocketDebuggerUrl); await new Promise(r => { ws.onopen = r })
-let n = 0; const esp = new Map(); ws.onmessage = m => { const j = JSON.parse(m.data); if (j.id) esp.get(j.id)(j.result ?? j); else if (j.method === 'Runtime.exceptionThrown') console.log('EXCEPCION', j.params.exceptionDetails.exception?.description ?? j.params.exceptionDetails.text) }
+let n = 0, fallos = 0; const esp = new Map(); ws.onmessage = m => { const j = JSON.parse(m.data); if (j.id) esp.get(j.id)(j.result ?? j); else if (j.method === 'Runtime.exceptionThrown') fallos++, console.log('EXCEPCION', j.params.exceptionDetails.exception?.description ?? j.params.exceptionDetails.text) }
 const cdp = (m, p = {}) => new Promise(r => { esp.set(++n, r); ws.send(JSON.stringify({ id: n, method: m, params: p })) })
 const js = async e => { const r = await cdp('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) console.log('EXC', e.slice(0, 80), r.exceptionDetails.exception?.description); return r.result?.value }
 const medida = (w, h) => cdp('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false }), foto = async f => { await dorme(.6); fs.writeFileSync(path.join(SAL, f + '.png'), Buffer.from((await cdp('Page.captureScreenshot')).data, 'base64')); console.log('foto', f) }
@@ -38,4 +38,4 @@ await tira(X + A - 3, X + A - 90); console.log('recortar', await lee()); await t
 // el puente, lanzado como lo lanzan las CLIs: con el propio programa haciendo de Node
 const { Client } = await import('@modelcontextprotocol/sdk/client/index.js'), { StdioClientTransport } = await import('@modelcontextprotocol/sdk/client/stdio.js'), cli = new Client({ name: 'opencode', version: '1' })
 await cli.connect(new StdioClientTransport({ command: EXE, args: [process.env.APP ? path.join(path.dirname(EXE), 'resources/app.asar.unpacked/puente/clipper.mjs') : path.resolve('puente/clipper.mjs')], env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', CLIPPER_DATOS: D } })); const es = await cli.callTool({ name: 'estado', arguments: {} }); console.log('puente:', es.isError ? 'ERROR ' + es.content[0].text : 'ok', '| cabecera:', await js(`document.getElementById('ia').textContent`)); await cli.close()
-ws.close(); cerrar(0)
+ws.close(); cerrar(fallos ? 1 : 0)
