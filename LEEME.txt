@@ -1,0 +1,14 @@
+CLIPPER 0.2
+
+1. Descomprime la carpeta entera donde quieras.
+2. Abre Clipper.exe. Windows puede avisar de que no conoce la app porque no lleva firma: Mas informacion > Ejecutar de todas formas.
+3. Pulsa "Conectar con Claude" y elige:
+   - Clave de la API: hablas con Claude dentro de Clipper y pagas a Anthropic lo que uses.
+   - App de Claude: pulsa "Instalar extension" y habla con Claude desde su app.
+4. Anade una referencia o tu material y cuentale que video quieres.
+
+Los subtitulos automaticos bajan un modelo de 490 MB la primera vez.
+Tus originales nunca se modifican. Los videos se guardan en Videos\Clipper.
+
+FFmpeg (licencia GPL, https://ffmpeg.org) va incluido como programa aparte.
+Modelo de voz: NVIDIA Parakeet (CC-BY-4.0). Fuentes: licencia OFL.
