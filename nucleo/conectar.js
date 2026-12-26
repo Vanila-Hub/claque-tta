@@ -14,10 +14,15 @@ function carpetaClaude() {
   const nuevas = hijas(path.join(local(), 'Claude-Data'), /^claude_/i), viejas = [...hijas(path.join(local(), 'Packages'), /^Claude_/).map(d => path.join(d, 'LocalCache', 'Roaming', 'Claude')), path.join(datos(), 'Claude'), path.join(casa(), 'Library', 'Application Support', 'Claude')].filter(existe)
   return [...nuevas, ...viejas.filter(d => !dejada(d)), ...viejas][0] ?? null
 }
+/** La extension de ChatGPT para VS Code (y parientes) trae su propio Codex, que usa la misma configuracion. La mas nueva. */
+function codexDeExtension() {
+  const L = []; for (const e of ['.vscode', '.vscode-insiders', '.cursor', '.windsurf']) { const d = path.join(casa(), e, 'extensions'); try { for (const x of fs.readdirSync(d)) if (/^openai\.chatgpt-/.test(x)) for (const b of fs.readdirSync(path.join(d, x, 'bin'))) { const f = path.join(d, x, 'bin', b, W ? 'codex.exe' : 'codex'); if (existe(f)) L.push([fs.statSync(f).mtimeMs, f]) } } catch {} }
+  return L.sort((a, b) => b[0] - a[0])[0]?.[1] ?? null
+}
 const LISTA = [
   { id: 'claude-app', nombre: 'Claude (aplicación)', clase: 'app', hay: carpetaClaude, archivo: () => path.join(carpetaClaude(), 'claude_desktop_config.json'), llave: 'mcpServers', luego: 'Cierra Claude del todo (también junto al reloj) y ábrelo otra vez.' },
   { id: 'claude-code', nombre: 'Claude Code', clase: 'cli', orden: 'claude', mira: () => path.join(casa(), '.claude.json'), antes: ['mcp', 'remove', '-s', 'user', 'clipper'], alta: (v, c) => ['mcp', 'add', '-s', 'user', 'clipper', ...v.flatMap(x => ['-e', x]), '--', ...c] },
-  { id: 'codex', nombre: 'ChatGPT y Codex', clase: 'cli', orden: 'codex', mira: () => path.join(casa(), '.codex', 'config.toml'), alta: (v, c) => ['mcp', 'add', 'clipper', ...v.flatMap(x => ['--env', x]), '--', ...c], luego: 'La aplicación de ChatGPT usa la misma lista: reiníciala.' },
+  { id: 'codex', nombre: 'ChatGPT y Codex', clase: 'cli', orden: 'codex', otra: codexDeExtension, mira: () => path.join(casa(), '.codex', 'config.toml'), alta: (v, c) => ['mcp', 'add', 'clipper', ...v.flatMap(x => ['--env', x]), '--', ...c], luego: 'La aplicación de ChatGPT y su extensión de VS Code usan la misma lista: reinícialas.' },
   { id: 'gemini', nombre: 'Gemini CLI', clase: 'cli', orden: 'gemini', mira: () => path.join(casa(), '.gemini', 'settings.json'), alta: (v, c) => ['mcp', 'add', '-s', 'user', ...v.flatMap(x => ['-e', x]), 'clipper', ...c] },
   { id: 'opencode', nombre: 'OpenCode', clase: 'cli', orden: 'opencode', mira: () => ['opencode.jsonc', 'opencode.json'].map(f => path.join(casa(), '.config', 'opencode', f)).find(existe) ?? '', alta: (v, c) => ['mcp', 'add', 'clipper', '--global', ...v.flatMap(x => ['--env', x]), '--', ...c], despues: ['reload'], luego: 'Si usas un agente tuyo con permisos cerrados, permite en él las herramientas clipper_*.' },
   { id: 'copilot', nombre: 'GitHub Copilot CLI', clase: 'cli', orden: 'copilot', archivo: () => path.join(process.env.COPILOT_HOME ?? path.join(casa(), '.copilot'), 'mcp-config.json'), llave: 'mcpServers', extra: { type: 'stdio', tools: ['*'] } },
@@ -36,7 +41,8 @@ const LISTA = [
 /** Donde lee cada una las guias (skills). Casi todas miran en ~/.agents/skills. */
 const guias = a => a.id === 'claude-code' ? ['.claude'] : a.id === 'cline' ? ['.cline'] : a.id === 'vscode' ? ['.copilot'] : ['claude-app', 'lmstudio', 'warp', 'cursor'].includes(a.id) ? [] : ['.agents']
 const de = id => LISTA.find(a => a.id === id) ?? (() => { throw Error('Aplicación desconocida') })()
-const instalada = a => a.orden ? !!enPath(a.orden) : !!a.hay()
+const programa = a => enPath(a.orden) ?? a.otra?.() ?? null
+const instalada = a => a.orden ? !!programa(a) : !!a.hay()
 export const apps = () => LISTA.filter(instalada).map(a => ({ id: a.id, nombre: a.nombre, clase: a.clase, conectada: /["[.]clipper["\]]/.test(lee(a.archivo ? a.archivo() : a.mira())) }))
 /** Lo que hay que escribir a mano en una aplicacion que no este en la lista. */
 export const manual = ({ exe, puente }) => JSON.stringify({ mcpServers: { clipper: { command: exe, args: [puente], env: { ELECTRON_RUN_AS_NODE: '1' } } } }, null, 2)
@@ -50,7 +56,7 @@ function ejecuta(f, args) {
 export async function conectar(id, { exe, puente, guia }) {
   const a = de(id); if (!instalada(a)) throw Error(`${a.nombre} no está en este ordenador`)
   if (a.alta) {
-    const f = enPath(a.orden); if (a.antes) await ejecuta(f, a.antes).catch(() => {}); await ejecuta(f, a.alta(['ELECTRON_RUN_AS_NODE=1'], [exe, puente])).catch(e => { if (!/already exists/i.test(e.message)) throw Error(`${a.nombre}: ${e.message}`) })
+    const f = programa(a); if (a.antes) await ejecuta(f, a.antes).catch(() => {}); await ejecuta(f, a.alta(['ELECTRON_RUN_AS_NODE=1'], [exe, puente])).catch(e => { if (!/already exists/i.test(e.message)) throw Error(`${a.nombre}: ${e.message}`) })
     if (a.despues) await ejecuta(f, a.despues).catch(() => {}) // OpenCode tiene un servicio de fondo que no relee su configuracion solo
   } else {
     const f = a.archivo(), t = lee(f); let j = {}; if (t.trim()) try { j = JSON.parse(t) } catch { throw Error(`No entiendo la configuración de ${a.nombre} y no la he tocado. Usa "Otra aplicación"`) }
@@ -62,7 +68,7 @@ export async function conectar(id, { exe, puente, guia }) {
 }
 /** Abre la consola de esa IA en una ventana nueva. */
 export function abrir(id, carpeta) {
-  const a = de(id), f = a.orden && enPath(a.orden); if (!f) throw Error('Ábrela tú desde el menú Inicio'); fs.mkdirSync(carpeta, { recursive: true })
+  const a = de(id), f = a.orden && programa(a); if (!f) throw Error('Ábrela tú desde el menú Inicio'); fs.mkdirSync(carpeta, { recursive: true })
   if (!W) throw Error(`Abre una terminal y escribe: ${a.orden}`); const env = { ...process.env }; delete env.ELECTRON_RUN_AS_NODE
   spawn(process.env.ComSpec ?? 'cmd.exe', ['/d', '/s', '/c', `"start "Clipper" /d "${carpeta}" cmd /k "${f}""`], { windowsVerbatimArguments: true, windowsHide: true, detached: true, stdio: 'ignore', env }).unref(); return true
 }

@@ -1,6 +1,6 @@
 # Clipper: traspaso
 
-26 de diciembre de 2026, versión 0.5.0. Escrito por Claude al pasar el proyecto a Claude Code.
+26 de diciembre de 2026, versión 0.5.1. Escrito por Claude al pasar el proyecto a Claude Code.
 
 ## Qué quiere Franky
 Un editor de vídeo para gente que no sabe editar. Pones vídeos de referencia y tu material, hablas con Claude, acordáis el guion y él monta. Tiene que ser **abrir y usar**: sin buscar repos ni instalar piezas. Para canales, vídeos explicativos y redes, muy basado en CapCut, y combinado con Blender y DaVinci.
@@ -45,7 +45,7 @@ Para desarrollar: `npm install`, `node herramientas/puente.mjs`, `npm start`. Ha
 - **Charla**: avatar una vez por turno y un icono por paso (`PASOS`). Las filas se reutilizan.
 - **IAs comprobadas de verdad**: `node prueba/servicios.mjs` (llega a cada servicio y una clave falsa se rechaza) y `node prueba/ollama.mjs` (edición real; el modelo de 4B acierta una de cada dos). Faltan claves reales.
 - **Guion y notas** comparten pestaña (`#guion`).
-- **Más IAs** en `conectar.js`, y la guía `habilidad/SKILL.md` se copia a su carpeta de skills. Probadas con carpetas falsas, no con cada programa real.
+- **Más IAs** en `conectar.js`, y la guía `habilidad/SKILL.md` se copia a su carpeta de skills. En el PC de Franky (26-12-2026), con `node prueba/conectadas.mjs` (cambia la configuración real): Claude Code y OpenCode editan de verdad; Claude de escritorio y Codex quedan dadas de alta y su puente responde, falta pedirles una edición. Las demás, solo con carpetas falsas. Claude guarda ahora sus datos en `%LOCALAPPDATA%\Claude-Data`; Codex puede venir dentro de la extensión de VS Code.
 
 ## Interfaz y conexión (26 de diciembre)
 - **Dos modos**, Fácil y Pro (`data-modo` en `<html>`, se recuerda). Se edita con el ratón: mover, recortar por los bordes, cortar (C), quitar (Supr; con Mayús cierra el hueco) y Ctrl + rueda para el zoom. Las cuentas están en `ui/gestos.js`.
@@ -78,7 +78,7 @@ Para desarrollar: `npm install`, `node herramientas/puente.mjs`, `npm start`. Ha
 | Probado | Sin probar |
 | --- | --- |
 | En Windows: abrir, puente, títulos, vídeo real con transición, exportar, gestos, dos modos | Claves reales de Claude, OpenAI y Gemini |
-| Chat con un modelo real de Ollama; alta en CLIs con carpetas de prueba | Pulsar "Conectar" en cada aplicación real |
+| Chat con un modelo real de Ollama; alta en CLIs con carpetas de prueba | Una edición desde Claude de escritorio y desde Codex |
 | Editar, deshacer, color, exportar | |
 | Vídeo de Mark Cuban hecho con la app empaquetada | API real de Claude |
 | Transiciones iguales en vista previa y exportación | Importar el FCPXML en DaVinci |
