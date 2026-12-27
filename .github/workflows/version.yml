@@ -3,6 +3,7 @@ name: Versión
 on:
   push:
     tags: ['v*']
+    branches: [instalador] # crea y prueba el instalador, sin publicar la version
   workflow_dispatch:
 permissions:
   contents: write
