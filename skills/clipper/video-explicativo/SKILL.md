@@ -82,7 +82,7 @@ Cambia UNA cosa cada vez que repitas; si cambias cinco, no sabras cual lo arregl
 - El acero delante de un cielo liso parece plastico: dale un sitio que reflejar.
 
 ## 7. Voz, texto y sonido
-- De 2,5 a 3 palabras por segundo. Frases cortas, presente, numeros como se dicen.
+- De 2,5 a 3 palabras por segundo; con voz animada, cerca de 4. Frases cortas, presente, numeros como se dicen.
 - Subtitulos de 1 a 4 palabras, cambian con la voz. Una palabra destacada por frase como mucho.
 - Cada accion suena: un clic, un roce, un golpe sordo. Un "aire" unas 3 decimas antes de cada corte.
 - La musica casi no se nota: unos 18 a 20 dB por debajo de la voz. Los efectos, unos 12 por debajo.
@@ -102,7 +102,7 @@ Mira las imagenes y busca justo esto:
 Dos rondas como minimo. Si la imagen no demuestra la frase, cambia el plano, no el texto.
 
 ## 9. Que tarda
-Una imagen de prueba, segundos. Cada segundo de 3D, alrededor de un minuto o mas segun el ordenador. Por eso se aprueba el guion antes y no se hace el video entero en 3D: tres o cuatro planos en 3D donde hay que ver algo por dentro y "crear_video" para cifras y comparaciones.
+Una imagen de prueba, segundos. Cada segundo de 3D, alrededor de un minuto o mas segun el ordenador. Por eso se aprueba el guion antes y no se hace el video entero en 3D: tres o cuatro planos en 3D donde hay que ver algo por dentro y "crear_video" para lo demas, tambien los datos: siempre con alguien o algo en marcha, nunca una pantalla de texto. Sin Blender, "crear_video" tiene "corte" y "despiece" (guia "videos-vivos", "Como es por dentro").
 
 ## Ejemplo: por dentro (un termo cortado, sobre una mesa)
 {"nombre":"termo","dur":4,"escenario":"interior","suelo":-2.2,"probar":[1],

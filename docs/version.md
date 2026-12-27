@@ -3,6 +3,11 @@
 Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información* y *Ejecutar de todas formas*. Con el *Control inteligente de aplicaciones* activado no se puede abrir. / Clipper is not signed yet: if Windows warns you, choose *More info*, then *Run anyway*. It will not open with *Smart App Control* turned on.
 
 ### Novedades
+- **Una voz con energía**: ahora lee rápido y con subidas, para que atrape desde la primera frase. Para cuentos o temas tristes hay una lectura tranquila.
+- **Ni una pantalla de solo texto**: los datos, las listas y las comparaciones salen dentro de la escena, con personajes y objetos, hasta el último segundo.
+- **Por dentro**: cosas cortadas por capas (piel, suelo, un cable), heridas que se cierran y máquinas que se abren pieza a pieza, con sus nombres. Y un contador o una barra de avance arriba.
+- **Dos estilos nuevos**: *Píxel detallado* y *Noche dorada*.
+- **24 sonidos más**: ocho grabados de verdad (puñetazos, flecha, cristal, público, taladro) y 16 de juego, de máquina y de cine.
 - **Modo Automático**: dices de qué temas quieres vídeos, con qué estilo y cuándo, y Clipper hace uno para cada día. Tú solo miras y apruebas. El editor de siempre está en **Pro**, con sus dos vistas.
 - **Golpes que se notan**: fotograma de impacto, cámara lenta, sacudida, radiografía con el esqueleto a la vista, cristal roto y caída final. Con su sonido, y en todos los estilos.
 - **Sin / con**: la misma escena gris y parada, y luego viva. Con números gigantes hinchados y bocadillos que se encienden palabra a palabra, para vídeos de trucos y pasos.
@@ -13,7 +18,7 @@ Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información*
 - **Todos los botones reaccionan** al pasar el ratón.
 - **Vídeos con vida, no diapositivas**: personajes que actúan, 20 sitios enteros, cámara que se mueve y corta sola. En 3D propio, **sin instalar Blender** ni nada más.
 - **Movimiento suave**: 60 imágenes por segundo, la cámara viaja de un plano a otro y enlaza unas escenas con otras, con la estela de una cámara de verdad.
-- **31 estilos, cada uno con sus propios personajes**: no cambia solo la pintura, también el cuerpo, la cara, el pelo y la forma de moverse. Nuevos: goma años 30, sombras chinescas, vidriera, estampa japonesa e inflado. Pasa el ratón y se mueven. Vale para todo el vídeo o para una escena, y la IA también los aplica.
+- **33 estilos, cada uno con sus propios personajes**: no cambia solo la pintura, también el cuerpo, la cara, el pelo y la forma de moverse. Nuevos: goma años 30, sombras chinescas, vidriera, estampa japonesa e inflado. Pasa el ratón y se mueven. Vale para todo el vídeo o para una escena, y la IA también los aplica.
 - **Voz nueva en español, mucho más natural**: Rodrigo lee por defecto y Ximena es la voz de mujer. Hablan en 1 o 2 segundos por frase con la tarjeta gráfica, sin internet. Se bajan solas la primera vez (923 MB). Si tu ordenador no puede, lee Lucía, como hasta ahora.
 - **La idea la pone la IA**: pulsa *Sorpréndeme* y ella elige el tema, lo comprueba y hace el vídeo entero, sin repetir lo que ya tienes.
 - **Sabes dónde está tu vídeo**: al exportar se ve la carpeta, la cambias si quieres, y al acabar hay un botón para abrirla y otro para ver el vídeo.
@@ -46,6 +51,11 @@ Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información*
 - Estas consolas solo pueden editar en Clipper: no usan la terminal ni cambian tus archivos.
 
 ### What's new
+- **A voice with energy**: faster and livelier, so it hooks from the first line. A calm reading is there for tales and sad topics.
+- **No text-only screens**: figures, lists and comparisons now live inside the scene, with characters and objects, until the last second.
+- **See inside things**: layered cutaways, wounds that heal and machines that open piece by piece with labels. Plus a running counter or progress bar.
+- **Two new styles**: *Detailed pixel* and *Golden night*.
+- **24 more sounds**: eight real recordings (punches, arrow, glass, crowd, drill) and 16 for games, machines and cinema.
 - **Automatic mode**: choose your topics, style and schedule, and Clipper makes one video per day. You just watch and approve. The editor now lives in **Pro**, with its two views.
 - **Hits with weight**: impact frames, slow motion, camera shake, X-ray with the skeleton showing, cracked glass and knockouts. With sound, in every style.
 - **Athlete style**, a **boxing ring** with a crowd and a **stadium**, with balls, a goal and a trophy.
@@ -53,7 +63,7 @@ Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información*
 - **Resizable timeline**: drag its top edge.
 - **Every button reacts** when you hover over it.
 - **Videos with life, not slides**: characters that act, 20 full places, a camera that moves and cuts by itself. Our own 3D, **no Blender** or anything else to install.
-- **31 styles in a grid, each with its own characters**: anime, comic, clay, bricks, watercolor, neon, 2000s console, blueprint… Hover and they move. Use one for the whole video or for a single scene; the AI can apply them too.
+- **33 styles in a grid, each with its own characters**: anime, comic, clay, bricks, watercolor, neon, 2000s console, blueprint… Hover and they move. Use one for the whole video or for a single scene; the AI can apply them too.
 - **The AI brings the idea**: press *Surprise me* and it picks the topic, checks it and makes the whole video, without repeating what you have.
 - **You know where your video is**: exporting shows the folder, you can change it, and when it is done there is a button to open it and another to watch the video.
 - **It updates itself**: Clipper downloads new versions in the background and shows a green button. It installs when you press it or when you close. From 0.8 you must install it by hand once.

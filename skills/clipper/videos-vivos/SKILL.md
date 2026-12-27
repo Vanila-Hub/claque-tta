@@ -1,6 +1,6 @@
 ---
 name: videos-vivos
-description: Como hacer videos que parecen una pelicula corta y no un PowerPoint. Une idea, guion, planos en 3D, 31 estilos, voz, sonido y repaso. Leela antes de cualquier video desde cero.
+description: Como hacer videos que parecen una pelicula corta y no un PowerPoint. Une idea, guion, planos en 3D, 33 estilos, voz, sonido y repaso. Leela antes de cualquier video desde cero.
 ---
 # Videos vivos: el metodo entero
 
@@ -9,7 +9,7 @@ Un video parece un PowerPoint cuando su esqueleto es el de una presentacion: tit
 ## Las seis leyes
 1. **Alguien quiere algo.** Un protagonista con nombre, siempre con la misma ropa y el mismo pelo, metido en un problema desde la primera frase.
 2. **Se ve, no se explica.** Si la voz dice "se arruino", la imagen es la explosion, no la palabra "ruina". Prueba: quita el sonido. ¿Se sigue entendiendo la historia?
-3. **Al menos 7 de cada 10 escenas son "plano".** Las tarjetas (cifra, comparar, lista) son para UN dato que hay que leer. Nunca dos seguidas.
+3. **Ninguna pantalla de texto, nunca.** Ni lista, ni titulo, ni cierre con letras: es el segundo en que la gente se va. Si el video empieza con personajes, sigue con personajes hasta el ultimo fotograma. El dato va DENTRO de la escena (abajo, "Un dato sin parar la pelicula").
 4. **Cada escena cambia tres cosas**: el sitio, la accion y el tamano del plano. Clipper ya corta y mueve la camara cada dos segundos; tu pones sitio y accion.
 5. **Una cosa cruza todo el video.** Un objeto (una moneda, un cohete, un perro) sale en casi todas las escenas y al final significa otra cosa. Es lo que cose las escenas entre si.
 6. **Un solo estilo.** Mezclar estilos es lo que mas delata a un aficionado.
@@ -28,7 +28,32 @@ Un formato que se guarda y se comparte. Por cada punto:
 2. **"sello":"sin"**: como sale mal. Escena gris, parada y muda. Corta: menos de 2 s.
 3. **"sello":"con"**: justo despues, el mismo sitio, la misma gente y la misma "camara", cambiando solo lo que explica el truco. Vuelve el color de golpe.
 
-El cambio tiene que verse sin sonido. No hace falta en todos los puntos: en dos o tres, y los demas con una escena normal. Con "rotulo" cambias la palabra del sello ("Antes", "Con sal"). Acaba con una "lista" que repasa todos en una palabra cada uno (es lo que la gente guarda) y todos los personajes juntos con una pregunta.
+El cambio tiene que verse sin sonido. No hace falta en todos los puntos: en dos o tres, y los demas con una escena normal. Con "rotulo" cambias la palabra del sello ("Antes", "Con sal"). No acabes con una lista de repaso: acaba con todos los personajes juntos haciendo a la vez lo que han aprendido, y una pregunta en la voz.
+
+## Un dato sin parar la pelicula
+| Hay que ensenar | Se hace asi, con alguien al lado |
+|---|---|
+| Una cifra | {"cosa":"numero","texto":"200.000"} sobre su cabeza, y la unidad en "rotulo" |
+| Dos cosas enfrentadas | dos cosas a los lados, cada una con "etiqueta":"Tigre: 260 kg", y alguien en medio |
+| Varias cantidades | varias {"cosa":"columna","alto":0.4,"etiqueta":"Paris: 330 m"} (la mayor, "alto":1) |
+| Una fecha | un "cartel" con el ano, y la ropa y el sitio de esa epoca |
+| Algo que avanza | "contador":{"de":0,"a":4000,"unidad":"m"} arriba del todo: corre durante TODO el video, y en cada escena "contador" dice por donde va |
+| Las fases de un proceso | "progreso":true y, en cada fase, una pregunta de 2 a 4 palabras en "rotulo" ("¿Que lo mueve?") |
+| Que hay dentro | "corte" (capas) o "despiece" (piezas): mira "Como es por dentro" |
+
+## Como es por dentro
+Lo que mas se comparte de los videos que explican: ensenar lo que nadie puede ver.
+- **Corte.** Algo cortado por la mitad, con sus capas, y una cosa que entra: {"cosa":"corte","capas":["piel","grasa","musculo","hueso"],"entra":"flecha","hasta":"musculo"}. Vale para la piel, el suelo, una carretera, un cable o una hamburguesa. Entran: flecha, aguja, clavo, taladro, raiz, gota, rayo. Con "fase" cuentas la historia entera en el mismo sitio, una escena por fase: "entra" (se clava), "dentro" (ya esta, llegan las celulas), "sale", "tapa" (las plaquetas lo cierran), "limpia" (globulos blancos) y "cura" (el hueco se cierra con fibras). Por fuera, {"cosa":"pierna","entra":"flecha","fase":"dentro"} y, al final, {"cosa":"pierna","fase":"cura"} (vendada).
+- **Despiece.** La maquina se abre, cada pieza sale con su nombre y se vuelve a montar: {"cosa":"despiece","piezas":[{"pieza":"carcasa","etiqueta":"Carcasa"},{"pieza":"iman","etiqueta":"Iman"},{"pieza":"engranaje","etiqueta":"Engranajes"}]}. De 3 a 6 piezas, en su orden real. En "estudio" y sin nadie; pide 4 s o mas.
+
+El orden que funciona:
+1. **Empieza cuando ya ha pasado.** La flecha ya esta clavada, el taladro ya gira. Primer plano, sin presentar nada.
+2. **Entra.** Corte o despiece en el segundo 3 o 4.
+3. **Una pregunta corta por fase** en "rotulo", y la respuesta se VE. Una pieza cada vez.
+4. **Todo junto otra vez**, ya entendido, funcionando mas rapido.
+5. **Vuelve al primer plano**: el ultimo fotograma encaja con el primero y el video se repite solo.
+
+**Sigue a una sola cosa.** Otra forma de explicar algo enorme (internet, un paquete, la sangre): elige una cosa pequena (una foto, una gota, una moneda) y no la sueltes en todo el viaje. Sale en todas las escenas, cambia el sitio, y un "contador" dice cuanto lleva. Empieza por el dato que no cuadra y termina en quien la recibe.
 
 ## El orden
 1. **Idea.** Si no te la dan, "ideas". Tiene que caber en una frase que sorprenda.
@@ -65,6 +90,8 @@ Si la persona lo dice o lo eligio en la ventana Estilos (sale en "estado" como d
 | Historias, curiosidades, humor | dibujos, goma, plastilina, inflado, bloques |
 | Drama, dinero, crimen real, tecnologia | cine, realista |
 | Accion, retos, deporte | comic, anime |
+| Por dentro, maquinas, cuerpo, datos curiosos | arcade (pixel detallado) |
+| Internet, espacio, dinero, viajes de algo pequeno | nocturno (azul noche y dorado) |
 | Ciencia, "como funciona" | plano, holograma, pizarra, poligonos |
 | Historia antigua, leyendas | grabado, ukiyo, vidriera, acuarela, oleo |
 | Nostalgia, anos 80, 90 y 2000 | vhs, retro, pixel, archivo |
@@ -79,6 +106,7 @@ Cada estilo trae su propio personaje: no cambia solo la pintura, tambien el cuer
 - **papel, riso, vidriera, sombras**: figuras planas articuladas, siempre de cara a la camara. No uses "espalda" ni "orbita".
 - **linea, pizarra, plano**: monigote de palitos. **boceto**: tubos de neon. **holograma**: cuerpo de facetas.
 - **ukiyo**: kimono y mono. **grabado, archivo, oleo**: ropa de epoca. **acuarela**: abrigo y bufanda de cuento.
+- **arcade**: pixel fino con contorno, gente de proporciones humanas; queda muy bien con "corte" y "despiece". **nocturno**: todo azul noche y lo importante dorado: pon la cosa que se sigue en amarillo o con "material":"luz"; de noche salvo que pongas "hora".
 - **ladrillos**: figura de piezas, rigida. **maqueta**: peon de juego que va a saltitos. **retro**: heroe anguloso.
 
 Para que se note, cambia de estilo entre partes de la historia (el pasado en grabado, el sueno en acuarela), no en cada escena.
@@ -104,8 +132,11 @@ Esas palabras no dicen que cambiar, y si las repites sale lo mismo con mas cosas
 La imagen no espera a la voz: lo que pasa cae justo en su palabra o un pelo antes, nunca despues.
 
 ## Sonido
+- **La voz tiene que sonar a lo que se cuenta.** La de siempre es "animada": rapida y con subidas. Solo para un cuento, algo triste o muy serio, "animo":"tranquila". Una voz apagada sobre una pelea hace que la gente se vaya.
+- Con voz animada escribe para ella: frases de 4 a 12 palabras, exclamaciones donde pega el golpe, y una frase muy corta despues de una larga ("Y cae."). Que no haya dos frases seguidas igual de largas.
 - La voz sale sola. Escribe como se habla: frases cortas, numeros con letra si suenan raro, una coma donde quieras una pausa.
-- Los efectos salen solos segun lo que pasa. No anadas mas de uno por escena.
+- Los efectos salen solos segun lo que pasa (tambien en cortes y despieces). No anadas mas de uno por escena. Con estilo arcade o pixel, los "efecto:juego-..."; con maquinas, "efecto:mecanico-...".
+- Un efecto se coloca por donde EMPIEZA A OIRSE, en el fotograma del golpe, y cuenta de que esta hecha la cosa: metal, madera, tela, agua. Si ninguno pega, silencio. Para una grabacion de verdad, "sonidos". Si tu programa tiene la skill "real-sfx" y la persona tiene su carpeta de sonidos, usala sobre el video ya exportado.
 - La musica entra sola y baja con la voz. En una caida o revelacion, medio segundo sin nada pesa mas que un golpe.
 
 ## Cuando ir mas alla
@@ -118,7 +149,7 @@ La imagen no espera a la voz: lo que pasa cae justo en su palabra o un pelo ante
 ## Repaso, mirando las imagenes de "ver"
 1. ¿El primer fotograma, sin sonido, hace que pares? Si es alguien de pie hablando, cambialo.
 2. ¿Hay dos escenas seguidas con el mismo sitio o la misma accion? Cambia una. Pero el sitio nuevo tiene que tener sentido en la historia: un entrenador habla en el ring, en casa o en la calle, no en la playa ni en la montana. Si no se te ocurre un sitio logico, repite y cambia la camara.
-3. ¿Alguna escena es solo texto? Conviertela en plano.
+3. ¿Alguna escena es solo texto, o el final son letras? Conviertela en plano: alguien haciendo algo.
 4. ¿El objeto que cruza esta en el primer y en el ultimo plano?
 5. ¿Algo tapa la cara, el subtitulo o el dato?
 6. ¿La ultima imagen responde a la primera?

@@ -209,3 +209,12 @@ La imagen original sale de un TikTok y es pequeña. Para publicarlo hacen falta 
 - Prueba real: `npx electron prueba/viva.mjs <carpeta de modelos>`. Sin probar: un PC sin tarjeta gráfica o con una integrada, y la app instalada.
 - Objeto 3D nuevo: `torre` (Torre Eiffel).
 - Ideas de un reel de three.js (@solocreator.ai) para los estilos realistas: dispersión de la luz en el aire, nubes con volumen, chispas a miles y desenfoque de movimiento.
+
+## Voz animada, escenas por dentro y nada de tarjetas (27-12-2026)
+
+- **Voz**: `ANIMO` en `nucleo/voces.js`. La animada (la 4 de la comparación, elegida por Franky) es la de siempre; `animoAuto` solo pasa a tranquila en cuentos o temas tristes. Otras voces van a velocidad 1,22.
+- **Sin pantallas de texto**: `enEscena` (`nucleo/mundo.js`) convierte cualquier tarjeta en un plano con gente. Se quedan como estaban funcion, ecuacion, circulos y musica, y los vídeos sin 3D (`vivo:false`).
+- **Por dentro**: `mundo/dentro.js` (`corte`, `pierna`, `despiece`, `columna`) y `mundo/marcas.js` (etiquetas, foco, contador, barra). `fase`: entra, dentro, sale, tapa, limpia, cura.
+- **Estilos** `arcade` y `nocturno`: 33 en total.
+- **Sonidos**: 16 de uisfx y 8 grabaciones de Freesound (todo CC0) en `efectos/`. Earshot está en `~/.claude/tools/earshot` de Franky, con su skill. La skill Real SFX (Clipwing) no trae licencia: está en `~/.claude/skills` de Franky, no se reparte con Clipper, y necesita una carpeta de sonidos propia.
+- Prueba: `node prueba/dentro.mjs`.
