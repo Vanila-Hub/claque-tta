@@ -208,3 +208,5 @@ button:hover:not(:disabled,.fuerte,.envia,.lk,.enlace,.enl,#play,.quita){border-
 :is(#sug,#pdias) button[aria-pressed=true]:hover{background:color-mix(in srgb,var(--ac) 42%,var(--f2));border-color:color-mix(in srgb,var(--ac) 70%,#fff)}.quita:hover{background:var(--h2)!important;color:var(--t1)}
 .estilo:hover{box-shadow:0 0 0 1px var(--h3)}.estilo[aria-pressed=true]:hover{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}.idea:hover,.enf:hover,#dest button:hover{background:var(--h1)}button.cart:hover{background:color-mix(in srgb,var(--c) 46%,var(--f1));border-color:color-mix(in srgb,var(--c) 70%,#fff);box-shadow:0 0 0 1px var(--c)}
 :is(input,textarea):hover:not(:focus,[type=checkbox],[type=range],#caja *,.hora *),.hora:hover:not(:focus-within){border-color:var(--h3)}[role=switch]:hover{box-shadow:0 0 0 3px var(--anillo)}
+#dvma{display:grid;gap:8px;margin-top:12px}#dvma[hidden]{display:none}#dvma h3{margin:0}#dvma .junto{display:flex;gap:6px;flex-wrap:wrap}.est.e-listo{color:var(--t1);font-weight:600}
+#dv>.cuerpo{box-sizing:border-box;width:100%}

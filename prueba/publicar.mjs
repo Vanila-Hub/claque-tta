@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import http from 'node:http'
 import os from 'node:os'
 import path from 'node:path'
-import { Agenda, dia, encargo, lunes, rueda, suma } from '../nucleo/publicar.js'
+import { Agenda, dia, encargo, lunes, rueda, suma, textoPara } from '../nucleo/publicar.js'
 import { YouTube } from '../nucleo/youtube.js'
 const T = fs.mkdtempSync(path.join(os.tmpdir(), 'clipper-pub-'))
 // ---- reparto ----
@@ -39,3 +39,5 @@ let P = [], sesion; const sube = x => y.subir({ archivo: V, titulo: 'Un <b>títu
 abiertas = 0; await sube({ sesion }); assert.equal(abiertas, 0, 'sube dos veces lo mismo'); modo = '404'; corta = 5; await sube({ sesion }); assert.equal(abiertas, 1); modo = '401'; y = crea(); pases = 0; corta = 5; await sube(); assert.ok(llega.equals(datos)); await sube({ publicar: null, visibilidad: 'oculto', ia: false }); assert.deepEqual([cuerpo.status.privacyStatus, cuerpo.status.publishAt, cuerpo.status.containsSyntheticMedia], ['unlisted', undefined, false])
 modo = 'cuota'; await assert.rejects(sube(), /mañana/); modo = ''; const c = new AbortController(); await assert.rejects(sube({ signal: c.signal, alProgreso: () => c.abort() }), /cancelada/); modo = 'caducado'; y = crea(); await assert.rejects(sube(), /caducado/); assert.equal(y.estado().conectada, false); modo = ''; await y.conectar(); await y.salir(); assert.equal(retira, 'LARGO'); assert.equal(y.estado().conectada, false)
 srv.close(); srv.closeAllConnections(); fs.rmSync(T, { recursive: true, force: true }); console.log('YouTube: bien')
+// los que sube la persona: se avisan una vez, a su hora, tambien si Clipper estaba cerrado
+{ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mano-')); let t = new Date(2027, 1, 1, 9).getTime(); const A = () => new Agenda({ dir, ahora: () => t }); let a = A(); a.ponTema({ nombre: 'Plantas' }); a.empieza('2027-02-01', 'x'); a.cambia('2027-02-01', { estado: 'listo', titulo: 'Hola', etiquetas: ['riego fácil', 'casa'] }); assert.deepEqual(a.tocan(), []); t += 12 * 36e5; a = A(); assert.deepEqual(a.tocan(), ['2027-02-01']); assert.deepEqual(a.tocan(), []); assert.deepEqual(A().tocan(), []); assert.equal(a.del('2027-02-01').pasado, true); assert.equal(textoPara(a.videos['2027-02-01'], 'tiktok'), 'Hola\n\n#riegofácil #casa'); a.aMano('2027-02-01', true); assert.equal(a.del('2027-02-01').estado, 'publicado'); assert.throws(() => a.aMano('2027-02-01', true)); console.log('a mano: bien') }

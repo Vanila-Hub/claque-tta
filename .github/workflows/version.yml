@@ -24,6 +24,16 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
           CLIPPER_GOOGLE_ID: ${{ secrets.CLIPPER_GOOGLE_ID }}
           CLIPPER_GOOGLE_CLAVE: ${{ secrets.CLIPPER_GOOGLE_CLAVE }}
+      - name: Actualizar solo desde la versión publicada
+        shell: pwsh
+        run: |
+          $v = (Invoke-WebRequest https://github.com/Vanila-Hub/claque-tta/releases/latest -UseBasicParsing).BaseResponse.RequestMessage.RequestUri.Segments[-1]
+          $nueva = (Get-ChildItem dist/Clipper-Instalar-*.exe | Select-Object -First 1).FullName
+          New-Item -ItemType Directory -Force antes | Out-Null
+          $vieja = "antes/Clipper-Instalar-$($v.TrimStart('v')).exe"
+          Invoke-WebRequest "https://github.com/Vanila-Hub/claque-tta/releases/download/$v/$(Split-Path $vieja -Leaf)" -OutFile $vieja
+          node prueba/salto.mjs $vieja $nueva
+          if ($LASTEXITCODE) { exit 1 }
       - name: Instalarlo y probarlo como en un PC recién puesto
         shell: pwsh
         run: |

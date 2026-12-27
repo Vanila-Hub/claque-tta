@@ -55,8 +55,15 @@ export class Agenda {
     const v = this.videos[d] ?? falla('Ese día no tiene vídeo'); if (!['revisar', 'cortado'].includes(v.estado)) falla('Ese vídeo ya no se puede cambiar aquí'); if (hora !== undefined && !esHora(hora)) falla('Esa hora no vale'); if (visibilidad !== undefined && !['publico', 'oculto', 'privado'].includes(visibilidad)) falla('Visibilidad desconocida'); if (a !== undefined && a !== d.slice(0, 10)) { if (!esDia(a)) falla('Ese día no existe'); const libre = Array.from({ length: MAX_DIA }, (_, i) => clave(a, i)).find(k => !this.videos[k]); hora ??= this.hora(d); a = libre ?? falla('Ese día ya tiene tres vídeos') } else a = d
     Object.assign(v, { ...(titulo !== undefined && { titulo: String(titulo).trim().slice(0, 100) }), ...(descripcion !== undefined && { descripcion: String(descripcion).slice(0, 5000) }), ...(etiquetas !== undefined && { etiquetas: (Array.isArray(etiquetas) ? etiquetas : String(etiquetas).split(',')).map(x => String(x).trim()).filter(Boolean).slice(0, 40) }), ...(hora && { hora }), ...(visibilidad && { visibilidad }), ...(ia !== undefined && { ia: !!ia }), ...(ninos !== undefined && { ninos: !!ninos }), sesion: null, error: null }); if (a !== d) { this.videos[a] = v; delete this.videos[d]; d = a } this.guarda(); return d
   }
+  /** Los que esperan a que la persona los suba y ya es su hora. Cada uno se avisa una vez. */
+  tocan() { const L = Object.entries(this.videos).filter(([k, v]) => v.estado === 'listo' && !v.avisado && this.cuando(k).getTime() <= this.ahora()).map(([k]) => k); for (const k of L) this.videos[k].avisado = true; if (L.length) this.guarda(); return L }
+  /** Subido por la persona, o de vuelta a revisar. */
+  aMano(d, si) { const v = this.videos[d] ?? falla('Ese día no tiene vídeo'); if (v.estado !== 'listo') falla('Ese vídeo todavía no está listo'); this.cambia(d, { estado: si ? 'publicado' : 'revisar', avisado: false }) }
   quita(d) { const v = this.videos[d]; if (v?.estado === 'subiendo') falla('Se está subiendo. Páralo antes'); if (v && this.del(d).estado === 'programado') falla('Ya está en YouTube. Quítalo desde YouTube Studio'); delete this.videos[d]; this.guarda() }
 }
+/** Donde se sube a mano y lo que se copia para pegarlo alli. */
+export const SITIOS = { youtube: 'https://www.youtube.com/upload', tiktok: 'https://www.tiktok.com/upload', instagram: 'https://www.instagram.com/' }
+export const textoPara = (v, sitio) => { const h = (v.etiquetas ?? []).map(x => '#' + String(x).replace(/[^\p{L}\p{N}_]/gu, '')).filter(x => x.length > 1).slice(0, 5).join(' '), des = String(v.descripcion ?? '').trim(); return [String(v.titulo || v.nombre || '').trim(), des, sitio === 'youtube' && /#/.test(des) ? '' : h].filter(Boolean).join('\n\n') }
 /** Maneras de contar un tema. Se van turnando. */
 export const FORMAS = {
   historia: 'una historia con un protagonista con nombre, un problema y un giro',
@@ -71,7 +78,7 @@ export const FORMAS = {
 /** Lo que se le pide a la IA para un video del calendario. */
 export const encargo = (v, hechos, { forma, dibujo, nota, dur = 45 } = {}) => [`Haz un vídeo vertical de unos ${dur} segundos, de principio a fin, sobre este tema: ${v.nombre}.`,
   'El proyecto ya está creado y abierto: trabaja en él, no hagas otro. No me preguntes nada: decide tú y termina.',
-  'Antes de nada, y aunque creas que ya sabes hacerlo, lee con "skills" estas guías y aplícalas: "videos-vivos", "guion-que-engancha", "video-explicativo" y, si están, "video-shotcraft" y "motion-principles". Al acabar, usa "ver", "ritmo" y "revisar" y arregla lo que salga.',
+  'Antes de nada, y aunque creas que ya sabes hacerlo, lee con "skills" estas guías y aplícalas: "videos-vivos", "guion-que-engancha", "video-explicativo", "sonido-que-se-siente" y, si están, "video-shotcraft" y "motion-principles". Al acabar, usa "ver", "ritmo" y "revisar" y arregla lo que salga.',
   'Nunca una pantalla de texto ni una lista, tampoco al final: personajes u objetos en marcha hasta el último segundo. Si es de acción, deporte o anime, la voz va animada.',
   nota && `Lo que quiero para este tema: ${nota}`,
   'Piensa tú la idea: usa "ideas", apunta diez, y quédate con la que más sorprenda y mejor se vea, con gancho.',

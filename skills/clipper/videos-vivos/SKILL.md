@@ -140,7 +140,7 @@ La imagen no espera a la voz: lo que pasa cae justo en su palabra o un pelo ante
 - Con voz animada escribe para ella: frases de 4 a 12 palabras, exclamaciones donde pega el golpe, y una frase muy corta despues de una larga ("Y cae."). Que no haya dos frases seguidas igual de largas.
 - La voz sale sola. Escribe como se habla: frases cortas, numeros con letra si suenan raro, una coma donde quieras una pausa.
 - Los efectos salen solos segun lo que pasa (tambien en cortes y despieces). No anadas mas de uno por escena. Con estilo arcade o pixel, los "efecto:juego-..."; con maquinas, "efecto:mecanico-...".
-- Un efecto se coloca por donde EMPIEZA A OIRSE, en el fotograma del golpe, y cuenta de que esta hecha la cosa: metal, madera, tela, agua. Si ninguno pega, silencio. Para una grabacion de verdad, "sonidos". Si tu programa tiene la skill "real-sfx" y la persona tiene su carpeta de sonidos, usala sobre el video ya exportado.
+- Un efecto se coloca por donde EMPIEZA A OIRSE, en el fotograma del golpe, y cuenta de que esta hecha la cosa: metal, madera, tela, agua. Si ninguno pega, silencio. Para una grabacion de verdad, "sonidos". El repaso entero del sonido: skills {"nombre":"sonido-que-se-siente"}.
 - La musica entra sola y baja con la voz. En una caida o revelacion, medio segundo sin nada pesa mas que un golpe.
 
 ## Cuando ir mas alla

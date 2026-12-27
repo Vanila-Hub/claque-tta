@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, safeStorage, ipcMain, Menu, nativeImage, protocol, shell } from 'electron'
+import { app, BrowserWindow, clipboard, dialog, safeStorage, ipcMain, Menu, nativeImage, Notification, protocol, shell } from 'electron'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -28,7 +28,7 @@ import { cual, ponIdioma, tx } from './nucleo/idioma.js'
 import { IAS } from './nucleo/ias.js'
 import { compara, investiga, medir as medirGuion, REPASAR, siguiente } from './nucleo/guionista.js'
 import { Skills } from './nucleo/skills.js'
-import { Agenda, encargo, retoque } from './nucleo/publicar.js'
+import { Agenda, encargo, retoque, SITIOS, textoPara } from './nucleo/publicar.js'
 import { YouTube } from './nucleo/youtube.js'
 import { duraEscena, escena, letraSub } from './nucleo/escenas.js'
 import { METODO, PUNTOS } from './nucleo/ideas.js'
@@ -373,12 +373,12 @@ return lanza3d({ script, nombre, fps })
 let colaX = Promise.resolve()
 // ---- calendario: hacer, revisar y subir. Solo lo mueve la ventana: ninguna IA puede aprobar ni publicar ----
 let agenda, yt, colaP = Promise.resolve(); const subiendo = new Map(), grabando = new Map(), cartel = d => path.join(app.getPath('userData'), 'carteles', d + '.jpg'), deProyecto = f => f && ed.ruta === f ? structuredClone(ed.p) : leeJson(f)
-const verAgenda = d => { const S = agenda.semana(d); return { dias: S.map(x => ({ ...x, sesion: undefined, archivo: undefined, sello: undefined, video: x.archivo && fs.existsSync(x.archivo) ? Math.round(fs.statSync(x.archivo).mtimeMs) : null, grabando: grabando.get(x.dia)?.progreso, cartel: x.proyecto && fs.existsSync(cartel(x.dia)) ? Math.round(fs.statSync(cartel(x.dia)).mtimeMs) : null, progreso: subiendo.get(x.dia)?.progreso })), temas: agenda.temas, ajustes: agenda.ajustes, pendientes: agenda.pendientes(), youtube: yt.estado() } }
+const verAgenda = d => { const S = agenda.semana(d); return { dias: S.map(x => ({ ...x, sesion: undefined, archivo: undefined, sello: undefined, video: x.archivo && fs.existsSync(x.archivo) ? Math.round(fs.statSync(x.archivo).mtimeMs) : null, grabando: grabando.get(x.dia)?.progreso, cartel: x.proyecto && fs.existsSync(cartel(x.dia)) ? Math.round(fs.statSync(cartel(x.dia)).mtimeMs) : null, progreso: subiendo.get(x.dia)?.progreso })), temas: agenda.temas, ajustes: agenda.ajustes, pendientes: agenda.pendientes(), conWindows: arranca.ver(), youtube: yt.estado() } }
 async function hazCartel(d) { try { const D = duracion(ed.p); fs.mkdirSync(path.dirname(cartel(d)), { recursive: true }); const b = await ver(ed.p, [Math.min(D * .5, 2.5)], lienzo, { ancho: 360 }); fs.writeFileSync(cartel(d), Buffer.isBuffer(b) ? b : b.img) } catch {} }
-function aprueba(dias) {
-  if (!Array.isArray(dias) || !dias.length) falla('No hay nada que aprobar'); if (!yt.estado().conectada) falla('Conecta tu cuenta de YouTube')
-  for (const d of dias) { const v = agenda.videos[d], n = v?.titulo || v?.nombre; if (v?.estado !== 'revisar') falla('Ese vídeo todavía no está listo'); if (!v.titulo?.trim()) falla(`A "${n}" le falta el título`); if ((v.visibilidad ?? 'publico') === 'publico' && agenda.cuando(d) < Date.now() + 6e5) falla(`La hora de "${n}" ya ha pasado o está muy cerca. Cámbiala`) }
-  for (const d of dias) { const s = { progreso: 0, corte: new AbortController() }; subiendo.set(d, s); agenda.cambia(d, { estado: 'subiendo', error: null }); colaP = colaP.then(() => publicaDia(d, s)) } emitir('publicar', {})
+function aprueba(dias, mano = false) {
+  if (!Array.isArray(dias) || !dias.length) falla('No hay nada que aprobar'); if (!mano && !yt.estado().conectada) falla('Conecta tu cuenta de YouTube')
+  for (const d of dias) { const v = agenda.videos[d], n = v?.titulo || v?.nombre; if (v?.estado !== 'revisar') falla('Ese vídeo todavía no está listo'); if (!v.titulo?.trim()) falla(`A "${n}" le falta el título`); if (!mano && (v.visibilidad ?? 'publico') === 'publico' && agenda.cuando(d) < Date.now() + 6e5) falla(`La hora de "${n}" ya ha pasado o está muy cerca. Cámbiala`) }
+  for (const d of dias) { const s = { progreso: 0, corte: new AbortController(), mano }; subiendo.set(d, s); agenda.cambia(d, { estado: 'subiendo', mano, avisado: false, error: null }); colaP = colaP.then(() => publicaDia(d, s)) } emitir('publicar', {})
 }
 /** Hace el mp4 de un dia, si no esta ya hecho con los ultimos retoques. */
 async function grabaDia(d, { alProgreso = () => {}, signal } = {}) {
@@ -391,12 +391,23 @@ function dejaHecho(d) { const g = { progreso: 0 }; grabando.set(d, g); return g.
 async function publicaDia(d, s) {
   const di = p => { s.progreso = +p.toFixed(3); emitir('publicar', { dia: d, progreso: s.progreso }) }, sigue = () => { if (s.corte.signal.aborted) throw Error('cancelada') }; let v = agenda.videos[d]
   try {
-    sigue(); await grabando.get(d)?.fin; sigue(); await grabaDia(d, { signal: s.corte.signal, alProgreso: x => di(x * .5) }); sigue()
+    sigue(); await grabando.get(d)?.fin; sigue(); await grabaDia(d, { signal: s.corte.signal, alProgreso: x => di(s.mano ? x : x * .5) }); sigue()
+    if (s.mano) { agenda.cambia(d, { estado: 'listo' }); return setImmediate(avisaListos) }
     v = agenda.videos[d]; const publico = (v.visibilidad ?? 'publico') === 'publico', r = await yt.subir({ archivo: v.archivo, titulo: v.titulo, descripcion: v.descripcion, etiquetas: v.etiquetas, visibilidad: v.visibilidad, ia: v.ia ?? true, ninos: v.ninos, lengua: cual(), publicar: publico ? agenda.cuando(d).toISOString() : null, sesion: v.sesion, signal: s.corte.signal, alProgreso: x => di(.5 + x * .5), alEmpezar: u => agenda.cambia(d, { sesion: u }) })
     agenda.cambia(d, { estado: publico ? 'programado' : 'subido', youtube: r.id, sesion: null })
   } catch (e) { agenda.cambia(d, { estado: 'revisar', error: s.corte.signal.aborted ? null : e.message }); if (!s.corte.signal.aborted) emitir('aviso', e.message) } finally { subiendo.delete(d); emitir('publicar', {}) }
 }
+/** A la hora de un video que sube la persona, Windows la avisa. Si Clipper estaba cerrado, al abrirlo. */
+function avisaListos() {
+  for (const d of agenda.tocan()) { const v = agenda.videos[d], abre = () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus() } emitir('publicar', { toca: d }) }; if (PRUEBA) console.log('AVISO ' + d); else if (Notification.isSupported()) { const n = new Notification({ title: tx('Toca subir tu vídeo'), body: v.titulo || v.nombre, icon: path.join(AQUI, 'icono.png') }); n.on('click', abre); n.show(); avisosVivos.add(n); n.on('close', () => avisosVivos.delete(n)) } emitir('publicar', {}) }
+}
+const avisosVivos = new Set() // sin esto, el aviso se pierde antes de poder pulsarlo
+let conWindows = false; const arranca = { ver: () => app.isPackaged && !PRUEBA ? app.getLoginItemSettings().openAtLogin : conWindows, pon: si => { if (app.isPackaged && !PRUEBA) app.setLoginItemSettings({ openAtLogin: si }); else conWindows = si } }
 const PUBLICAR = {
+  /** Copia el texto, ensena el archivo y abre la web: solo queda arrastrarlo. */
+  subirYo({ dia: d, sitio }) { const v = agenda.videos[d], u = Object.hasOwn(SITIOS, sitio) ? SITIOS[sitio] : falla('No conozco ese sitio'); if (!v?.archivo || !fs.existsSync(v.archivo) || !['listo', 'programado', 'publicado', 'subido'].includes(v.estado)) falla('Ese vídeo todavía no está listo'); const texto = textoPara(v, sitio); if (PRUEBA) return { u, texto }; clipboard.writeText(texto); shell.showItemInFolder(v.archivo); return shell.openExternal(u) },
+  yaSubido: (x, d) => { agenda.aMano(x, true); return verAgenda(d) }, repasar: (x, d) => { agenda.aMano(x, false); return verAgenda(d) },
+  conWindows: (x, d) => { arranca.pon(!!x); return verAgenda(d) },
   ver: d => verAgenda(d), tema: (x, d) => { agenda.ponTema(x); return verAgenda(d) }, quitarTema: (x, d) => { agenda.quitaTema(x); return verAgenda(d) }, ajustes: (x, d) => { agenda.ponAjustes(x); return verAgenda(d) },
   async empezar(d) { // deja abierto el proyecto de ese dia y dice que pedirle a la IA
     const antes = agenda.videos[d], v = agenda.del(d); if (antes?.proyecto && fs.existsSync(antes.proyecto)) { await INICIO.abrir(antes.proyecto); agenda.empieza(d, antes.proyecto); return { vista: vista(), mensaje: 'Sigue con este vídeo donde lo dejaste hasta terminarlo. Al acabar, guarda el título, la descripción y las etiquetas con "publicacion". No lo exportes.' } }
@@ -409,7 +420,7 @@ const PUBLICAR = {
   async hecho(d) { const v = agenda.videos[d]; if (v?.estado !== 'haciendo') return verAgenda(d); asegurar(); const si = duracion(ed.p) > 1; agenda.cambia(d, { proyecto: ed.ruta ?? v.proyecto, estado: si ? 'revisar' : 'cortado', error: si ? null : 'La IA no ha llegado a montar el vídeo', ...(si && { titulo: v.titulo || ed.p.publicacion?.titulo || v.nombre, descripcion: v.descripcion || ed.p.publicacion?.descripcion || '', etiquetas: v.etiquetas?.length ? v.etiquetas : ed.p.publicacion?.etiquetas ?? [] }) }); if (si) { await hazCartel(d); dejaHecho(d) } return verAgenda(d) },
   async abrir(d) { const f = agenda.videos[d]?.proyecto; if (!f || !fs.existsSync(f)) falla('No encuentro el proyecto de ese vídeo'); return f },
   editar: (x, d) => { const a = agenda.edita(x.dia, x); if (a !== x.dia && fs.existsSync(cartel(x.dia))) fs.renameSync(cartel(x.dia), cartel(a)); return { ...verAgenda(d), dia: a } },
-  quitar: (x, d) => { agenda.quita(x); fs.rmSync(cartel(x), { force: true }); return verAgenda(d) }, aprobar: (x, d) => { aprueba(x); return verAgenda(d) }, parar: (x, d) => { subiendo.get(x)?.corte.abort(); return verAgenda(d) },
+  quitar: (x, d) => { agenda.quita(x); fs.rmSync(cartel(x), { force: true }); return verAgenda(d) }, aprobar: (x, d) => { if (Array.isArray(x)) aprueba(x); else aprueba(x?.dias, !!x?.mano); return verAgenda(d) }, parar: (x, d) => { subiendo.get(x)?.corte.abort(); return verAgenda(d) },
   async conectar(x, d) { await yt.conectar(); if (win) { if (win.isMinimized()) win.restore(); win.focus() } return verAgenda(d) }, cancelar: (x, d) => { yt.cancelar(); return verAgenda(d) }, salir: async (x, d) => { await yt.salir(); return verAgenda(d) },
   async acceso(x, d) { const r = PRUEBA && x ? { filePaths: [x] } : await dialog.showOpenDialog(win, { filters: [{ name: 'JSON', extensions: ['json'] }], properties: ['openFile'] }); if (r.filePaths?.[0]) yt.ponApp(r.filePaths[0]); return verAgenda(d) },
   estudio: d => { const id = agenda.videos[d]?.youtube; if (/^[\w-]{5,20}$/.test(id ?? '')) return shell.openExternal(`https://studio.youtube.com/video/${id}/edit`) }
@@ -501,7 +512,8 @@ app.whenReady().then(async () => {
   ipcMain.handle('fuera', deVentana(q => { const u = Object.hasOwn(IAS, q) && IAS[q].web; if (u) return shell.openExternal(u) }))
   ipcMain.handle('conexion', deVentana(async (q, a) => { try { return { ok: await ({ apps: () => conexion.apps(), conectar: () => conexion.conectar(a, enlace), abrir: () => conexion.abrir(a, path.join(app.getPath('videos'), 'Clipper')), manual: () => conexion.manual(enlace) }[q] ?? falla)() } } catch (e) { return { error: e.message } } }))
   ipcMain.handle('salidas', deVentana(async (q, a) => { try { return { ok: await (Object.hasOwn(SALIDAS, q) ? SALIDAS[q] : falla)(a) } } catch (e) { return { error: e.message } } }))
-  puente = await servir(app.getPath('userData'), (n, a) => n === '_permiso' ? ch.permisoDe(a) : llamar(n, a, 'agente'), { exe: process.env.PORTABLE_EXECUTABLE_FILE ?? process.execPath, args: app.isPackaged ? [] : [AQUI] }, quien => emitir('conectado', quien)); await carga(); skills.primera(); if (PRUEBA) console.log('LISTA')
+  puente = await servir(app.getPath('userData'), (n, a) => n === '_permiso' ? ch.permisoDe(a) : llamar(n, a, 'agente'), { exe: process.env.PORTABLE_EXECUTABLE_FILE ?? process.execPath, args: app.isPackaged ? [] : [AQUI] }, quien => emitir('conectado', quien)); await carga(); skills.primera(); if (PRUEBA) console.log('LISTA'); setTimeout(avisaListos, PRUEBA ? 300 : 6000); setInterval(avisaListos, PRUEBA ? 1000 : 30000)
 })
+app.setAppUserModelId('es.vanilahub.clipper') // el del acceso directo: sin el, Windows no ensena los avisos
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus() } }); app.on('window-all-closed', () => app.quit())
 app.on('before-quit', () => { try { act?.alCerrar()?.catch(() => {}) } catch {} clearTimeout(tGuardar); if (copias) guardarAuto(); puente?.cerrar(); cerrarTodas(); matarTodo(); lz && !lz.isDestroyed() && lz.destroy() })
