@@ -52,6 +52,7 @@ La ventana es para mirar: Claude monta y tú ves el vídeo, lees lo que hace y d
 19. **El texto del vídeo se lee como un documento.** Frases con su segundo a la izquierda, pausas en pequeño. Lo elegido va en acento y el botón dice cuánto se corta antes de cortarlo.
 20. **Bento.** Cada zona es una tarjeta (`.celda`) de 12 px de radio, con borde fino, título arriba a la izquierda y su dato a la derecha. Entre tarjetas, 8 px de fondo `#0B0D10`. Una tarjeta, un asunto; nunca tarjetas dentro de tarjetas salvo listas. Vale también en Inicio y en las ventanas.
 21. **Conversaciones y permisos.** La conversación va en una sola línea arriba del chat, con un + para empezar otra. Un permiso sale encima del mensaje, con borde de acento: quién quiere hacer qué, el dato exacto y dos botones.
+22. **La IA se elige donde se escribe.** Un botón en la caja del mensaje dice con qué IA y modelo hablas. Al abrirlo, tus IA a la izquierda y sus modelos a la derecha. Cambiar no borra lo hablado: una línea fina en el chat dice quién sigue.
 
 ## Temas
 | Tema | Acento | Uso |

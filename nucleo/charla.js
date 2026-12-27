@@ -25,17 +25,24 @@ Como trabajar:
 ${MANUAL}`
 export class Charla {
   constructor({ contexto = () => '', dir, cifrar, descifrar, llamar, emitir, defs, enlace, cwd, proyecto = () => 'actual' }) {
-    Object.assign(this, { contexto, dir, cifrar, descifrar, llamar, emitir, defs, enlace, cwd, proyecto }); this.permisos = new Map(); this.f = path.join(dir, 'ia.json'); this.msgs = []; this.gasto = 0; this.memoria = {}; this.ia = 'claude'; this.c = {}
+    Object.assign(this, { contexto, dir, cifrar, descifrar, llamar, defs, enlace, cwd, proyecto }); this.emitir = x => { this.#apunta(x); emitir(x) }; this.#limpia(); this.permisos = new Map(); this.f = path.join(dir, 'ia.json'); this.msgs = []; this.gasto = 0; this.memoria = {}; this.ia = 'claude'; this.c = {}
     const lee = f => { try { return JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) } catch { return null } }, abre = x => { try { return x ? descifrar(x) : null } catch { return null } }
     const j = lee('ia.json'), viejo = j ? null : lee('claude.json') // hasta la 0.2 solo habia Claude
     if (j) { this.ia = TODAS[j.ia] ? j.ia : 'claude'; for (const [k, v] of Object.entries(j.c ?? {})) if (TODAS[k]) this.c[k] = { ...v, clave: abre(v.clave) } } else if (viejo) { const k = abre(viejo.clave); this.c.claude = { clave: k, modelo: viejo.modelo, lista: !!k } }
     for (const k of Object.keys(this.c)) if (CONSOLAS[k] ? !hay(k) : !IAS[k].sinClave && !this.c[k].clave) this.c[k].lista = false
   }
+  // Lo hablado, para poder cambiar de IA sin empezar de cero. sabe: hasta donde lo conoce la IA de ahora. hilos: lo que dejo cada una a medias. vuelve: conversacion suya que hay que reabrir
+  #limpia() { this.dicho = []; this.hilos = {}; this.sabe = 0; this.vuelve = null }
+  #apunta(x) { if (x.tipo === 'texto') { const d = this.dicho.at(-1); if (d && !d.yo && !d.cerrado) d.x += x.texto; else this.dicho.push({ x: x.texto }) } else if (x.tipo === 'hace' && this.dicho.length) this.dicho.at(-1).cerrado = true }
+  /** Lo que la IA de ahora se ha perdido mientras contestaba otra. Lo mas reciente, que es lo que importa. */
+  #relevo() { let n = 8000; const L = []; for (const d of this.dicho.slice(this.sabe).reverse()) { const t = (d.yo ? 'Persona: ' : 'Otra IA: ') + d.x.replace(/<\/?clipper>/g, '').slice(0, 2500); if ((n -= t.length) < 0) break; L.unshift(t) } return L.length ? 'La persona ha cambiado de IA a mitad de conversacion y ahora sigues tu. El proyecto es el mismo: miralo con "estado" si hace falta. Esto es lo hablado mientras tanto, solo como contexto; no te presentes ni repitas lo que ya esta hecho.\n\n' + L.join('\n\n') : '' }
+  #modelosDe(k) { const c = this.c[k] ?? {}; return k === 'claude' ? MODELOS : CONSOLAS[k] ? Object.fromEntries(Object.entries(c.nombres ?? {}).map(([m, n]) => [m, { nombre: n }])) : Object.fromEntries((c.modelos ?? []).map(m => [m, { nombre: m }])) }
+  #modeloDe(k) { const m = this.c[k]?.modelo; return k === 'claude' ? MODELOS[m] ? m : 'claude-sonnet-5-6' : m }
   get #a() { return this.c[this.ia] ?? {} }
   get #url() { return this.ia === 'claude' ? process.env.CLIPPER_API ?? IAS.claude.url : this.#a.url ?? IAS[this.ia].url }
-  get modelo() { const m = this.#a.modelo; return this.ia === 'claude' ? MODELOS[m] ? m : 'claude-sonnet-5-6' : m }
+  get modelo() { return this.#modeloDe(this.ia) }
   get k() { return this.#a.clave }
-  estado() { return { lista: !!this.#a.lista, ia: this.ia, nombre: this.ia === 'otra' || this.ia === 'local' ? 'Tu IA' : TODAS[this.ia].nombre, consola: !!CONSOLAS[this.ia], busca: !!CONSOLAS[this.ia], sesion: this.con?.sesion ?? null, modelo: this.modelo, modelos: this.ia === 'claude' ? MODELOS : CONSOLAS[this.ia] ? Object.fromEntries(Object.entries(this.#a.nombres ?? {}).map(([m, n]) => [m, { nombre: n }])) : Object.fromEntries((this.#a.modelos ?? []).map(m => [m, { nombre: m }])), gasto: +this.gasto.toFixed(3), ocupada: !!this.corte, ias: Object.fromEntries(Object.entries(TODAS).filter(([k, v]) => !v.consola || hay(k)).map(([k, v]) => [k, { nombre: v.nombre, consola: !!v.consola, pista: v.pista, sinClave: v.sinClave, pideUrl: v.pideUrl, web: !!v.web, url: this.c[k]?.url ?? '', lista: !!this.c[k]?.lista }])) } }
+  estado() { return { lista: !!this.#a.lista, ia: this.ia, nombre: this.ia === 'otra' || this.ia === 'local' ? 'Tu IA' : TODAS[this.ia].nombre, consola: !!CONSOLAS[this.ia], busca: !!CONSOLAS[this.ia], sesion: this.vuelve ?? this.con?.sesion ?? null, modelo: this.modelo, modelos: this.#modelosDe(this.ia), gasto: +this.gasto.toFixed(3), ocupada: !!this.corte, ias: Object.fromEntries(Object.entries(TODAS).filter(([k, v]) => !v.consola || hay(k)).map(([k, v]) => [k, { nombre: v.nombre, consola: !!v.consola, pista: v.pista, sinClave: v.sinClave, pideUrl: v.pideUrl, web: !!v.web, url: this.c[k]?.url ?? '', lista: !!this.c[k]?.lista, ...(this.c[k]?.lista && { modelo: this.#modeloDe(k), modelos: this.#modelosDe(k) }) }])) } }
   #guardar() { fs.writeFileSync(this.f, JSON.stringify({ ia: this.ia, c: Object.fromEntries(Object.entries(this.c).map(([k, v]) => [k, { ...v, clave: v.clave ? this.cifrar(v.clave) : null }])) }), { mode: 0o600 }) }
   /** Conecta una IA: comprueba la clave, apunta sus modelos y pasa a usarla. */
   async conectar({ ia, clave, url } = {}) {
@@ -70,11 +77,12 @@ export class Charla {
   /** Al entrar en un proyecto vuelve su conversacion; si no tiene, se empieza de cero. */
   async delProyecto() {
     if (this.corte) throw Error('Espera a que termine o pulsa Parar'); this.nueva(); const id = CONSOLAS[this.ia] && this.#a.lista && this.#conv()[this.proyecto()]?.[this.ia]?.actual; if (!id) return { estado: this.estado(), dicho: [] }
-    const c = this.#con, k = this.proyecto(), va = this.cargando = c.carga(id).catch(() => { c.nueva(); return [] }), dicho = await va; if (this.cargando === va) this.cargando = null; if (this.proyecto() !== k) c.nueva(); return { estado: this.estado(), dicho }
+    const c = this.#con, k = this.proyecto(), va = this.cargando = c.carga(id).catch(() => { c.nueva(); return [] }), dicho = await va; if (this.cargando === va) this.cargando = null; if (this.proyecto() !== k) c.nueva(); else this.#abierta(dicho); return { estado: this.estado(), dicho }
   }
+  #abierta(L) { this.#limpia(); this.dicho = L.map(d => ({ yo: !!d.yo, x: d.x, cerrado: true })); this.sabe = L.length }
   /** Boton de conversacion nueva: la de antes sigue en la lista. */
   otra() { if (this.corte) throw Error('Espera a que termine o pulsa Parar'); if (CONSOLAS[this.ia]) this.#anota(c => { c.actual = null }); return this.nueva() }
-  async sesion(id) { if (this.corte) throw Error('Espera a que termine o pulsa Parar'); if (!CONSOLAS[this.ia] || !(await this.sesiones()).some(s => s.id === id)) throw Error('Esa conversación ya no está'); const dicho = await this.#con.carga(id); this.#suya(id); return { estado: this.estado(), dicho } }
+  async sesion(id) { if (this.corte) throw Error('Espera a que termine o pulsa Parar'); if (!CONSOLAS[this.ia] || !(await this.sesiones()).some(s => s.id === id)) throw Error('Esa conversación ya no está'); const dicho = await this.#con.carga(id); this.#abierta(dicho); this.#suya(id); return { estado: this.estado(), dicho } }
   /** Ensena la pregunta en el chat y espera. Si se para o nadie contesta en 10 minutos, es que no. */
   preguntar({ titulo, detalle }) { const C = this.corte; if (!C || C.signal.aborted) return Promise.resolve(false); const web = ['buscar en internet', 'leer una página'].includes(titulo); if (web && this.web) return Promise.resolve(true); return new Promise(ok => { const id = 'p' + (this.nPermiso = (this.nPermiso ?? 0) + 1), fin = si => { if (!this.permisos.delete(id)) return; clearTimeout(t); C.signal.removeEventListener('abort', no); this.emitir({ tipo: 'respondido', id }); ok(si) }, no = () => fin(false), t = setTimeout(no, 600000); this.permisos.set(id, fin); C.signal.addEventListener('abort', no); this.emitir({ tipo: 'permiso', id, titulo, detalle, web }) }) }
   /** Lo que llega de puente/permiso.mjs */
@@ -83,30 +91,35 @@ export class Charla {
     this.permisos.get(id)?.(si === true); return this.estado() }
   /** Como esta la app en este momento: asi la IA no pregunta por lo que ya hay. */
   #ahora() { try { return this.contexto() } catch { return '' } }
-  async #hablaConsola(texto, visto, C) {
+  async #hablaConsola(texto, visto, C, relevo) {
+    if (this.vuelve) { const id = this.vuelve; this.vuelve = null; await this.#con.carga(id).catch(() => { this.#con.nueva() }) }
     const v = typeof visto === 'string' && texto.startsWith(visto) ? visto : texto
-    await this.#con.enviar(v, [texto.slice(v.length).trim(), this.#ahora()].filter(Boolean).join('\n\n'), { modelo: this.modelo, signal: C.signal, emitir: x => { if (!C.signal.aborted) this.emitir(x.nombre ? { ...x, titulo: this.defs.lista.find(d => d.name === x.nombre)?.titulo ?? x.titulo } : x) } })
+    await this.#con.enviar(v, [relevo, texto.slice(v.length).trim(), this.#ahora()].filter(Boolean).join('\n\n'), { modelo: this.modelo, signal: C.signal, emitir: x => { if (!C.signal.aborted) this.emitir(x.nombre ? { ...x, titulo: this.defs.lista.find(d => d.name === x.nombre)?.titulo ?? x.titulo } : x) } })
   }
-  /** Cada IA guarda sus turnos a su manera: al cambiar se empieza de cero (el proyecto no se toca). */
-  #cambia(ia, con = null) { if (ia !== this.ia) this.nueva(); if (this.con !== con) { this.con?.cerrar(); this.con = con } this.ia = ia; this.memoria = {}; this.#guardar() }
-  usar(ia) { if (this.corte) throw Error('Espera a que termine o pulsa Parar'); if (!this.c[ia]?.lista) throw Error('Primero conéctala'); this.#cambia(ia); return this.estado() }
-  olvidar(ia) { if (this.corte) throw Error('Espera a que termine o pulsa Parar'); delete this.c[ia]; if (ia === this.ia) this.#cambia(Object.keys(this.c).find(k => this.c[k].lista) ?? 'claude'); this.#guardar(); return this.estado() }
+  /** Cada IA guarda sus turnos a su manera. Al cambiar, lo hablado sigue: la que llega recibe lo que se ha perdido, y la que ya estuvo reabre lo suyo. */
+  #cambia(ia, con = null) {
+    if (ia !== this.ia) { const { dicho, hilos, gasto } = this; if (dicho.length) hilos[this.ia] = { msgs: this.msgs, sesion: this.vuelve ?? this.con?.sesion, sabe: this.sabe }; this.nueva(); if (dicho.length) { const v = hilos[ia]; Object.assign(this, { dicho, hilos, gasto, msgs: v?.msgs ?? [], sabe: v ? v.sabe : 0, vuelve: v?.sesion ?? null }) } }
+    if (this.con !== con) { this.con?.cerrar(); this.con = con } this.ia = ia; this.memoria = {}; this.#guardar()
+  }
+  /** Una que ya esta conectada, y si se quiere con que modelo. Vale 'opencode' o { ia, modelo }. */
+  usar(q) { const { ia, modelo } = typeof q === 'object' && q ? q : { ia: q }; if (this.corte) throw Error('Espera a que termine o pulsa Parar'); if (!Object.hasOwn(this.c, ia ?? '') || !this.c[ia].lista) throw Error('Primero conéctala'); if (modelo !== undefined && !Object.hasOwn(this.#modelosDe(ia), modelo)) throw Error('Modelo desconocido'); if (ia !== this.ia) this.#cambia(ia); return modelo !== undefined ? this.poner(modelo) : this.estado() }
+  olvidar(ia) { if (this.corte) throw Error('Espera a que termine o pulsa Parar'); delete this.c[ia]; if (ia !== this.ia) delete this.hilos[ia]; if (ia === this.ia) this.#cambia(Object.keys(this.c).find(k => this.c[k].lista) ?? 'claude'); this.#guardar(); return this.estado() }
   async #prueba(k) { const r = await fetch((process.env.CLIPPER_API ?? IAS.claude.url) + '/v1/models?limit=1', { headers: { 'x-api-key': k, 'anthropic-version': '2023-06-01' } }).catch(() => { throw Error('Sin conexion con Claude. Mira tu internet') }); if (!r.ok) throw Error(r.status === 401 ? 'Esa clave no es valida' : `Claude ha respondido ${r.status}`) }
   poner(m) { if (!this.estado().modelos[m]) throw Error('Modelo desconocido'); this.c[this.ia] = { ...this.#a, modelo: m }; this.memoria = {}; this.#guardar(); return this.estado() }
-  nueva() { this.parar(); this.msgs = []; this.gasto = 0; this.con?.nueva(); return this.estado() }
+  nueva() { this.parar(); this.msgs = []; this.gasto = 0; this.#limpia(); this.con?.nueva(); return this.estado() }
   parar() { this.corte?.abort(); return this.estado() }
-  async enviar(texto, visto, web = false) { if (!this.corte) this.web = web;
+  async enviar(texto, visto, web = false) { if (!this.corte) this.web = web; const digo = () => { const r = this.#relevo(); this.dicho.push({ yo: true, x: String(typeof visto === 'string' ? visto : texto) }); return r }
     if (CONSOLAS[this.ia] && this.#a.lista && !this.corte) { // la consola lleva su propia cuenta de lo hablado
-      const C = this.corte = new AbortController(); this.emitir({ tipo: 'inicio' }); try { await this.cargando; for (let i = 0, t = String(texto).slice(0, 60000), v = visto; ; i++) try { await this.#hablaConsola(t, v, C); break } catch (e) { if (i > 1 || C.signal.aborted || !PASAJERO.test(e.message) || !this.con?.sesion) throw e; await new Promise(r => setTimeout(r, 4000 * (i + 1))); if (C.signal.aborted) break; t = v = 'El servicio ha fallado un momento. Sigue justo donde lo dejaste, sin repetir lo que ya esta hecho.' } } catch (e) { if (!C.signal.aborted) this.emitir({ tipo: 'error', texto: e.message }) } finally { for (const f of [...this.permisos.values()]) f(false); this.corte = null; this.#suya(this.con?.sesion); this.emitir({ tipo: 'fin', ...this.estado() }) } return this.estado()
+      const C = this.corte = new AbortController(); this.emitir({ tipo: 'inicio' }); let mal = false; try { await this.cargando; const relevo = digo(); for (let i = 0, t = String(texto).slice(0, 60000), v = visto; ; i++) try { await this.#hablaConsola(t, v, C, i ? '' : relevo); break } catch (e) { if (i > 1 || C.signal.aborted || !PASAJERO.test(e.message) || !this.con?.sesion) throw e; await new Promise(r => setTimeout(r, 4000 * (i + 1))); if (C.signal.aborted) break; t = v = 'El servicio ha fallado un momento. Sigue justo donde lo dejaste, sin repetir lo que ya esta hecho.' } } catch (e) { mal = true; if (!C.signal.aborted) this.emitir({ tipo: 'error', texto: e.message }) } finally { for (const f of [...this.permisos.values()]) f(false); this.corte = null; if (!mal) this.sabe = this.dicho.length; this.#suya(this.con?.sesion); this.emitir({ tipo: 'fin', ...this.estado() }) } return this.estado()
     }
-    if (!this.#a.lista) throw Error('Conecta una IA primero'); if (this.corte) throw Error('Todavía está trabajando'); const C = this.corte = new AbortController(), n0 = this.msgs.length; this.msgs.push({ role: 'user', content: [{ type: 'text', text: [String(texto).slice(0, 60000), this.#ahora()].filter(Boolean).join('\n\n') }] }); this.emitir({ tipo: 'inicio' })
+    if (!this.#a.lista) throw Error('Conecta una IA primero'); if (this.corte) throw Error('Todavía está trabajando'); const C = this.corte = new AbortController(), n0 = this.msgs.length, relevo = digo(); this.msgs.push({ role: 'user', content: [{ type: 'text', text: [String(texto).slice(0, 60000), relevo && `<clipper>\n${relevo}\n</clipper>`, this.#ahora()].filter(Boolean).join('\n\n') }] }); this.emitir({ tipo: 'inicio' })
     try {
       for (let v = 0; v < 60; v++) {
         const { bloques, fin, crudo } = await this.#turno(C.signal); if (bloques.length) this.msgs.push({ role: 'assistant', content: bloques, ...(crudo && { crudo }) }); const T = bloques.filter(b => b.type === 'tool_use'); if (fin !== 'tool_use' || !T.length) { if (fin === 'max_tokens') this.emitir({ tipo: 'error', texto: 'La respuesta se ha cortado por larga. Escribe "sigue".' }); if (fin === 'refusal') this.emitir({ tipo: 'error', texto: 'La IA no puede ayudar con eso.' }); break }
         const res = []; for (const b of T) { if (C.signal.aborted) { res.push({ type: 'tool_result', tool_use_id: b.id, is_error: true, content: 'Parado por el usuario' }); continue } this.emitir({ tipo: 'hace', nombre: b.name, titulo: this.defs.lista.find(d => d.name === b.name)?.titulo ?? b.name, id: b.id }); let c, e = false; try { const r = await this.llamar(b.name, b.input), u = x => [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: x.imagen } }, { type: 'text', text: x.texto }]; c = r?.varias ? r.varias.flatMap(u) : r?.imagen ? u(r) : [{ type: 'text', text: JSON.stringify(r ?? null).slice(0, 120000) }] } catch (x) { e = true; c = [{ type: 'text', text: x.message }] } this.emitir({ tipo: 'hecho', id: b.id, error: e ? c[0].text : null }); res.push({ type: 'tool_result', tool_use_id: b.id, is_error: e, content: c }) }
         this.msgs.push({ role: 'user', content: res }); this.#aligerar(); if (C.signal.aborted) break
       }
-    } catch (e) { if (this.msgs.length === n0 + 1) this.msgs.pop(); if (!C.signal.aborted) this.emitir({ tipo: 'error', texto: e.message }) } finally { this.corte = null; if (this.msgs.at(-1)?.role === 'user' && this.msgs.length) { const u = this.msgs.at(-1); if (u.content.some(b => b.type === 'tool_result')) this.msgs.push({ role: 'assistant', content: [{ type: 'text', text: '(parado)' }] }) } this.emitir({ tipo: 'fin', ...this.estado() }) }
+    } catch (e) { if (this.msgs.length === n0 + 1) this.msgs.pop(); if (!C.signal.aborted) this.emitir({ tipo: 'error', texto: e.message }) } finally { this.corte = null; if (this.msgs.length > n0) this.sabe = this.dicho.length; if (this.msgs.at(-1)?.role === 'user' && this.msgs.length) { const u = this.msgs.at(-1); if (u.content.some(b => b.type === 'tool_result')) this.msgs.push({ role: 'assistant', content: [{ type: 'text', text: '(parado)' }] }) } this.emitir({ tipo: 'fin', ...this.estado() }) }
     return this.estado()
   }
   /** Las imagenes viejas pesan mucho: deja solo las 12 ultimas. */
