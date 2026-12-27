@@ -89,7 +89,7 @@ Para ensenar el escudo negro, "giro":[-10,-24,52]. Para verla de acero, el de ar
  "camara":{"en":[-4.5,-9,7],"hasta":[-3.5,-8.5,6],"mira":[0,0,0],"sigue":"b2","acompana":true,"lente":38}}
 
 ## Ejemplo: montar un procesador (macro, camara que viaja, rotulos impresos)
-{"nombre":"procesador","dur":5,"escenario":"taller","suelo":-0.6,"probar":[4.6],
+{"nombre":"procesador","dur":5,"escenario":"taller","suelo":-0.6,"probar":[4.6],"exposicion":0.4,
  "objetos":[
   {"forma":"caja","medida":[10,10,0.16],"en":[0,0,-0.18],"material":"plastico","color":"#0e1413","pegatina":{"medida":[10,10],"rugoso":0.45,"html":"<svg viewBox=\"0 0 1400 1400\"><defs><pattern id=\"a\" width=\"16\" height=\"16\" patternUnits=\"userSpaceOnUse\"><path d=\"M8 0V16\"/></pattern></defs><path fill=\"url(#a)\" stroke=\"none\" d=\"M60 0H420V420L560 560V1400H200V700L60 560Z M1340 1400H980V980L840 840V0H1200V700L1340 840Z\"/></svg><i style=\"left:560px;top:1010px\">R412 C88 U7</i><i style=\"left:480px;top:250px\">C102 C103 C104</i><b>DDR5_A1</b>","css":"svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#4a6d63;stroke-width:5}i{position:absolute;font:600 26px monospace;color:#e2e6e2}b{position:absolute;left:560px;top:940px;font:700 46px monospace;color:#eeeee8}","en":[0,0,0.082]}},
   {"forma":"caja","medida":[3.7,3.9,0.22],"esquina":0.12,"en":[0,0,-0.02],"material":"acero","color":"#b4b3ab"},
@@ -101,20 +101,27 @@ Para ensenar el escudo negro, "giro":[-10,-24,52]. Para verla de acero, el de ar
   {"forma":"caja","medida":[0.16,0.09,0.06],"en":[-3.2,-1,-0.06],"material":"plastico","color":"#b08a55","repetir":{"n":[4,12,1],"paso":[0.34,0.3,1]}},
   {"forma":"caja","medida":[0.5,6,0.6],"en":[3.1,0,0.2],"material":"plastico","color":"#15171a","repetir":{"n":[2,1,1],"paso":[0.8,1,1]}},
   {"forma":"grupo","en":[-1.55,-1.6,0.12],"partes":[{"forma":"cilindro","tam":[0.2,0.2,0.05],"material":"acero","color":"#d2d2d0"},{"forma":"caja","medida":[0.26,0.05,0.03],"en":[0,0,0.045],"material":"mate","color":"#101010"},{"forma":"caja","medida":[0.05,0.26,0.03],"en":[0,0,0.045],"material":"mate","color":"#101010"}]},
-  {"forma":"esfera","en":[0.05,-0.05,0.4],"tam":[0.01,0.01,0.01],"material":"plastico","color":"#a9adad","anima":[{"t":2.8,"tam":[0.01,0.01,0.01]},{"t":3.6,"tam":[0.27,0.27,0.17]}]}],
+  {"forma":"esfera","en":[0.05,-0.05,0.4],"tam":[0.01,0.01,0.01],"material":"plastico","color":"#a9adad","anima":[{"t":2.8,"tam":[0.01,0.01,0.01]},{"t":3.6,"tam":[0.27,0.27,0.17]}]},
+  {"nombre":"bobinas","forma":"caja","medida":[0.62,0.62,0.42],"esquina":0.08,"en":[-1.2,-3.1,0.1],"material":"mate","color":"#4b4e50","pegatina":{"medida":[0.5,0.5],"en":[0,0,0.212],"html":"<b>R22</b>","css":"b{position:absolute;inset:0;display:grid;place-content:center;font:700 480px monospace;color:#c9cccb}"},"repetir":{"n":[5,1,1],"paso":[0.78,1,1]}},
+  {"nombre":"chip","forma":"caja","medida":[1.1,0.8,0.14],"bisel":0.02,"en":[-2.6,-4,-0.03],"material":"plastico","color":"#1a1c1e","pegatina":{"medida":[1,0.7],"en":[0,0,0.072],"html":"<b>PWM<br>4C10N</b>","css":"b{position:absolute;left:120px;top:120px;font:700 260px/1.2 monospace;color:#a9adac}"}},
+  {"nombre":"patillas","forma":"caja","medida":[0.05,0.2,0.04],"en":[-2.6,-4,-0.08],"material":"acero","color":"#cfd2d4","repetir":{"n":[8,2,1],"paso":[0.13,0.9,1]}},
+  {"nombre":"resistencias","forma":"caja","medida":[0.17,0.09,0.07],"en":[0.9,-4,-0.06],"material":"plastico","color":"#26282a","repetir":{"n":[9,3,1],"paso":[0.36,0.34,1]}},
+  {"nombre":"puntas","forma":"caja","medida":[0.04,0.095,0.074],"en":[0.9,-4,-0.06],"material":"acero","color":"#d5d7d8","repetir":{"n":[18,3,1],"paso":[0.18,0.34,1]}},
+  {"nombre":"conector","forma":"grupo","en":[-3.6,2.2,0.02],"partes":[{"forma":"cilindro","tam":[0.05,0.05,0.16],"material":"oro","color":"#d9b45a"}],"repetir":{"n":[2,8,1],"paso":[0.3,0.3,1]}},
+  {"nombre":"disipador","forma":"caja","medida":[0.07,4.2,0.8],"en":[-4.4,-0.4,0.3],"material":"metal","color":"#8c9094","repetir":{"n":[8,1,1],"paso":[0.13,1,1]}}],
  "camara":{"desenfoque":0.55,"lente":50,"ruta":[{"t":0,"en":[4.5,-9,6.5],"mira":[0,0,0]},{"t":2.4,"en":[1.6,-4.4,3.2],"mira":[0,-0.1,0.2]},{"t":5,"en":[-0.7,-2.9,2.1],"mira":[0,-0.1,0.35]}]}}
 
 ## Ejemplo: dentro de la sangre
-{"nombre":"sangre","dur":4,"escenario":"estudio","fondo":"#2a0204","sin_suelo":true,"aire":{"color":"#4a0508","fuerza":0.09},"probar":[1],
+{"nombre":"sangre","dur":4,"escenario":"estudio","fondo":"#2a0204","sin_suelo":true,"aire":{"color":"#4a0508","fuerza":0.09},"probar":[1],"exposicion":0.4,
  "objetos":[
   {"forma":"torno","suave":true,"perfil":[[0,-0.13],[0.3,-0.16],[0.62,-0.27],[0.88,-0.24],[1,0],[0.88,0.24],[0.62,0.27],[0.3,0.16],[0,0.13]],"material":"piel","color":"#d30a12","en":[0,0,0],"giro":[62,18,0],"gira":14},
-  {"forma":"torno","suave":true,"perfil":[[0,-0.13],[0.3,-0.16],[0.62,-0.27],[0.88,-0.24],[1,0],[0.88,0.24],[0.62,0.27],[0.3,0.16],[0,0.13]],"material":"piel","color":"#d30a12","en":[0,5,0],"repetir":{"azar":170,"zona":[13,15,20],"separa":1.55,"libre":[0,-6,0,3.6],"varia":0.12,"deriva":[0,-0.5,0.25]}},
+  {"forma":"torno","suave":true,"perfil":[[0,-0.13],[0.3,-0.16],[0.62,-0.27],[0.88,-0.24],[1,0],[0.88,0.24],[0.62,0.27],[0.3,0.16],[0,0.13]],"material":"piel","color":"#d30a12","en":[0,5.5,0],"repetir":{"azar":420,"zona":[15,16,24],"separa":1.3,"libre":[-1.5,-5,1.5,5],"varia":0.12,"deriva":[0,-0.5,0.25]}},
   {"forma":"esfera","en":[2.4,2.6,1.6],"tam":0.95,"material":"roca","color":"#d9cfc4"},
-  {"forma":"luz","en":[-1.2,3.2,3.4],"color":"#39ff6a","fuerza":1500,"radio":0.5},
+  {"forma":"luz","en":[-1.6,4.4,4.6],"color":"#39ff6a","fuerza":5200,"radio":0.9},
   {"forma":"luz","en":[-4,-5,4],"color":"#ffd2c4","fuerza":1500,"radio":1.5},
   {"forma":"luz","en":[4,1,-3],"color":"#ff5a4a","fuerza":900,"radio":1},
-  {"forma":"esfera","en":[-1.2,3.2,3.4],"tam":0.3,"color":"#a8ffb8","brillo":14},
-  {"forma":"particulas","zona":[8,8,14],"n":80,"radio":0.05,"color":"#e8d2c8","deriva":[0,-0.3,0.2]}],
+  {"forma":"particulas","zona":[8,8,14],"n":80,"radio":0.05,"color":"#e8d2c8","deriva":[0,-0.3,0.2]},
+  {"forma":"luz","en":[2.8,3.4,-4.4],"color":"#39ff6a","fuerza":2600,"radio":0.9}],
  "camara":{"en":[0,-6.2,0.6],"hasta":[0.4,-5.2,0.2],"mira":[0,0,0],"lente":38,"desenfoque":0.55}}
 
 ## Ejemplo: un reloj con la pantalla encendida
