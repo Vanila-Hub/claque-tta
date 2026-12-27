@@ -75,6 +75,10 @@
    "input_schema": {
     "type": "object",
     "properties": {
+     "seguir": {
+      "type": "boolean",
+      "description": "solo cuando la respuesta anterior lo pida: acaba lo pendiente sin repetir las escenas"
+     },
      "escenas": {
       "type": "array",
       "items": {
@@ -292,19 +296,20 @@
       "description": "true solo si todas las cifras las ha dado el usuario"
      }
     },
-    "required": [
-     "escenas"
-    ],
     "additionalProperties": false
    },
    "titulo": "Crear escenas animadas"
   },
   {
    "name": "voz",
-   "description": "Lee frases en voz alta con una voz natural hecha en este ordenador (gratis y sin enviar nada) y las coloca con subtitulos. Es la forma normal de dar voz a un video si el usuario no graba la suya. Sin \"frases\" lee las voces del \"guion\". Pon \"clip\" en cada frase para que empiece con su escena. La primera vez baja las voces (129 MB). Escribe como se habla: numeros raros, siglas y nombres extranjeros, tal como suenan. Voces: lucia, sara, elena, marta, nora, hugo, mateo, leo, bruno, dario (las cinco primeras de mujer, las demas de hombre). Es una voz artificial: no la hagas pasar por una persona real.",
+   "description": "Lee frases en voz alta con una voz natural hecha en este ordenador (gratis y sin enviar nada) y las coloca con subtitulos. Es la forma normal de dar voz a un video si el usuario no graba la suya. Sin \"frases\" lee las voces del \"guion\". Pon \"clip\" en cada frase para que empiece con su escena. La primera vez baja las voces. Si responde ESPERA, repite solo con \"seguir\":true. Escribe como se habla: numeros raros, siglas y nombres extranjeros, tal como suenan. Voces: lucia, sara, elena, marta, nora, hugo, mateo, leo, bruno, dario (las cinco primeras de mujer, las demas de hombre). Es una voz artificial: no la hagas pasar por una persona real.",
    "input_schema": {
     "type": "object",
     "properties": {
+     "seguir": {
+      "type": "boolean",
+      "description": "solo cuando la respuesta anterior lo pida"
+     },
      "frases": {
       "type": "array",
       "items": {

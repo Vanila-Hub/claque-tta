@@ -32,6 +32,8 @@ jobs:
           Get-Process Clipper -ErrorAction SilentlyContinue | Stop-Process -Force
           node prueba/instalado.mjs $app
           if ($LASTEXITCODE) { exit 1 }
+          node prueba/estudio.mjs $app
+          if ($LASTEXITCODE) { exit 1 }
           $h = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLower()
           "$h  $($exe.Name)" | Out-File dist/SHA256.txt -Encoding ascii
       - uses: actions/upload-artifact@v7

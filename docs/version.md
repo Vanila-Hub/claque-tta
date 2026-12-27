@@ -11,7 +11,7 @@ Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información*
 - **Física de verdad en 3D**: muros que se derrumban, dominó, bolas que caen y rebotan.
 - **Matemáticas animadas**: curvas que se dibujan, ecuaciones paso a paso y figuras hechas con círculos que giran.
 - **Barras que bailan con la música**, y la IA sabe dónde está el subidón de una canción para cortar ahí.
-- **Voz para tus vídeos, gratis y sin internet**: diez voces naturales leen el guion en español, inglés y otros idiomas, cada frase con su escena y con subtítulos. La primera vez se bajan (129 MB).
+- **Voz para tus vídeos, gratis y sin internet**: diez voces leen el guion, cada frase con su escena y con subtítulos. En español e inglés hablan con Chatterbox, una voz de estudio que se baja sola la primera vez (casi 1 GB); mientras llega, y en otros idiomas, habla una voz rápida (129 MB).
 - **Más sonidos**: 25 efectos nuevos incluidos y un buscador de sonidos reales con licencia libre.
 - **Más de 230 efectos de píxeles**: fuego, monedas, rayos, confeti, cortinillas…
 - **Más de cien planos y transiciones** explicados para que la IA no repita siempre lo mismo.
@@ -35,7 +35,7 @@ Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información*
 - **Real physics in 3D**: collapsing walls, dominoes, balls that fall and bounce.
 - **Animated maths**: curves that draw themselves, equations step by step and shapes made of spinning circles.
 - **Bars that dance to the music**, and the AI knows where a song peaks so it can cut there.
-- **Voice for your videos, free and offline**: ten natural voices read the script in English, Spanish and more, each line with its scene and with captions. They download the first time (129 MB).
+- **Voice for your videos, free and offline**: ten voices read the script, each line with its scene and with captions. In English and Spanish they use Chatterbox, a studio voice that downloads by itself the first time (almost 1 GB); until it arrives, and in other languages, a fast voice takes over (129 MB).
 - **More sounds**: 25 new built-in effects and a search for real, openly licensed sounds.
 - **Over 230 pixel effects**: fire, coins, lightning, confetti, wipes…
 - **Over a hundred shots and transitions** explained, so the AI does not repeat itself.
