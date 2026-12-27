@@ -26,6 +26,7 @@ Hace falta Windows 10 u 11 de 64 bits. No hay que instalar nada más.
 
 ## Qué hace
 
+- **Vídeos desde cero.** Personajes, sitios y cámara en 3D, con 25 estilos para elegir. Sin Blender. Si no tienes idea, la piensa la IA.
 - **Montar hablando.** Cortes, ritmo, color, música, textos y subtítulos.
 - **Editar desde el texto.** Borras una frase de lo que se dice y se corta del vídeo.
 - **Limpiar grabaciones.** Quita silencios, muletillas y tomas repetidas.
@@ -76,6 +77,9 @@ npm run instalador    # crea dist/Clipper-Instalar-<versión>.exe
 Para publicar una versión: sube el número en `package.json`, escribe `docs/version.md` y sube una etiqueta `v0.0.0`. GitHub crea el instalador, lo instala en un Windows limpio, lo prueba y lo publica.
 
 ## Créditos
+
+El 3D propio usa [three.js](https://github.com/mrdoob/three.js) (MIT). También van dentro las skills de [Genjutsu](https://github.com/AThevon/genjutsu) y [Design DNA](https://github.com/zanwei/design-dna) (MIT). [Lemo-Opuscar by Lemomo (LemoLab)](https://github.com/lemomo-ai/lemo-opuscar) (CC BY-NC) y [Claude Animated Shorts](https://github.com/mromidev/claude-animated-shorts) (MIT) solo se bajan si las pides.
+
 
 [FFmpeg](https://ffmpeg.org) va incluido como programa aparte, con licencia GPL ([binarios](https://github.com/eugeneware/ffmpeg-static), [código](https://github.com/FFmpeg/FFmpeg)). Las skills de [LottieFiles](https://github.com/LottieFiles/motion-design-skill), [GreenSock](https://github.com/greensock/gsap-skills) y [CloudAI-X](https://github.com/CloudAI-X/threejs-skills) (MIT) y de [HyperFrames](https://github.com/heygen-com/hyperframes) y [Video Shotcraft](https://github.com/Vincentwei1021/video-shotcraft) (Apache 2.0) van en `skills/` con su licencia. Efectos de [PixelFX](https://github.com/patch-gg/pixelfx) (MIT) y sonidos hechos con [Earshot](https://github.com/Leonxlnx/earshot) (MIT). [Electron](https://electronjs.org) (MIT), [HeroUI](https://heroui.com) y [Streamdown](https://streamdown.ai) (Apache 2.0), [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache 2.0), modelo de voz NVIDIA Parakeet (CC-BY-4.0), voces [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) (OpenRAIL-M, se bajan aparte), voz de estudio [Chatterbox V3](https://github.com/resemble-ai/chatterbox) de Resemble AI [convertida por Masterx](https://huggingface.co/Masterx/chatterbox-multilingual-v3-ONNX) (MIT, se baja aparte) con [ONNX Runtime](https://onnxruntime.ai) (MIT) y sonidos de [Openverse](https://openverse.org) y fuentes con licencia OFL.
 

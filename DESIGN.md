@@ -55,6 +55,8 @@ La ventana es para mirar: Claude monta y tú ves el vídeo, lees lo que hace y d
 22. **La IA se elige donde se escribe.** Un botón en la caja del mensaje dice con qué IA y modelo hablas. Al abrirlo, tus IA a la izquierda y sus modelos a la derecha. Cambiar no borra lo hablado: una línea fina en el chat dice quién sigue.
 23. **Publicar es una semana a la vista.** Arriba los temas con su prioridad, en medio siete tarjetas verticales y abajo las cuentas. El color de cada tema sale de las pistas; el acento va solo en el siguiente paso: hacer o aprobar. Nada sale sin una ventana que enseña título, día y canal.
 24. **Clic derecho, el menú de siempre** (el del sistema): deshacer, cortar, copiar, pegar, eliminar y seleccionar todo.
+25. **Los estilos se eligen mirando.** Cuadrícula de miniaturas con su nombre debajo, como las LUTs; al pasar el ratón, se mueven. La elegida lleva borde de acento. Pulsar aplica y cierra. «Todo el vídeo» o «Solo esta escena» sale solo si hay una escena elegida.
+26. **Una versión nueva no interrumpe.** Se baja en silencio y sale un botón verde arriba, el único verde de la barra. Nunca una ventana encima del trabajo.
 
 ## Temas
 | Tema | Acento | Uso |

@@ -1,0 +1,14 @@
+// Monta en la app el video que describe un archivo JSON (lo que recibe "crear_video"), lo mira y lo exporta. Uso: node prueba/pelicula.mjs guion.json [nombre] [borrador|tiktok|no]
+import { spawn } from 'node:child_process'
+import fs from 'node:fs'
+import path from 'node:path'
+import electron from 'electron'
+const [g, nom = 'pelicula', destino = 'tiktok'] = process.argv.slice(2), D = path.resolve('prueba/sal/' + nom), dorme = s => new Promise(r => setTimeout(r, s * 1000)), t0 = Date.now(), di = (...x) => console.log(Math.round((Date.now() - t0) / 1000) + 's', ...x)
+fs.mkdirSync(D + '/modelos', { recursive: true }); const m = path.join(process.env.APPDATA, 'Clipper', 'modelos'); for (const n of fs.readdirSync(m).filter(n => /^(sherpa|chatterbox)/.test(n))) if (!fs.existsSync(path.join(D, 'modelos', n))) fs.symlinkSync(path.join(m, n), path.join(D, 'modelos', n), 'junction')
+const app = spawn(electron, ['.'], { env: { ...process.env, CLIPPER_PRUEBA: D, PATH: path.resolve('../Clipper/resources/ff') + path.delimiter + process.env.PATH }, stdio: ['ignore', 'pipe', 'pipe'] }); let log = ''; for (const s of [app.stdout, app.stderr]) s.on('data', d => { log += d }); while (!log.includes('LISTA')) await dorme(.2)
+const C = JSON.parse(fs.readFileSync(D + '/puente.json')), T = async (h, a = {}) => { const j = await (await fetch(`http://127.0.0.1:${C.puerto}/${h}`, { method: 'POST', headers: { Authorization: 'Bearer ' + C.clave, 'Content-Type': 'application/json' }, body: JSON.stringify(a) })).json(); if (j.error) throw Error(j.error); return j.ok }
+try {
+  const q = JSON.parse(fs.readFileSync(g, 'utf8')); await T('proyecto', { accion: 'nuevo', nombre: q.nombre ?? nom, formato: q.video.formato ?? '9:16' }); if (q.investigacion) await T('investigacion', q.investigacion); let r, a = q.video; for (let i = 0; !r && i < 60; i++) try { r = await T('crear_video', a) } catch (e) { if (!/seguir/.test(e.message)) throw e; di(e.message.slice(0, 70)); a = { seguir: true } } di(JSON.stringify(r).slice(0, 700))
+  const e = await T('estado'), L = e.pistas.flatMap(p => p.clips).filter(c => c.mundo), t = L.map(c => c.inicio + c.dur * .35); di('dura', e.duracion, L.map(c => c.dur).join(' ')); for (let i = 0; i < t.length; i += 8) fs.writeFileSync(`${D}/hoja-${i / 8}.jpg`, Buffer.from((await T('ver', { tiempos: t.slice(i, i + 8), ancho: 360 })).imagen, 'base64')); di('mirado'); const v = await T('revisar'); di(JSON.stringify(v).slice(0, 1200)); await T('proyecto', { accion: 'guardar' })
+  if (destino !== 'no') { const x = await T('exportar', { destino, confirmado: true }); di(JSON.stringify(x).slice(0, 300)); let j; do { await dorme(3); j = (await T('exportaciones')); j = Array.isArray(j) ? j.at(-1) : j } while (['cola', 'en marcha'].includes(j.estado)); di(JSON.stringify(j).slice(0, 400)) }
+} catch (e) { di('FALLO', e.message.slice(0, 1200)) } app.kill(); setTimeout(() => process.exit(), 500)

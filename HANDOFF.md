@@ -30,6 +30,14 @@ Para desarrollar: `npm install`, `node herramientas/puente.mjs`, `npm start`. Ha
 - **La IA no exporta por su cuenta** (`nucleo/entrega.js`). Nemotron exportaba sin montar nada. Ahora `exportar` se le niega si la línea de tiempo está vacía o solo tiene textos quietos, o si la persona no lo ha pedido en su mensaje; el botón Exportar no cambia. Si se despide después de un freno y sigue sin haber vídeo, `repaso()` le pide una vez que lo monte. Prueba: `node prueba/entrega.mjs`.
 - **Clic derecho** en cualquier caja de texto: menú del sistema (`context-menu` en `main.js`).
 
+- **Motor 3D propio, sin Blender** (`mundo/`, compilado con `node herramientas/mundo.mjs` a `ui/mundo.js`, que va en git). Las palabras que entiende están en `nucleo/mundo.js` (sitios, acciones, cosas, sucesos, 25 `DIBUJO`). Una escena es un clip `html` con un campo `mundo`: cortar, mover y exportar no saben nada de él. `ui/graficos.js` lo pinta en un `canvas` que solo depende de `t`. La IA describe, nunca escribe código.
+- **`crear_video` sale en 3D por defecto**: tipo `plano` (alguien hace algo en un sitio) y las tarjetas de antes encima de un sitio (`anima`). `vivo:false` o un `estilo` antiguo vuelven a lo plano. El reparto se hereda de los clips (`repartoDe`).
+- **Ventana de estilos** (`ui/estilos.js`, `#de`). Guarda `p.dibujo`; `crear_video` lo respeta. Miniaturas en `ui/estilos/`: si cambias un estilo, `npx electron herramientas/estilos.mjs <id>`.
+- **Ideas** (`nucleo/ideas.js`, herramienta `ideas`, botón «Sorpréndeme»): la IA no pregunta de qué va el vídeo.
+- **Skills**: propia `videos-vivos`, `guion-que-engancha` ampliada para que se comparta; dentro, Genjutsu y Design DNA (MIT). Lemo-Opuscar solo se baja a petición: sus guías son CC BY-NC y no se pueden incluir (`piezas` en `skills/lista.json`).
+- **Se actualiza solo** (`nucleo/actualizar.js`): mira `releases/latest` al abrir y cada 4 horas, baja el instalador, comprueba el sha256 que da GitHub y lo lanza al pulsar «Actualizar» o al cerrar. El `.exe` tiene que llamarse `Clipper-Instalar-X.Y.Z.exe`. La 0.8.0 no lo tiene: a la 0.9.0 se pasa a mano. **Falta verlo con una versión publicada de verdad.**
+- Pruebas nuevas: `vivo`, `estilos`, `actualizar`; `pelicula.mjs` monta y exporta lo que diga un JSON.
+
 ## Versiones 0.3 y 0.4 (26 de diciembre)
 - **Siempre se entrega un `.exe`** (`npm run instalador`) que funcione en un ordenador recién puesto, con todo dentro. Se instala por usuario en `%LOCALAPPDATA%\Programs\Clipper`. No lleva firma. Lo único que se baja después son los modelos de voz: el de entender (490 MB) y las voces (129 MB la rápida, 963 MB la de estudio).
 - **Publicar una versión:** subir una etiqueta `v0.0.0`. `.github/workflows/version.yml` crea el instalador en un Windows limpio, lo instala, pasa `prueba/instalado.mjs` y publica el `.exe` con las notas de `docs/version.md`. Capturas de la página: `node herramientas/capturas.mjs` (solo escenas propias, nunca la entrevista).
