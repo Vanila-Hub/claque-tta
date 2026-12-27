@@ -1,0 +1,12 @@
+Grabaciones reales de Freesound, encontradas con Openverse, todas con licencia CC0 1.0 (dominio publico).
+https://creativecommons.org/publicdomain/zero/1.0/
+Recortadas y con el volumen igualado.
+
+real-clavada: "Arrow Impact 4", https://freesound.org/s/384911/
+real-ballesta: "Crossbow Firing and Hitting Target", https://freesound.org/s/384919/
+real-punetazo: "Punch (2)", https://freesound.org/s/269232/
+real-puno-grave: "Layered Powerful Punch", https://freesound.org/s/237982/
+real-cristal: "Glass Smash 4", magnuswaker, https://freesound.org/s/529144/
+real-publico: "Crowd Cheer 4", Krizin, https://freesound.org/s/651640/
+real-taladro: "power drill", AlaskaRobotics, https://freesound.org/s/551504/
+real-salpica: "Wet Splat 2", nebulasnails, https://freesound.org/s/495117/

@@ -1,0 +1,11 @@
+Sonidos de uisfx (https://github.com/romainsimon/uisfx), de dominio publico (CC0 1.0), convertidos a WAV:
+cine-abre, cine-aviso, cine-encaja, gota-suave, juego-elige, juego-empieza, juego-fallo, juego-logro, juego-moneda, juego-paso, juego-premio, juego-sube, mecanico-abre, mecanico-encaja, mecanico-suelta, union.
+
+The audio files under `sounds/` are dedicated to the public domain under the
+Creative Commons CC0 1.0 Universal Public Domain Dedication.
+
+You may copy, modify, distribute, and use these files, including commercially,
+without asking permission. Attribution is appreciated but not required.
+
+Legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+SPDX identifier: CC0-1.0
