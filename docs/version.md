@@ -1,15 +1,21 @@
-**Descarga `Clipper-Instalar-0.9.0.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.9.0.exe` and open it.** 64-bit Windows 10 or 11.
+**Descarga `Clipper-Instalar-0.10.0.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.10.0.exe` and open it.** 64-bit Windows 10 or 11.
 
 Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información* y *Ejecutar de todas formas*. Con el *Control inteligente de aplicaciones* activado no se puede abrir. / Clipper is not signed yet: if Windows warns you, choose *More info*, then *Run anyway*. It will not open with *Smart App Control* turned on.
 
 ### Novedades
-- **Vídeos con vida, no diapositivas**: personajes que actúan, 18 sitios enteros, cámara que se mueve y corta sola. En 3D propio, **sin instalar Blender** ni nada más.
+- **Modo Automático**: dices de qué temas quieres vídeos, con qué estilo y cuándo, y Clipper hace uno para cada día. Tú solo miras y apruebas. El editor de siempre está en **Pro**, con sus dos vistas.
+- **Golpes que se notan**: fotograma de impacto, cámara lenta, sacudida, radiografía con el esqueleto a la vista, cristal roto y caída final. Con su sonido, y en todos los estilos.
+- **Estilo Atleta**, un **ring** con público y un **estadio**, con balones, portería y trofeo.
+- **La IA lee siempre las guías** antes de hacer un vídeo, y lo repasa al acabar.
+- **La línea de tiempo se agranda** arrastrando su borde de arriba.
+- **Todos los botones reaccionan** al pasar el ratón.
+- **Vídeos con vida, no diapositivas**: personajes que actúan, 20 sitios enteros, cámara que se mueve y corta sola. En 3D propio, **sin instalar Blender** ni nada más.
 - **Movimiento suave**: 60 imágenes por segundo, la cámara viaja de un plano a otro y enlaza unas escenas con otras, con la estela de una cámara de verdad.
-- **30 estilos, cada uno con sus propios personajes**: no cambia solo la pintura, también el cuerpo, la cara, el pelo y la forma de moverse. Nuevos: goma años 30, sombras chinescas, vidriera, estampa japonesa e inflado. Pasa el ratón y se mueven. Vale para todo el vídeo o para una escena, y la IA también los aplica.
+- **31 estilos, cada uno con sus propios personajes**: no cambia solo la pintura, también el cuerpo, la cara, el pelo y la forma de moverse. Nuevos: goma años 30, sombras chinescas, vidriera, estampa japonesa e inflado. Pasa el ratón y se mueven. Vale para todo el vídeo o para una escena, y la IA también los aplica.
 - **Voz nueva en español, mucho más natural**: Rodrigo lee por defecto y Ximena es la voz de mujer. Hablan en 1 o 2 segundos por frase con la tarjeta gráfica, sin internet. Se bajan solas la primera vez (923 MB). Si tu ordenador no puede, lee Lucía, como hasta ahora.
 - **La idea la pone la IA**: pulsa *Sorpréndeme* y ella elige el tema, lo comprueba y hace el vídeo entero, sin repetir lo que ya tienes.
 - **Sabes dónde está tu vídeo**: al exportar se ve la carpeta, la cambias si quieres, y al acabar hay un botón para abrirla y otro para ver el vídeo.
-- **Se actualiza solo**: Clipper baja la versión nueva por detrás y sale un botón verde. Se pone al pulsarlo o al cerrar. Esta versión hay que instalarla a mano; las siguientes, ya no.
+- **Se actualiza solo**: Clipper baja la versión nueva por detrás y sale un botón verde. Se pone al pulsarlo o al cerrar. Desde la 0.8 hay que instalarla a mano una vez.
 - **Publicar por temas**: eliges de qué van tus vídeos y con qué prioridad. Clipper hace uno para cada día, tú lo revisas y YouTube lo publica a su hora, aunque tengas el ordenador apagado.
 - **Cambiar de IA sin perder la conversación**: el selector está en la caja de escribir, con todas tus IA y sus modelos.
 - **Las IA pequeñas montan de verdad**: ya no exportan un vídeo vacío ni sin que lo pidas; lo colocan en la línea de tiempo.
@@ -38,11 +44,17 @@ Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información*
 - Estas consolas solo pueden editar en Clipper: no usan la terminal ni cambian tus archivos.
 
 ### What's new
-- **Videos with life, not slides**: characters that act, 18 full places, a camera that moves and cuts by itself. Our own 3D, **no Blender** or anything else to install.
-- **25 styles in a grid**: anime, comic, clay, bricks, watercolor, neon, 2000s console, blueprint… Hover and they move. Use one for the whole video or for a single scene; the AI can apply them too.
+- **Automatic mode**: choose your topics, style and schedule, and Clipper makes one video per day. You just watch and approve. The editor now lives in **Pro**, with its two views.
+- **Hits with weight**: impact frames, slow motion, camera shake, X-ray with the skeleton showing, cracked glass and knockouts. With sound, in every style.
+- **Athlete style**, a **boxing ring** with a crowd and a **stadium**, with balls, a goal and a trophy.
+- **The AI always reads the guides** before making a video, and checks it when done.
+- **Resizable timeline**: drag its top edge.
+- **Every button reacts** when you hover over it.
+- **Videos with life, not slides**: characters that act, 20 full places, a camera that moves and cuts by itself. Our own 3D, **no Blender** or anything else to install.
+- **31 styles in a grid, each with its own characters**: anime, comic, clay, bricks, watercolor, neon, 2000s console, blueprint… Hover and they move. Use one for the whole video or for a single scene; the AI can apply them too.
 - **The AI brings the idea**: press *Surprise me* and it picks the topic, checks it and makes the whole video, without repeating what you have.
 - **You know where your video is**: exporting shows the folder, you can change it, and when it is done there is a button to open it and another to watch the video.
-- **It updates itself**: Clipper downloads new versions in the background and shows a green button. It installs when you press it or when you close. This version must be installed by hand; the next ones will not.
+- **It updates itself**: Clipper downloads new versions in the background and shows a green button. It installs when you press it or when you close. From 0.8 you must install it by hand once.
 - **Publish by topic**: choose what your videos are about and how important each topic is. Clipper makes one for each day, you review it and YouTube publishes it on time, even with your computer off.
 - **Switch AI without losing the conversation**: the picker is in the message box, with all your AIs and their models.
 - **Small AIs really edit**: they no longer export an empty video or without being asked; they place it on the timeline.

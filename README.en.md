@@ -10,9 +10,9 @@
 
 </div>
 
-![Clipper in Easy mode: chat, video and clip strip](docs/facil.png)
+![Automatic mode: topics, style and the week of videos](docs/automatico.png)
 
-Add your videos, say what you want, and the AI edits in front of you. If you know how to edit, switch to Pro and adjust everything by hand, on the same project.
+In **Automatic** you choose topics, style and days, and Clipper makes the videos: you approve them. In **Pro** you add your videos, say what you want and the AI edits in front of you, or you adjust everything by hand.
 
 ## Install
 
@@ -26,7 +26,7 @@ You need 64-bit Windows 10 or 11. Nothing else to install.
 
 ## What it does
 
-- **Videos from scratch.** 3D characters, places and camera, with 25 styles to choose from. No Blender. If you have no idea, the AI comes up with one.
+- **Videos from scratch.** 3D characters, places and camera, with 31 styles to choose from, each with its own character design. No Blender. If you have no idea, the AI comes up with one.
 - **Edit by talking.** Cuts, pace, color, music, text and captions.
 - **Edit from the text.** Delete a sentence from what is said and it is cut from the video.
 - **Clean up recordings.** Removes silences, filler words and repeated takes.
@@ -38,7 +38,7 @@ You need 64-bit Windows 10 or 11. Nothing else to install.
 
 Your original videos are never modified.
 
-| Easy or Pro, same project | Pick up where you left off |
+| Pro, with tracks, layers and settings | Pick up where you left off |
 | --- | --- |
 | ![Pro mode with tracks, layers and settings](docs/pro.png) | ![Home screen with recent projects](docs/inicio.png) |
 

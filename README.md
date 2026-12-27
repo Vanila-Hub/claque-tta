@@ -10,9 +10,9 @@
 
 </div>
 
-![Clipper en modo Fácil: el chat, el vídeo y la tira de clips](docs/facil.png)
+![Modo Automático: temas, estilo y la semana de vídeos](docs/automatico.png)
 
-Pones tus vídeos, cuentas qué quieres y la IA lo monta delante de ti. Si sabes editar, pasas a modo Pro y lo ajustas todo a mano, sobre el mismo proyecto.
+En **Automático** eliges temas, estilo y días, y Clipper hace los vídeos: tú los apruebas. En **Pro** pones tus vídeos, cuentas qué quieres y la IA lo monta delante de ti, o lo ajustas todo a mano.
 
 ## Instalar
 
@@ -26,7 +26,7 @@ Hace falta Windows 10 u 11 de 64 bits. No hay que instalar nada más.
 
 ## Qué hace
 
-- **Vídeos desde cero.** Personajes, sitios y cámara en 3D, con 30 estilos para elegir, cada uno con su propio diseño de personajes. Sin Blender. Si no tienes idea, la piensa la IA.
+- **Vídeos desde cero.** Personajes, sitios y cámara en 3D, con 31 estilos para elegir, cada uno con su propio diseño de personajes. Sin Blender. Si no tienes idea, la piensa la IA.
 - **Montar hablando.** Cortes, ritmo, color, música, textos y subtítulos.
 - **Editar desde el texto.** Borras una frase de lo que se dice y se corta del vídeo.
 - **Limpiar grabaciones.** Quita silencios, muletillas y tomas repetidas.
@@ -39,7 +39,7 @@ Hace falta Windows 10 u 11 de 64 bits. No hay que instalar nada más.
 
 Tus vídeos originales nunca se modifican.
 
-| Fácil o Pro, el mismo proyecto | Sigue donde lo dejaste |
+| Pro, con pistas, capas y ajustes | Sigue donde lo dejaste |
 | --- | --- |
 | ![Modo Pro con pistas, capas y ajustes](docs/pro.png) | ![Pantalla de inicio con los proyectos recientes](docs/inicio.png) |
 

@@ -1,6 +1,6 @@
 # Clipper: traspaso
 
-27 de diciembre de 2026, versión 0.9.0, publicada. Escrito por Claude al pasar el proyecto a Claude Code.
+27 de diciembre de 2026. Publicada la 0.9.0; preparada la 0.10.0, sin publicar. Escrito por Claude al pasar el proyecto a Claude Code.
 
 ## Qué quiere Franky
 Un editor de vídeo para gente que no sabe editar. Pones vídeos de referencia y tu material, hablas con Claude, acordáis el guion y él monta. Tiene que ser **abrir y usar**: sin buscar repos ni instalar piezas. Para canales, vídeos explicativos y redes, muy basado en CapCut, y combinado con Blender y DaVinci.
@@ -30,7 +30,7 @@ Para desarrollar: `npm install`, `node herramientas/puente.mjs`, `npm start`. Ha
 - **La IA no exporta por su cuenta** (`nucleo/entrega.js`). Nemotron exportaba sin montar nada. Ahora `exportar` se le niega si la línea de tiempo está vacía o solo tiene textos quietos, o si la persona no lo ha pedido en su mensaje; el botón Exportar no cambia. Si se despide después de un freno y sigue sin haber vídeo, `repaso()` le pide una vez que lo monte. Prueba: `node prueba/entrega.mjs`.
 - **Clic derecho** en cualquier caja de texto: menú del sistema (`context-menu` en `main.js`).
 
-- **Motor 3D propio, sin Blender** (`mundo/`, compilado con `node herramientas/mundo.mjs` a `ui/mundo.js`, que va en git). Las palabras que entiende están en `nucleo/mundo.js` (sitios, acciones, cosas, sucesos, 30 `DIBUJO`). Una escena es un clip `html` con un campo `mundo`: cortar, mover y exportar no saben nada de él. `ui/graficos.js` lo pinta en un `canvas` que solo depende de `t`. La IA describe, nunca escribe código.
+- **Motor 3D propio, sin Blender** (`mundo/`, compilado con `node herramientas/mundo.mjs` a `ui/mundo.js`, que va en git). Las palabras que entiende están en `nucleo/mundo.js` (sitios, acciones, cosas, sucesos, 31 `DIBUJO`). Una escena es un clip `html` con un campo `mundo`: cortar, mover y exportar no saben nada de él. `ui/graficos.js` lo pinta en un `canvas` que solo depende de `t`. La IA describe, nunca escribe código.
 - **`crear_video` sale en 3D por defecto**: tipo `plano` (alguien hace algo en un sitio) y las tarjetas de antes encima de un sitio (`anima`). `vivo:false` o un `estilo` antiguo vuelven a lo plano. El reparto se hereda de los clips (`repartoDe`).
 - **Ventana de estilos** (`ui/estilos.js`, `#de`). Guarda `p.dibujo`; `crear_video` lo respeta. Miniaturas en `ui/estilos/`: si cambias un estilo, `npx electron herramientas/estilos.mjs <id>`.
 - **Ideas** (`nucleo/ideas.js`, herramienta `ideas`, botón «Sorpréndeme»): la IA no pregunta de qué va el vídeo.
@@ -193,6 +193,12 @@ La imagen original sale de un TikTok y es pequeña. Para publicarlo hacen falta 
 - `mundo/cosas.js` `conEstilo()`: árboles y nubes cambian de forma. El desierto lleva mesetas en vez de pirámides.
 - `npx electron prueba/muestrario.mjs [accion | seres | luna] [ids]`: lámina con los mismos personajes en todos los estilos. Mirarla siempre que se toque un cuerpo.
 - Investigación de estilos y voces: `docs/investigacion-estilos-y-voces.md`. 
+
+## Automático, golpes y Atleta (27-12-2026, sin publicar)
+- **Dos niveles** (`data-nivel` en `<html>`, `ponNivel` en `ui/app.js`): `base` es Automático (temas, estilo, días: `ui/publicar.js`) y `pro` el editor de siempre con sus vistas Sencilla y Completa (`data-modo`: `facil` y `pro`). Lo que se le pide a la IA cada día es `encargo` en `nucleo/publicar.js`; obliga a leer las guías.
+- **Golpes** (`mundo/golpes.js`): sucesos `golpe`, `radiografia`, `ko` y `cristal` en `pasa`, con `a` (quién lo recibe) y `zona`. `golpes()` calcula quién da y el tiempo deformado `tm(t)`, que solo usan los personajes; `sacude()` mueve la cámara; `luces()` da el fotograma de dos tintas al sombreado final; `dibujaGolpes()` pinta estrella, anillo, rayas y grietas en 2D; `esqueleto()` cuelga huesos de las mismas articulaciones. Si dos boxean y no hay golpes, salen solos. En una racha solo el primero lleva fogonazo: demasiados seguidos hacen daño a quien es sensible a la luz.
+- Sonido: `ruidos` da varias capas por golpe y `main.js` las reparte en dos pistas.
+- Pruebas: `golpes`, `sencillo raton` (que todo botón se note) y `automatico-real` (IA de verdad, gasta de la cuenta, no publica).
 
 ## Voz por defecto: Rodrigo (27-12-2026, sin publicar)
 - Franky eligió de oído: **Rodrigo** por defecto; de reserva, **Ximena** y **Lucía**. Las dos primeras son de ZONOS3-Mini; Lucía es de Chatterbox y va sin tarjeta gráfica.

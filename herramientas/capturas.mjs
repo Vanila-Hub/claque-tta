@@ -15,5 +15,5 @@ const monta = async (nombre, formato, orden, titulo) => {
 try {
   await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false })
   await monta('Clase de historia', '16:9', ['clase', 'fabrica', 'sello'], 'Así empezó todo'); await monta('El sello rojo', '1:1', ['sello', 'clase', 'fabrica'], 'Aprobado'); await monta('La fábrica por dentro', '9:16', ['fabrica', 'sello', 'clase'], 'Así funciona')
-  await js(`prueba.inicio()`); await dorme(1.5); await foto('inicio'); await js('prueba.sal();prueba.modo("facil");prueba.ir(1.2)'); await dorme(1); await foto('facil'); await js('prueba.modo("pro");prueba.elige("v1")'); await dorme(1); await foto('pro'); await js('prueba.conexion()'); await dorme(1); await foto('conectar')
+  await js(`prueba.nivel('base')`); await dorme(1.5); await foto('automatico'); await js(`prueba.inicio()`); await dorme(1.5); await foto('inicio'); await js('prueba.sal();prueba.modo("facil");prueba.ir(1.2)'); await dorme(1); await foto('facil'); await js('prueba.modo("pro");prueba.elige("v1")'); await dorme(1); await foto('pro'); await js('prueba.conexion()'); await dorme(1); await foto('conectar')
 } catch (e) { console.log('FALLO', e.message); process.exitCode = 1 } app.kill(); setTimeout(() => process.exit(), 400)
