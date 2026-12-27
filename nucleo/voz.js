@@ -16,6 +16,8 @@ async function modelo(dir, aviso, { N, de, que } = OIR) {
     await new Promise((ok, mal) => { const p = spawn(process.platform === 'win32' ? path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe') : 'tar', /* el de Git no entiende C: */ ['-xjf', z, '-C', dir], { windowsHide: true }); p.on('error', mal); p.on('close', c => c ? mal(Error(`No se pudieron abrir ${que}`)) : ok()) }); fs.writeFileSync(path.join(d, 'listo'), ''); fs.rmSync(z, { force: true })
   })().finally(() => { bajando[N] = null })); return d
 }
+/** Empieza a bajar las voces si faltan. true: ya se pueden usar. Espera un poco por si acaban enseguida. */
+export async function vocesListas(dir, aviso, espera = 40000) { if (fs.existsSync(path.join(dir, HABLAR.N, 'listo'))) return true; const m = modelo(dir, aviso, HABLAR).then(() => true); m.catch(() => {}); return Promise.race([m, new Promise(r => setTimeout(r, espera, false))]) }
 /** El modelo adelanta las palabras que siguen a un silencio y alarga las de antes. Aqui se pegan al sonido de verdad. x: muestras a 16 kHz. */
 export function ajustar(P, x, S = 16000) {
   const F = S / 100, E = []; for (let i = 0; i + F <= x.length; i += F) { let q = 0; for (let j = i; j < i + F; j++) q += x[j] * x[j]; E.push(Math.sqrt(q / F)) }

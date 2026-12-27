@@ -11,8 +11,8 @@ Para cada objeto protagonista haz primero la lista de sus piezas, con medida rea
 
 ## 1. El orden
 1. **Investiga** ("investigacion"): como funciona de verdad, paso a paso, con la version exacta de cada cosa y su fuente.
-2. **Cinco comienzos.** Escribe cinco primeras frases distintas para el mismo video. Ensenaselas al usuario y que elija una. Si pide varias versiones, se cambian solo los primeros 3 segundos y el resto sirve igual.
-3. **Guion** ("guion"). Que el usuario lo apruebe antes de dibujar: cambiar una frase cuesta nada, cambiar un plano 3D cuesta minutos. Si te ha pedido que lo hagas todo sin preguntar, elige tu y sigue.
+2. **Cinco comienzos.** Escribe cinco primeras frases distintas para el mismo video y elige tu la mejor (ensenaselas solo si te pide opciones). Si pide varias versiones, se cambian solo los primeros 3 segundos y el resto sirve igual.
+3. **Guion** ("guion"). Repasalo antes de dibujar: cambiar una frase cuesta nada, cambiar un plano 3D cuesta minutos. No pidas permiso: el usuario espera un video, no un guion.
 4. **Lista de planos** (punto 3).
 5. **Prueba de cada plano** en imagen fija. Miralas todas juntas, en orden y sin leer el guion: ¿se entiende la historia? Lo que no se entienda, se cambia ahora.
 6. **Haz los videos**, montalos con la voz, subtitulos y sonido, "ver" y "revisar".

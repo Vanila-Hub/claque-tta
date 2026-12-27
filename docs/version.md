@@ -5,6 +5,12 @@ Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información*
 ### Novedades
 - **Vídeos desde cero con cualquier IA**, también las pequeñas y gratuitas: diez tipos de escena ya diseñados y animados (cifras, comparaciones, barras, viajes, fechas…) y una guía completa que la IA recibe al empezar.
 - **Escenas en 3D con Blender sin escribir código**: la IA las describe, las prueba en una imagen y entran solas en la línea de tiempo. Luz real, montañas, fondo del mar, interiores, vapor, y objetos cortados por la mitad para ver cómo son por dentro. También planos muy de cerca, con letras y circuitos impresos, pantallas encendidas, cajas que se vuelven transparentes y una cámara que viaja sin cortes. Y puedes usar tus propios modelos 3D. Tú eliges entre rapidez y calidad con un deslizador junto al chat. Hay astronautas que caminan y dejan huellas, polvo al aterrizar y naves que maniobran.
+- **Una frase y sale el vídeo entero**: escribe de qué va y Clipper pone solo la voz, los subtítulos, la música, los sonidos y un estilo que pega con el tema. Cada escena dura lo que dura su frase.
+- **Siete estilos de película**: documental, papel, neón, retro, cómic, lujo y limpio.
+- **Música de fondo propia**, sin derechos de nadie, que baja cuando alguien habla.
+- **Física de verdad en 3D**: muros que se derrumban, dominó, bolas que caen y rebotan.
+- **Matemáticas animadas**: curvas que se dibujan, ecuaciones paso a paso y figuras hechas con círculos que giran.
+- **Barras que bailan con la música**, y la IA sabe dónde está el subidón de una canción para cortar ahí.
 - **Voz para tus vídeos, gratis y sin internet**: diez voces naturales leen el guion en español, inglés y otros idiomas, cada frase con su escena y con subtítulos. La primera vez se bajan (129 MB).
 - **Más sonidos**: 25 efectos nuevos incluidos y un buscador de sonidos reales con licencia libre.
 - **Más de 230 efectos de píxeles**: fuego, monedas, rayos, confeti, cortinillas…
@@ -23,6 +29,12 @@ Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información*
 ### What's new
 - **Videos from scratch with any AI**, small and free ones included: ten designed, animated scene types (figures, comparisons, bars, journeys, dates…) and a full guide the AI gets when it starts.
 - **3D scenes with Blender, no code needed**: the AI describes them, tests them as a still and they land on the timeline by themselves. Real light, mountains, sea floor, interiors, vapor, and objects cut in half to show the inside. Also extreme close-ups with printed lettering and circuits, lit screens, cases that turn see-through and a camera that travels without cuts. And you can use your own 3D models. You choose between speed and quality with a slider next to the chat. There are astronauts who walk and leave footprints, landing dust and ships that manoeuvre.
+- **One sentence, one finished video**: say what it is about and Clipper adds the voice, captions, music, sounds and a style that suits the topic. Each scene lasts as long as its line.
+- **Seven film styles**: documentary, paper, neon, retro, comic, luxury and clean.
+- **Its own background music**, free of rights, which lowers when someone speaks.
+- **Real physics in 3D**: collapsing walls, dominoes, balls that fall and bounce.
+- **Animated maths**: curves that draw themselves, equations step by step and shapes made of spinning circles.
+- **Bars that dance to the music**, and the AI knows where a song peaks so it can cut there.
 - **Voice for your videos, free and offline**: ten natural voices read the script in English, Spanish and more, each line with its scene and with captions. They download the first time (129 MB).
 - **More sounds**: 25 new built-in effects and a search for real, openly licensed sounds.
 - **Over 230 pixel effects**: fire, coins, lightning, confetti, wipes…
