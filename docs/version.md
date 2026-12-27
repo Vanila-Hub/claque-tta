@@ -4,6 +4,7 @@ Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información*
 
 ### Novedades
 - **Vídeos con vida, no diapositivas**: personajes que actúan, 18 sitios enteros, cámara que se mueve y corta sola. En 3D propio, **sin instalar Blender** ni nada más.
+- **Movimiento suave**: 60 imágenes por segundo, la cámara viaja de un plano a otro y enlaza unas escenas con otras, con la estela de una cámara de verdad.
 - **25 estilos para elegir en una cuadrícula**: anime, cómic, plastilina, ladrillos, acuarela, neón, consola 2000, plano técnico… Pasa el ratón y se mueven. Vale para todo el vídeo o para una escena, y la IA también los aplica.
 - **La idea la pone la IA**: pulsa *Sorpréndeme* y ella elige el tema, lo comprueba y hace el vídeo entero, sin repetir lo que ya tienes.
 - **Sabes dónde está tu vídeo**: al exportar se ve la carpeta, la cambias si quieres, y al acabar hay un botón para abrirla y otro para ver el vídeo.

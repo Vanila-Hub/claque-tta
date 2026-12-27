@@ -179,3 +179,10 @@ $env:MATERIAL="..\Clipper-material-mark-cuban"; $env:IDIOMA="es"; $env:SALIDA="$
 node ejemplos/mark-cuban/montar.mjs
 ```
 La imagen original sale de un TikTok y es pequeña. Para publicarlo hacen falta derechos sobre la entrevista.
+
+## Movimiento de los vídeos 3D
+- `crear_video` en un proyecto vacío pasa de 30 a 60 fps. Los que ya tienen clips se quedan como están.
+- `mundo/gente.js` `blando()`: cada articulación es la media de varios instantes y antebrazos y cabeza llegan tarde. Una postura nueva no necesita suavizarse aparte.
+- `mundo/motor.js` `viaje()`: la cámara va de un plano al siguiente en vez de cortar (corta si hay más de media vuelta o es `espalda`). `enlaza()`: gesto entre escenas vecinas (`ENLACES` en `nucleo/mundo.js`; lo reparte `ui/graficos.js`, no se guarda en el proyecto). `ESTELA`: desenfoque por movimiento de cámara; los trazos de tinta se apagan mientras la cámara va deprisa.
+- Ningún estilo va ya a 12 pasos por segundo (`PASOS` está vacío): se veía entrecortado.
+- Al exportar, si una escena 3D cubre el cuadro se captura en JPEG (el doble de rápido). ProRes sigue en PNG.

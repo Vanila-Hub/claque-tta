@@ -1,4 +1,5 @@
 // Textos, subtitulos y graficos HTML. Todo depende solo de t, para que vista previa y exportacion coincidan.
+import { enlaces } from '../nucleo/mundo.js'
 import { fin, suave } from '../nucleo/tiempo.js'
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sal = p => 1 - (1 - cl(p)) ** 3
 let Motor, trae // el motor 3D pesa: solo se carga si el video tiene escenas en 3D
@@ -10,6 +11,7 @@ export class Graficos {
   proyecto(p) {
     this.p = p; this.u = Math.sqrt(p.ancho * p.alto / 2073600); Object.assign(this.raiz.style, { width: p.ancho + 'px', height: p.alto + 'px' })
     const vis = new Set(), orden = p.pistas.filter(k => k.tipo === 'grafico' && !k.oculta).map(k => k.id)
+    const W = p.clips.filter(c => c.mundo).sort((a, b) => a.pista < b.pista ? -1 : a.pista > b.pista ? 1 : a.inicio - b.inicio), G = []; for (const c of W) { const u = G.at(-1)?.at(-1); u && u.pista === c.pista && Math.abs(u.inicio + u.dur - c.inicio) < .02 ? G.at(-1).push(c) : G.push([c]) } this.paso = new Map(G.flatMap(L => { const e = enlaces(L.map(c => c.mundo)); return L.map((c, i) => [c.id, { ...c.mundo, enlace: e[i] }]) })) // el gesto con el que se pasa de una escena a la que la toca
     for (const c of p.clips) { const z = orden.indexOf(c.pista); if (z < 0) continue; vis.add(c.id); if (c.mundo && !Motor) cargaMundo().then(() => this.alCargar?.()).catch(e => console.error('Motor 3D:', e)); const clave = JSON.stringify([c, z, p.ancho, p.alto, c.mundo && this.k]); let m = this.mapa.get(c.id); if (m?.clave !== clave) { m?.host.remove(); m = this.montar(c, z); m.clave = clave; this.mapa.set(c.id, m) } }
     for (const [id, m] of this.mapa) if (!vis.has(id)) { m.host.remove(); this.mapa.delete(id) }
   }
@@ -40,7 +42,7 @@ export class Graficos {
     let k = ''
     for (const m of this.mapa.values()) {
       const c = m.c, l = t - c.inicio, on = l >= -1e-6 && t < fin(c) - 1e-6; m.host.style.visibility = on ? 'visible' : 'hidden'; if (!on) continue
-      if (m.cv) { const q = l.toFixed(4); if (Motor && m.q !== q) { m.q = q; try { Motor().pinta(c.mundo, c.dur, l, m.cv) } catch (e) { if (!m.mal) console.error('Escena 3D:', e); m.mal = true; const g = m.cv.getContext('2d'), d = g.createLinearGradient(0, 0, 0, m.cv.height); d.addColorStop(0, '#1b2a55'); d.addColorStop(1, '#5a3b7a'); g.fillStyle = d; g.fillRect(0, 0, m.cv.width, m.cv.height) } } k += `|${!!Motor}${q}` }
+      if (m.cv) { const q = l.toFixed(4); if (Motor && m.q !== q + this.paso.get(c.id)?.enlace) { m.q = q + this.paso.get(c.id)?.enlace; try { Motor().pinta(this.paso.get(c.id) ?? c.mundo, c.dur, l, m.cv) } catch (e) { if (!m.mal) console.error('Escena 3D:', e); m.mal = true; const g = m.cv.getContext('2d'), d = g.createLinearGradient(0, 0, 0, m.cv.height); d.addColorStop(0, '#1b2a55'); d.addColorStop(1, '#5a3b7a'); g.fillStyle = d; g.fillRect(0, 0, m.cv.width, m.cv.height) } } k += `|${!!Motor}${q}${this.paso.get(c.id)?.enlace}` }
       if (c.tipo === 'html') { const A = m.r.getAnimations(); for (const a of A) { a.pause(); a.currentTime = l * 1000 } k += `|${c.id}:${A.length && !c.estatico ? l.toFixed(4) : 0}`; continue }
       if (c.tipo === 'subtitulos') {
         const L = c.lineas.find(([a, b]) => l >= a && l < b); let s = '', on = null, ini = null

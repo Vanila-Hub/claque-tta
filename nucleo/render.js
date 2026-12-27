@@ -67,7 +67,7 @@ async function tramo(p, a, n, W, H, dir, lienzo, fuera, salida, op = {}) {
   const G = hayGraficos(p, a, a + n / p.fps), { ent, g, z, k } = grafo(p, a, n, W, H, dir), txt = path.join(dir, `g${Math.random().toString(36).slice(2)}.txt`)
   if (G) { ent.push('-f', 'rawvideo', '-pix_fmt', 'bgra', '-s', `${W}x${H}`, '-r', String(p.fps), '-i', 'pipe:0'); g.push(`[${k}:v]format=gbrap[gr]`, `[z${z}][gr]overlay=0:0:format=gbrp:alpha=straight:eof_action=pass[zf]`) } else g.push(`[z${z}]null[zf]`)
   g.push(`[zf]${fuera}[v]`); fs.writeFileSync(txt, g.join(';\n'))
-  const entrada = G && (async s => { for (let i = 0; i < n; i++) { op.vivo?.(); const b = await lienzo(p, a + i / p.fps, W, H); if (!s.write(b)) await new Promise(r => { const f = () => { s.off('drain', f); s.off('close', f); r() }; s.on('drain', f); s.on('close', f) }); if (s.destroyed) return } s.end() })
+  const entrada = G && (async s => { for (let i = 0; i < n; i++) { op.vivo?.(); const b = await lienzo(p, a + i / p.fps, W, H, op.fino); if (!s.write(b)) await new Promise(r => { const f = () => { s.off('drain', f); s.off('close', f); r() }; s.on('drain', f); s.on('close', f) }); if (s.destroyed) return } s.end() })
   try { return await ff([...ent, '-filter_complex_script', path.basename(txt), '-map', '[v]', ...salida], { cwd: dir, entrada: entrada || undefined, alProgreso: op.alProgreso, seguir: op.seguir }) } finally { fs.rmSync(txt, { force: true }) }
 }
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'clipper-'))
@@ -84,7 +84,7 @@ export async function ver(p, ts, lienzo, { ancho } = {}) {
 export async function muestra(p, t) { const dir = tmp(), q = { ...p, clips: p.clips.filter(c => c.medio || c.ajuste) }, W = 160, H = Math.max(2, Math.round(W * p.alto / p.ancho / 2) * 2); try { return (await tramo(q, Math.round(t * p.fps) / p.fps, 1, W, H, dir, null, 'format=rgb24', ['-frames:v', '1', '-f', 'rawvideo', '-'])).out } finally { fs.rmSync(dir, { recursive: true, force: true }) } }
 /** Solo textos y graficos, en ProRes 4444 con transparencia. */
 export async function soloGraficos(p, salida, lienzo) {
-  const n = Math.round(duracion(p) * p.fps), entrada = async s => { for (let i = 0; i < n; i++) { const b = await lienzo(p, i / p.fps, p.ancho, p.alto); if (!s.write(b)) await new Promise(r => s.once('drain', r)) } s.end() }
+  const n = Math.round(duracion(p) * p.fps), entrada = async s => { for (let i = 0; i < n; i++) { const b = await lienzo(p, i / p.fps, p.ancho, p.alto, true); if (!s.write(b)) await new Promise(r => s.once('drain', r)) } s.end() }
   return ff(['-f', 'rawvideo', '-pix_fmt', 'bgra', '-s', `${p.ancho}x${p.alto}`, '-r', String(p.fps), '-i', 'pipe:0', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuva444p10le', '-c:v', 'prores_ks', '-profile:v', '4444', ...BT, salida], { entrada })
 }
 /** Mezcla de sonido completa. */
@@ -108,7 +108,7 @@ export async function exportar(p, salida, destino, lienzo, { alProgreso = () => 
   const cortes = C.flatMap((a, i) => { const b = C[i + 1] ?? T, r = [], paso = Math.round(20 * p.fps); for (let x = a; x < b; x += paso) r.push([x, Math.min(paso, b - x)]); return r }), ext = d.prores ? 'mov' : 'mp4'
   try {
     const cod = d.prores ? ['-c:v', 'prores_ks', '-profile:v', '3', '-pix_fmt', 'yuv422p10le', ...BT] : ['-c:v', 'libx264', '-preset', 'medium', '-crf', String(d.crf), '-maxrate', d.max, '-bufsize', parseInt(d.max) * 2 + 'M', '-pix_fmt', 'yuv420p', ...BT, '-video_track_timescale', '90000']; let h = 0; const L = []
-    for (const [i, [a, n]] of cortes.entries()) { vivo?.(); await tramo(p, a / p.fps, n, W, H, dir, lienzo, d.prores ? 'scale=out_color_matrix=bt709:out_range=tv,format=yuv422p10le' : SAL, ['-frames:v', String(n), '-r', String(p.fps), ...cod, `t${i}.${ext}`], { alProgreso: f => alProgreso((h + Math.min(f, n)) / T * .95), seguir, vivo }); h += n; L.push(`file 't${i}.${ext}'`) }
+    for (const [i, [a, n]] of cortes.entries()) { vivo?.(); await tramo(p, a / p.fps, n, W, H, dir, lienzo, d.prores ? 'scale=out_color_matrix=bt709:out_range=tv,format=yuv422p10le' : SAL, ['-frames:v', String(n), '-r', String(p.fps), ...cod, `t${i}.${ext}`], { alProgreso: f => alProgreso((h + Math.min(f, n)) / T * .95), seguir, vivo, fino: d.prores }); h += n; L.push(`file 't${i}.${ext}'`) }
     vivo?.(); await sonido(p, path.join(dir, d.prores ? 's.wav' : 's.m4a'), { lufs, codec: d.prores ? ['-c:a', 'pcm_s16le'] : undefined }); fs.writeFileSync(path.join(dir, 'l.txt'), L.join('\n')); fs.mkdirSync(path.dirname(salida), { recursive: true })
     await ff(['-f', 'concat', '-safe', '0', '-i', 'l.txt', '-i', d.prores ? 's.wav' : 's.m4a', '-map', '0:v', '-map', '1:a', '-c', 'copy', '-movflags', '+faststart', path.resolve(salida)], { cwd: dir }); alProgreso(1); return { salida, ancho: W, alto: H, fotogramas: T, dur: T / p.fps, mb: +(fs.statSync(salida).size / 1e6).toFixed(1) }
   } finally { fs.rmSync(dir, { recursive: true, force: true }) }

@@ -33,7 +33,16 @@ export function persona(q) {
   const bra = [-1, 1].map(s => { const b = miembro(.2, .33, .31, ropa, R || A ? ropa : osc, [.19, .17, .19], A ? bota : piel); b.position.set(s * .44, .6, 0); tr.add(b); return b }), pie = [-1, 1].map(s => { const b = miembro(.25, .37, .32, pan, pan, [.25, .13, .36], bota); b.position.set(s * .17, 0, 0); cad.add(b); return b })
   if (q.mochila || A) { const m = bloque(.5, .56, .24, mat(A ? '#e3e7ec' : '#c9964a', { r: .9 }), .07); m.position.set(0, .38, -.32); tr.add(m) } if (q.ser === 'nino') g.scale.setScalar(.72)
   let ult = ''; const pinta = (ex, o, b) => { const k = ex + o + b.toFixed(1); if (k !== ult) { ult = k; dibujaCara(cx, ex, o, b, q); tx.needsUpdate = true } }
-  return { g, mano: bra[1].b, alto: q.ser === 'nino' ? 1.45 : 2, pon: (t, D, vx) => postura({ g, cad, tr, cab, bra, pie, pinta }, q, t, D, vx) }
+  return { g, mano: bra[1].b, alto: q.ser === 'nino' ? 1.45 : 2, pon: blando({ g, cad, tr, cab, bra, pie, pinta }, q) }
+}
+/** Quita los picos del movimiento: cada articulacion es la media de unos instantes seguidos, y lo que cuelga (antebrazos, cabeza) llega un poco despues. */
+function blando(e, q) {
+  const J = [[e.g, 0], [e.cad, 0], [e.tr, .02], [e.cab, .07], ...e.bra.flatMap(b => [[b, .03], [b.b, .08]]), ...e.pie.flatMap(b => [[b, 0], [b.b, .01]])], M = [[-.075, .2], [-.035, .25], [0, .25], [.035, .2], [.07, .1]], nada = () => {}, fijo = q.hace === 'duerme'
+  return (t, D) => {
+    if (fijo) return postura(e, q, t, D); let y = 0; const R = J.map(() => [0, 0, 0]), T_ = [...new Set(J.flatMap(([, l]) => M.map(([d]) => +(d - l).toFixed(3))))]
+    for (const d of T_) { const quien = J.map(([, l], i) => [i, M.find(([x]) => +(x - l).toFixed(3) === d)?.[1]]).filter(x => x[1]); postura({ ...e, pinta: nada }, q, t + d, D); const w0 = M.find(([x]) => x === d)?.[1] ?? 0; y += e.g.position.y * w0; for (const [i, w] of quien) { const r = J[i][0].rotation; R[i][0] += r.x * w; R[i][1] += r.y * w; R[i][2] += r.z * w } }
+    const av = postura(e, q, t, D); e.g.position.y = y; J.forEach(([o], i) => o.rotation.set(...R[i])); return av
+  }
 }
 /** Coloca el cuerpo. Devuelve cuanto ha avanzado. */
 function postura(e, q, t, D) {
@@ -47,13 +56,13 @@ function postura(e, q, t, D) {
   else if (h === 'senala') { const k = sv(t / .35); z(bd, -1.45 * k, -.25, .35 * k); codo(bd, .05); z(bi, .1, 0, -.35); codo(bi, 1.2); tr.rotation.y = -.15 * k; bd.rotation.x += .05 * S(u * 5) }
   else if (h === 'piensa') { z(bd, -1.0, -.45, 0); codo(bd, 2.1); z(bi, -.5, .5, 0); codo(bi, 1.5); cab.rotation.set(-.12 + .06 * S(u), .3 * S(u * .8), .14) }
   else if (h === 'celebra') { const w = u * 2 * PI * 1.6; y = .34 * Math.abs(S(w / 2)); z(bi, 0, 0, -2.7 + .25 * S(w)); z(bd, 0, 0, 2.7 - .25 * S(w)); codo(bi, .2); codo(bd, .2); rod(pi, .5 * Math.abs(S(w / 2))); rod(pd, .5 * Math.abs(S(w / 2))) }
-  else if (h === 'salta') { const f = (t % 1.15) / 1.15, a = cl((f - .22) / .56), v = 4 * a * (1 - a); y = v * 1.05 - (f < .22 ? .16 * S(f / .22 * PI) : f > .78 ? .16 * S((f - .78) / .22 * PI) : 0); const b = f < .22 || f > .78 ? 1 : 0; rod(pi, b * .7 + v * .9); rod(pd, b * .7 + v * .4); z(pi, -b * .4 - v * .5); z(pd, -b * .4 + v * .2); z(bi, 0, 0, -.4 - v * 2); z(bd, 0, 0, .4 + v * 2) }
-  else if (h === 'baila') { const w = u * 2 * PI; y = .06 * Math.abs(S(w)); z(cad, 0, .35 * S(w / 2), .1 * S(w)); z(bi, -1.2 - .6 * S(w), 0, -.5); z(bd, -1.2 + .6 * S(w), 0, .5); codo(bi, 1.3); codo(bd, 1.3); rod(pi, .3 + .3 * S(w)); rod(pd, .3 - .3 * S(w)); z(pi, -.15 - .15 * S(w)); z(pd, -.15 + .15 * S(w)); cab.rotation.z = .15 * S(w) }
+  else if (h === 'salta') { const f = ((t % 1.15 + 1.15) % 1.15) / 1.15, a = cl((f - .22) / .56), v = 4 * a * (1 - a); y = v * 1.05 - (f < .22 ? .16 * S(f / .22 * PI) : f > .78 ? .16 * S((f - .78) / .22 * PI) : 0); const b = f < .22 || f > .78 ? 1 : 0; rod(pi, b * .7 + v * .9); rod(pd, b * .7 + v * .4); z(pi, -b * .4 - v * .5); z(pd, -b * .4 + v * .2); z(bi, 0, 0, -.4 - v * 2); z(bd, 0, 0, .4 + v * 2) }
+  else if (h === 'baila') { const w = u * 2 * PI * .95; y = .09 * S(w) ** 2; z(cad, 0, .42 * S(w / 2), .12 * S(w)); tr.rotation.y += .22 * S(w / 2 - .5); tr.rotation.z = -.1 * S(w - .3); z(bi, -1.2 - .6 * S(w), 0, -.5); z(bd, -1.2 + .6 * S(w), 0, .5); codo(bi, 1.3); codo(bd, 1.3); rod(pi, .3 + .3 * S(w)); rod(pd, .3 - .3 * S(w)); z(pi, -.15 - .15 * S(w)); z(pd, -.15 + .15 * S(w)); cab.rotation.z = .15 * S(w) }
   else if (h === 'cae') { g.rotation.x = -.5 + .25 * S(u * 2); g.rotation.z = .5 * S(u * 1.6); y = 1.6 + .2 * S(u * 2); z(bi, -.6 + S(u * 11) * .7, 0, -1.9); z(bd, -.6 + S(u * 11 + 2) * .7, 0, 1.9); z(pi, .5 * S(u * 9)); z(pd, -.5 * S(u * 9)); rod(pi, .8); rod(pd, .6) }
   else if (h === 'sentado' || h === 'escribe') { y = -.24; z(pi, -1.5, 0, -.05); z(pd, -1.5, 0, .05); rod(pi, 1.5); rod(pd, 1.5); if (h === 'escribe') { z(bi, -.95 + .05 * S(u * 17), .15, 0); z(bd, -.95 + .05 * S(u * 19 + 1), -.15, 0); codo(bi, .55 + .1 * S(u * 23)); codo(bd, .55 + .1 * S(u * 21)); tr.rotation.x = .1; cab.rotation.x = .1 + .04 * S(u * 2) } }
   else if (h === 'trepa') { const w = u * 2 * PI * .8; sub = t * .75; z(bi, -2.6 + .35 * S(w), 0, -.05); z(bd, -2.6 - .35 * S(w), 0, .05); codo(bi, .5 + .4 * S(w)); codo(bd, .5 - .4 * S(w)); z(pi, -.9 + .4 * S(w + PI)); z(pd, -.9 + .4 * S(w)); rod(pi, 1.3 - .3 * S(w)); rod(pd, 1.3 + .3 * S(w)); cab.rotation.x = -.35 }
   else if (h === 'mira-arriba') { z(cab, -.5 + .04 * S(u), .12 * S(u * .7)); tr.rotation.x = -.1; z(bd, -2.1, -.5, .2); codo(bd, 1.5) }
-  else if (h === 'asustado') { const k = .02 * S(t * 60); g.rotation.z = k; z(bi, -1.5, .3, -.2); z(bd, -1.5, -.3, .2); codo(bi, 1.9); codo(bd, 1.9); tr.rotation.x = -.12; rod(pi, .25); rod(pd, .25); z(pi, -.15); z(pd, -.12) }
+  else if (h === 'asustado') { const k = .022 * S(t * 23) + .012 * S(t * 37); g.rotation.z = k; z(bi, -1.5, .3, -.2); z(bd, -1.5, -.3, .2); codo(bi, 1.9); codo(bd, 1.9); tr.rotation.x = -.12; rod(pi, .25); rod(pd, .25); z(pi, -.15); z(pd, -.12) }
   else if (h === 'triste') { tr.rotation.x = .22; z(cab, .42 + .04 * S(u), .1 * S(u * .6)); z(bi, -.12); z(bd, -.12); codo(bi, .1); codo(bd, .1) }
   else if (h === 'empuja') { const w = u * 5; z(tr, .4); z(bi, -1.75); z(bd, -1.75); codo(bi, .25); codo(bd, .25); z(pi, -.5 * S(w)); z(pd, .5 * S(w)); rod(pi, .3 + .4 * Math.max(0, C(w))); rod(pd, .3 + .4 * Math.max(0, -C(w))); av = t * .5 }
   else if (h === 'lee') { z(bi, -.9, .3, 0); z(bd, -.9, -.3, 0); codo(bi, 1.1); codo(bd, 1.1); z(cab, .3 + .03 * S(u), .12 * S(u * 1.1)) }
