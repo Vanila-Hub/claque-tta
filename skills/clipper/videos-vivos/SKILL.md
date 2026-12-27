@@ -1,6 +1,6 @@
 ---
 name: videos-vivos
-description: Como hacer videos que parecen una pelicula corta y no un PowerPoint. Une idea, guion, planos en 3D, 33 estilos, voz, sonido y repaso. Leela antes de cualquier video desde cero.
+description: Como hacer videos que parecen una pelicula corta y no un PowerPoint. Une idea, guion, planos en 3D, 36 estilos, voz, sonido y repaso. Leela antes de cualquier video desde cero.
 ---
 # Videos vivos: el metodo entero
 
@@ -92,6 +92,9 @@ Si la persona lo dice o lo eligio en la ventana Estilos (sale en "estado" como d
 | Accion, retos, deporte | comic, anime |
 | Por dentro, maquinas, cuerpo, datos curiosos | arcade (pixel detallado) |
 | Internet, espacio, dinero, viajes de algo pequeno | nocturno (azul noche y dorado) |
+| Una vida, una hazana, un heroe pequeno, emocion | ilustrado (cuento de cine) |
+| Como funciona una maquina, pruebas a lo bestia, humor | soleado (dibujo plano a pleno sol) |
+| Anecdotas de trabajo, jefes, inventos, enredos | muneco (cara blanca sobre mundo de verdad) |
 | Ciencia, "como funciona" | plano, holograma, pizarra, poligonos |
 | Historia antigua, leyendas | grabado, ukiyo, vidriera, acuarela, oleo |
 | Nostalgia, anos 80, 90 y 2000 | vhs, retro, pixel, archivo |
@@ -107,6 +110,7 @@ Cada estilo trae su propio personaje: no cambia solo la pintura, tambien el cuer
 - **linea, pizarra, plano**: monigote de palitos. **boceto**: tubos de neon. **holograma**: cuerpo de facetas.
 - **ukiyo**: kimono y mono. **grabado, archivo, oleo**: ropa de epoca. **acuarela**: abrigo y bufanda de cuento.
 - **arcade**: pixel fino con contorno, gente de proporciones humanas; queda muy bien con "corte" y "despiece". **nocturno**: todo azul noche y lo importante dorado: pon la cosa que se sigue en amarillo o con "material":"luz"; de noche salvo que pongas "hora".
+- **ilustrado**: cabezon de piernas cortas, mofletes y cinturon, atardecer calido, vineta y motas de luz. Pon algo enorme delante o al lado ("tam" 3 o 4) para que se vea pequeno, y acaba en el mismo sitio donde empezo. **soleado**: vecino de nariz gorda, contorno negro y colores lisos; sigue el mismo objeto todo el video y abrelo con "corte" o "despiece". **muneco**: cabeza blanca enorme, brazos y piernas de alambre y peto; el mundo lleva luz de verdad. Dale a cada uno un gorro o una ropa distinta y que reaccionen: susto, enfado, celebracion.
 - **ladrillos**: figura de piezas, rigida. **maqueta**: peon de juego que va a saltitos. **retro**: heroe anguloso.
 
 Para que se note, cambia de estilo entre partes de la historia (el pasado en grabado, el sueno en acuarela), no en cada escena.

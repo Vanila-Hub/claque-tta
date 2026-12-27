@@ -218,3 +218,9 @@ La imagen original sale de un TikTok y es pequeña. Para publicarlo hacen falta 
 - **Estilos** `arcade` y `nocturno`: 33 en total.
 - **Sonidos**: 16 de uisfx y 8 grabaciones de Freesound (todo CC0) en `efectos/`. Earshot está en `~/.claude/tools/earshot` de Franky, con su skill. La skill Real SFX (Clipwing) no trae licencia: está en `~/.claude/skills` de Franky, no se reparte con Clipper, y necesita una carpeta de sonidos propia.
 - Prueba: `node prueba/dentro.mjs`.
+
+## Tres estilos más (27-12-2026, después de la 0.10.0: irán en la siguiente versión)
+
+- `ilustrado` «Cuento de cine» (cuerpo `lamina`, modo 33), `soleado` «Dibujo soleado» (`vecino`, 34) y `muneco` «Muñeco blanco» (`alambre`, 35). 36 en total. Salen de tres TikTok que pasó Franky (@dathistorico, @construyelowey, @quepasaluilly): se copia el oficio (luz, trazo, proporciones), no sus personajes, textos ni marcas.
+- Se puede cambiar de estilo por escena (`dibujo` en cada una); la persona conserva ropa, pelo y piel. Muestra: `prueba/sal/tres/`.
+- En estos dibujos el cuerpo se corrige en `mundo/cuerpos.js` con `correa`, `fina` (pelo pegado), `alambre` (peto y miembros negros) y `blanca`.
