@@ -26,6 +26,8 @@ import { cual, ponIdioma, tx } from './nucleo/idioma.js'
 import { IAS } from './nucleo/ias.js'
 import { compara, investiga, medir as medirGuion, REPASAR, siguiente } from './nucleo/guionista.js'
 import { Skills } from './nucleo/skills.js'
+import { Agenda, encargo } from './nucleo/publicar.js'
+import { YouTube } from './nucleo/youtube.js'
 import { duraEscena, escena, letraSub } from './nucleo/escenas.js'
 import { MANUAL } from './nucleo/manual.js'
 import * as conexion from './nucleo/conectar.js'
@@ -205,6 +207,9 @@ const T = {
     if (formatos?.length) { const L = [...new Map(formatos.map(f => [medida(f).join('x'), f])).values()]; if (!DESTINOS[destino] || !duracion(ed.p)) return T.exportar({ destino }); return { versiones: L.map(f => { const [ancho, alto] = medida(f); return encargar({ ...structuredClone(ed.p), ancho, alto }, { destino, lufs, salida: salida && salida.replace(/\.(mp4|mov)$/i, '') + ` ${ancho}x${alto}`, cola: ` ${ancho}x${alto}` }) }), nota: 'Van en segundo plano: consulta "exportaciones"' } }
     return encargar(structuredClone(ed.p), { destino, salida, lufs })
   },
+  publicacion({ titulo, descripcion, etiquetas } = {}, quien) {
+    if (titulo !== undefined || descripcion !== undefined || etiquetas) { ed.p.publicacion = { ...ed.p.publicacion, ...(titulo !== undefined && { titulo: String(titulo).trim().slice(0, 100) }), ...(descripcion !== undefined && { descripcion: String(descripcion).trim().slice(0, 5000) }), ...(etiquetas && { etiquetas: etiquetas.map(x => String(x).trim()).filter(Boolean).slice(0, 40) }) }; const d = Object.entries(agenda.videos).find(([, v]) => v.proyecto && v.proyecto === ed.ruta && v.estado === 'revisar')?.[0]; if (d) { agenda.cambia(d, { ...ed.p.publicacion, sesion: null }); emitir('publicar', {}) } ed.registrar(`Título: ${ed.p.publicacion.titulo ?? ''}`, quien) } return ed.p.publicacion ?? {}
+  },
   exportaciones: ({ cancelar } = {}) => { if (cancelar) { const t = trabajos.find(x => x.id === cancelar) ?? falla('No existe'); if (['cola', 'en marcha'].includes(t.estado)) { t.estado = 'cancelada'; t.proc?.kill('SIGKILL'); emitir('exportacion', { ...t }) } } return trabajos.map(t => ({ ...t })) },
   deshacer: (_, q) => (ed.deshacer(q), T.estado()), rehacer: (_, q) => (ed.rehacer(q), T.estado()),
   programas: () => ({ ...buscar(), nota: 'Los que no salen no estan instalados en este ordenador' }),
@@ -330,10 +335,44 @@ return lanza3d({ script, nombre, fps })
   opciones: () => ({ voces: Object.keys(VOCES), formatos: FORMATOS, destinos: Object.keys(DESTINOS), perfiles: Object.keys(PERFILES), looks: Object.keys(LOOKS), efectos: fs.readdirSync(EFECTOS).filter(f => f.endsWith('.wav')).map(f => 'efecto:' + path.basename(f, '.wav')) })
 }
 let colaX = Promise.resolve()
+// ---- calendario: hacer, revisar y subir. Solo lo mueve la ventana: ninguna IA puede aprobar ni publicar ----
+let agenda, yt, colaP = Promise.resolve(); const subiendo = new Map(), cartel = d => path.join(app.getPath('userData'), 'carteles', d + '.jpg'), deProyecto = f => f && ed.ruta === f ? structuredClone(ed.p) : leeJson(f)
+const verAgenda = d => { const S = agenda.semana(d); return { dias: S.map(x => ({ ...x, sesion: undefined, cartel: x.proyecto && fs.existsSync(cartel(x.dia)) ? Math.round(fs.statSync(cartel(x.dia)).mtimeMs) : null, progreso: subiendo.get(x.dia)?.progreso })), temas: agenda.temas, ajustes: agenda.ajustes, youtube: yt.estado() } }
+async function hazCartel(d) { try { const D = duracion(ed.p); fs.mkdirSync(path.dirname(cartel(d)), { recursive: true }); const b = await ver(ed.p, [Math.min(D * .5, 2.5)], lienzo, { ancho: 360 }); fs.writeFileSync(cartel(d), Buffer.isBuffer(b) ? b : b.img) } catch {} }
+function aprueba(dias) {
+  if (!Array.isArray(dias) || !dias.length) falla('No hay nada que aprobar'); if (!yt.estado().conectada) falla('Conecta tu cuenta de YouTube')
+  for (const d of dias) { const v = agenda.videos[d], n = v?.titulo || v?.nombre; if (v?.estado !== 'revisar') falla('Ese vídeo todavía no está listo'); if (!v.titulo?.trim()) falla(`A "${n}" le falta el título`); if ((v.visibilidad ?? 'publico') === 'publico' && agenda.cuando(d) < Date.now() + 6e5) falla(`La hora de "${n}" ya ha pasado o está muy cerca. Cámbiala`) }
+  for (const d of dias) { const s = { progreso: 0, corte: new AbortController() }; subiendo.set(d, s); agenda.cambia(d, { estado: 'subiendo', error: null }); colaP = colaP.then(() => publicaDia(d, s)) } emitir('publicar', {})
+}
+async function publicaDia(d, s) {
+  const di = p => { s.progreso = +p.toFixed(3); emitir('publicar', { dia: d, progreso: s.progreso }) }, sigue = () => { if (s.corte.signal.aborted) throw Error('cancelada') }; let v = agenda.videos[d]
+  try {
+    sigue(); const mt = f => fs.statSync(f, { throwIfNoEntry: false })?.mtimeMs ?? 0
+    if (!v.archivo || !mt(v.archivo) || mt(v.archivo) < mt(v.proyecto)) { // el video se hace al aprobar, con los ultimos retoques
+      const p = deProyecto(v.proyecto); if (p?.version !== 1) falla('No encuentro el proyecto de ese vídeo'); const f = path.join(carpetaMia(), 'publicar', `${d} ${v.titulo.replace(/[^\p{L}\d ._-]/gu, '').slice(0, 60).trim()}.mp4`), { id } = encargar(p, { destino: p.alto > p.ancho ? 'shorts' : 'youtube', salida: f }), j = trabajos.find(x => x.id === id), para = () => T.exportaciones({ cancelar: id }); s.corte.signal.addEventListener('abort', para); const reloj = setInterval(() => di(j.progreso * .5), 500); await colaX; clearInterval(reloj); s.corte.signal.removeEventListener('abort', para); sigue(); if (j.estado !== 'lista') falla('No se ha podido hacer el vídeo: ' + (j.error ?? j.estado)); agenda.cambia(d, { archivo: j.salida, sesion: null })
+    }
+    v = agenda.videos[d]; const publico = (v.visibilidad ?? 'publico') === 'publico', r = await yt.subir({ archivo: v.archivo, titulo: v.titulo, descripcion: v.descripcion, etiquetas: v.etiquetas, visibilidad: v.visibilidad, ia: v.ia ?? true, ninos: v.ninos, lengua: cual(), publicar: publico ? agenda.cuando(d).toISOString() : null, sesion: v.sesion, signal: s.corte.signal, alProgreso: x => di(.5 + x * .5), alEmpezar: u => agenda.cambia(d, { sesion: u }) })
+    agenda.cambia(d, { estado: publico ? 'programado' : 'subido', youtube: r.id, sesion: null })
+  } catch (e) { agenda.cambia(d, { estado: 'revisar', error: s.corte.signal.aborted ? null : e.message }); if (!s.corte.signal.aborted) emitir('aviso', e.message) } finally { subiendo.delete(d); emitir('publicar', {}) }
+}
+const PUBLICAR = {
+  ver: d => verAgenda(d), tema: (x, d) => { agenda.ponTema(x); return verAgenda(d) }, quitarTema: (x, d) => { agenda.quitaTema(x); return verAgenda(d) }, ajustes: (x, d) => { agenda.ponAjustes(x); return verAgenda(d) },
+  async empezar(d) { // deja abierto el proyecto de ese dia y dice que pedirle a la IA
+    const antes = agenda.videos[d], v = agenda.del(d); if (antes?.proyecto && fs.existsSync(antes.proyecto)) { await INICIO.abrir(antes.proyecto); agenda.empieza(d, antes.proyecto); return { vista: vista(), mensaje: 'Sigue con este vídeo donde lo dejaste hasta terminarlo. Al acabar, guarda el título, la descripción y las etiquetas con "publicacion". No lo exportes.' } }
+    if (!['idea', 'cortado'].includes(v.estado)) falla('Ese día no tiene vídeo por hacer'); await INICIO.crear({ nombre: `${v.nombre} ${d}`, formato: '9:16' }); agenda.empieza(d, ed.ruta); return { vista: vista(), mensaje: encargo(v, agenda.hechos(v.tema, d)) }
+  },
+  async hecho(d) { const v = agenda.videos[d]; if (v?.estado !== 'haciendo') return verAgenda(d); asegurar(); const si = duracion(ed.p) > 1; agenda.cambia(d, { proyecto: ed.ruta ?? v.proyecto, estado: si ? 'revisar' : 'cortado', error: si ? null : 'La IA no ha llegado a montar el vídeo', ...(si && { titulo: v.titulo || ed.p.publicacion?.titulo || v.nombre, descripcion: v.descripcion || ed.p.publicacion?.descripcion || '', etiquetas: v.etiquetas?.length ? v.etiquetas : ed.p.publicacion?.etiquetas ?? [] }) }); if (si) await hazCartel(d); return verAgenda(d) },
+  async abrir(d) { const f = agenda.videos[d]?.proyecto; if (!f || !fs.existsSync(f)) falla('No encuentro el proyecto de ese vídeo'); return f },
+  editar: (x, d) => { const a = agenda.edita(x.dia, x); if (a !== x.dia && fs.existsSync(cartel(x.dia))) fs.renameSync(cartel(x.dia), cartel(a)); return { ...verAgenda(d), dia: a } },
+  quitar: (x, d) => { agenda.quita(x); fs.rmSync(cartel(x), { force: true }); return verAgenda(d) }, aprobar: (x, d) => { aprueba(x); return verAgenda(d) }, parar: (x, d) => { subiendo.get(x)?.corte.abort(); return verAgenda(d) },
+  async conectar(x, d) { await yt.conectar(); if (win) { if (win.isMinimized()) win.restore(); win.focus() } return verAgenda(d) }, cancelar: (x, d) => { yt.cancelar(); return verAgenda(d) }, salir: async (x, d) => { await yt.salir(); return verAgenda(d) },
+  async acceso(x, d) { const r = PRUEBA && x ? { filePaths: [x] } : await dialog.showOpenDialog(win, { filters: [{ name: 'JSON', extensions: ['json'] }], properties: ['openFile'] }); if (r.filePaths?.[0]) yt.ponApp(r.filePaths[0]); return verAgenda(d) },
+  estudio: d => { const id = agenda.videos[d]?.youtube; if (/^[\w-]{5,20}$/.test(id ?? '')) return shell.openExternal(`https://studio.youtube.com/video/${id}/edit`) }
+}
 function guardarCopia() { const f = new Date(), z = n => String(n).padStart(2, '0'), r = libre(path.join(app.getPath('videos'), 'Clipper', 'versiones', `${nombreArchivo()} ${f.getFullYear()}-${z(f.getMonth() + 1)}-${z(f.getDate())} ${z(f.getHours())}.${z(f.getMinutes())}`), '.clipper'); escribir(r, ed.p); return r }
 async function cortesDe(m) { if (m.tipo !== 'video') falla('Tiene que ser un video'); if (m.cortes) return m.cortes; const { err } = await ff(['-i', m.ruta, '-an', '-vf', "scale=320:-2,select='gt(scene,0.14)',showinfo", '-f', 'null', '-']); return m.cortes = [...err.matchAll(/pts_time:([\d.]+)/g)].map(x => +(+x[1]).toFixed(2)) }
 function encargar(p, { destino, salida, lufs, cola = '' }) {
-  if (!DESTINOS[destino]) falla(`destino: ${Object.keys(DESTINOS).join(', ')}`); if (!duracion(ed.p)) falla('El proyecto esta vacio'); const e = destino === 'prores' ? '.mov' : '.mp4'; let f = path.resolve(salida ?? path.join(app.getPath('videos'), 'Clipper', `${ed.p.nombre.replace(/[^\p{L}\d ._-]/gu, '')} - ${destino}${cola}`)); if (path.extname(f).toLowerCase() !== e) f += e
+  if (!DESTINOS[destino]) falla(`destino: ${Object.keys(DESTINOS).join(', ')}`); if (!duracion(p)) falla('El proyecto esta vacio'); const e = destino === 'prores' ? '.mov' : '.mp4'; let f = path.resolve(salida ?? path.join(app.getPath('videos'), 'Clipper', `${p.nombre.replace(/[^\p{L}\d ._-]/gu, '')} - ${destino}${cola}`)); if (path.extname(f).toLowerCase() !== e) f += e
   const b = f.slice(0, -e.length); for (let i = 2; fs.existsSync(f) || trabajos.some(t => t.salida === f && ['cola', 'en marcha'].includes(t.estado)); i++) f = `${b} (${i})${e}`
   const t = { id: 'x' + (trabajos.length + 1), destino, salida: f, estado: 'cola', progreso: 0 }; trabajos.push(t); colaX = colaX.then(async () => {
     if (t.estado === 'cancelada') return; t.estado = 'en marcha'; emitir('exportacion', t); try { const r = await exportar(p, f, destino, lienzo, { lufs, seguir: q => Object.defineProperty(t, 'proc', { value: q, configurable: true, enumerable: false }), vivo: () => { if (t.estado === 'cancelada') throw Error('cancelada') }, alProgreso: x => { t.progreso = +x.toFixed(3); emitir('exportacion', { ...t }) } }); Object.assign(t, r, { estado: 'lista', progreso: 1 }); ed.registrar(`Exportado: ${path.basename(f)}`) } catch (x) { if (t.estado !== 'cancelada') Object.assign(t, { estado: 'error', error: x.message }) } emitir('exportacion', { ...t })
@@ -364,6 +403,7 @@ app.whenReady().then(async () => {
     if ((m = /^\/lut\/(.+)$/.exec(r))) { const c = ed.p.clips.find(c => c.id === m[1]); if (!c) return new Response('', { status: 404 }); try { const t = lut(c.color ?? {}, ed.p.medios[c.medio] ?? { completo: true }), o = new Uint8Array(t.length / 3 * 4); for (let i = 0, j = 0; i < t.length; i += 3) { for (let k = 0; k < 3; k++) o[j++] = Math.round(t[i + k] * 255); o[j++] = 255 } return new Response(o) } catch (e) { return new Response(e.message, { status: 500 }) } }
     if ((m = /^\/mini\/(.+)\/(\d+)$/.exec(r))) return mini(m[1], +m[2], req)
     if ((m = /^\/portada\/(\w+)\/?/.exec(r))) { const x = portadas.get(m[1]); return x ? miniDe(x.medio, x.t, req, 432) : new Response('', { status: 404 }) }
+    if ((m = /^\/cartel\/(\d{4}-\d\d-\d\d)\/?/.exec(r))) return archivo(cartel(m[1]), req)
     if ((m = /^\/onda\/(.+)$/.exec(r))) return onda(m[1])
     const f = path.normalize(path.join(AQUI, r)); return ['ui', 'nucleo', 'fuentes'].some(d => f.startsWith(path.join(AQUI, d) + path.sep)) ? archivo(f, req) : new Response('', { status: 404 })
   })
@@ -383,6 +423,8 @@ app.whenReady().then(async () => {
   const cifra = safeStorage.isEncryptionAvailable(); ch = new Charla({ contexto, proyecto: claveP, enlace: { ...enlace, conectar: async id => { if (!conexion.apps().find(a => a.id === id)?.conectada) await conexion.conectar(id, enlace) } }, cwd: suCarpeta, dir: app.getPath('userData'), cifrar: x => { if (!cifra) return null; return safeStorage.encryptString(x).toString('base64') }, descifrar: x => safeStorage.decryptString(Buffer.from(x, 'base64')), llamar: (n, a) => llamar(n, a, 'agente'), emitir: x => emitir('charla', x), defs: JSON.parse(fs.readFileSync(path.join(AQUI, 'nucleo', 'herramientas.json'), 'utf8')) })
   ipcMain.handle('charla', deVentana(async (q, a, b) => { try { return { ok: await ({ estado: () => ch.estado(), conectar: () => ch.conectar(a), usar: () => ch.usar(a), olvidar: () => ch.olvidar(a), modelo: () => ch.poner(a), enviar: () => ch.enviar(a, b), investigar: () => ch.enviar(a, b, true), sesiones: () => ch.sesiones(), sesion: () => ch.sesion(a), permiso: () => ch.responder(a), parar: () => ch.parar(), nueva: () => ch.nueva(), otra: () => ch.otra(), proyecto: () => ch.delProyecto() }[q] ?? falla)() } } catch (e) { return { error: e.message } } }))
   skills = new Skills({ dir: app.getPath('userData'), base: app.isPackaged ? [path.dirname(process.execPath), process.resourcesPath].map(d => path.join(d, 'skills')).find(d => fs.existsSync(d)) : path.join(AQUI, 'skills'), ...(PRUEBA && { baja: async () => { throw Error() } }) })
+  agenda = new Agenda({ dir: app.getPath('userData') }); yt = new YouTube({ dir: app.getPath('userData'), cifrar: x => cifra ? safeStorage.encryptString(x).toString('base64') : null, descifrar: x => safeStorage.decryptString(Buffer.from(x, 'base64')), abrir: u => PRUEBA ? void fetch(u) : shell.openExternal(u), fabrica: leeJson(path.join(AQUI, 'nucleo', 'google.json')), ...(PRUEBA && process.env.CLIPPER_GOOGLE && { casa: Object.fromEntries(['entrar', 'pase', 'salir', 'subir'].map(k => [k, process.env.CLIPPER_GOOGLE + '/' + k])) }) })
+  ipcMain.handle('publicar', deVentana(async (q, a, d) => { try { return { ok: await (Object.hasOwn(PUBLICAR, q) ? PUBLICAR[q] : falla)(a, d) } } catch (e) { return { error: e.message } } }))
   ipcMain.handle('skills', deVentana(async (q, a) => { try { return { ok: await ({ lista: () => skills.lista(), poner: () => skills.poner(a), agregar: () => skills.agregar(a), carpeta: () => skills.agregarCarpeta(String(a)), quitar: () => skills.quitar(a) }[q] ?? falla)() } } catch (e) { return { error: e.message } } }))
   ipcMain.handle('idioma', deVentana(q => { ponIdioma(q); fs.writeFileSync(fIdioma, JSON.stringify(cual())); carga() }))
   ipcMain.handle('enlace', deVentana(async u => { u = new URL(String(u)); if (!/^https?:$/.test(u.protocol)) return; const r = await dialog.showMessageBox(win, { type: 'question', buttons: [tx('Cancelar'), tx('Abrir')], defaultId: 1, cancelId: 0, noLink: true, message: tx('¿Abrir este enlace en tu navegador?'), detail: u.href.slice(0, 600) }); if (r.response === 1) return shell.openExternal(u.href) }))

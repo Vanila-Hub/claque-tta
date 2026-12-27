@@ -730,6 +730,29 @@
    "titulo": "Exportar video"
   },
   {
+   "name": "publicacion",
+   "description": "Guarda el titulo, la descripcion y las etiquetas con las que saldra el video en YouTube, TikTok o Instagram. No publica nada: eso lo aprueba la persona. Usala al acabar un video del calendario o si te piden titulo o descripcion. Sin campos te da lo que hay. titulo: menos de 70 letras, concreto y cierto, con lo que engancha al principio, sin mayusculas gritonas ni promesas que el video no cumple. descripcion: 2 o 3 frases y las fuentes si hay datos. etiquetas: de 5 a 12.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "titulo": {
+      "type": "string"
+     },
+     "descripcion": {
+      "type": "string"
+     },
+     "etiquetas": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "additionalProperties": false
+   },
+   "titulo": "Preparar la publicación"
+  },
+  {
    "name": "exportaciones",
    "description": "Progreso de las exportaciones. \"cancelar\" detiene una por id.",
    "input_schema": {

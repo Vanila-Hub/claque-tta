@@ -22,6 +22,8 @@ jobs:
         run: npm run instalador
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          CLIPPER_GOOGLE_ID: ${{ secrets.CLIPPER_GOOGLE_ID }}
+          CLIPPER_GOOGLE_CLAVE: ${{ secrets.CLIPPER_GOOGLE_CLAVE }}
       - name: Instalarlo y probarlo como en un PC recién puesto
         shell: pwsh
         run: |

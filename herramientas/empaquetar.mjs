@@ -6,6 +6,8 @@ import os from 'node:os'
 import path from 'node:path'
 import zlib from 'node:zlib'
 const so = process.argv[2] ?? 'win32', arq = process.argv[3] ?? 'x64', ext = so === 'win32' ? '.exe' : '', v = JSON.parse(fs.readFileSync('package.json')).version
+// el acceso de Clipper a Google no va en el repositorio: lo pone GitHub al crear el instalador
+if (process.env.CLIPPER_GOOGLE_ID) fs.writeFileSync('nucleo/google.json', JSON.stringify({ id: process.env.CLIPPER_GOOGLE_ID, clave: process.env.CLIPPER_GOOGLE_CLAVE ?? '' }))
 await import('./puente.mjs'); await import('./componentes.mjs'); fs.mkdirSync(`ff/${so}`, { recursive: true })
 for (const n of ['ffmpeg', 'ffprobe']) { const f = `ff/${so}/${n}${ext}`; if (!fs.existsSync(f)) { const r = await fetch(`https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/${n}-${so}-${arq}.gz`); if (!r.ok) throw Error(n + ' ' + r.status); fs.writeFileSync(f, zlib.gunzipSync(Buffer.from(await r.arrayBuffer())), { mode: 0o755 }) } }
 const nat = `sherpa-onnx-${so === 'win32' ? 'win' : so}-${arq}`; if (!fs.existsSync(`node_modules/${nat}`)) { const w = JSON.parse(fs.readFileSync('node_modules/sherpa-onnx-node/package.json')).version; fs.mkdirSync(`node_modules/${nat}`, { recursive: true }); execFileSync('npm', ['pack', `${nat}@${w}`, '--pack-destination', 'dist'], { stdio: 'inherit', shell: process.platform === 'win32' }); execFileSync('tar', ['-xzf', `dist/${nat}-${w}.tgz`, '-C', `node_modules/${nat}`, '--strip-components=1']) }

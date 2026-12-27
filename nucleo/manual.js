@@ -36,7 +36,7 @@ Traer material: buscar_material > importar > mirar (para VER lo que hay) > escuc
 Crear: investigacion · guion · crear_video · escena3d · voz · sonidos · pixel (efectos de juego) · blender (solo si escena3d no llega)
 Montar: editar · limpiar · texto (cortar por lo que se dice) · transcribir (subtitulos) · referencia y ritmo (imitar otro video) · revelar (color)
 Comprobar: ver (lo ves de verdad) · revisar (busca fallos) · deshacer
-Entregar: exportar > exportaciones · davinci
+Entregar: exportar > exportaciones · publicacion (titulo, descripcion y etiquetas; no publica) · davinci
 
 # Reglas que no se saltan
 1. Los archivos los buscas tu. Nunca pidas al usuario que arrastre, suba o importe nada: usa "buscar_material" y luego "importar". Si no hay nada que sirva, crea las escenas.
