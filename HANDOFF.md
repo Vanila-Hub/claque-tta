@@ -1,6 +1,6 @@
 # Clipper: traspaso
 
-27 de diciembre de 2026. Publicada la 0.10.0. Escrito por Claude al pasar el proyecto a Claude Code.
+27 de diciembre de 2026. Preparada la 0.11.0 (la publicada es la última de GitHub). Escrito por Claude al pasar el proyecto a Claude Code.
 
 ## Qué quiere Franky
 Un editor de vídeo para gente que no sabe editar. Pones vídeos de referencia y tu material, hablas con Claude, acordáis el guion y él monta. Tiene que ser **abrir y usar**: sin buscar repos ni instalar piezas. Para canales, vídeos explicativos y redes, muy basado en CapCut, y combinado con Blender y DaVinci.
@@ -219,8 +219,15 @@ La imagen original sale de un TikTok y es pequeña. Para publicarlo hacen falta 
 - **Sonidos**: 16 de uisfx y 8 grabaciones de Freesound (todo CC0) en `efectos/`. Earshot está en `~/.claude/tools/earshot` de Franky, con su skill. La skill Real SFX (Clipwing) no trae licencia: está en `~/.claude/skills` de Franky, no se reparte con Clipper, y necesita una carpeta de sonidos propia.
 - Prueba: `node prueba/dentro.mjs`.
 
-## Tres estilos más (27-12-2026, después de la 0.10.0: irán en la siguiente versión)
+## Tres estilos más (27-12-2026, en la 0.11.0)
 
 - `ilustrado` «Cuento de cine» (cuerpo `lamina`, modo 33), `soleado` «Dibujo soleado» (`vecino`, 34) y `muneco` «Muñeco blanco» (`alambre`, 35). 36 en total. Salen de tres TikTok que pasó Franky (@dathistorico, @construyelowey, @quepasaluilly): se copia el oficio (luz, trazo, proporciones), no sus personajes, textos ni marcas.
 - Se puede cambiar de estilo por escena (`dibujo` en cada una); la persona conserva ropa, pelo y piel. Muestra: `prueba/sal/tres/`.
 - En estos dibujos el cuerpo se corrige en `mundo/cuerpos.js` con `correa`, `fina` (pelo pegado), `alambre` (peto y miembros negros) y `blanca`.
+
+## Subirlo a mano, sonido y salto de versión (27-12-2026, en la 0.11.0)
+
+- El instalador publicado **no lleva acceso de Google** (`nucleo/google.json` falta: no están los secretos `CLIPPER_GOOGLE_ID` y `CLIPPER_GOOGLE_CLAVE` en GitHub). Sin él, aprobar deja el vídeo en `listo`: a su hora avisa Windows (`avisaListos` en `main.js`) y la ficha copia el texto y abre YouTube, TikTok o Instagram (`subirYo`). Con YouTube conectado sigue subiéndose solo.
+- La subida automática a YouTube **sigue sin probarse con Google de verdad**. Las páginas de Google se contradicen sobre si los vídeos de una app sin auditar quedan bloqueados en privado: probar con uno antes de prometerlo.
+- `prueba/salto.mjs` (solo en GitHub) instala la versión publicada, la deja actualizarse a la nueva pulsando el botón y mira que se abre y conserva los temas.
+- Skills `earshot` (con `real-sound`) y `real-sfx`: textos de sus repositorios, MIT. Sus programas piden Python y no van con Clipper. La guía propia es `skills/clipper/sonido-que-se-siente`.

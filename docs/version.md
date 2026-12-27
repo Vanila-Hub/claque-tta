@@ -1,8 +1,12 @@
-**Descarga `Clipper-Instalar-0.10.0.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.10.0.exe` and open it.** 64-bit Windows 10 or 11.
+**Descarga `Clipper-Instalar-0.11.0.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.11.0.exe` and open it.** 64-bit Windows 10 or 11.
 
 Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información* y *Ejecutar de todas formas*. Con el *Control inteligente de aplicaciones* activado no se puede abrir. / Clipper is not signed yet: if Windows warns you, choose *More info*, then *Run anyway*. It will not open with *Smart App Control* turned on.
 
 ### Novedades
+- **Tres estilos nuevos**: *Cuento de cine*, *Dibujo soleado* y *Muñeco blanco*. Ya son 36, cada uno con sus propios personajes.
+- **Publicar sin líos**: apruebas un vídeo y, a su hora, Clipper te avisa, copia el título y la descripción y abre YouTube, TikTok o Instagram. Si conectas YouTube, lo sube él.
+- **Abrir Clipper con Windows**, para que haga los vídeos y te avise sin que tengas que acordarte. Está apagado hasta que lo enciendas.
+- **Mejor sonido**: tres guías nuevas para que la IA elija, coloque y mida los efectos.
 - **Una voz con energía**: ahora lee rápido y con subidas, para que atrape desde la primera frase. Para cuentos o temas tristes hay una lectura tranquila.
 - **Ni una pantalla de solo texto**: los datos, las listas y las comparaciones salen dentro de la escena, con personajes y objetos, hasta el último segundo.
 - **Por dentro**: cosas cortadas por capas (piel, suelo, un cable), heridas que se cierran y máquinas que se abren pieza a pieza, con sus nombres. Y un contador o una barra de avance arriba.
@@ -18,7 +22,7 @@ Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información*
 - **Todos los botones reaccionan** al pasar el ratón.
 - **Vídeos con vida, no diapositivas**: personajes que actúan, 20 sitios enteros, cámara que se mueve y corta sola. En 3D propio, **sin instalar Blender** ni nada más.
 - **Movimiento suave**: 60 imágenes por segundo, la cámara viaja de un plano a otro y enlaza unas escenas con otras, con la estela de una cámara de verdad.
-- **33 estilos, cada uno con sus propios personajes**: no cambia solo la pintura, también el cuerpo, la cara, el pelo y la forma de moverse. Nuevos: goma años 30, sombras chinescas, vidriera, estampa japonesa e inflado. Pasa el ratón y se mueven. Vale para todo el vídeo o para una escena, y la IA también los aplica.
+- **36 estilos, cada uno con sus propios personajes**: no cambia solo la pintura, también el cuerpo, la cara, el pelo y la forma de moverse. Nuevos: goma años 30, sombras chinescas, vidriera, estampa japonesa e inflado. Pasa el ratón y se mueven. Vale para todo el vídeo o para una escena, y la IA también los aplica.
 - **Voz nueva en español, mucho más natural**: Rodrigo lee por defecto y Ximena es la voz de mujer. Hablan en 1 o 2 segundos por frase con la tarjeta gráfica, sin internet. Se bajan solas la primera vez (923 MB). Si tu ordenador no puede, lee Lucía, como hasta ahora.
 - **La idea la pone la IA**: pulsa *Sorpréndeme* y ella elige el tema, lo comprueba y hace el vídeo entero, sin repetir lo que ya tienes.
 - **Sabes dónde está tu vídeo**: al exportar se ve la carpeta, la cambias si quieres, y al acabar hay un botón para abrirla y otro para ver el vídeo.
