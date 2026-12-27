@@ -29,6 +29,7 @@ AMB = {
  'mar':      dict(sol=(-6, 6, 2.4), f=4.8, c='#ffd9a8', cenit='#3772b5', hor='#cfdbe4', rell=.8, aire=('#aebfcd', .0036)),
  'marte':    dict(sol=(-6, 3, 2.8), f=4.4, c='#ffe0c2', cenit='#8a5b43', hor='#d8a983', rell=.75, aire=('#c29473', .005)),
  'interior': dict(sol=(-5, -2, 5), f=.0, c='#ffdcb0', cenit='#1d1613', hor='#33251c', rell=.35, aire=None),
+ 'taller':   dict(sol=(-3.2, -3.4, 5), f=3.6, c='#fff0da', cenit='#9fb4bb', hor='#c9cfcc', rell=.5, aire=None),
  'submarino': dict(sol=(-2, 1.5, 6), f=3.4, c='#c6ecff', cenit='#2b86a8', hor='#0b3a52', rell=.6, aire=('#0c4059', .045)),
  'cielo':    dict(sol=(-6, -3, 5), f=4.8, c='#fff0d8', cenit='#2f72c0', hor='#bfd9ee', rell=.9, aire=None),
 }
@@ -36,6 +37,8 @@ A = dict(AMB.get(ESC, AMB['estudio']))
 if E.get('hora') in ('atardecer', 'amanecer') and ESC not in ('espacio', 'luna'): z = AMB['atardecer']; A.update(sol=z['sol'], c=z['c'], cenit=z['cenit'], hor=z['hor'], aire=A['aire'] and (z['aire'][0], A['aire'][1]))
 if E.get('sol'): A['sol'] = v3(E['sol'], A['sol'])
 if E.get('fondo') and ESC == 'estudio': A.update(cenit=E['fondo'], hor=E['fondo'])
+if isinstance(E.get('aire'), dict): A['aire'] = (E['aire'].get('color', '#200406'), float(E['aire'].get('fuerza', .1)))
+if E.get('luz_ambiente') is not None: A['f'] *= float(E['luz_ambiente']); A['rell'] *= float(E['luz_ambiente'])
 
 # ---- materiales ----
 class Mat:
@@ -80,7 +83,7 @@ def material(o, d='#c9ced6'):
     """Materiales por nombre: ninguno es liso del todo, porque nada real lo es."""
     q = str(o.get('material', 'metal' if o.get('metal', 0) > .5 else 'pintura')).lower(); c = rgb(o.get('color') or d); m = Mat()
     if o.get('brillo'): return m.p(Base_Color=c, Emission_Color=c, Emission_Strength=float(o['brillo'])).fin()
-    f = m.ruido(5, 9); g = m.ruido(60, 3); osc = tuple(x * .72 for x in c[:3]) + (1,); mz = m.n('Mix', dict(data_type='RGBA')); mz.inputs[0].default_value = 0; m.t.links.new(m.rampa(f, (.35, 0.), (.75, 1.)).outputs[0], mz.inputs[0]); mz.inputs[6].default_value = c; mz.inputs[7].default_value = osc; col = (mz, 2)
+    f = m.ruido(5, 9); g = m.ruido(60, 3); us = float(o.get('desgaste', .3 if o.get('medida') or q in ('plastico', 'goma') else 1)); osc = tuple(x * (1 - .28 * us) for x in c[:3]) + (1,); mz = m.n('Mix', dict(data_type='RGBA')); mz.inputs[0].default_value = 0; m.t.links.new(m.rampa(f, (.35, 0.), (.75, 1.)).outputs[0], mz.inputs[0]); mz.inputs[6].default_value = c; mz.inputs[7].default_value = osc; col = (mz, 2)
     base = dict(metal=(1, .3), acero=(1, .24), oro=(1, .22), pintura=(0, .38), plastico=(0, .34), goma=(0, .75), mate=(0, .85), militar=(.25, .52), tela=(0, .95), madera=(0, .6), roca=(0, .92), cristal=(0, .03), hormigon=(0, .9), cobre=(1, .28), piel=(0, .42), agua=(0, .02), carton=(0, .9), papel=(0, .8)).get(q, (0, .45))
     rg = m.n('MapRange', Value=(f, 0)); rg.inputs[1].default_value = .3; rg.inputs[2].default_value = .7; rg.inputs[3].default_value = max(.02, base[1] - .07); rg.inputs[4].default_value = min(1, base[1] + .12); m.p(Base_Color=col, Metallic=float(base[0]), Roughness=(rg, 0))
     if q == 'cristal': m.p(Transmission_Weight=1., Roughness=.03, IOR=1.45)
@@ -334,6 +337,75 @@ def interior(): # mesa de madera, habitacion en penumbra desenfocada y una lampa
         while x < 12: g = R.uniform(.25, .6); h = R.uniform(1.2, 2.3); prim('primitive_cube_add', simple(R.choice(co), .8), None, (x, 15.4, z + 2.3 + f + h / 2), esc=(g, 1.4, h), size=1) if R.random() < .8 else None; x += g + .06
     for p, r in (((-7, 13.8, z + 5.2), .5), ((6.5, 13.5, z + 3.1), .32), ((9, 14, z + 6.6), .4)): prim('primitive_uv_sphere_add', Mat(False).p(Base_Color=(0, 0, 0, 1), Emission_Color=rgb('#ffb35c'), Emission_Strength=5.).fin(), None, p, radius=r)
     for p, f, t, c in (((-4.5, -2.5, 5.2), 620, 2.6, '#ffdcb0'), ((5, 4.5, 3.6), 420, 1.6, '#ffb878'), ((3.5, -6, 2.5), 90, 4, '#a9c4ff')): l = bpy.data.lights.new('l', 'AREA'); l.energy = f; l.size = t; l.color = rgb(c)[:3]; o = bpy.data.objects.new('l', l); COL.objects.link(o); o.location = p; o.rotation_euler = (Vector((0, 0, 0)) - Vector(p)).to_track_quat('-Z', 'Y').to_euler()
+def bloque(o, m, e): # caja a medida real: el borde redondeado sale igual por los tres lados
+    w, l, h = v3(o['medida'], (1, 1, 1)); r = min(float(o.get('esquina', 0)), min(w, l) * .49); q = 10 if r else 1; P = [(sx * (w / 2 - r) + r * math.cos(a + k * math.pi / 2 / max(1, q - 1)), sy * (l / 2 - r) + r * math.sin(a + k * math.pi / 2 / max(1, q - 1))) for sx, sy, a in ((1, 1, 0), (-1, 1, math.pi / 2), (-1, -1, math.pi), (1, -1, math.pi * 1.5)) for k in range(q)]
+    x = silueta(P if r else [(w / 2, l / 2), (-w / 2, l / 2), (-w / 2, -l / 2), (w / 2, -l / 2)], h, m, e, 0, float(o.get('bisel', min(w, l, h) * .08))); x.data.polygons.foreach_set('use_smooth', np.full(len(x.data.polygons), True)); x.data.set_sharp_from_angle(angle=.7)
+def foco(o, e): # una luz mas: de color, para contraluz o para lo que brilla
+    l = bpy.data.lights.new('l', 'POINT'); l.energy = float(o.get('fuerza', 300)); l.color = rgb(o.get('color') or '#ffffff')[:3]; l.shadow_soft_size = float(o.get('radio', .3)); x = bpy.data.objects.new('l', l); COL.objects.link(x); x.parent = e
+    if o.get('enciende') is not None: t = 1 + float(o['enciende']) * FPS; f = l.energy; l.energy = 0; l.keyframe_insert('energy', frame=t); l.energy = f; l.keyframe_insert('energy', frame=t + 4)
+def pegatina(o, e): # lo impreso: letras, codigos, etiquetas, pantallas. La imagen la dibuja la app a partir de html
+    w, h = (list(o.get('medida') or [1, 1]) + [1])[:2]; m = Mat(); t = m.n('TexImage'); t.image = bpy.data.images.load(os.path.abspath(o['imagen'])); t.extension = 'CLIP'; b = float(o.get('brillo', 0)); m.p(Base_Color=(t, 0), Roughness=float(o.get('rugoso', .38)), Metallic=float(o.get('metal', 0)), Coat_Weight=.6 if b else 0.)
+    if b: m.p(Emission_Color=(t, 0), Emission_Strength=b)
+    m.p(Alpha=(t, 1)); x = prim('primitive_plane_add', m.fin(), e, size=1); x.scale = (w, h, 1); x.visible_shadow = False
+def modelo(o, e): # un archivo 3D de la persona: se centra, se apoya en z=0 y se escala a "medida"
+    f = o['archivo']; q = f.lower().rsplit('.', 1)[-1]; antes = set(bpy.data.objects); k = dict(filepath=f)
+    if q in ('glb', 'gltf'): bpy.ops.import_scene.gltf(**k)
+    elif q == 'fbx': bpy.ops.import_scene.fbx(**k)
+    elif q == 'obj': bpy.ops.wm.obj_import(**k)
+    elif q == 'stl': bpy.ops.wm.stl_import(**k)
+    else: bpy.ops.wm.ply_import(**k)
+    L = [x for x in bpy.data.objects if x not in antes]; g = vacio(e); bpy.context.view_layer.update(); P = [x.matrix_world @ Vector(c) for x in L if x.type == 'MESH' for c in x.bound_box]
+    if not P: raise ValueError('El modelo no tiene ninguna pieza')
+    a = [min(p[i] for p in P) for i in range(3)]; b = [max(p[i] for p in P) for i in range(3)]; s = float(o.get('medida', 2)) / max(1e-6, max(b[i] - a[i] for i in range(3)))
+    for x in L:
+        if x.type in ('CAMERA', 'LIGHT'): bpy.data.objects.remove(x); continue
+        if x.type == 'MESH' and (o.get('material') or not x.data.materials): x.data.materials.clear(); x.data.materials.append(material(o))
+        if x.parent is None or x.parent not in L: x.parent = g
+    g.scale = (s, s, s); g.location = (-s * (a[0] + b[0]) / 2, -s * (a[1] + b[1]) / 2, -s * a[2])
+def copia(o, padre): # misma malla, otro sitio: mil copias pesan casi como una
+    n = o.copy(); COL.objects.link(n); n.parent = padre; n.matrix_parent_inverse = o.matrix_parent_inverse
+    for h in list(o.children): copia(h, n)
+    return n
+def repite(o, e, k0): # rejilla, circulo o al azar
+    r = o['repetir']; R = random.Random(int(r.get('semilla', 6))); g = vacio(e); va = float(r.get('varia', 0)); P = []
+    for h in [h for h in e.children if h is not g]: h.parent = g
+    if r.get('azar'):
+        z = v3(r.get('zona'), (6, 6, 6)); li = r.get('libre'); de = v3(r.get('deriva'), (0, 0, 0)); d0 = float(r.get('separa', 0)); k = 0
+        while len(P) < min(1500, int(r['azar'])) and k < 40000:
+            k += 1; p = tuple((R.random() - .5) * a for a in z)
+            if li and math.dist(p, li[:3]) < li[3]: continue
+            if d0 and any(math.dist(p, q[0]) < d0 for q in P): continue
+            P.append((p, tuple(R.uniform(0, TAU) for _ in range(3)) if r.get('giro', True) else (0, 0, 0)))
+    elif r.get('circulo'): n = min(720, int(r['circulo'])); q = float(r.get('radio', 1)); P = [((q * math.cos(i * TAU / n), q * math.sin(i * TAU / n), 0), (0, 0, i * TAU / n)) for i in range(n)]; de = (0, 0, 0)
+    else:
+        n = [max(1, int(x)) for x in (list(r.get('n') or [1]) + [1, 1])[:3]]; s = v3(r.get('paso'), (1, 1, 1)); de = (0, 0, 0)
+        if n[0] * n[1] * n[2] > 6000: raise ValueError('repetir: como mucho 6000 copias')
+        P = [(tuple((i[j] - (n[j] - 1) / 2) * s[j] for j in range(3)), (0, 0, 0)) for i in np.ndindex(*n)]
+    for i, (p, a) in enumerate(P):
+        c = g if i == len(P) - 1 else copia(g, e); c.location = [x / max(1e-6, k) for x, k in zip(p, k0)]; c.rotation_euler = a; q = 1 + R.uniform(-va, va); c.scale = (q, q, q)
+        if any(de) and i < 400: c.keyframe_insert('location', frame=1); c.keyframe_insert('rotation_euler', frame=1); u = R.uniform(.5, 1.4) * E['dur']; c.location = [x / max(1e-6, k) + d * u for x, d, k in zip(p, de, k0)]; c.rotation_euler = [x + R.uniform(-.35, .35) * E['dur'] for x in a]; c.keyframe_insert('location', frame=N + 1); c.keyframe_insert('rotation_euler', frame=N + 1); lineal(c)
+def familia(e): return [e] + [y for h in e.children for y in familia(h)]
+def cambia(o, e): # "rayosx": se vuelve transparente. "enciende": su luz pasa de apagada a encendida
+    M = {s.material for x in familia(e) if x.type in ('MESH', 'CURVE', 'FONT') for s in x.material_slots if s.material}; clave = lambda q, L: [(setattr(q, 'default_value', v), q.keyframe_insert('default_value', frame=max(1, 1 + t * FPS))) for t, v in L]
+    for m in M:
+        t = m.node_tree; sal = next(n for n in t.nodes if n.type == 'OUTPUT_MATERIAL')
+        if o.get('rayosx') and sal.inputs[0].links:
+            r = o['rayosx'] if isinstance(o['rayosx'], dict) else {}; t0 = float(r.get('t', 0)); d = float(r.get('dur', .6)); y = sal.inputs[0].links[0].from_socket; n = lambda k: t.nodes.new('ShaderNode' + k); a = n('MixShader'); b = n('MixShader'); w = n('LayerWeight'); w.inputs[0].default_value = .35; em = n('Emission'); em.inputs[0].default_value = rgb(r.get('color', '#9fe0d8')); em.inputs[1].default_value = .55; pw = n('Math'); pw.operation = 'MULTIPLY_ADD'; pw.inputs[1].default_value = .75; pw.inputs[2].default_value = .06; t.links.new(w.outputs['Facing'], pw.inputs[0]); t.links.new(pw.outputs[0], b.inputs[0]); t.links.new(n('BsdfTransparent').outputs[0], b.inputs[1]); t.links.new(em.outputs[0], b.inputs[2]); t.links.new(y, a.inputs[1]); t.links.new(b.outputs[0], a.inputs[2]); t.links.new(a.outputs[0], sal.inputs[0]); v = n('Value'); t.links.new(v.outputs[0], a.inputs[0]); clave(v.outputs[0], [(t0, 0.), (t0 + d, 1.)] + ([(float(r['vuelve']), 1.), (float(r['vuelve']) + d, 0.)] if r.get('vuelve') else []))
+        if o.get('enciende') is not None:
+            t0 = float(o['enciende'])
+            for n in t.nodes:
+                q = n.inputs.get('Emission Strength') if n.type == 'BSDF_PRINCIPLED' else None
+                if q and not q.links and q.default_value > 0: f = q.default_value; clave(q, [(t0, 0.), (t0 + .12, f * 1.5), (t0 + .3, f)])
+def taller(): # banco de trabajo: madera, tapete verde de corte, pared de color y sombra de ventana
+    z = float(E.get('suelo', -1.2)); prim('primitive_cube_add', material({'material': 'madera', 'color': E.get('color_mesa') or '#c99a62'}), None, (0, 3, z - .25), bisel=.03, esc=(12, 7, .15), size=2)
+    m = Mat(); c = (m.n('TexCoord'), 'Object'); L = []
+    for paso, g in ((1.25, .012), (.25, .004)): b = m.n('TexBrick', Vector=c, Scale=1., Mortar_Size=g, Mortar_Smooth=.2, Brick_Width=paso, Row_Height=paso); b.offset = 0; b.inputs['Color1'].default_value = b.inputs['Color2'].default_value = (0, 0, 0, 1); b.inputs['Mortar'].default_value = (1, 1, 1, 1); L.append(b)
+    f = m.op('MAXIMUM', (L[0], 0), m.op('MULTIPLY', (L[1], 0), .35)); x = m.n('Mix', dict(data_type='RGBA')); m.t.links.new(m.op('MULTIPLY', f, .6).outputs[0], x.inputs[0]); x.inputs[6].default_value = rgb(E.get('color_tapete') or '#1c6b45'); x.inputs[7].default_value = rgb('#cfe6d6'); g = m.ruido(90, 3); w, l = (list(E.get('tapete') or [7, 5]) + [5])[:2]; q = prim('primitive_cube_add', m.p(Base_Color=(x, 2), Roughness=.62, Normal=m.bulto((g, 0), .12, .004)).fin(), None, (0, .4, z - .05), bisel=.02, size=1); q.scale = (w, l, .1); bpy.ops.object.select_all(action='DESELECT'); q.select_set(True); bpy.context.view_layer.objects.active = q; bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    pa = Mat(); r = pa.ruido(26, 6); pr = prim('primitive_plane_add', pa.p(Base_Color=rgb(E.get('pared') or '#1f6f69'), Roughness=.85, Normal=pa.bulto((r, 0), .15, .02)).fin(), None, (0, 9.5, z + 8), (math.pi / 2, 0, 0), size=50); pr.visible_glossy = False # si no, todo el metal sale del color de la pared
+    for p, g, s in (((-7, 5, z + 9), (-.9, -.5, 0), (3, 5, 1)), ((8, 3, z + 7), (-.7, .9, 0), (1.2, 6, 1))): b = prim('primitive_plane_add', simple('#000000', Emission_Color=rgb('#fff6ea'), Emission_Strength=1.6), None, p, (0, 0, 0), s, size=1); b.rotation_euler = (Vector((0, 0, z)) - Vector(p)).to_track_quat('-Z', 'Y').to_euler(); b.visible_camera = False; b.visible_diffuse = False; b.visible_shadow = False # pantallas de luz: lo que da brillo a los cantos
+    d = Vector(A['sol']).normalized(); u = d.cross(Vector((0, 0, 1))).normalized(); v = u.cross(d); ne = simple('#000000'); ro = (-d).to_track_quat('-Z', 'Y').to_euler()
+    for i in range(-2, 3): # el marco de la ventana, fuera de cuadro
+        for o in ([(u * (i * 3.1), (.32, 30, .05))] + ([(v * (i * 4.2), (30, .26, .05))] if abs(i) < 2 else [])): b = prim('primitive_cube_add', ne, None, tuple(d * 16 + o[0]), ro, o[1], size=1); b.visible_camera = False; b.visible_glossy = False
 def crea(o, padre=None):
     e = vacio(padre); q = str(o.get('forma', 'caja')).lower(); M = lambda d='#c9ced6': material(o, d); esp = lambda P: P + [(-x, y) for x, y in P[::-1] if abs(x) > 1e-6]
     if q == 'grupo':
@@ -350,6 +422,10 @@ def crea(o, padre=None):
     elif q == 'torno': P = o['perfil']; P = suaviza(P) if o.get('suave', True) and len(P) > 2 else P; corte(P, M(), material({'material': o.get('material_corte', 'mate')}, o.get('color_corte') or '#e8842a'), e, float(o['corte'])) if o.get('corte') else torno(P, M(), e, 96)
     elif q == 'tubo': tubo(suaviza([v3(p, (0, 0, 0)) for p in o['puntos']], 12) if o.get('pulso') and len(o['puntos']) > 2 else o['puntos'], float(o.get('radio', .05)), M(), e); pulso(o, e) if o.get('pulso') else None
     elif q == 'vapor': vapor(o, e)
+    elif q == 'pegatina': pegatina(o, e)
+    elif q == 'modelo': modelo(o, e)
+    elif q == 'luz': foco(o, e)
+    elif q == 'caja' and o.get('medida'): bloque(o, M(), e)
     elif q == 'particulas': particulas(o, e)
     elif q == 'luces': LUCES.append(o)
     elif q == 'esfera': prim('primitive_uv_sphere_add', M(), e, radius=1, segments=96, ring_count=48)
@@ -360,6 +436,9 @@ def crea(o, padre=None):
     elif q == 'estela': m = halo(o.get('color') or '#ffffff', float(o.get('brillo', 1.2)), fuera=1.6); t = tubo(o.get('puntos') or [(0, 0, 0), (0, -14, 0)], float(o.get('radio', .06)), m, e); t.visible_shadow = False
     elif q == 'texto': t = bpy.data.curves.new('t', 'FONT'); t.body = str(o.get('texto', 'Texto')); t.size = 1; t.extrude = .08; t.bevel_depth = .012; t.align_x = 'CENTER'; t.align_y = 'CENTER'; x = bpy.data.objects.new('t', t); COL.objects.link(x); x.rotation_euler = (math.pi / 2, 0, 0); t.materials.append(M('#ffffff')); x.parent = e
     else: prim('primitive_cube_add', M(), e, bisel=float(o.get('bisel', .05)), size=2)
+    if o.get('pegatina') and o.get('pegatina').get('imagen'): d = o['pegatina']; h = vacio(e); pegatina(d, h); h.location = v3(d.get('en'), (0, 0, 1.003)); h.rotation_euler = [math.radians(x) for x in v3(d.get('giro'), (0, 0, 0))]
+    if o.get('rayosx') or o.get('enciende') is not None: cambia(o, e)
+    if o.get('repetir'): repite(o, e, v3(o.get('tam'), (1, 1, 1)))
     p0 = v3(o.get('en'), (0, 0, 0)); g0 = v3(o.get('giro'), (0, 0, 0)); t0 = v3(o.get('tam'), (1, 1, 1)); K = sorted(o.get('anima') or [], key=lambda k: k.get('t', 0)); rad = lambda g: tuple(math.radians(a) for a in g); e.location = p0; e.rotation_euler = rad(g0); e.scale = t0
     if K and K[0].get('t', 0) > 0: K.insert(0, {'t': 0, 'en': p0, 'giro': g0, 'tam': t0})
     for k in K:
@@ -389,14 +468,25 @@ if C.get('sigue') in NOMBRES: s = NOMBRES[C['sigue']]; k = mira.constraints.new(
 if C.get('sigue') in NOMBRES and k2: k2.target = s; k2.use_offset = True; cam.constraints.move(1, 0)
 if C.get('hasta') or C.get('mira_hasta'):
     cam.keyframe_insert('location', frame=1); mira.keyframe_insert('location', frame=1); cam.location = v3(C.get('hasta'), tuple(cam.location)); mira.location = v3(C.get('mira_hasta'), tuple(mira.location)); cam.keyframe_insert('location', frame=N + 1); mira.keyframe_insert('location', frame=N + 1); lineal(cam); lineal(mira)
+if C.get('ruta'): # un solo plano que viaja: la camara pasa por todos los puntos sin cortar
+    for k in sorted(C['ruta'], key=lambda k: k.get('t', 0)):
+        f = 1 + float(k.get('t', 0)) * FPS
+        if 'en' in k: cam.location = v3(k['en'], tuple(cam.location))
+        if 'mira' in k: mira.location = v3(k['mira'], tuple(mira.location))
+        if 'lente' in k: c.lens = float(k['lente'])
+        cam.keyframe_insert('location', frame=f); mira.keyframe_insert('location', frame=f); c.keyframe_insert('lens', frame=f)
 if C.get('temblor'):
     for f in range(1, N + 2, 2): mira.delta_location = [random.gauss(0, .02 * float(C['temblor'])) for _ in range(3)]; mira.keyframe_insert('delta_location', frame=f)
 if C.get('enfoque'): c.dof.use_dof = True; c.dof.aperture_fstop = float(C['enfoque']); c.dof.focus_object = mira
-if C.get('desenfoque', .5 if ESC == 'interior' else 0): # 0 a 1. Se mide sobre la distancia: igual para una hormiga que para un avion
+if C.get('desenfoque', .5 if ESC in ('interior', 'taller') else 0): # 0 a 1. Se mide sobre la distancia: igual para una hormiga que para un avion
     bpy.context.view_layer.update(); D0 = max(.05, (cam.matrix_world.translation - mira.matrix_world.translation).length); c.dof.use_dof = True; c.dof.focus_object = mira; c.dof.aperture_fstop = c.lens / 1000 / (.05 * D0 * float(C.get('desenfoque', .5)))
+    for k in C.get('ruta') or []:
+        f = int(1 + float(k.get('t', 0)) * FPS); S.frame_set(f); bpy.context.view_layer.update(); D0 = max(.05, (cam.matrix_world.translation - mira.matrix_world.translation).length); c.dof.aperture_fstop = c.lens / 1000 / (.05 * D0 * float(C.get('desenfoque', .5))); c.dof.keyframe_insert('aperture_fstop', frame=f)
+    S.frame_set(1)
 if ESC in ('luna', 'submarino', 'desierto', 'montanas', 'nieve', 'mar', 'marte', 'atardecer'): suelo('luna' if ESC == 'luna' else ESC)
 for o in LUCES: bpy.context.view_layer.update(); luces(o)
 if ESC == 'interior': interior()
+if ESC == 'taller': taller()
 if ESC == 'estudio' and not E.get('fondo') and not E.get('sin_suelo'): m = simple('#c9d0d8', .55); x = prim('primitive_plane_add', m, None, (0, 0, float(E.get('suelo', -2))), size=400)
 if E.get('nubes'): nubes(min(40, int(E['nubes'] if not isinstance(E['nubes'], bool) else 16)))
 if (E.get('estrellas') or ESC in ('espacio', 'luna')) and not E.get('sin_estrellas'):
@@ -407,7 +497,7 @@ if ESC in ('espacio', 'luna'): # un metal en lo negro sale gris: se le da algo q
     rr = n('ValToRGB'); L(sp.outputs[0], rr.inputs[0]); e = rr.color_ramp.elements; mp = n('MapRange'); L(sp.outputs[0], mp.inputs[0]); mp.inputs[1].default_value = -1; L(mp.outputs[0], rr.inputs[0]); e[0].position = .0; e[0].color = (.9, .86, .8, 1); e[1].position = 1; e[1].color = (.10, .16, .30, 1); x = e.new(.32); x.color = (.05, .055, .07, 1); x = e.new(.8); x.color = (.02, .025, .04, 1); L(rr.outputs[0], il.inputs[0]); gl = n('MixShader'); i2 = n('Background'); i2.inputs[0].default_value = (.35, .5, .9, 1); i2.inputs[1].default_value = A['rell']; il.inputs[1].default_value = .9; L(lp.outputs['Is Glossy Ray'], gl.inputs[0]); L(i2.outputs[0], gl.inputs[1]); L(il.outputs[0], gl.inputs[2]); L(gl.outputs[0], mx.inputs[1])
 else: L(r.outputs[0], il.inputs[0]); il.inputs[1].default_value = A['rell']
 def sol(p, f, c, ang=.009, s=True): l = bpy.data.lights.new('l', 'SUN'); l.energy = f; l.angle = ang; l.color = rgb(c)[:3]; l.use_shadow = s; o = bpy.data.objects.new('l', l); COL.objects.link(o); o.rotation_euler = (-Vector(p)).to_track_quat('-Z', 'Y').to_euler()
-if A['f']: sol(A['sol'], A['f'], A['c'], .009 if ESC != 'estudio' else .25)
+if A['f']: sol(A['sol'], A['f'], A['c'], {'estudio': .25, 'taller': .035}.get(ESC, .009))
 R = S.render; R.resolution_x = E['ancho']; R.resolution_y = E['alto']; R.resolution_percentage = 100; R.fps = FPS; S.frame_start = 1; S.frame_end = N; S.view_settings.view_transform = 'AgX'; S.view_settings.exposure = float(E.get('exposicion', .15))
 for k in ('AgX - Medium High Contrast', 'Medium High Contrast'):
     try: S.view_settings.look = k; break

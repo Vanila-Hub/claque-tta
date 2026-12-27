@@ -20,6 +20,21 @@ Con una frase suelta sale un juguete de cubos. Lo que hace creible una escena so
 
 Al mirar la prueba, contesta: ¿se reconoce en un segundo sin leer nada? ¿sale entero, grande y separado del fondo? ¿hay piezas flotando o giradas mal? ¿se ve una cara iluminada? ¿parece una foto? Si una respuesta es no, corrige antes de seguir. Si no puedes ver imagenes, usa los ejemplos de abajo cambiando lo justo.
 
+## Nivel "documental de cerca" (macro)
+Asi son los videos de objetos por dentro que se comparten millones de veces. No es otro programa: son estas ocho cosas a la vez.
+1. **Muy cerca.** El cuadro lo llena una pieza, no el objeto entero. "lente" 45 a 60 y "desenfoque" 0.4 a 0.6: nitido solo lo que se nombra.
+2. **Todo lleva algo escrito.** Letras, numeros de serie, codigos, simbolos, rayas: es lo que mas separa lo real del juguete. Ponlo con "pegatina" (HTML). Usa clases, no reglas para "div". Tamano de letra 60 a 330 px. Sobre metal, "metal":0.7.
+3. **Repeticion con sentido.** Contactos, condensadores, tornillos, remaches, aletas: "repetir". Con 5 clases de pieza pequena repetidas ya parece fabricado.
+4. **Cantos redondeados.** Cajas con "medida" y "esquina": el brillo del canto es lo que las hace reales.
+5. **Sitio de verdad detras.** "taller" para maquinas y electronica, "interior" para casa y cuerpo. La sombra de la ventana sobre el objeto da realismo gratis.
+6. **Un solo plano que viaja.** "ruta" con 3 a 6 puntos: de lejos a muy cerca, y de una pieza a la siguiente. En 87 segundos de video casi no hay cortes. Cada punto llega cuando la voz nombra esa pieza (unos 2 a 3 s entre puntos).
+7. **Algo pasa en cada frase.** Una pieza baja y encaja ("anima"), una tapa se vuelve cristal ("rayosx"), una luz se enciende ("enciende"), una gota crece (anima "tam"), un liquido o corriente avanza (tubo con "pulso").
+8. **Un color por idea.** El resto apagado; solo brilla lo que se explica (verde la luz, naranja el calor). Lo mismo significa siempre el mismo color.
+
+Trucos de narrador: comparar tamanos poniendo al lado algo conocido (una gota como un guisante, y el guisante al lado); entrar en lo invisible atravesando la superficie (camara hacia la luz, fundido corto, y ya estamos en la sangre); terminar volviendo al primer plano. Etiquetas cortas con linea fina: hazlas con "crear_video" o "editar" encima, no dentro del 3D.
+Marcas: no pongas logotipos si el usuario no los pide.
+Lo que Blender hace mal solo con datos: manos, caras, pelo y organos. Para eso, video real o un modelo de la persona ("modelo"), o ensenalo en corte simplificado.
+
 ## Orientacion
 Las siluetas se dibujan vistas desde arriba: +y es el morro, x el ala, el grosor va en z. Para verla de pie, "giro":[90,0,0]. La camara mira hacia +y: en tres cuartos y desde arriba, "camara":{"en":[-4.5,-9,7]}.
 Un torno nace de pie, con z hacia arriba.
@@ -65,6 +80,53 @@ Para ensenar el escudo negro, "giro":[-10,-24,52]. Para verla de acero, el de ar
   {"forma":"luces","en":[0,60,0],"zona":[160,120],"n":1200,"pueblos":7}],
  "camara":{"en":[-4.5,-9,7],"hasta":[-3.5,-8.5,6],"mira":[0,0,0],"sigue":"b2","acompana":true,"lente":38}}
 
+## Ejemplo: montar un procesador (macro, camara que viaja, rotulos impresos)
+{"nombre":"procesador","dur":5,"escenario":"taller","suelo":-0.6,"probar":[4.6],
+ "objetos":[
+  {"forma":"caja","medida":[10,10,0.16],"en":[0,0,-0.18],"material":"plastico","color":"#0e1413","pegatina":{"medida":[10,10],"rugoso":0.45,"html":"<svg viewBox=\"0 0 1400 1400\"><defs><pattern id=\"a\" width=\"16\" height=\"16\" patternUnits=\"userSpaceOnUse\"><path d=\"M8 0V16\"/></pattern></defs><path fill=\"url(#a)\" stroke=\"none\" d=\"M60 0H420V420L560 560V1400H200V700L60 560Z M1340 1400H980V980L840 840V0H1200V700L1340 840Z\"/></svg><i style=\"left:560px;top:1010px\">R412 C88 U7</i><i style=\"left:480px;top:250px\">C102 C103 C104</i><b>DDR5_A1</b>","css":"svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#4a6d63;stroke-width:5}i{position:absolute;font:600 26px monospace;color:#e2e6e2}b{position:absolute;left:560px;top:940px;font:700 46px monospace;color:#eeeee8}","en":[0,0,0.082]}},
+  {"forma":"caja","medida":[3.7,3.9,0.22],"esquina":0.12,"en":[0,0,-0.02],"material":"acero","color":"#b4b3ab"},
+  {"forma":"caja","medida":[3.0,3.0,0.16],"esquina":0.06,"en":[0,0,0.12],"material":"plastico","color":"#17464f"},
+  {"forma":"caja","medida":[0.1,0.05,0.02],"en":[-1.41,0,0.21],"material":"oro","color":"#d9b45a","repetir":{"n":[1,16,1],"paso":[1,0.15,1]}},
+  {"forma":"caja","medida":[0.1,0.05,0.02],"en":[1.41,0,0.21],"material":"oro","color":"#d9b45a","repetir":{"n":[1,16,1],"paso":[1,0.15,1]}},
+  {"forma":"caja","medida":[2.6,2.6,0.2],"esquina":0.22,"bisel":0.04,"en":[0,0,0.28],"material":"acero","color":"#c4c5c2","pegatina":{"medida":[2.5,2.5],"en":[0,0,0.105],"metal":0.7,"rugoso":0.35,"html":"<h1>CPU</h1><h2>8 núcleos · 5,0 GHz</h2><p>100-000000910<br>BS 2305PGY<br>F402014N30200</p><em></em>","css":"h1{position:absolute;left:160px;top:180px;margin:0;font:800 330px Inter,sans-serif;letter-spacing:-8px;color:#25272a}h2{position:absolute;left:180px;top:560px;margin:0;white-space:nowrap;font:600 82px Inter,sans-serif;color:#25272a}p{position:absolute;left:560px;top:780px;margin:0;font:500 66px/1.25 monospace;color:#33363a}em{position:absolute;left:180px;top:790px;width:300px;height:300px;background:conic-gradient(#25272a 25%,transparent 0 50%,#25272a 0 75%,transparent 0) 0 0/50px 50px}"}},
+  {"forma":"grupo","en":[0,2.75,-0.08],"repetir":{"n":[9,1,1],"paso":[0.62,1,1]},"partes":[{"forma":"cilindro","tam":[0.24,0.24,0.32],"en":[0,0,0.32],"material":"acero","color":"#c9ccd0"},{"forma":"pegatina","medida":[0.4,0.4],"en":[0,0,0.645],"html":"<b>100<br>16V</b>","css":"b{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font:700 380px/1 monospace;color:#26282b}"}]},
+  {"forma":"caja","medida":[0.16,0.09,0.06],"en":[-3.2,-1,-0.06],"material":"plastico","color":"#b08a55","repetir":{"n":[4,12,1],"paso":[0.34,0.3,1]}},
+  {"forma":"caja","medida":[0.5,6,0.6],"en":[3.1,0,0.2],"material":"plastico","color":"#15171a","repetir":{"n":[2,1,1],"paso":[0.8,1,1]}},
+  {"forma":"grupo","en":[-1.55,-1.6,0.12],"partes":[{"forma":"cilindro","tam":[0.2,0.2,0.05],"material":"acero","color":"#d2d2d0"},{"forma":"caja","medida":[0.26,0.05,0.03],"en":[0,0,0.045],"material":"mate","color":"#101010"},{"forma":"caja","medida":[0.05,0.26,0.03],"en":[0,0,0.045],"material":"mate","color":"#101010"}]},
+  {"forma":"esfera","en":[0.05,-0.05,0.4],"tam":[0.01,0.01,0.01],"material":"plastico","color":"#a9adad","anima":[{"t":2.8,"tam":[0.01,0.01,0.01]},{"t":3.6,"tam":[0.27,0.27,0.17]}]}],
+ "camara":{"desenfoque":0.55,"lente":50,"ruta":[{"t":0,"en":[4.5,-9,6.5],"mira":[0,0,0]},{"t":2.4,"en":[1.6,-4.4,3.2],"mira":[0,-0.1,0.2]},{"t":5,"en":[-0.7,-2.9,2.1],"mira":[0,-0.1,0.35]}]}}
+
+## Ejemplo: dentro de la sangre
+{"nombre":"sangre","dur":4,"escenario":"estudio","fondo":"#2a0204","sin_suelo":true,"aire":{"color":"#4a0508","fuerza":0.09},"probar":[1],
+ "objetos":[
+  {"forma":"torno","suave":true,"perfil":[[0,-0.13],[0.3,-0.16],[0.62,-0.27],[0.88,-0.24],[1,0],[0.88,0.24],[0.62,0.27],[0.3,0.16],[0,0.13]],"material":"piel","color":"#d30a12","en":[0,0,0],"giro":[62,18,0],"gira":14},
+  {"forma":"torno","suave":true,"perfil":[[0,-0.13],[0.3,-0.16],[0.62,-0.27],[0.88,-0.24],[1,0],[0.88,0.24],[0.62,0.27],[0.3,0.16],[0,0.13]],"material":"piel","color":"#d30a12","en":[0,5,0],"repetir":{"azar":170,"zona":[13,15,20],"separa":1.55,"libre":[0,-6,0,3.6],"varia":0.12,"deriva":[0,-0.5,0.25]}},
+  {"forma":"esfera","en":[2.4,2.6,1.6],"tam":0.95,"material":"roca","color":"#d9cfc4"},
+  {"forma":"luz","en":[-1.2,3.2,3.4],"color":"#39ff6a","fuerza":1500,"radio":0.5},
+  {"forma":"luz","en":[-4,-5,4],"color":"#ffd2c4","fuerza":1500,"radio":1.5},
+  {"forma":"luz","en":[4,1,-3],"color":"#ff5a4a","fuerza":900,"radio":1},
+  {"forma":"esfera","en":[-1.2,3.2,3.4],"tam":0.3,"color":"#a8ffb8","brillo":14},
+  {"forma":"particulas","zona":[8,8,14],"n":80,"radio":0.05,"color":"#e8d2c8","deriva":[0,-0.3,0.2]}],
+ "camara":{"en":[0,-6.2,0.6],"hasta":[0.4,-5.2,0.2],"mira":[0,0,0],"lente":38,"desenfoque":0.55}}
+
+## Ejemplo: un reloj con la pantalla encendida
+{"nombre":"reloj","dur":4,"escenario":"interior","suelo":-1.9,"probar":[1],
+ "objetos":[
+  {"forma":"grupo","giro":[24,0,-14],"partes":[{"forma":"caja","medida":[3.7,4.4,0.95],"esquina":1.05,"bisel":0.3,"material":"metal","color":"#6d7074","en":[0,0,-0.22]},{"forma":"caja","medida":[3.4,4.1,0.2],"esquina":0.95,"bisel":0.09,"material":"plastico","color":"#050506","en":[0,0,0.2],"pegatina":{"medida":[2.9,3.5],"en":[0,0,0.102],"brillo":1.6,"html":"<div class=n>72</div><small>LPM</small><s>♥</s><svg viewBox=\"0 0 1160 400\"><path d=\"M60 300 L180 300 L230 120 L300 330 L360 250 L480 290 L530 90 L600 320 L660 240 L780 280 L830 70 L900 300 L960 220 L1080 260\"/></svg>","css":".n{position:absolute;left:140px;top:360px;font:700 520px/1 Inter,sans-serif;color:#fff}small{position:absolute;left:840px;top:700px;font:600 110px Inter,sans-serif;color:#cfd3d6}s{position:absolute;left:150px;top:170px;font-size:190px;line-height:1;color:#ff375f;text-decoration:none}svg{position:absolute;left:0;top:930px;width:100%;fill:none;stroke:#63f58a;stroke-width:22;stroke-linejoin:round;stroke-linecap:round}"}},{"forma":"cilindro","giro":[0,90,0],"en":[1.98,0.9,-0.2],"tam":[0.36,0.36,0.16],"material":"metal","color":"#7b7e82"},{"forma":"caja","medida":[0.4,0.035,0.05],"en":[1.98,0.9,-0.2],"material":"mate","color":"#222326","repetir":{"n":[1,1,1]}},{"forma":"caja","medida":[2.9,5,0.35],"esquina":0.5,"bisel":0.14,"en":[0,4.1,-0.5],"giro":[-16,0,0],"material":"goma","color":"#17181a"},{"forma":"caja","medida":[2.9,5,0.35],"esquina":0.5,"bisel":0.14,"en":[0,-4.1,-0.5],"giro":[16,0,0],"material":"goma","color":"#17181a"},{"forma":"luz","en":[0,-1.2,-1],"color":"#3dff6e","fuerza":700,"radio":0.5}]},
+  {"forma":"luz","en":[-5,-6,5],"color":"#ffe6cc","fuerza":700,"radio":1.5},
+  {"forma":"cilindro","en":[0,0,-3.15],"giro":[0,82,0],"tam":[2.2,2.2,8],"material":"piel","color":"#b98363"}],
+ "camara":{"en":[3.6,-8.6,6],"hasta":[2.2,-7.6,5.6],"mira":[0,0,0],"lente":52,"desenfoque":0.6}}
+
+## Ejemplo: una caja que se vuelve transparente y ensena lo de dentro
+{"nombre":"rayosx","dur":4,"escenario":"taller","suelo":-1.25,"probar":[1],
+ "objetos":[
+  {"forma":"caja","medida":[5,3.4,1.1],"esquina":0.25,"bisel":0.1,"material":"plastico","color":"#2a2d31","en":[0,0,-0.5],"rayosx":{"t":0.8}},
+  {"forma":"caja","medida":[4.4,2.9,0.08],"en":[0,0,-0.75],"material":"plastico","color":"#12573a"},
+  {"forma":"cilindro","tam":[0.2,0.2,0.3],"en":[-0.9,0.4,-0.4],"material":"cobre","color":"#c8743a","repetir":{"circulo":8,"radio":0.8}},
+  {"forma":"caja","medida":[0.9,0.9,0.16],"en":[1.1,0,-0.62],"material":"plastico","color":"#17181a"},
+  {"forma":"caja","medida":[0.12,0.12,0.06],"en":[1.1,-1,-0.68],"color":"#7dff9c","brillo":9,"enciende":1.8,"repetir":{"n":[6,1,1],"paso":[0.26,1,1]}}],
+ "camara":{"en":[4.5,-7.5,5.5],"hasta":[3.4,-6.6,4.8],"mira":[0,0,-0.4],"lente":48,"desenfoque":0.4}}
+
 ## Como se construyen otras cosas
 - Algo por dentro: "torno" con "corte":110 y "color_corte". El hueco mira a la camara (-y). Si es hueco, el perfil sube por fuera y baja por dentro.
 - Objeto de casa: "escenario":"interior" (mesa de madera, estanteria desenfocada y lampara). "suelo" es la altura de la mesa: que el objeto la toque.
@@ -79,6 +141,8 @@ Para ensenar el escudo negro, "giro":[-10,-24,52]. Para verla de acero, el de ar
 
 ## Fallos de siempre
 - Objeto pequeno en medio de la nada: acerca la camara o sube "tam".
+- Letras al reves o acostadas: la pegatina se lee desde arriba; en una cara de frente, "giro":[90,0,0] y "en" por delante de la cara.
+- Sucio como una piedra: "desgaste":0.1.
 - Todo gris y plano: el sol viene de detras de la camara. Ponlo de lado.
 - Metal negro: esta en "espacio" mirando al lado sin sol. Gira el objeto unos 40 grados.
 - Parece maqueta: sobra desenfoque, falta aire, o la camara esta muy alta.

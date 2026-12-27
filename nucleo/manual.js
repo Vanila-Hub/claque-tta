@@ -50,7 +50,7 @@ Devuelve el id de cada escena. Para corregir una: crear_video {"cambiar":"g3","e
 
 # Receta 2: escena en 3D realista
 Una frase suelta da un juguete de cubos. Lo creible sale por capas: medidas reales > silueta > volumen > materiales > lugar > luz de lado > aire (bruma, nubes, vapor) > luces > movimiento > camara > mirar y corregir. Para explicar como es algo por dentro, abrelo: "torno" con "corte":110 en "escenario":"interior".
-1. skills {"nombre":"3d-realista"} : metodo completo y ejemplos para copiar (naves, aviones, objetos). Leelo siempre antes.
+1. skills {"nombre":"3d-realista"} : metodo completo y ejemplos para copiar (naves, aviones, maquinas y electronica de cerca, dentro del cuerpo, pantallas, cajas transparentes). Leelo siempre antes.
 2. escena3d con "probar":[1]. MIRA la imagen que devuelve. Corrige lo peor y prueba otra vez: dos rondas como minimo.
 escena3d {"nombre":"lunar_viaje","dur":5,"inicio":7,"escenario":"espacio","probar":[1],"objetos":[
  {"forma":"tierra","en":[-6,30,-14],"tam":11,"gira":1},{"forma":"luna","en":[7,42,13],"tam":4.4},

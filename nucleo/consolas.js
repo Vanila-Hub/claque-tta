@@ -74,7 +74,7 @@ class ClaudeCode {
 
 // ---- OpenCode ----
 // lo mismo que Claude Code: sin terminal ni cambiar archivos, y sin curiosear carpetas, que a los modelos pequeños los despista
-const PUEDE = { '*': 'ask', 'clipper_*': 'allow', execute: 'deny' /* asi ve las herramientas de Clipper directamente, no a traves de codigo */, subagent: 'deny', bash: 'deny', edit: 'deny', glob: 'deny', grep: 'deny', list: 'deny', task: 'deny', skill: 'deny', todowrite: 'deny', lsp: 'deny', question: 'deny' }
+const PUEDE = { '*': 'ask', 'clipper_*': 'allow', execute: 'deny' /* asi ve las herramientas de Clipper directamente, no a traves de codigo */, subagent: 'deny', read: 'deny' /* si la persona dice que no, OpenCode corta la respuesta entera: mejor que no lo intente */, bash: 'deny', edit: 'deny', glob: 'deny', grep: 'deny', list: 'deny', task: 'deny', skill: 'deny', todowrite: 'deny', lsp: 'deny', question: 'deny' }
 class OpenCode {
   constructor(o) { this.o = o; this.sesion = null; this.vacia = null; this.p = null }
   async #abre() {
