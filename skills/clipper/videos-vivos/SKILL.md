@@ -1,6 +1,6 @@
 ---
 name: videos-vivos
-description: Como hacer videos que parecen una pelicula corta y no un PowerPoint. Une idea, guion, planos en 3D, 25 estilos, voz, sonido y repaso. Leela antes de cualquier video desde cero.
+description: Como hacer videos que parecen una pelicula corta y no un PowerPoint. Une idea, guion, planos en 3D, 30 estilos, voz, sonido y repaso. Leela antes de cualquier video desde cero.
 ---
 # Videos vivos: el metodo entero
 
@@ -45,14 +45,25 @@ Si la persona lo dice o lo eligio en la ventana Estilos (sale en "estado" como d
 
 | Para | Estilo |
 |---|---|
-| Historias, curiosidades, humor | bloques, dibujos, plastilina, ladrillos |
+| Historias, curiosidades, humor | dibujos, goma, plastilina, inflado, bloques |
 | Drama, dinero, crimen real, tecnologia | cine, realista |
 | Accion, retos, deporte | comic, anime |
 | Ciencia, "como funciona" | plano, holograma, pizarra, poligonos |
-| Historia antigua, leyendas | grabado, acuarela, oleo, papel |
+| Historia antigua, leyendas | grabado, ukiyo, vidriera, acuarela, oleo |
 | Nostalgia, anos 80, 90 y 2000 | vhs, retro, pixel, archivo |
-| Noche, musica, futuro | boceto (neon), termica |
+| Noche, musica, futuro | boceto (neon), sombras, termica |
 | Negocios, marca, explicacion limpia | linea, riso, maqueta |
+
+Cada estilo trae su propio personaje: no cambia solo la pintura, tambien el cuerpo, la cara y como se mueve. Elige por el personaje que pide la historia:
+
+- **goma**: anos 30, brazos de manguera, guantes, ojos de tarta. Humor y musica. **dibujos**: cabezon de ojos grandes. **plastilina**: rechoncho con ojos saltones. **inflado**: globo brillante, tierno.
+- **anime**: ojos enormes y pelo de puas. **comic**: heroe musculoso. **realista, cine**: proporciones humanas.
+- **papel, riso, vidriera, sombras**: figuras planas articuladas, siempre de cara a la camara. No uses "espalda" ni "orbita".
+- **linea, pizarra, plano**: monigote de palitos. **boceto**: tubos de neon. **holograma**: cuerpo de facetas.
+- **ukiyo**: kimono y mono. **grabado, archivo, oleo**: ropa de epoca. **acuarela**: abrigo y bufanda de cuento.
+- **ladrillos**: figura de piezas, rigida. **maqueta**: peon de juego que va a saltitos. **retro**: heroe anguloso.
+
+Para que se note, cambia de estilo entre partes de la historia (el pasado en grabado, el sueno en acuarela), no en cada escena.
 
 Con estilos de linea (pizarra, linea, plano, holograma, grabado) usa menos cosas por plano: todo son contornos y se amontonan.
 

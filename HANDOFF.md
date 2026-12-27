@@ -30,7 +30,7 @@ Para desarrollar: `npm install`, `node herramientas/puente.mjs`, `npm start`. Ha
 - **La IA no exporta por su cuenta** (`nucleo/entrega.js`). Nemotron exportaba sin montar nada. Ahora `exportar` se le niega si la línea de tiempo está vacía o solo tiene textos quietos, o si la persona no lo ha pedido en su mensaje; el botón Exportar no cambia. Si se despide después de un freno y sigue sin haber vídeo, `repaso()` le pide una vez que lo monte. Prueba: `node prueba/entrega.mjs`.
 - **Clic derecho** en cualquier caja de texto: menú del sistema (`context-menu` en `main.js`).
 
-- **Motor 3D propio, sin Blender** (`mundo/`, compilado con `node herramientas/mundo.mjs` a `ui/mundo.js`, que va en git). Las palabras que entiende están en `nucleo/mundo.js` (sitios, acciones, cosas, sucesos, 25 `DIBUJO`). Una escena es un clip `html` con un campo `mundo`: cortar, mover y exportar no saben nada de él. `ui/graficos.js` lo pinta en un `canvas` que solo depende de `t`. La IA describe, nunca escribe código.
+- **Motor 3D propio, sin Blender** (`mundo/`, compilado con `node herramientas/mundo.mjs` a `ui/mundo.js`, que va en git). Las palabras que entiende están en `nucleo/mundo.js` (sitios, acciones, cosas, sucesos, 30 `DIBUJO`). Una escena es un clip `html` con un campo `mundo`: cortar, mover y exportar no saben nada de él. `ui/graficos.js` lo pinta en un `canvas` que solo depende de `t`. La IA describe, nunca escribe código.
 - **`crear_video` sale en 3D por defecto**: tipo `plano` (alguien hace algo en un sitio) y las tarjetas de antes encima de un sitio (`anima`). `vivo:false` o un `estilo` antiguo vuelven a lo plano. El reparto se hereda de los clips (`repartoDe`).
 - **Ventana de estilos** (`ui/estilos.js`, `#de`). Guarda `p.dibujo`; `crear_video` lo respeta. Miniaturas en `ui/estilos/`: si cambias un estilo, `npx electron herramientas/estilos.mjs <id>`.
 - **Ideas** (`nucleo/ideas.js`, herramienta `ideas`, botón «Sorpréndeme»): la IA no pregunta de qué va el vídeo.
@@ -186,3 +186,10 @@ La imagen original sale de un TikTok y es pequeña. Para publicarlo hacen falta 
 - `mundo/motor.js` `viaje()`: la cámara va de un plano al siguiente en vez de cortar (corta si hay más de media vuelta o es `espalda`). `enlaza()`: gesto entre escenas vecinas (`ENLACES` en `nucleo/mundo.js`; lo reparte `ui/graficos.js`, no se guarda en el proyecto). `ESTELA`: desenfoque por movimiento de cámara; los trazos de tinta se apagan mientras la cámara va deprisa.
 - Ningún estilo va ya a 12 pasos por segundo (`PASOS` está vacío): se veía entrecortado.
 - Al exportar, si una escena 3D cubre el cuadro se captura en JPEG (el doble de rápido). ProRes sigue en PNG.
+
+## Diseño propio por estilo (27-12-2026, sin publicar)
+- `mundo/cuerpos.js`: `FAMILIA` dice qué cuerpo lleva cada estilo; `CUERPOS`, las medidas; `ELLA`, lo que cambia con el pelo largo; `cara()`, los ojos y la boca de cada familia; `gesto()`, su forma de moverse. El esqueleto es el de `gente.js`, así que toda acción nueva sirve en todos. Bloques y píxeles siguen con el muñeco de `gente.js`.
+- Familias planas (`plano`: papel, riso, vidriera, sombras): giran en su plano y siempre miran a la cámara.
+- `mundo/cosas.js` `conEstilo()`: árboles y nubes cambian de forma. El desierto lleva mesetas en vez de pirámides.
+- `npx electron prueba/muestrario.mjs [accion | seres | luna] [ids]`: lámina con los mismos personajes en todos los estilos. Mirarla siempre que se toque un cuerpo.
+- Investigación de estilos y voces: `docs/investigacion-estilos-y-voces.md`. Pendiente: probar ZONOS3-Mini.

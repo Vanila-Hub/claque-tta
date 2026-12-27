@@ -36714,7 +36714,7 @@ var COSAS = ["arbol", "casa", "edificio", "coche", "barco", "avion", "cohete", "
 var MOVER = ["gira", "flota", "cae", "crece", "late", "tiembla", "rebota", "pasa", "sube", "se-abre", "quieto"];
 var SUCESOS = ["temblor", "explosion", "destello", "confeti", "humo", "rayo"];
 var CAMARAS = ["general", "medio", "primer-plano", "bajo", "orbita", "dron", "cenital", "espalda", "seguir", "zambullida", "revelar", "lateral", "detalle"];
-var DIBUJO = { bloques: "Bloques 3D", realista: "Realista", cine: "Cine", dibujos: "Dibujos animados", anime: "Anime", comic: "C\xF3mic", plastilina: "Plastilina", poligonos: "Pol\xEDgonos", ladrillos: "Ladrillos", pixel: "P\xEDxeles", retro: "Consola 2000", maqueta: "Maqueta", papel: "Papel recortado", acuarela: "Acuarela", oleo: "\xD3leo", pizarra: "Pizarra", linea: "L\xEDnea limpia", boceto: "Ne\xF3n", plano: "Plano t\xE9cnico", holograma: "Holograma", grabado: "Grabado", riso: "Riso", archivo: "Archivo antiguo", vhs: "VHS", termica: "T\xE9rmica" };
+var DIBUJO = { bloques: "Bloques 3D", realista: "Realista", cine: "Cine", dibujos: "Dibujos animados", anime: "Anime", comic: "C\xF3mic", plastilina: "Plastilina", poligonos: "Pol\xEDgonos", ladrillos: "Ladrillos", pixel: "P\xEDxeles", retro: "Consola 2000", maqueta: "Maqueta", papel: "Papel recortado", acuarela: "Acuarela", oleo: "\xD3leo", pizarra: "Pizarra", linea: "L\xEDnea limpia", boceto: "Ne\xF3n", plano: "Plano t\xE9cnico", holograma: "Holograma", grabado: "Grabado", riso: "Riso", archivo: "Archivo antiguo", vhs: "VHS", termica: "T\xE9rmica", goma: "Goma a\xF1os 30", sombras: "Sombras chinescas", vidriera: "Vidriera", ukiyo: "Estampa japonesa", inflado: "Inflado" };
 var DIBUJOS = Object.keys(DIBUJO);
 
 // nucleo/escenas.js

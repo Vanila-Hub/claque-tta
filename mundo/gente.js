@@ -2,6 +2,7 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { mat, bloque, azar } from './util.js'
+import { cuerpo, gesto, FAMILIA } from './cuerpos.js'
 const S = Math.sin, C = Math.cos, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sv = x => (x = cl(x), x * x * (3 - 2 * x)), hash = n => { const x = S(n * 127.1) * 43758.5453; return x - Math.floor(x) }
 function dibujaCara(g, ex, ojos, boca, q) {
   g.clearRect(0, 0, 256, 256); const R = q.ser === 'robot', ti = R ? '#7ef7e6' : '#1d1a1f'; if (R) { g.fillStyle = '#10151d'; g.beginPath(); g.roundRect(18, 34, 220, 180, 40); g.fill() } g.strokeStyle = g.fillStyle = ti; g.lineWidth = 10; g.lineCap = 'round'
@@ -16,7 +17,9 @@ function dibujaCara(g, ex, ojos, boca, q) {
 }
 /** Un miembro de dos tramos que cuelga de su articulacion. */
 function miembro(w, l1, l2, m1, m2, punta, mP) { const a = new T.Group(), b = new T.Group(), p = bloque(w, l1 + w * .3, w, m1, w * .3), q = bloque(w * .94, l2, w * .94, m2, w * .3); p.position.y = -l1 / 2; b.position.y = -l1; q.position.y = -l2 / 2; b.add(q); if (punta) { const u = bloque(...punta, mP, Math.min(...punta) * .35); u.position.set(0, -l2 - punta[1] * .1, punta[2] > w * 1.2 ? w * .3 : 0); b.add(u); b.punta = u } a.add(p, b); a.b = b; return a }
-export function persona(q) {
+/** Un personaje con el diseno del estilo pedido; bloques y pixel usan el muneco de bloques de aqui. */
+export function persona(q, dibujo) {
+  if (FAMILIA[dibujo]) { const c = cuerpo(q, dibujo), mueve = blando(c.e, q), p = { g: c.e.g, mano: c.e.bra[1].b, alto: c.alto, libro: c.libro, plano: !!c.K.plano, lado: 0, pon: (t, D) => { const av = mueve(t, D); gesto(c, q, t, p.lado); return av } }; return p }
   const g = new T.Group(), r = azar(q.nombre), R = q.ser === 'robot', A = q.ser === 'astronauta', ropa = mat(A ? '#eef0f3' : R ? '#c9d2dc' : q.ropa, R ? { m: .7, r: .35 } : { r: .85 }), pan = mat(A ? '#dfe3e8' : R ? '#8d99a8' : q.pantalon, R ? { m: .7, r: .4 } : { r: .9 }), piel = mat(A ? '#eef0f3' : R ? '#aeb9c6' : q.piel, { r: .7 }), bota = mat(A ? '#5a6470' : R ? '#59636f' : '#2a2422', { r: .7 }), osc = mat(new T.Color(A ? '#d5dae0' : q.ropa).multiplyScalar(.72), { r: .9 })
   const cad = new T.Group(); cad.position.y = .76; g.add(cad); const tr = new T.Group(); cad.add(tr); const cu = bloque(.66, .66, .38, ropa, .09); cu.position.y = .33; tr.add(cu); const cin = bloque(.68, .1, .4, R || A ? bota : mat('#4a3020'), .03); cin.position.y = .05; tr.add(cin)
   if (!R && !A) { const ca = bloque(.2, .56, .03, mat('#f4f1ea'), .01); ca.position.set(0, .37, .19); tr.add(ca); for (const s of [-1, 1]) { const b = bloque(.13, .13, .03, osc, .02); b.position.set(s * .22, .42, .195); tr.add(b) } } else { const b = bloque(.3, .18, .04, mat(R ? '#1b222c' : '#2f6fd0', { e: R ? '#27d7c4' : 0, ei: .8 }), .03); b.position.set(0, .4, .2); tr.add(b) }
@@ -59,7 +62,7 @@ function postura(e, q, t, D) {
   else if (h === 'salta') { const f = ((t % 1.15 + 1.15) % 1.15) / 1.15, a = cl((f - .22) / .56), v = 4 * a * (1 - a); y = v * 1.05 - (f < .22 ? .16 * S(f / .22 * PI) : f > .78 ? .16 * S((f - .78) / .22 * PI) : 0); const b = f < .22 || f > .78 ? 1 : 0; rod(pi, b * .7 + v * .9); rod(pd, b * .7 + v * .4); z(pi, -b * .4 - v * .5); z(pd, -b * .4 + v * .2); z(bi, 0, 0, -.4 - v * 2); z(bd, 0, 0, .4 + v * 2) }
   else if (h === 'baila') { const w = u * 2 * PI * .95; y = .09 * S(w) ** 2; z(cad, 0, .42 * S(w / 2), .12 * S(w)); tr.rotation.y += .22 * S(w / 2 - .5); tr.rotation.z = -.1 * S(w - .3); z(bi, -1.2 - .6 * S(w), 0, -.5); z(bd, -1.2 + .6 * S(w), 0, .5); codo(bi, 1.3); codo(bd, 1.3); rod(pi, .3 + .3 * S(w)); rod(pd, .3 - .3 * S(w)); z(pi, -.15 - .15 * S(w)); z(pd, -.15 + .15 * S(w)); cab.rotation.z = .15 * S(w) }
   else if (h === 'cae') { g.rotation.x = -.5 + .25 * S(u * 2); g.rotation.z = .5 * S(u * 1.6); y = 1.6 + .2 * S(u * 2); z(bi, -.6 + S(u * 11) * .7, 0, -1.9); z(bd, -.6 + S(u * 11 + 2) * .7, 0, 1.9); z(pi, .5 * S(u * 9)); z(pd, -.5 * S(u * 9)); rod(pi, .8); rod(pd, .6) }
-  else if (h === 'sentado' || h === 'escribe') { y = -.24; z(pi, -1.5, 0, -.05); z(pd, -1.5, 0, .05); rod(pi, 1.5); rod(pd, 1.5); if (h === 'escribe') { z(bi, -.95 + .05 * S(u * 17), .15, 0); z(bd, -.95 + .05 * S(u * 19 + 1), -.15, 0); codo(bi, .55 + .1 * S(u * 23)); codo(bd, .55 + .1 * S(u * 21)); tr.rotation.x = .1; cab.rotation.x = .1 + .04 * S(u * 2) } }
+  else if (h === 'sentado' || h === 'escribe') { y = .52 - cad.position.y; z(pi, -1.5, 0, -.05); z(pd, -1.5, 0, .05); rod(pi, 1.5); rod(pd, 1.5); if (h === 'escribe') { z(bi, -.95 + .05 * S(u * 17), .15, 0); z(bd, -.95 + .05 * S(u * 19 + 1), -.15, 0); codo(bi, .55 + .1 * S(u * 23)); codo(bd, .55 + .1 * S(u * 21)); tr.rotation.x = .1; cab.rotation.x = .1 + .04 * S(u * 2) } }
   else if (h === 'trepa') { const w = u * 2 * PI * .8; sub = t * .75; z(bi, -2.6 + .35 * S(w), 0, -.05); z(bd, -2.6 - .35 * S(w), 0, .05); codo(bi, .5 + .4 * S(w)); codo(bd, .5 - .4 * S(w)); z(pi, -.9 + .4 * S(w + PI)); z(pd, -.9 + .4 * S(w)); rod(pi, 1.3 - .3 * S(w)); rod(pd, 1.3 + .3 * S(w)); cab.rotation.x = -.35 }
   else if (h === 'mira-arriba') { z(cab, -.5 + .04 * S(u), .12 * S(u * .7)); tr.rotation.x = -.1; z(bd, -2.1, -.5, .2); codo(bd, 1.5) }
   else if (h === 'asustado') { const k = .022 * S(t * 23) + .012 * S(t * 37); g.rotation.z = k; z(bi, -1.5, .3, -.2); z(bd, -1.5, -.3, .2); codo(bi, 1.9); codo(bd, 1.9); tr.rotation.x = -.12; rod(pi, .25); rod(pd, .25); z(pi, -.15); z(pd, -.12) }
