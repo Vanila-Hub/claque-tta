@@ -1,6 +1,6 @@
 ---
 name: guion-que-engancha
-description: Estructura de guion para videos cortos que se ven enteros - gancho, enganche, bloques con un nuevo gancho entre ellos, cierre y llamada con un regalo a juego. Leela antes de escribir cualquier guion.
+description: Estructura de guion para videos cortos que se ven enteros - gancho, enganche, bloques con un nuevo gancho entre ellos, cierre y llamada con un regalo a juego. Incluye como hacerlo para TikTok, Reels y Shorts. Leela antes de escribir cualquier guion.
 ---
 # El esqueleto de un guion que se ve entero
 
@@ -39,6 +39,40 @@ Prueba: si la frase vale para cualquier otro video ("pero espera, que hay mas"),
 
 **Llamada con regalo a juego.** Una sola accion. Lo que ofreces es el paso siguiente de lo que se acaba de contar: tras un video de como iluminar, la lista de luces; tras uno de cohetes, el calendario de lanzamientos. No un "sigueme" suelto. Pregunta al usuario que tiene para dar. Si no tiene nada, propon algo que pueda mirar o probar hoy: no inventes guias ni enlaces que no existen.
 
+## Pensado para que lo repartan
+Nadie puede prometer que un video sea viral. Lo que si se sabe:
+- **TikTok lo ha escrito**: terminar de ver un video largo es una senal fuerte; el pais o los hashtags, debiles. Ni los seguidores ni los exitos de antes cuentan directamente: cada video empieza de cero. Conclusion: el guion vale mas que todo lo demas, y cada frase que sobra te quita reparto.
+- **Compartimos lo que nos enciende**: asombro, risa, indignacion, nervios. Lo triste o lo agradable sin mas no se comparte (Berger y Milkman, 7.000 noticias). Escribe arriba del guion UNA emocion y empuja todo hacia ella.
+- **Voz y alguien en pantalla desde el primer segundo** retienen mas que musica y texto (Emplifi, Reels, 2026).
+
+### Un gancho con tres golpes
+1. **Choque**: un hecho concreto que no cuadra. Con numero, persona o cosa. Nunca una pregunta general.
+2. **Promesa**: se nota adonde va, sin decir la respuesta.
+3. **Se entiende sin sonido**: la imagen ya cuenta el choque.
+Escribe diez. Tacha las que empiecen por "¿Sabias que", "Hoy", "En este video", "Imagina" y las que podrian ser de otro video. De las que queden, la que contarias en una cena.
+- Mal: "¿Sabias que el bitcoin ha subido mucho?" Bien: "Este hombre pago seiscientos millones por dos pizzas."
+- Mal: "La resonancia es muy peligrosa." Bien: "Setenta y cuatro soldados tiraron un puente. Solo iban andando."
+
+### "Pero" y "por eso", nunca "y ademas"
+Entre escena y escena tiene que caber **pero** (algo se tuerce) o **por eso** (tiene consecuencia). Si solo cabe "y luego", es una lista: la gente se va. Escribe esa palabra en el margen de cada escena; si no te sale, cambia el orden o quitala.
+
+### La escalera
+Cada golpe es mayor que el anterior: algo raro > algo grave > algo imposible. Guarda lo mejor para el 70-80 % del video, no para el final, y anuncialo antes sin destriparlo ("y lo peor no fue el dinero").
+Una duda abierta se contesta en menos de 10 segundos, y al contestarla se abre otra. Tener al publico esperando 20 segundos por una respuesta sencilla se nota y enfada.
+
+### El final que vuelve al principio
+La ultima frase encaja con la primera, para que al repetirse parezca seguir. Final: "...y por eso, cada vez que pides una pizza..." Principio: "Este hombre pago seiscientos millones por dos." Termina en alto y corta: nada de despedidas, ni "sigueme" dicho en voz. La llamada va dentro de la ultima frase o en el rotulo.
+
+### Que lo quieran mandar
+Pregunta de control: ¿a quien se lo mandaria y que le diria? ("Mira esto, eres tu"). Si no hay respuesta, falta algo que toque al que mira: su dinero, su cuerpo, su casa, su amigo.
+En los comentarios se discute lo que queda abierto: acaba con una eleccion de verdad ("¿las habrias guardado?"), no con "comenta abajo".
+
+### Duracion
+La que aguante sin una frase de relleno. Para una historia, de 25 a 40 segundos (de 65 a 105 palabras). Si dudas entre dos duraciones, la corta.
+
+### Trampas que lo hunden
+Prometer lo que no se da, un dato falso, un gancho que cuenta el final, tres datos seguidos sin que pase nada, y la misma imagen mas de dos segundos y medio.
+
 ## Como pasarlo a "guion"
 Una escena por parte; los bloques largos, dos. En "plano" el nuevo gancho lleva SIEMPRE un cambio fuerte de imagen: otro sitio, otro tamano, un corte o un golpe de sonido. En la linea de tiempo, el sonido "aire" va unas 3 decimas antes.
 
@@ -54,7 +88,10 @@ Una escena por parte; los bloques largos, dos. En "plano" el nuevo gancho lleva 
 | Llamada | "Esta noche mira la Luna: ahi es donde van." | La Luna desde la Tierra |
 
 ## Repaso
+0. Lee en voz alta y tacha: toda frase que se pueda quitar sin que se pierda la historia, fuera. Suele sobrar un tercio.
 1. Tapa el gancho: ¿el enganche sigue dando ganas de quedarse?
 2. Lee solo gancho, nuevos ganchos y llamada, seguidos. ¿Cuentan una historia?
 3. Quita el bloque mas flojo. Si no se nota, fuera.
 4. ¿La llamada pide UNA cosa, y es la continuacion de lo contado?
+
+Fuentes: TikTok, "How TikTok recommends videos #ForYou" (newsroom.tiktok.com). Berger y Milkman, "What Makes Online Content Viral?" (2012). Emplifi, datos de Reels (2026). El gancho en tres golpes y el "pero / por eso" los explica la creadora Jenny Hoyos; el "pero / por eso" viene de Parker y Stone, guionistas de South Park.

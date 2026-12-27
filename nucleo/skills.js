@@ -54,6 +54,11 @@ export class Skills {
     for (const [k, L] of Object.entries(R)) for (const a of L) { const s = path.resolve(n, k, a.ruta); if (!s.startsWith(path.resolve(n, k) + path.sep) || /[<>:"|?*\0]/.test(a.ruta)) continue; fs.mkdirSync(path.dirname(s), { recursive: true }); fs.writeFileSync(s, a.datos) }
     fs.rmSync(f, { recursive: true, force: true }); fs.renameSync(n, f)
   }
+  /** De un proyecto enorme, solo los textos que hacen falta, con un indice nuestro delante. */
+  async #piezas({ id, nombre, repo, version, piezas, de_pieza }) {
+    const L = []; for (let i = 0; i < piezas.length; i += 10) L.push(...await Promise.all(piezas.slice(i, i + 10).map(async n => { const r = await this.baja(`https://raw.githubusercontent.com/${repo}/${version}/${de_pieza.replace('{}', encodeURIComponent(n))}`, { signal: AbortSignal.timeout(30000) }).catch(() => { throw Error('No hay conexión con GitHub') }); if (!r.ok) throw Error('GitHub no ha respondido. Prueba en un rato'); return { ruta: `estilos/${n}.md`, datos: Buffer.from(await r.arrayBuffer()) } })))
+    const s = id + '-estilos'; return { R: { [s]: [{ ruta: 'SKILL.md', datos: Buffer.from(`---\nname: ${s}\ndescription: ${piezas.length} estilos de animacion explicados (color, trazo, movimiento). Para inspirarte al elegir o describir un estilo.\n---\n# ${nombre}\nPide uno con "archivo". Coge la idea (paleta, ritmo, textura) y hazla con "crear_video" y su "dibujo" mas parecido; no uses los programas de los que habla. Solo para uso no comercial: si el video es para vender algo, avisa a la persona.\n\n${piezas.map(n => `- estilos/${n}.md`).join('\n')}\n`) }, ...L] } }
+  }
   async #trae({ repo, rama, dentro }) {
     const r = await this.baja(`https://codeload.github.com/${repo}/tar.gz/${rama}`, { signal: AbortSignal.timeout(120000) }).catch(() => { throw Error('No hay conexión con GitHub') }); if (r.status === 404) throw Error('No encuentro ese proyecto en GitHub'); if (!r.ok) throw Error('GitHub no ha respondido. Prueba en un rato')
     const L = []; let n = 0; for await (const c of r.body) { if ((n += c.length) > TOPE) throw Error('Ese proyecto es demasiado grande'); L.push(c) }
@@ -70,7 +75,7 @@ export class Skills {
   }
   /** Enciende o apaga una coleccion. Si aun no esta en el ordenador, la baja. */
   async poner({ id, si }) {
-    const x = this.#todas().find(x => x.p.id === id); if (!x) throw Error('No encuentro esa skill'); if (si && !x.son.length) { const { R } = await this.#trae({ repo: x.p.repo, rama: x.p.version, dentro: '' }); this.#escribe(id, R) }
+    const x = this.#todas().find(x => x.p.id === id); if (!x) throw Error('No encuentro esa skill'); if (si && !x.son.length) { const { R } = x.p.piezas ? await this.#piezas(x.p) : await this.#trae({ repo: x.p.repo, rama: x.p.version, dentro: '' }); this.#escribe(id, R) }
     const e = this.#lee(); e.quitadas = e.quitadas.filter(q => q !== id); if (!si) e.quitadas.push(id); this.#guarda(e); return this.lista()
   }
   quitar(id) { const e = this.#lee(); if (!e.puestas.some(p => p.id === id)) throw Error('No encuentro esa skill'); fs.rmSync(path.join(this.mias, limpia(id)), { recursive: true, force: true }); e.puestas = e.puestas.filter(p => p.id !== id); e.quitadas = e.quitadas.filter(q => q !== id); this.#guarda(e); return this.lista() }

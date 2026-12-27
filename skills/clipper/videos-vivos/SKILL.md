@@ -1,0 +1,79 @@
+---
+name: videos-vivos
+description: Como hacer videos que parecen una pelicula corta y no un PowerPoint. Une idea, guion, planos en 3D, 25 estilos, voz, sonido y repaso. Leela antes de cualquier video desde cero.
+---
+# Videos vivos: el metodo entero
+
+Un video parece un PowerPoint cuando su esqueleto es el de una presentacion: titulo, lista, dato, cierre. No se arregla con transiciones ni con otra plantilla. Se arregla cambiando la pregunta: no "¿que pone aqui?" sino **"¿quien hace que, donde, y que se tuerce?"**.
+
+## Las seis leyes
+1. **Alguien quiere algo.** Un protagonista con nombre, siempre con la misma ropa y el mismo pelo, metido en un problema desde la primera frase.
+2. **Se ve, no se explica.** Si la voz dice "se arruino", la imagen es la explosion, no la palabra "ruina". Prueba: quita el sonido. ¿Se sigue entendiendo la historia?
+3. **Al menos 7 de cada 10 escenas son "plano".** Las tarjetas (cifra, comparar, lista) son para UN dato que hay que leer. Nunca dos seguidas.
+4. **Cada escena cambia tres cosas**: el sitio, la accion y el tamano del plano. Clipper ya corta y mueve la camara cada dos segundos; tu pones sitio y accion.
+5. **Una cosa cruza todo el video.** Un objeto (una moneda, un cohete, un perro) sale en casi todas las escenas y al final significa otra cosa. Es lo que cose las escenas entre si.
+6. **Un solo estilo.** Mezclar estilos es lo que mas delata a un aficionado.
+
+## El orden
+1. **Idea.** Si no te la dan, "ideas". Tiene que caber en una frase que sorprenda.
+2. **Datos.** "investigacion", con su fuente. La mejor historia es la que ademas es verdad.
+3. **Guion.** skills {"nombre":"guion-que-engancha"}. Una frase por escena, de 6 a 14 palabras.
+4. **Lista de planos.** Antes de llamar a "crear_video", escribela entera (abajo).
+5. **crear_video**, todo de una vez.
+6. **ver** todas las escenas y **revisar**. Cambia las dos mas flojas con "cambiar". Siempre hay dos.
+
+## La lista de planos
+Una linea por escena, con las palabras exactas de la voz. Si no puedes rellenar "que cambia", la escena sobra.
+
+| s | Voz (exacta) | Sitio y luz | Quien hace que | Objeto que cruza | Que cambia |
+|---|---|---|---|---|---|
+| 0-3 | "Este hombre compro dos pizzas por seiscientos millones." | habitacion, noche | Leo escribe | 🍕 delante | nos enteramos de la locura |
+| 3-6 | "Y ese dia le parecio un chollo." | cocina | Leo celebra, confeti | 🍕 en la mano | el no lo sabe todavia |
+| 6-9 | "Pago con una moneda que no valia nada." | datos | Leo senala | monedas, crecen | aparece el culpable |
+
+## Con que cuentas
+- **Sitios:** pueblo, ciudad, campo, bosque, playa, mar, submarino, montana, desierto, habitacion, oficina, aula, laboratorio, cocina, luna, espacio, datos (dentro de un ordenador) y estudio (fondo limpio, para objetos).
+- **Luz y tiempo:** dia (alegre), atardecer (final, nostalgia), noche (misterio, peligro), gris (tristeza). Lluvia para la caida, nieve para el silencio, niebla para lo desconocido, chispas para la tension.
+- **Acciones que cuentan:** corre (prisa), asustado, empuja (esfuerzo), trepa (superacion), cae (fracaso), mira-arriba (asombro), celebra, piensa, baila, duerme, flota. "habla" y "explica" son lo ultimo que se elige: no cuentan nada.
+- **Que pase algo:** temblor, explosion, destello, confeti, humo, rayo. De uno a tres por video, justo en la palabra que golpea ("cuando", en segundos dentro de la escena). Si los pones en todas, no golpea ninguno.
+- **Cosas:** las de la lista o cualquier emoji. "mueve" les da vida: cae, crece, tiembla, pasa, sube, se-abre. "texto" escribe en carteles, moviles y pantallas. Un objeto raro se hace con "torno" (perfil) o "tubo" (puntos).
+- **Escala:** "tam" cambia el sentido. Una moneda de tam 4 junto a una persona es un problema enorme.
+- **Dos personajes** dan drama gratis: uno corre y otro duerme; uno celebra y otro mira asustado.
+
+## Que estilo
+Si la persona lo dice o lo eligio en la ventana Estilos (sale en "estado" como dibujo_elegido), ese. Si no, no lo pongas, o elige por lo que se cuenta:
+
+| Para | Estilo |
+|---|---|
+| Historias, curiosidades, humor | bloques, dibujos, plastilina, ladrillos |
+| Drama, dinero, crimen real, tecnologia | cine, realista |
+| Accion, retos, deporte | comic, anime |
+| Ciencia, "como funciona" | plano, holograma, pizarra, poligonos |
+| Historia antigua, leyendas | grabado, acuarela, oleo, papel |
+| Nostalgia, anos 80, 90 y 2000 | vhs, retro, pixel, archivo |
+| Noche, musica, futuro | boceto (neon), termica |
+| Negocios, marca, explicacion limpia | linea, riso, maqueta |
+
+Con estilos de linea (pizarra, linea, plano, holograma, grabado) usa menos cosas por plano: todo son contornos y se amontonan.
+
+**Copiar un estilo que gusta:** con "referencia" mira el ritmo y los colores; skills {"nombre":"design-dna"} para describirlo con palabras. Pasa los colores a la ropa del reparto, a las cosas y a "color". Se copia la forma de contar, nunca los personajes ni las marcas.
+
+## Sonido
+- La voz sale sola. Escribe como se habla: frases cortas, numeros con letra si suenan raro, una coma donde quieras una pausa.
+- Los efectos salen solos segun lo que pasa. No anadas mas de uno por escena.
+- La musica entra sola y baja con la voz. En una caida o revelacion, medio segundo sin nada pesa mas que un golpe.
+
+## Cuando ir mas alla
+- **Blender puesto y un objeto real de cerca** (producto, nave, maquina): uno o dos planos con "escena3d" (skills "3d-realista"). El resto, "plano".
+- **Formulas y curvas:** tipos "funcion", "ecuacion", "circulos".
+- **Ideas de planos y transiciones:** skills "video-shotcraft". **Curvas y tiempos:** "motion-design" y "motion-principles".
+- **Una animacion de texto o de datos a medida:** clip html solo con CSS (skills "css-native").
+- **La persona quiere un video hecho con codigo** y tiene Remotion: su skill. **Una web real como material:** si tu programa tiene navegador (Playwright), haz la captura e "importar".
+
+## Repaso, mirando las imagenes de "ver"
+1. ¿El primer fotograma, sin sonido, hace que pares? Si es alguien de pie hablando, cambialo.
+2. ¿Hay dos escenas seguidas con el mismo sitio o la misma accion? Cambia una.
+3. ¿Alguna escena es solo texto? Conviertela en plano.
+4. ¿El objeto que cruza esta en el primer y en el ultimo plano?
+5. ¿Algo tapa la cara, el subtitulo o el dato?
+6. ¿La ultima imagen responde a la primera?
