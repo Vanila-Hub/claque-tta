@@ -51,6 +51,15 @@ Trucos de narrador: comparar tamanos poniendo al lado algo conocido (una gota co
 Marcas: no pongas logotipos si el usuario no los pide.
 Lo que Blender hace mal solo con datos: manos, caras, pelo y organos. Para eso, video real o un modelo de la persona ("modelo"), o ensenalo en corte simplificado.
 
+## Cosas que caen, chocan y se derrumban
+"fisica" lo calcula de verdad: no lo animes a mano. Todo lo que choca va suelto, nunca dentro de un "grupo". Unidades en metros. La bola que golpea pesa mucho mas que las piezas ("masa":12) y sale con "empuje". Deja un hueco minimo entre piezas para que no salten. Prueba tres segundos: antes, en el golpe y al final.
+{"nombre":"muro","dur":3,"escenario":"estudio","fondo":"#efe9dc","suelo":0,"probar":[0,0.7,2.5],
+ "objetos":[{"forma":"caja","medida":[1.2,0.6,0.6],"esquina":0.06,"material":"plastico","fisica":{"roce":0.7},"en":[0,0,2.42],"repetir":{"n":[6,1,8],"paso":[1.21,1,0.601],"traba":true,"colores":["#0fb873","#0a6b46","#f4f1ea","#e2452b","#17191c"]}},
+ {"forma":"esfera","en":[-1,-4,2],"tam":0.8,"material":"metal","color":"#2a2d33","fisica":{"masa":12,"desde":0.3,"empuje":[3,16,1.5]}}],
+ "camara":{"en":[-4,-13,4.5],"mira":[0,0,2.2],"lente":38}}
+
+Domino: cajas finas de pie con "repetir" {"n":[9,1,1],"paso":[0.75,1,1]} y una bola con "empuje":[4,0,0]. Llenar algo: {"azar":60,"separa":0.36} bolas que caen sobre un objeto con "fisica":{"fijo":true}. En la luna caen despacio solas.
+
 ## Orientacion
 Las siluetas se dibujan vistas desde arriba: +y es el morro, x el ala, el grosor va en z. Para verla de pie, "giro":[90,0,0]. La camara mira hacia +y: en tres cuartos y desde arriba, "camara":{"en":[-4.5,-9,7]}.
 Un torno nace de pie, con z hacia arriba.

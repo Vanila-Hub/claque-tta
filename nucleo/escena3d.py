@@ -2,7 +2,7 @@
 # Medidas: 1 unidad = 10 metros en starship; en lo demas, lo que diga "tam".
 import bpy, json, math, os, random, time
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from mathutils.geometry import delaunay_2d_cdt
 E = json.load(open('escena.json', encoding='utf8')); FPS = E['fps']; N = max(2, round(E['dur'] * FPS)); random.seed(4); T0 = time.time()
 bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; COL = S.collection; ESC = str(E.get('escenario') or ('espacio' if E.get('estrellas') else 'estudio')).lower()
@@ -382,10 +382,15 @@ def repite(o, e, k0): # rejilla, circulo o al azar
     else:
         n = [max(1, int(x)) for x in (list(r.get('n') or [1]) + [1, 1])[:3]]; s = v3(r.get('paso'), (1, 1, 1)); de = (0, 0, 0)
         if n[0] * n[1] * n[2] > 6000: raise ValueError('repetir: como mucho 6000 copias')
-        P = [(tuple((i[j] - (n[j] - 1) / 2) * s[j] for j in range(3)), (0, 0, 0)) for i in np.ndindex(*n)]
+        P = [(tuple((i[j] - (n[j] - 1) / 2) * s[j] + (s[0] / 2 if j == 0 and r.get('traba') and i[2] % 2 else 0) for j in range(3)), (0, 0, 0)) for i in np.ndindex(*n)]
+    COLS = [material({**o, 'color': k}) for k in (r.get('colores') or [])[:8]]
     for i, (p, a) in enumerate(P):
         c = g if i == len(P) - 1 else copia(g, e); c.location = [x / max(1e-6, k) for x, k in zip(p, k0)]; c.rotation_euler = a; q = 1 + R.uniform(-va, va); c.scale = (q, q, q)
+        if COLS: tinte(c, R.choice(COLS))
         if any(de) and i < 400: c.keyframe_insert('location', frame=1); c.keyframe_insert('rotation_euler', frame=1); u = R.uniform(.5, 1.4) * E['dur']; c.location = [x / max(1e-6, k) + d * u for x, d, k in zip(p, de, k0)]; c.rotation_euler = [x + R.uniform(-.35, .35) * E['dur'] for x in a]; c.keyframe_insert('location', frame=N + 1); c.keyframe_insert('rotation_euler', frame=N + 1); lineal(c)
+def tinte(c, m): # otro color para una copia, sin duplicar la malla
+    for x in familia(c):
+        for s in x.material_slots if x.type in ('MESH', 'CURVE', 'FONT') else []: s.link = 'OBJECT'; s.material = m
 def familia(e): return [e] + [y for h in e.children for y in familia(h)]
 def cambia(o, e): # "rayosx": se vuelve transparente. "enciende": su luz pasa de apagada a encendida
     M = {s.material for x in familia(e) if x.type in ('MESH', 'CURVE', 'FONT') for s in x.material_slots if s.material}; clave = lambda q, L: [(setattr(q, 'default_value', v), q.keyframe_insert('default_value', frame=max(1, 1 + t * FPS))) for t, v in L]
@@ -409,7 +414,7 @@ def taller(): # banco de trabajo: madera, tapete verde de corte, pared de color 
     for i in range(-2, 3): # el marco de la ventana, fuera de cuadro
         for o in ([(u * (i * 3.1), (.32, 30, .05))] + ([(v * (i * 4.2), (30, .26, .05))] if abs(i) < 2 else [])): b = prim('primitive_cube_add', ne, None, tuple(d * 16 + o[0]), ro, o[1], size=1); b.visible_camera = False; b.visible_glossy = False
 # ---- vida: astronautas, polvo, chorros y lo que flota ----
-ANDAN = []; POSAN = []; SUELOS = ('luna', 'marte', 'desierto', 'montanas', 'nieve', 'atardecer'); POLVO = dict(luna='#a9a59c', marte='#b8683c', desierto='#c79a68', nieve='#eef3f8', atardecer='#c79a68', montanas='#a59a86').get(ESC, '#cfcac0')
+CAEN = []; ANDAN = []; POSAN = []; SUELOS = ('luna', 'marte', 'desierto', 'montanas', 'nieve', 'atardecer'); POLVO = dict(luna='#a9a59c', marte='#b8683c', desierto='#c79a68', nieve='#eef3f8', atardecer='#c79a68', montanas='#a59a86').get(ESC, '#cfcac0')
 def traje(c='#e9e8e3', sucio=0.): # tela gruesa, con arrugas; las botas y las espinillas se manchan
     m = Mat(); a = m.ruido(7, 6); b = m.ruido(45, 5); col = m.n('Mix', dict(data_type='RGBA')); m.t.links.new(m.rampa((a, 0), (.35, 0.), (.7, 1.)).outputs[0], col.inputs[0]); col.inputs[6].default_value = tuple(mezcla(np.array(rgb(c)[:3]), np.array(rgb(POLVO)[:3]) * .7, sucio)) + (1,); col.inputs[7].default_value = tuple(mezcla(np.array(rgb(c)[:3]) * .8, np.array(rgb(POLVO)[:3]) * .5, min(1, sucio * 1.4))) + (1,)
     return m.p(Base_Color=(col, 2), Roughness=.88, Normal=m.bulto((b, 0), .3, .004, m.bulto((a, 0), .55, .02))).fin()
@@ -557,8 +562,55 @@ def crea(o, padre=None):
         for h in [h for h in e.children if h is not c]: h.parent = c
         c.keyframe_insert('rotation_euler', frame=1); c.rotation_euler = (0, 0, math.radians(o['gira'] * E['dur'])); c.keyframe_insert('rotation_euler', frame=N + 1); lineal(c)
     if o.get('flota') or (o.get('flota') is None and ESC == 'espacio' and not padre and q in ('grupo', 'starship', 'starship-lunar', 'hls', 'starship-deposito', 'orion', 'astronauta', 'modelo')): flota(o, e)
+    if o.get('fisica'): CAEN.append((o, e))
     if o.get('nombre'): NOMBRES[str(o['nombre'])] = e
     return e
+def cuerpo(e, forma, fijo): # copia invisible y sencilla de una pieza, con la que se calculan los choques
+    G = bpy.context.evaluated_depsgraph_get(); V = []; F = []; W = e.matrix_world.copy(); D = Matrix.LocRotScale(W.translation, W.to_quaternion(), None); I = D.inverted()
+    for x in familia(e):
+        if x.type not in ('MESH', 'CURVE', 'FONT'): continue
+        v = x.evaluated_get(G); h = v.to_mesh(); a = np.empty(len(h.vertices) * 3, np.float32); h.vertices.foreach_get('co', a); k = np.array(I @ x.matrix_world); n = sum(map(len, V)); V.append(a.reshape(-1, 3) @ k[:3, :3].T + k[:3, 3]); F += [[n + j for j in p.vertices] for p in h.polygons] if fijo else []; v.to_mesh_clear()
+    if not V: raise ValueError('fisica: ese objeto no tiene nada solido')
+    V = np.concatenate(V); centro = (V.min(0) + V.max(0)) / 2; V = V - centro; m = bpy.data.meshes.new('f')
+    if not fijo and len(V) > 400 and forma != 'CONVEX_HULL': V = np.array([(x, y, z) for x in (V[:, 0].min(), V[:, 0].max()) for y in (V[:, 1].min(), V[:, 1].max()) for z in (V[:, 2].min(), V[:, 2].max())])
+    m.from_pydata(V.tolist(), [], F); f = bpy.data.objects.new('f', m); COL.objects.link(f); f.hide_render = True; f.matrix_world = D @ Matrix.Translation(centro.tolist()); return f
+def fisica(): # caidas, choques y derrumbes de verdad: se calculan una vez y quedan como movimiento normal
+    S.frame_set(1); bpy.context.view_layer.update(); bpy.ops.rigidbody.world_add(); w = S.rigidbody_world; w.collection = bpy.data.collections.new('cuerpos'); PRE = 8; w.point_cache.frame_start = 1 - PRE; w.point_cache.frame_end = N + 1; w.substeps_per_frame = 20; w.solver_iterations = 30
+    g = E.get('gravedad'); S.use_gravity = True; S.gravity = (0, 0, -float(g if g is not None else {'espacio': 0, 'luna': 1.62, 'marte': 3.7, 'submarino': 1.2}.get(ESC, 9.81))); L = []
+    def alta(f, tipo, forma, d, masa=1.):
+        w.collection.objects.link(f); r = f.rigid_body
+        if not r:
+            with bpy.context.temp_override(object=f, active_object=f, selected_objects=[f]): bpy.ops.rigidbody.object_add()
+            r = f.rigid_body
+        r.type = tipo; r.collision_shape = forma; r.mass = max(.001, masa); r.friction = float(d.get('roce', .6)); r.restitution = min(1., max(0., float(d.get('rebote', .15)))); r.use_margin = True; r.collision_margin = .0 if forma != 'MESH' else .005; r.linear_damping = .02; r.angular_damping = .08; return r
+    for o, e in CAEN:
+        d = o['fisica'] if isinstance(o['fisica'], dict) else {}; fijo = bool(d.get('fijo')); q = str(o.get('forma', 'caja')).lower(); forma = 'MESH' if fijo else {'esfera': 'SPHERE', 'caja': 'BOX', 'plano': 'BOX'}.get(q, 'CONVEX_HULL'); P = list(e.children) if o.get('repetir') else [e]
+        if len(L) + len(P) > 600: raise ValueError('fisica: como mucho 600 piezas que caen')
+        for b in P:
+            f = cuerpo(b, forma, fijo); dim = f.dimensions; vol = max(1e-6, dim.x * dim.y * dim.z); r = alta(f, 'PASSIVE' if fijo else 'ACTIVE', forma, d, float(d.get('masa') or vol))
+            if fijo: M = f.matrix_world.copy(); f.parent = b; f.matrix_parent_inverse = b.matrix_world.inverted(); f.matrix_basis = M; r.kinematic = True; continue
+            t0 = max(0., float(d.get('desde', 0))); v = Vector(v3(d.get('empuje'), (0, 0, 0))); gi = v3(d.get('giro'), (0, 0, 0)); L.append((b, f, f.matrix_world.copy(), t0))
+            if t0 or v.length or any(gi): # sujeta hasta su momento; el empujon es la velocidad que ya lleva al soltarse
+                k = 1 + round(t0 * FPS); p = f.location.copy(); a = f.rotation_euler.copy(); f.rotation_mode = 'XYZ'; r.kinematic = True; f.keyframe_insert('rigid_body.kinematic', frame=1 - PRE); f.keyframe_insert('rigid_body.kinematic', frame=k); r.kinematic = False; f.keyframe_insert('rigid_body.kinematic', frame=k + 1)
+                for j in (4, 0): f.location = p - v * (j / FPS); f.rotation_euler = [x - math.radians(y) * j / FPS for x, y in zip(a, gi)]; f.keyframe_insert('location', frame=k - j); f.keyframe_insert('rotation_euler', frame=k - j)
+                lineal(f)
+    z = E.get('suelo', {'estudio': -2, 'taller': -1.2, 'interior': 0}.get(ESC))
+    if TERRENO: alta(TERRENO, 'PASSIVE', 'MESH', {'roce': .8})
+    elif z is not None and ESC not in ('espacio', 'cielo') and not E.get('sin_suelo'): z = float(z) - (.1 if ESC == 'taller' else 0); f = prim('primitive_cube_add', None, None, (0, 0, z - 1), size=2, esc=(200, 200, 1)); f.hide_render = True; alta(f, 'PASSIVE', 'BOX', {'roce': .7, 'rebote': .4})
+    R = [[] for _ in L]
+    for f in range(1 - PRE, N + 2):
+        S.frame_set(f)
+        if f > 0:
+            for i, (b, k, M, t0) in enumerate(L): R[i].append(k.matrix_world.copy() if f > 1 + t0 * FPS else M.copy())
+    S.frame_set(1); bpy.ops.rigidbody.world_remove()
+    for (b, k, M, t0), Q in zip(L, R):
+        h = vacio(); h.rotation_mode = 'QUATERNION'; W = b.matrix_world.copy(); D = np.zeros((7, len(Q))); ant = None
+        for i, m in enumerate(Q): c = m.to_quaternion(); c = -c if ant is not None and c.dot(ant) < 0 else c; ant = c; D[:, i] = (*m.translation, *c)
+        for ruta, n, de in (('location', 3, 0), ('rotation_quaternion', 4, 3)):
+            h.keyframe_insert(ruta, frame=1)
+            for u in [u for u in curvas(h) if u.data_path == ruta]: u.keyframe_points.clear(); u.keyframe_points.add(len(Q)); u.keyframe_points.foreach_set('co', np.stack([np.arange(1, len(Q) + 1), D[de + u.array_index]], 1).astype(np.float32).ravel()); [setattr(p, 'interpolation', 'LINEAR') for p in u.keyframe_points]; u.update()
+        b.animation_data_clear(); b.parent = h; b.matrix_parent_inverse = Matrix(); b.matrix_basis = M.inverted() @ W; bpy.data.objects.remove(k)
+    S.frame_set(1); print('CLIPPER fisica', len(L), flush=True)
 def curvas(o):
     a = o.animation_data and o.animation_data.action
     if not a: return []
@@ -603,6 +655,7 @@ for e in POSAN if TERRENO else []: # el polvo sale del suelo, no de debajo
     k, l, *_ = TERRENO.ray_cast(Vector((e.location.x, e.location.y, 400)), Vector((0, 0, -1)))
     if k: e.location.z = max(e.location.z, l.z)
 for o in LUCES: bpy.context.view_layer.update(); luces(o)
+if CAEN: fisica()
 if ESC == 'interior': interior()
 if ESC == 'taller': taller()
 if ESC == 'estudio' and not E.get('fondo') and not E.get('sin_suelo'): m = simple('#c9d0d8', .55); x = prim('primitive_plane_add', m, None, (0, 0, float(E.get('suelo', -2))), size=400)
