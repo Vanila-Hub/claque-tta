@@ -101,7 +101,7 @@ La imagen no espera a la voz: lo que pasa cae justo en su palabra o un pelo ante
 
 ## Repaso, mirando las imagenes de "ver"
 1. ¿El primer fotograma, sin sonido, hace que pares? Si es alguien de pie hablando, cambialo.
-2. ¿Hay dos escenas seguidas con el mismo sitio o la misma accion? Cambia una.
+2. ¿Hay dos escenas seguidas con el mismo sitio o la misma accion? Cambia una. Pero el sitio nuevo tiene que tener sentido en la historia: un entrenador habla en el ring, en casa o en la calle, no en la playa ni en la montana. Si no se te ocurre un sitio logico, repite y cambia la camara.
 3. ¿Alguna escena es solo texto? Conviertela en plano.
 4. ¿El objeto que cruza esta en el primer y en el ultimo plano?
 5. ¿Algo tapa la cara, el subtitulo o el dato?
