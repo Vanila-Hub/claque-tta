@@ -591,7 +591,7 @@
   },
   {
    "name": "guion",
-   "description": "Guarda el guion que el usuario ve y edita en la app. Sin \"escenas\" lo lee (el usuario puede haberlo cambiado). Escribelo y acuerdalo ANTES de montar.",
+   "description": "Guarda el guion que el usuario ve y edita en la app. Sin \"escenas\" lo lee (el usuario puede haberlo cambiado). Al guardar devuelve \"medida\": lo que dura hablado y avisos que debes corregir. Escribelo y acuerdalo ANTES de montar.",
    "input_schema": {
     "type": "object",
     "properties": {
@@ -614,6 +614,13 @@
         },
         "dur": {
          "type": "number"
+        },
+        "fuentes": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "id de los datos de \"investigacion\" en que se apoya"
         }
        },
        "additionalProperties": false
@@ -623,6 +630,131 @@
     "additionalProperties": false
    },
    "titulo": "Escribir el guion"
+  },
+  {
+   "name": "investigacion",
+   "description": "Para videos que explican algo, dan datos u opinan: se usa ANTES del guion. Sin nada: devuelve lo guardado y las instrucciones del paso que toca (investigar, elegir enfoque o escribir). Con campos: los guarda y el usuario los ve con sus enlaces. No hace falta para montar un recuerdo, un baile o clips sueltos.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "tema": {
+      "type": "string"
+     },
+     "duracion": {
+      "type": "number",
+      "description": "segundos que durara el video"
+     },
+     "red": {
+      "type": "string"
+     },
+     "publico": {
+      "type": "string"
+     },
+     "resumen": {
+      "type": "string",
+      "description": "lo mas importante que has descubierto, en 2 o 3 frases"
+     },
+     "datos": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "description": "d1, d2…"
+        },
+        "dato": {
+         "type": "string"
+        },
+        "fuente": {
+         "type": "string",
+         "description": "quien lo dice"
+        },
+        "url": {
+         "type": "string"
+        },
+        "fecha": {
+         "type": "string"
+        },
+        "comprobado": {
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "dato",
+        "fuente",
+        "url"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "dudas": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "lo que la gente pregunta o cree mal"
+     },
+     "visto": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "titulo": {
+         "type": "string"
+        },
+        "url": {
+         "type": "string"
+        },
+        "falta": {
+         "type": "string",
+         "description": "lo que no cuenta"
+        }
+       },
+       "required": [
+        "titulo",
+        "falta"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "enfoques": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "titulo": {
+         "type": "string"
+        },
+        "gancho": {
+         "type": "string"
+        },
+        "porque": {
+         "type": "string"
+        },
+        "datos": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        }
+       },
+       "required": [
+        "titulo",
+        "gancho",
+        "porque"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "elegido": {
+      "type": "number",
+      "description": "numero del enfoque que ha elegido el usuario, desde 1"
+     }
+    },
+    "additionalProperties": false
+   },
+   "titulo": "Investigar el tema"
   }
  ]
 }
