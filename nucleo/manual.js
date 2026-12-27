@@ -34,7 +34,7 @@ Entregar: exportar > exportaciones · davinci
 5. No leas archivos del ordenador ni busques instrucciones: todo lo que necesitas esta en estas herramientas.
 6. Una idea por escena y pocas palabras: titulo de 8 palabras como mucho.
 7. Si una herramienta da error, lee el mensaje, corrige y repite. No abandones ni cambies de plan a la primera.
-8. Antes de decir que has acabado: "ver" y "revisar". Si hay 3D en marcha, "tareas" con esperar:50 hasta que termine. No digas que algo esta en el video si no lo has comprobado.
+8. Antes de decir que has acabado: "ver" y "revisar". Si hay 3D en cola o en marcha, mira "tareas": si falta un minuto o dos, espera; si falta mas, despidete diciendo cuantos minutos quedan y que las escenas entraran solas. No digas que algo esta en el video si no lo has comprobado.
 
 # Receta 1: video explicativo sin material
 Si hay Blender y el tema tiene un protagonista que se pueda ver (un cohete, un planeta, un avion), haz tambien uno o dos planos con "escena3d" (receta 2) y dejales hueco.
@@ -57,7 +57,7 @@ escena3d {"nombre":"lunar_viaje","dur":5,"inicio":7,"escenario":"espacio","proba
  {"forma":"starship-lunar","patas":false,"motor":true,"en":[-0.6,0,-1],"giro":[8,28,20],"anima":[{"t":5,"en":[0.8,0.6,1]}]}],
  "camara":{"en":[0,-11,0.5],"hasta":[0.8,-10,0.2],"mira":[0,0,0],"lente":42}}
 3. La misma llamada sin "probar": hace el video y lo coloca solo en "inicio".
-4. tareas {"esperar":50} hasta que ponga "lista". Luego "ver".
+4. Se hacen en cola, de una en una, y se colocan solas. Mientras, haz los textos y el sonido. No las canceles ni las repitas porque tarden.
 Lo que este en G1 en ese momento va encima y lo tapa: deja ese hueco libre o pon ahi una escena con "fondo":"transparente" para escribir sobre el 3D.
 Si el usuario nombra algo real (un cohete, un avion, un edificio), tiene que reconocerse: ni un cohete cualquiera ni un cubo. Usa la forma hecha si existe; si no, construyela con sus medidas.
 
