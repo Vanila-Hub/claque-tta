@@ -40,3 +40,23 @@ Por eso cada encargo del calendario lleva una forma distinta (historia, mito, co
 | `kelano86/style-short` (MIT) | Del estilo de un canal se aprenden las reglas (ritmo, cámara, estructura) y se cambia todo lo demás. Mejora por rondas | Falta: va con «guardar tu estilo» |
 
 De deporte no se ha encontrado nada bueno hecho con código. De ahí salen el lugar «estadio» y los balones. No se ha copiado código ni textos.
+
+## Tres vídeos más (27-12-2026)
+
+Vistos fotograma a fotograma, sin sonido.
+
+**Una jugada explicada** (`@lalambretta_`, TikTok, 57 s). Empieza con dos segundos de la imagen real y salta al dibujo. «Imagínate que eres él» y dos salidas en gris: si te quedas, si te tiras. Zonas pintadas en el césped: verde lo tapado, rojo lo libre, vistas a ras y desde arriba, con sus metros en grande. Flecha y círculo sobre el pie que decide. Rayos en el instante de la parada. Al final, diez bolas: nueve goles y una parada.
+
+**Doce palabras en vez de «hazlo épico»** (`@franklymasen` y `@quin_ology`, Instagram; el segundo, 55.000 me gusta en un día). La misma carrera de principio a fin: empieza con cuatro bloques y cada palabra mejora la imagen con una cortinilla de luz. El puesto en la carrera sube de 6.º a 1.º a la vez.
+
+| Palabra | Qué cambia | En Clipper |
+|---|---|---|
+| Malla esculpida, esqueleto | cuerpos con forma que se mueven de verdad | Sí (personas); falta el caballo |
+| Oclusión ambiental, sombras, contorno de tinta | lo pega todo al suelo y lo recorta | Sí |
+| Resplandor, mapeo tonal, desenfoque de movimiento | acabado de cine | Sí |
+| Terreno con relieve, ruido procedural | el suelo plano pasa a dunas o pradera | Falta |
+| Relieve fino, brillo de grano | ondas del viento, arena que brilla | Falta |
+| Dispersión en el aire, niebla volumétrica | el horizonte se funde y el valle se llena de luz | Falta (hay niebla simple) |
+| Reflejo plano | el agua devuelve la escena | Falta |
+| Luz de borde, dispersión interna | el sol dibuja el pelo y atraviesa la tela | Falta (solo hay filo en Atleta) |
+| Partículas a miles | polvo que levanta quien pasa | Falta (hay polvo suelto) |

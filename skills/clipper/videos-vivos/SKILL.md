@@ -124,6 +124,10 @@ La imagen no espera a la voz: lo que pasa cae justo en su palabra o un pelo ante
 
 **Deporte (futbol, NFL, baloncesto).** Usa el lugar "estadio" y las cosas "balon", "balon-americano", "porteria" y "trofeo". Cuenta una jugada, una regla rara o una cuenta (velocidad, distancia, tiempo de reaccion), no un resumen. Nunca escudos, camisetas ni caras de jugadores reales: colores inventados. Orden de una jugada: plano general del campo, primer plano de la cara, balon en "detalle", golpe, y un plano entero para ver el resultado.
 
+**Una jugada por dentro.** Molde que engancha: di el final raro en la primera frase ("se tiro al lado equivocado y la paro"), "imaginate que eres el" con dos salidas y lo que pasa en cada una, los metros o las decimas en grande, la decision, el "golpe" en el instante clave, y cierra con una cuenta que se ve ("de diez veces, nueve entran").
+
+**Antes y despues.** Para contar una mejora, la misma escena y la misma camara de principio a fin, y que cambie una sola cosa cada vez, con su palabra en pantalla. Algo que suba a la vez (un puesto, un contador) hace que se queden hasta el final.
+
 **Anime.** Diseno propio, jamas un personaje conocido. La fuerza sale del tiempo, no del dibujo: preparar despacio, golpear en un instante y aguantar la pose. En el golpe, "golpe" (lleva el fotograma de impacto y la camara lenta) y despues medio segundo quieto. Un golpe grande por video: si todo es golpe, nada lo es.
 
 ## El sonido se ata al dibujo
