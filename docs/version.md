@@ -6,6 +6,7 @@ Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información*
 - **Vídeos con vida, no diapositivas**: personajes que actúan, 18 sitios enteros, cámara que se mueve y corta sola. En 3D propio, **sin instalar Blender** ni nada más.
 - **25 estilos para elegir en una cuadrícula**: anime, cómic, plastilina, ladrillos, acuarela, neón, consola 2000, plano técnico… Pasa el ratón y se mueven. Vale para todo el vídeo o para una escena, y la IA también los aplica.
 - **La idea la pone la IA**: pulsa *Sorpréndeme* y ella elige el tema, lo comprueba y hace el vídeo entero, sin repetir lo que ya tienes.
+- **Sabes dónde está tu vídeo**: al exportar se ve la carpeta, la cambias si quieres, y al acabar hay un botón para abrirla y otro para ver el vídeo.
 - **Se actualiza solo**: Clipper baja la versión nueva por detrás y sale un botón verde. Se pone al pulsarlo o al cerrar. Esta versión hay que instalarla a mano; las siguientes, ya no.
 - **Publicar por temas**: eliges de qué van tus vídeos y con qué prioridad. Clipper hace uno para cada día, tú lo revisas y YouTube lo publica a su hora, aunque tengas el ordenador apagado.
 - **Cambiar de IA sin perder la conversación**: el selector está en la caja de escribir, con todas tus IA y sus modelos.
@@ -38,6 +39,7 @@ Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información*
 - **Videos with life, not slides**: characters that act, 18 full places, a camera that moves and cuts by itself. Our own 3D, **no Blender** or anything else to install.
 - **25 styles in a grid**: anime, comic, clay, bricks, watercolor, neon, 2000s console, blueprint… Hover and they move. Use one for the whole video or for a single scene; the AI can apply them too.
 - **The AI brings the idea**: press *Surprise me* and it picks the topic, checks it and makes the whole video, without repeating what you have.
+- **You know where your video is**: exporting shows the folder, you can change it, and when it is done there is a button to open it and another to watch the video.
 - **It updates itself**: Clipper downloads new versions in the background and shows a green button. It installs when you press it or when you close. This version must be installed by hand; the next ones will not.
 - **Publish by topic**: choose what your videos are about and how important each topic is. Clipper makes one for each day, you review it and YouTube publishes it on time, even with your computer off.
 - **Switch AI without losing the conversation**: the picker is in the message box, with all your AIs and their models.

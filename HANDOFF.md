@@ -37,6 +37,7 @@ Para desarrollar: `npm install`, `node herramientas/puente.mjs`, `npm start`. Ha
 - **Skills**: propia `videos-vivos`, `guion-que-engancha` ampliada para que se comparta; dentro, Genjutsu y Design DNA (MIT). Lemo-Opuscar solo se baja a petición: sus guías son CC BY-NC y no se pueden incluir (`piezas` en `skills/lista.json`).
 - **Se actualiza solo** (`nucleo/actualizar.js`): mira `releases/latest` al abrir y cada 4 horas, baja el instalador, comprueba el sha256 que da GitHub y lo lanza al pulsar «Actualizar» o al cerrar. El `.exe` tiene que llamarse `Clipper-Instalar-X.Y.Z.exe`. La 0.8.0 no lo tiene: a la 0.9.0 se pasa a mano. **Falta verlo con una versión publicada de verdad.**
 - La API de GitHub da 60 consultas por hora y conexión. Si se agotan, la versión se saca de la página de descargas y de `SHA256.txt` (`#ultima`): cada versión tiene que llevar ese archivo.
+- **Carpeta de exportación** (`SALIDAS` en `main.js`, `exportar.json` en los datos de la app). Por defecto `Videos/Clipper`; si la elegida desaparece, vuelve a esa y lo dice. `abrir` y `ver` solo aceptan archivos que ha hecho Clipper en esta sesión. Prueba: `salidas`.
 - Pruebas nuevas: `vivo`, `estilos`, `actualizar`; `pelicula.mjs` monta y exporta lo que diga un JSON.
 
 ## Versiones 0.3 y 0.4 (26 de diciembre)

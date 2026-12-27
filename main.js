@@ -335,8 +335,8 @@ return lanza3d({ script, nombre, fps })
   },
   tareas: async ({ cancelar, esperar } = {}) => { const tope = Date.now() + Math.min(50, Number(esperar) || 0) * 1000; if (!cancelar) while (Date.now() < tope && tareas.some(pendiente)) await new Promise(r => setTimeout(r, 400)); if (cancelar) { const t = tareas.find(x => x.id === cancelar) ?? falla('No existe'); if (pendiente(t)) { t.estado = 'cancelada'; t.proc?.kill('SIGKILL') } } return tareas.map((t, i) => ({ ...t, ...(i === tareas.length - 1 && { nota: AVISO3D() }) })) },
   async davinci({ salida } = {}, quien) {
-    if (!duracion(ed.p)) falla('El proyecto esta vacio'); const p = structuredClone(ed.p), b = salida ? path.resolve(salida).replace(/\.fcpxml$/i, '') : path.join(app.getPath('videos'), 'Clipper', nombreArchivo() + ' - DaVinci'), f = libre(b, '.fcpxml'); fs.mkdirSync(path.dirname(f), { recursive: true }); let g = null
-    if (hayGraficos(p, 0, duracion(p))) { emitir('aviso', 'Preparando los textos para DaVinci'); g = f.replace(/\.fcpxml$/, ' - graficos.mov'); await soloGraficos(p, g, lienzo) } fs.writeFileSync(f, fcpxml(p, g)); ed.registrar(`Para DaVinci: ${path.basename(f)}`, quien)
+    if (!duracion(ed.p)) falla('El proyecto esta vacio'); const p = structuredClone(ed.p), b = salida ? path.resolve(carpetaSalida(), salida).replace(/\.fcpxml$/i, '') : path.join(carpetaSalida(), nombreArchivo() + ' - DaVinci'), f = libre(b, '.fcpxml'); fs.mkdirSync(path.dirname(f), { recursive: true }); let g = null
+    if (hayGraficos(p, 0, duracion(p))) { emitir('aviso', 'Preparando los textos para DaVinci'); g = f.replace(/\.fcpxml$/, ' - graficos.mov'); await soloGraficos(p, g, lienzo) } fs.writeFileSync(f, fcpxml(p, g)); mios.add(f); ed.registrar(`Para DaVinci: ${path.basename(f)}`, quien)
     return { archivo: f, graficos: g ?? undefined, nota: 'En DaVinci: File > Import > Timeline. Van los cortes, pistas, velocidades, volumen y textos (como video con transparencia). El color, el encaje y las transiciones se rehacen alli' }
   },
   async referencia({ medio, voz }, quien) {
@@ -393,10 +393,26 @@ const PUBLICAR = {
   async acceso(x, d) { const r = PRUEBA && x ? { filePaths: [x] } : await dialog.showOpenDialog(win, { filters: [{ name: 'JSON', extensions: ['json'] }], properties: ['openFile'] }); if (r.filePaths?.[0]) yt.ponApp(r.filePaths[0]); return verAgenda(d) },
   estudio: d => { const id = agenda.videos[d]?.youtube; if (/^[\w-]{5,20}$/.test(id ?? '')) return shell.openExternal(`https://studio.youtube.com/video/${id}/edit`) }
 }
+// donde caen los videos exportados: Videos/Clipper, o la carpeta que elija la persona. Si ya no esta (un USB quitado), vuelve a la de siempre
+const fSalidas = () => path.join(app.getPath('userData'), 'exportar.json'), carpetaSalida = () => { const c = leeJson(fSalidas())?.carpeta; try { if (c && fs.statSync(c).isDirectory()) return c } catch {} return carpetaMia() }, mios = new Set()
+const SALIDAS = {
+  donde: () => ({ carpeta: carpetaSalida(), suya: carpetaSalida() !== carpetaMia(), perdida: (c => c && c !== carpetaSalida() ? c : null)(leeJson(fSalidas())?.carpeta) }),
+  async cambiar(x) {
+    const d = SALIDAS.donde().carpeta, r = PRUEBA ? { filePaths: x ? [x] : [] } : await dialog.showOpenDialog(win, { title: tx('Dónde guardar los vídeos'), defaultPath: fs.existsSync(d) ? d : undefined, properties: ['openDirectory', 'createDirectory'] }), c = r.filePaths?.[0]; if (!c) return SALIDAS.donde()
+    const p = path.join(c, `.clipper-${process.pid}`); try { fs.writeFileSync(p, ''); fs.rmSync(p) } catch { throw Error('Clipper no puede guardar en esa carpeta. Elige otra') } fs.writeFileSync(fSalidas(), JSON.stringify({ carpeta: c })); return SALIDAS.donde()
+  },
+  siempre() { fs.rmSync(fSalidas(), { force: true }); return SALIDAS.donde() },
+  /** Sin archivo, abre la carpeta de los videos; con el, la abre con el archivo marcado. Solo valen los que ha hecho Clipper. */
+  async abrir(f) {
+    const va = async (q, x) => { if (PRUEBA) return console.log('ABRE ' + JSON.stringify([q, x])); if (q === 'marca') return shell.showItemInFolder(x); const mal = await shell.openPath(x); if (mal) throw Error('Windows no ha podido abrirlo') }
+    if (!f) { const c = carpetaSalida(); fs.mkdirSync(c, { recursive: true }); return va('carpeta', c) } if (!esMio(f)) falla('Ese archivo no es de Clipper'); if (fs.existsSync(f)) return va('marca', f); if (!fs.existsSync(path.dirname(f))) throw Error('Esa carpeta ya no está'); await va('carpeta', path.dirname(f)); throw Error('El vídeo ya no está ahí: se ha movido o borrado')
+  },
+  async ver(f) { if (!esMio(f)) falla('Ese archivo no es de Clipper'); if (!fs.existsSync(f)) throw Error('El vídeo ya no está ahí: se ha movido o borrado'); if (PRUEBA) return console.log('ABRE ' + JSON.stringify(['video', f])); if (await shell.openPath(f)) throw Error('Windows no ha podido abrirlo') }
+}, esMio = f => mios.has(f) || trabajos.some(t => t.salida === f)
 function guardarCopia() { const f = new Date(), z = n => String(n).padStart(2, '0'), r = libre(path.join(app.getPath('videos'), 'Clipper', 'versiones', `${nombreArchivo()} ${f.getFullYear()}-${z(f.getMonth() + 1)}-${z(f.getDate())} ${z(f.getHours())}.${z(f.getMinutes())}`), '.clipper'); escribir(r, ed.p); return r }
 async function cortesDe(m) { if (m.tipo !== 'video') falla('Tiene que ser un video'); if (m.cortes) return m.cortes; const { err } = await ff(['-i', m.ruta, '-an', '-vf', "scale=320:-2,select='gt(scene,0.14)',showinfo", '-f', 'null', '-']); return m.cortes = [...err.matchAll(/pts_time:([\d.]+)/g)].map(x => +(+x[1]).toFixed(2)) }
 function encargar(p, { destino, salida, lufs, cola = '' }) {
-  if (!DESTINOS[destino]) falla(`destino: ${Object.keys(DESTINOS).join(', ')}`); if (!duracion(p)) falla('El proyecto esta vacio'); const e = destino === 'prores' ? '.mov' : '.mp4'; let f = path.resolve(salida ?? path.join(app.getPath('videos'), 'Clipper', `${p.nombre.replace(/[^\p{L}\d ._-]/gu, '')} - ${destino}${cola}`)); if (path.extname(f).toLowerCase() !== e) f += e
+  if (!DESTINOS[destino]) falla(`destino: ${Object.keys(DESTINOS).join(', ')}`); if (!duracion(p)) falla('El proyecto esta vacio'); const e = destino === 'prores' ? '.mov' : '.mp4'; let f = path.resolve(carpetaSalida(), salida ?? `${p.nombre.replace(/[^\p{L}\d ._-]/gu, '')} - ${destino}${cola}`); if (path.extname(f).toLowerCase() !== e) f += e
   const b = f.slice(0, -e.length); for (let i = 2; fs.existsSync(f) || trabajos.some(t => t.salida === f && ['cola', 'en marcha'].includes(t.estado)); i++) f = `${b} (${i})${e}`
   const t = { id: 'x' + (trabajos.length + 1), destino, salida: f, estado: 'cola', progreso: 0 }; trabajos.push(t); colaX = colaX.then(async () => {
     if (t.estado === 'cancelada') return; t.estado = 'en marcha'; emitir('exportacion', t); try { const r = await exportar(p, f, destino, lienzo, { lufs, seguir: q => Object.defineProperty(t, 'proc', { value: q, configurable: true, enumerable: false }), vivo: () => { if (t.estado === 'cancelada') throw Error('cancelada') }, alProgreso: x => { t.progreso = +x.toFixed(3); emitir('exportacion', { ...t }) } }); Object.assign(t, r, { estado: 'lista', progreso: 1 }); ed.registrar(`Exportado: ${path.basename(f)}`) } catch (x) { if (t.estado !== 'cancelada') Object.assign(t, { estado: 'error', error: x.message }) } emitir('exportacion', { ...t })
@@ -461,7 +477,7 @@ app.whenReady().then(async () => {
   ipcMain.handle('enlace', deVentana(async u => { u = new URL(String(u)); if (!/^https?:$/.test(u.protocol)) return; const r = await dialog.showMessageBox(win, { type: 'question', buttons: [tx('Cancelar'), tx('Abrir')], defaultId: 1, cancelId: 0, noLink: true, message: tx('¿Abrir este enlace en tu navegador?'), detail: u.href.slice(0, 600) }); if (r.response === 1) return shell.openExternal(u.href) }))
   ipcMain.handle('fuera', deVentana(q => { const u = Object.hasOwn(IAS, q) && IAS[q].web; if (u) return shell.openExternal(u) }))
   ipcMain.handle('conexion', deVentana(async (q, a) => { try { return { ok: await ({ apps: () => conexion.apps(), conectar: () => conexion.conectar(a, enlace), abrir: () => conexion.abrir(a, path.join(app.getPath('videos'), 'Clipper')), manual: () => conexion.manual(enlace) }[q] ?? falla)() } } catch (e) { return { error: e.message } } }))
-  ipcMain.handle('ensenar', deVentana(f => { if (trabajos.some(t => t.salida === f)) shell.showItemInFolder(f) }))
+  ipcMain.handle('salidas', deVentana(async (q, a) => { try { return { ok: await (Object.hasOwn(SALIDAS, q) ? SALIDAS[q] : falla)(a) } } catch (e) { return { error: e.message } } }))
   puente = await servir(app.getPath('userData'), (n, a) => n === '_permiso' ? ch.permisoDe(a) : llamar(n, a, 'agente'), { exe: process.env.PORTABLE_EXECUTABLE_FILE ?? process.execPath, args: app.isPackaged ? [] : [AQUI] }, quien => emitir('conectado', quien)); await carga(); skills.primera(); if (PRUEBA) console.log('LISTA')
 })
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus() } }); app.on('window-all-closed', () => app.quit())

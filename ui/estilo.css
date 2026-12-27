@@ -180,3 +180,8 @@ dialog{background:var(--fb);border-color:var(--b);padding:16px}dialog>h2,dialog>
 .idea.piensa{border-color:color-mix(in srgb,var(--ac) 55%,var(--b))}
 /* version nueva lista */
 .nueva{background:#1f9d61!important;border-color:transparent!important;color:#fff;font-weight:600}.nueva:hover{background:#23b06d!important}#cact .junto{display:flex;justify-content:space-between;align-items:center;gap:10px}#cact label{display:flex;align-items:center;gap:8px}#cact p{margin:0 0 8px}
+
+/* donde cae lo exportado */
+#donde{display:grid;grid-template-columns:1fr auto auto;gap:6px 8px;align-items:center}#donde>span,#donde>p,#siempre{grid-column:1/-1;margin:0}#ruta,#sale output{overflow-wrap:anywhere;user-select:text;font-size:13px}#siempre{justify-self:start;background:none;border:0;padding:0;color:var(--t2);text-decoration:underline}
+#dx #trab p{grid-template-columns:auto auto 1fr}#dx #trab p>span,#dx #trab p>small{grid-column:1/-1}#dx #trab p>button{grid-column:auto;justify-self:start}
+#sale{position:fixed;z-index:30;right:16px;bottom:16px;width:min(440px,calc(100vw - 32px));display:grid;grid-template-columns:auto auto 1fr;gap:8px;padding:14px 16px;background:var(--f1);border:1px solid var(--f3);border-radius:12px;box-shadow:0 12px 36px #000a}#sale[hidden]{display:none}#sale b,#sale output{grid-column:1/-1}#sale b{padding-right:28px}#sale output{color:var(--t2)}#sno{position:absolute;top:8px;right:8px;background:none;border:0;font-size:18px;line-height:1;padding:4px 8px}

@@ -1,6 +1,8 @@
 // Ingles. La clave es el texto en español tal cual, con {} donde va un dato. `node prueba/idiomas.mjs` avisa si falta alguno.
 /** Lo que escribe la ventana. */
 export const VENTANA = {
+  // donde se guarda lo exportado
+  'Se guarda en': 'Saved in', 'Dónde guardar los vídeos': 'Where to save videos', 'Cambiar': 'Change', 'Abrir carpeta': 'Open folder', 'Volver a la carpeta de siempre': 'Go back to the usual folder', 'Ver vídeo': 'Watch video', 'Vídeo exportado': 'Video exported', 'Listo. En DaVinci: File > Import > Timeline': 'Done. In DaVinci: File > Import > Timeline', 'No encuentro {}. Mientras, se guarda aquí.': 'I can\'t find {}. Saving here for now.',
   // version nueva
   'Actualizar': 'Update', 'La versión {} está lista. Clipper se reinicia y tu proyecto sigue donde estaba.': 'Version {} is ready. Clipper restarts and your project stays where it was.', 'Ya tienes la versión {}. Se pone al cerrar Clipper o al pulsar Actualizar': 'Version {} is here. It installs when you close Clipper or press Update', 'Tienes la {}.': 'You have {}.', 'Es la última.': 'It is the latest.', 'Buscando…': 'Checking…', 'Bajando la {}: {} %': 'Downloading {}: {}%', 'La {} está lista para instalar.': '{} is ready to install.', 'Reiniciando…': 'Restarting…', 'Versión': 'Version', 'Actualizar Clipper solo': 'Update Clipper automatically', 'Buscar ahora': 'Check now',
   // estilos e ideas
@@ -53,6 +55,7 @@ export const VENTANA = {
 }
 /** Lo que llega hecho del motor, en español. {} vale por cualquier texto. */
 export const MOTOR = {
+  'Clipper no puede guardar en esa carpeta. Elige otra': 'Clipper cannot save in that folder. Choose another', 'Windows no ha podido abrirlo': 'Windows could not open it', 'Esa carpeta ya no está': 'That folder is gone', 'El vídeo ya no está ahí: se ha movido o borrado': 'The video is no longer there: it was moved or deleted',
   'La versión nueva aún no está completa': 'The new version is not complete yet', 'La descarga no cuadra': 'The download does not match', 'La descarga llegó dañada. Se volverá a intentar': 'The download arrived damaged. It will be tried again', 'Todavía no hay ninguna versión lista': 'No version is ready yet', 'Windows no ha dejado instalarla. Descárgala desde la página de Clipper': 'Windows did not allow the install. Download it from the Clipper page', 'Hay una exportación en marcha. Espera a que acabe': 'An export is running. Wait for it to finish',
   'Pensar la idea': 'Thinking of an idea', 'Guiones que se ven enteros, vídeos vivos en 3D con 25 estilos y 3D que parece de verdad': 'Scripts people finish, lively 3D videos in 25 styles and 3D that looks real', 'Principios de animación, dibujo generativo y CSS que se mueve': 'Animation principles, generative drawing and moving CSS', 'Saca el estilo de una imagen o una web que te guste para repetirlo': 'Reads the style of an image or website you like so it can be reused', 'Guías de 99 estilos de animación. Gratis solo para uso no comercial': 'Guides for 99 animation styles. Free for non-commercial use only', 'Cortos animados': 'Animated shorts', 'Historias con personajes en un mundo 3D, hechas con Remotion': 'Character stories in a 3D world, made with Remotion',
   "Cortar": "Cut", "Pegar": "Paste", "Eliminar": "Delete", "Seleccionar todo": "Select all",
