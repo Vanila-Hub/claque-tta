@@ -6,6 +6,9 @@ description: Metodo completo para videos explicativos que enganchan (TikTok, Ree
 
 El secreto no es una frase magica. Es un orden: entender, elegir comienzo, dibujar cada plano para la frase que suena, mirar y corregir. Con una sola peticion suelta sale un video de relleno.
 
+## Antes de dibujar: el despiece
+Para cada objeto protagonista haz primero la lista de sus piezas, con medida real, material y lo que llevan escrito (metodo en "3d-realista", nivel documental de cerca). El detalle sale de ahi, no de pedir "muy realista".
+
 ## 1. El orden
 1. **Investiga** ("investigacion"): como funciona de verdad, paso a paso, con la version exacta de cada cosa y su fuente.
 2. **Cinco comienzos.** Escribe cinco primeras frases distintas para el mismo video. Ensenaselas al usuario y que elija una. Si pide varias versiones, se cambian solo los primeros 3 segundos y el resto sirve igual.

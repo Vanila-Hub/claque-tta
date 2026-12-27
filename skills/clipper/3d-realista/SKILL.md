@@ -21,7 +21,15 @@ Con una frase suelta sale un juguete de cubos. Lo que hace creible una escena so
 Al mirar la prueba, contesta: ¿se reconoce en un segundo sin leer nada? ¿sale entero, grande y separado del fondo? ¿hay piezas flotando o giradas mal? ¿se ve una cara iluminada? ¿parece una foto? Si una respuesta es no, corrige antes de seguir. Si no puedes ver imagenes, usa los ejemplos de abajo cambiando lo justo.
 
 ## Nivel "documental de cerca" (macro)
-Asi son los videos de objetos por dentro que se comparten millones de veces. No es otro programa: son estas ocho cosas a la vez.
+Asi son los videos de objetos por dentro que se comparten millones de veces. No es otro programa: son un despiece largo y ocho cosas a la vez.
+
+**Primero, el despiece.** Es el verdadero secreto: no se dibuja "un ordenador", se dibuja cada pieza con su nombre y su medida. Antes de llamar a escena3d escribe una lista asi, sacada de fotos o fichas del objeto:
+pieza | medida real en mm | donde va | material | que lleva escrito | cuantas hay
+tapa del procesador | 38 x 38 x 2, esquina 3 | centro | acero | nombre, modelo, codigo | 1
+condensador | 6 de ancho, 8 de alto | fila arriba | acero | 100 / 16V | 9
+Pasa los mm a unidades con una sola escala (1 unidad = 15 mm). Minimo 12 clases de pieza en lo que se ve de cerca, 25 o mas si es el protagonista; lo repetido cuenta como una. Pon a cada una "nombre". Las curvas, con su perfil real de 8 a 15 puntos (lomo redondo, tramo recto, otro lomo mas corto), no con una esfera aplastada.
+Una pieza se da por buena cuando se reconoce ella sola: prueba con la camara pegada a ella antes de juntar todo.
+
 1. **Muy cerca.** El cuadro lo llena una pieza, no el objeto entero. "lente" 45 a 60 y "desenfoque" 0.4 a 0.6: nitido solo lo que se nombra.
 2. **Todo lleva algo escrito.** Letras, numeros de serie, codigos, simbolos, rayas: es lo que mas separa lo real del juguete. Ponlo con "pegatina" (HTML). Usa clases, no reglas para "div". Tamano de letra 60 a 330 px. Sobre metal, "metal":0.7.
 3. **Repeticion con sentido.** Contactos, condensadores, tornillos, remaches, aletas: "repetir". Con 5 clases de pieza pequena repetidas ya parece fabricado.
