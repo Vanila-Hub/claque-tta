@@ -14,6 +14,22 @@ Un video parece un PowerPoint cuando su esqueleto es el de una presentacion: tit
 5. **Una cosa cruza todo el video.** Un objeto (una moneda, un cohete, un perro) sale en casi todas las escenas y al final significa otra cosa. Es lo que cose las escenas entre si.
 6. **Un solo estilo.** Mezclar estilos es lo que mas delata a un aficionado.
 
+## Cinco frases que se cumplen en cada escena
+Repasalas al escribir la lista de planos y otra vez al mirar "ver":
+1. **La accion ya ha empezado.** Nadie "esta" en un sitio: ya corre, ya cae, ya discute. Quita el segundo en que alguien se prepara.
+2. **Algo cerca, algo en medio y algo al fondo.** Clipper asoma solo hojas, rocas o publico pegados a la camara; tu pon a quien actua en medio y una cosa grande con "donde":"fondo".
+3. **Que se note el material.** Elige el estilo por como se tocaria (plastilina con huellas, papel, madera) y dale "material" a la cosa importante.
+4. **La camara nunca se queda quieta.** Lo hace Clipper. No pongas "camara" salvo que quieras un plano concreto.
+5. **La luz cuenta la hora.** Pon siempre "hora" y que cambie cuando cambia la historia: de noche con un "faro", una "farola" o "fuego" que alumbre.
+
+## Lista de trucos, pasos o errores
+Un formato que se guarda y se comparte. Por cada punto:
+1. **El numero gigante**: {"cosas":[{"cosa":"numero","texto":"1","color":"#2f9bf0"}],"bocadillo":"Empieza con la *accion*"}. Cada numero, en otro sitio y con otro color. En el bocadillo, hasta 12 palabras y solo una o dos entre asteriscos.
+2. **"sello":"sin"**: como sale mal. Escena gris, parada y muda. Corta: menos de 2 s.
+3. **"sello":"con"**: justo despues, el mismo sitio, la misma gente y la misma "camara", cambiando solo lo que explica el truco. Vuelve el color de golpe.
+
+El cambio tiene que verse sin sonido. No hace falta en todos los puntos: en dos o tres, y los demas con una escena normal. Con "rotulo" cambias la palabra del sello ("Antes", "Con sal"). Acaba con una "lista" que repasa todos en una palabra cada uno (es lo que la gente guarda) y todos los personajes juntos con una pregunta.
+
 ## El orden
 1. **Idea.** Si no te la dan, "ideas". Tiene que caber en una frase que sorprenda.
 2. **Datos.** "investigacion", con su fuente. La mejor historia es la que ademas es verdad.

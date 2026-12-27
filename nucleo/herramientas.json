@@ -134,6 +134,14 @@
          "type": "string",
          "description": "de 1 a 4 palabras arriba; opcional"
         },
+        "sello": {
+         "type": "string",
+         "description": "sin o con. Para comparar: dos escenas seguidas con el MISMO sitio y persona, primero sello sin (sale gris y quieta) y luego sello con (a todo color)"
+        },
+        "bocadillo": {
+         "type": "string",
+         "description": "una frase de hasta 12 palabras en un bocadillo; se enciende palabra a palabra. Lo importante entre asteriscos: Empieza con la *accion*"
+        },
         "quien": {
          "type": "array",
          "items": {
@@ -194,7 +202,7 @@
             "properties": {
              "cosa": {
               "type": "string",
-              "description": "arbol, casa, edificio, coche, barco, avion, cohete, satelite, planeta, sol, luna, moneda, monedas, billetes, caja, cofre, ordenador, movil, libro, libros, bombilla, reloj, taza, maceta, mesa, silla, pantalla, cartel, flecha, engranaje, nube, fuego, volcan, servidor, corazon, estrella, globo, pez, roca, muro, escalera, torre, farola, gota, atomo, iman, pila, cubo, esfera, cilindro, cono, aro, torno, tubo, balon, balon-americano, porteria, trofeo o un emoji"
+              "description": "arbol, casa, edificio, coche, barco, avion, cohete, satelite, planeta, sol, luna, moneda, monedas, billetes, caja, cofre, ordenador, movil, libro, libros, bombilla, reloj, taza, maceta, mesa, silla, pantalla, cartel, flecha, engranaje, nube, fuego, volcan, servidor, corazon, estrella, globo, pez, roca, muro, escalera, torre, farola, gota, atomo, iman, pila, cubo, esfera, cilindro, cono, aro, torno, tubo, balon, balon-americano, porteria, trofeo, numero, faro o un emoji"
              },
              "donde": {
               "type": "string",
@@ -223,7 +231,7 @@
              },
              "texto": {
               "type": "string",
-              "description": "lo que pone en cartel, pantalla, movil u ordenador"
+              "description": "lo que pone en cartel, pantalla, movil u ordenador; en numero, las cifras"
              },
              "cuando": {
               "type": "number",

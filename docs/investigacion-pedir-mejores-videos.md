@@ -41,6 +41,21 @@ Por eso cada encargo del calendario lleva una forma distinta (historia, mito, co
 
 De deporte no se ha encontrado nada bueno hecho con código. De ahí salen el lugar «estadio» y los balones. No se ha copiado código ni textos.
 
+## Cinco frases y «sin / con» (27-12-2026)
+
+`@martivegara.yt`, Instagram, 46 s, 3.705 me gusta. Visto fotograma a fotograma, sin sonido. Lo que se ha pasado a Clipper es la idea y el formato, no sus personajes ni sus textos.
+
+| Lo que hace | En Clipper |
+|---|---|
+| Número gigante hinchado, un color por punto | cosa `numero` (cifras, %, +, − y x) |
+| Bocadillo con la frase, que se enciende palabra a palabra | `bocadillo`, con la palabra clave entre asteriscos |
+| La misma escena «sin» (gris, plana, quieta) y «con» (viva) | `sello`: `sin` y `con` |
+| Algo pegado a la cámara, algo en medio y algo al fondo | `mundo/cerca.js`: hojas, rocas, público o cuerda, según el sitio |
+| Un faro que barre la noche | cosa `faro` |
+| Resumen que se enciende punto a punto | escena `lista` |
+| Todos los personajes juntos al final | hasta ocho en `quien` |
+| Mascota animal que presenta (huevo, pulpo, tiburón) | Falta: solo hay personas, robot, astronauta, perro y gato |
+
 ## Tres vídeos más (27-12-2026)
 
 Vistos fotograma a fotograma, sin sonido.

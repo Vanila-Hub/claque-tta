@@ -5,6 +5,8 @@ Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información*
 ### Novedades
 - **Modo Automático**: dices de qué temas quieres vídeos, con qué estilo y cuándo, y Clipper hace uno para cada día. Tú solo miras y apruebas. El editor de siempre está en **Pro**, con sus dos vistas.
 - **Golpes que se notan**: fotograma de impacto, cámara lenta, sacudida, radiografía con el esqueleto a la vista, cristal roto y caída final. Con su sonido, y en todos los estilos.
+- **Sin / con**: la misma escena gris y parada, y luego viva. Con números gigantes hinchados y bocadillos que se encienden palabra a palabra, para vídeos de trucos y pasos.
+- **Más profundidad**: hojas, rocas o público asoman pegados a la cámara. Y un faro que barre la noche.
 - **Estilo Atleta**, un **ring** con público y un **estadio**, con balones, portería y trofeo.
 - **La IA lee siempre las guías** antes de hacer un vídeo, y lo repasa al acabar.
 - **La línea de tiempo se agranda** arrastrando su borde de arriba.
