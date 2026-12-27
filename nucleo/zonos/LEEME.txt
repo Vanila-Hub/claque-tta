@@ -1,0 +1,3 @@
+Motor de ZONOS3-Mini para el navegador (Zyphra, licencia MIT, en LICENSE).
+engine.js, worker.js y codec-worker.js son los de https://zyphra.com/zonos3-mini/localplayground/web-engine/ (27-12-2026), sin cambios.
+Codigo: https://github.com/Zyphra/ZONOS3-Mini . El modelo y las voces (Apache 2.0) se bajan aparte: nucleo/viva.js dice cuales.

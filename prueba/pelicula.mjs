@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import electron from 'electron'
 const [g, nom = 'pelicula', destino = 'tiktok'] = process.argv.slice(2), D = path.resolve('prueba/sal/' + nom), dorme = s => new Promise(r => setTimeout(r, s * 1000)), t0 = Date.now(), di = (...x) => console.log(Math.round((Date.now() - t0) / 1000) + 's', ...x)
-fs.mkdirSync(D + '/modelos', { recursive: true }); const m = path.join(process.env.APPDATA, 'Clipper', 'modelos'); for (const n of fs.readdirSync(m).filter(n => /^(sherpa|chatterbox)/.test(n))) if (!fs.existsSync(path.join(D, 'modelos', n))) fs.symlinkSync(path.join(m, n), path.join(D, 'modelos', n), 'junction')
+fs.mkdirSync(D + '/modelos', { recursive: true }); const m = path.join(process.env.APPDATA, 'Clipper', 'modelos'); for (const n of fs.readdirSync(m).filter(n => /^(sherpa|chatterbox|zonos3)/.test(n))) if (!fs.existsSync(path.join(D, 'modelos', n))) fs.symlinkSync(path.join(m, n), path.join(D, 'modelos', n), 'junction')
 const app = spawn(electron, ['.'], { env: { ...process.env, CLIPPER_PRUEBA: D, PATH: path.resolve('../Clipper/resources/ff') + path.delimiter + process.env.PATH }, stdio: ['ignore', 'pipe', 'pipe'] }); let log = ''; for (const s of [app.stdout, app.stderr]) s.on('data', d => { log += d }); while (!log.includes('LISTA')) await dorme(.2)
 const C = JSON.parse(fs.readFileSync(D + '/puente.json')), T = async (h, a = {}) => { const j = await (await fetch(`http://127.0.0.1:${C.puerto}/${h}`, { method: 'POST', headers: { Authorization: 'Bearer ' + C.clave, 'Content-Type': 'application/json' }, body: JSON.stringify(a) })).json(); if (j.error) throw Error(j.error); return j.ok }
 try {

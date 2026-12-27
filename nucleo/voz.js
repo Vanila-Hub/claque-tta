@@ -7,7 +7,7 @@ import { fork, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import os from 'node:os'
 import { ff } from './medios.js'
-import { VOCES } from './voces.js'
+import { SUPLENTE, VIVAS, VOCES } from './voces.js'
 const OIR = { N: 'sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8', de: 'asr-models', que: 'el modelo de voz' }, HABLAR = { N: 'sherpa-onnx-supertonic-3-tts-int8-2026-05-11', de: 'tts-models', que: 'las voces' }, bajando = {}
 async function modelo(dir, aviso, { N, de, que } = OIR) {
   const URL_ = `https://github.com/k2-fsa/sherpa-onnx/releases/download/${de}/${N}.tar.bz2`, d = path.join(dir, N); if (fs.existsSync(path.join(d, 'listo'))) return d
@@ -29,35 +29,37 @@ export function ajustar(P, x, S = 16000) {
   R.forEach((r, i) => { r[1] = Math.max(r[1], R[i - 1]?.[1] ?? 0); if (R[i - 1]) R[i - 1][2] = Math.min(R[i - 1][2], r[1]); r[2] = Math.max(r[2], r[1] + .04) }); return R
 }
 // La voz buena: Chatterbox V3 (Resemble AI, MIT), en la version sin Python de Masterx. Se baja una vez, archivo a archivo, y sigue donde se quedo
-const BUENA = { N: 'chatterbox-v3-19b94afe', de: 'https://huggingface.co/Masterx/chatterbox-multilingual-v3-ONNX/resolve/19b94afe41de738624b2f3afc75b4cd56221fbeb/', archivos: [
+const BUENA = { N: 'chatterbox-v3-19b94afe', que: 'la voz de estudio', de: 'https://huggingface.co/Masterx/chatterbox-multilingual-v3-ONNX/resolve/19b94afe41de738624b2f3afc75b4cd56221fbeb/', archivos: [
   ['tokenizer.json', 72765, '8763bb615f5e0ad49fbb53b65d371e37961f64bb0a55b96c0205f4a59ba5be13'], ['onnx/embed_tokens.onnx', 17616, 'c8dd692ee8dfc9099baf39c8074e9bcc0a760e8c25ae1cac4a8c62c7cf4536bc'], ['onnx/embed_tokens.onnx_data', 68808704, 'd263116bec8ae582953c99bdffa9ecd53914d1ae2732da8455e361ed5baa2a9a'],
   ['onnx/language_model_q4.onnx', 228633, '91846c24706116f87b39aac5b13aa1a67243b6f973bc433327d143b8eff9fde6'], ['onnx/language_model_q4.onnx_data', 353621248, '621a963492f871ccc841592c6ca117bf88dbea4c0c25d61be4391197c8b878b0'],
   ['onnx/conditional_decoder.onnx', 6371670, 'f494d8fed14f269e969a58ccbd627cdfb5eb889d0816c7fde09621fdcb160128'], ['onnx/conditional_decoder.onnx_data', 533970816, 'f41f149c1a30c273133739e873294e28dbc3c4ae6376b0a501e9cd21de286835']] }
 /** Si este ordenador puede con la voz buena, y si la sabe en ese idioma. */
 export const puedeBuena = lengua => /^(es|en)\b/.test(lengua) && os.totalmem() > 7e9 && os.cpus().length >= 4 && ['x64', 'arm64'].includes(process.arch)
-export const hayBuena = dir => fs.existsSync(path.join(dir, BUENA.N, 'listo'))
+export const hayPaquete = (dir, Q) => fs.existsSync(path.join(dir, Q.N, 'listo')), hayBuena = dir => hayPaquete(dir, BUENA), bajaBuena = (dir, aviso) => bajaPaquete(dir, aviso, BUENA)
 const huella = async f => { const h = createHash('sha256'); await pipeline(fs.createReadStream(f), h); return h.digest('hex') }
-/** Baja la voz buena. Se puede cortar: la proxima vez sigue. */
-export function bajaBuena(dir, aviso) {
-  return bajando[BUENA.N] ??= (async () => {
-    const d = path.join(dir, BUENA.N), total = BUENA.archivos.reduce((s, a) => s + a[1], 0); if (hayBuena(dir)) return; fs.mkdirSync(d, { recursive: true })
-    const D = fs.statfsSync(dir); if (D.bavail * D.bsize < total * 1.5) throw Error('No queda sitio en el disco para la voz de estudio (1 GB)')
-    let hecho = 0, u = -1; for (const [n, tam, sha] of BUENA.archivos) {
-      const f = path.join(d, path.basename(n)), z = f + '.parte'; if (!fs.existsSync(f)) {
+/** Baja un modelo archivo a archivo y comprueba cada uno. Se puede cortar: la proxima vez sigue. */
+export function bajaPaquete(dir, aviso, Q) {
+  return bajando[Q.N] ??= (async () => {
+    const d = path.join(dir, Q.N), total = Q.archivos.reduce((s, a) => s + a[1], 0); if (hayPaquete(dir, Q)) return; fs.mkdirSync(d, { recursive: true })
+    const D = fs.statfsSync(dir); if (D.bavail * D.bsize < total * 1.5) throw Error(`No queda sitio en el disco para ${Q.que} (1 GB)`)
+    let hecho = 0, u = -1; for (const [n, tam, sha] of Q.archivos) {
+      const f = path.join(d, Q.carpetas ? n : path.basename(n)); fs.mkdirSync(path.dirname(f), { recursive: true }); const z = f + '.parte'; if (!fs.existsSync(f)) {
         let lleva = fs.existsSync(z) ? fs.statSync(z).size : 0; if (lleva > tam) { fs.rmSync(z); lleva = 0 }
-        if (lleva < tam) { const r = await fetch(BUENA.de + n, { headers: lleva ? { range: `bytes=${lleva}-` } : {} }); if (!r.ok) throw Error('No se pudo bajar la voz de estudio: ' + r.status); if (r.status !== 206) lleva = 0; let k = hecho + lleva
-          await pipeline(Readable.fromWeb(r.body), new Transform({ transform(c, _, ok) { k += c.length; const p = Math.floor(k / total * 20) * 5; if (p > u) aviso(`Bajando la voz de estudio: ${u = p} % de ${Math.round(total / 1e6)} MB`); ok(null, c) } }), fs.createWriteStream(z, { flags: lleva ? 'a' : 'w' })) }
-        if (await huella(z) !== sha) { fs.rmSync(z, { force: true }); throw Error('La voz de estudio ha llegado mal. Se bajara otra vez') } fs.renameSync(z, f) } hecho += tam
-    } fs.writeFileSync(path.join(d, 'listo'), ''); aviso('La voz de estudio ya esta lista')
-  })().finally(() => { bajando[BUENA.N] = null })
+        if (lleva < tam) { const r = await fetch(Q.de + n, { headers: lleva ? { range: `bytes=${lleva}-` } : {} }); if (!r.ok) throw Error(`No se pudo bajar ${Q.que}: ` + r.status); if (r.status !== 206) lleva = 0; let k = hecho + lleva
+          await pipeline(Readable.fromWeb(r.body), new Transform({ transform(c, _, ok) { k += c.length; const p = Math.floor(k / total * 20) * 5; if (p > u) aviso(`Bajando ${Q.que}: ${u = p} % de ${Math.round(total / 1e6)} MB`); ok(null, c) } }), fs.createWriteStream(z, { flags: lleva ? 'a' : 'w' })) }
+        if (await huella(z) !== sha) { fs.rmSync(z, { force: true }); throw Error(`Ha llegado mal ${Q.que}. Se bajara otra vez`) } fs.renameSync(z, f) } hecho += tam
+    } fs.writeFileSync(path.join(d, 'listo'), ''); aviso(`Ya esta lista ${Q.que}`)
+  })().finally(() => { bajando[Q.N] = null })
 }
 const lanza = (obrero, d, orden, alHacer) => new Promise((ok, mal) => { const p = fork(obrero, [d, orden], { env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }, windowsHide: true }); let r; p.on('message', x => { if (x.hecha) alHacer?.(x.hecha); else { r = x; setTimeout(() => p.kill(), 4000).unref() } }); p.on('error', mal); p.on('close', () => r?.listo ? ok() : mal(Error(r?.error ?? 'Ha fallado la voz'))) })
 /** Lee frases en voz alta con la voz buena si esta lista, y si no con la rapida. Devuelve cual ha sido. */
 export async function hablar(frases, q) {
-  const { dir, aviso, estudio, timbres, voz = 'lucia', lengua = 'es', velocidad = 1.05, alHacer } = q; if (!(voz in VOCES)) return rapida(frases, q) // da el error
+  let { dir, aviso, estudio, timbres, voz = 'lucia', lengua = 'es', velocidad = 1.05, alHacer, viva } = q; if (!(voz in VOCES)) return rapida(frases, q) // da el error
+  const v = Math.min(1.6, Math.max(.7, Number(velocidad) || 1.05)) / 1.05, alPaso = async () => { if (Math.abs(v - 1) > .01) for (const { archivo } of frases) { const t = archivo + '.v.wav'; await ff(['-i', archivo, '-af', `atempo=${v.toFixed(3)}`, t]); fs.renameSync(t, archivo) } }
+  if (voz in VIVAS) { if (viva) try { aviso('Grabando la voz'); await viva(frases, { dir, voz, alHacer }); await alPaso(); return 'viva' } catch (e) { console.error('Voz viva:', e.message); aviso('La voz nueva ha fallado: lee otra') } voz = q.suplente ?? SUPLENTE[voz]; q = { ...q, voz } }
   if (puedeBuena(lengua) && hayBuena(dir)) {
-    const orden = path.join(dir, `h${Date.now()}.json`), L = lengua.slice(0, 2), v = Math.min(1.6, Math.max(.7, Number(velocidad) || 1.05)) / 1.05; fs.writeFileSync(orden, JSON.stringify({ frases, lengua: L, timbre: path.join(timbres, `${voz}.${L}.bin`) })); aviso('Grabando la voz')
-    try { await lanza(estudio, path.join(dir, BUENA.N), orden, alHacer); if (Math.abs(v - 1) > .01) for (const { archivo } of frases) { const t = archivo + '.v.wav'; await ff(['-i', archivo, '-af', `atempo=${v.toFixed(3)}`, t]); fs.renameSync(t, archivo) } return 'estudio' } catch (e) { console.error('Voz de estudio:', e.message); aviso('La voz de estudio ha fallado: se usa la rapida') } finally { fs.rmSync(orden, { force: true }) }
+    const orden = path.join(dir, `h${Date.now()}.json`), L = lengua.slice(0, 2); fs.writeFileSync(orden, JSON.stringify({ frases, lengua: L, timbre: path.join(timbres, `${voz}.${L}.bin`) })); aviso('Grabando la voz')
+    try { await lanza(estudio, path.join(dir, BUENA.N), orden, alHacer); await alPaso(); return 'estudio' } catch (e) { console.error('Voz de estudio:', e.message); aviso('La voz de estudio ha fallado: se usa la rapida') } finally { fs.rmSync(orden, { force: true }) }
   }
   await rapida(frases, q); return 'rapida'
 }

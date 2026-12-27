@@ -141,13 +141,14 @@ export function cuerpo(q, dibujo) {
   /* medidas y pintura */
   const alto = K.cad + K.cuello + cy + b, nino = q.ser === 'nino'; if (nino) { g.scale.setScalar(.72); cab.scale.setScalar(1.18) } if (K.plano) g.scale.z *= K.plano
   let ult = ''; const pinta = (ex, o, bo) => { const k = ex + o + bo.toFixed(1); if (k !== ult) { ult = k; cara(cx, R ? { cara: 'tubo' } : K, ex, o, bo, q, Math.floor(azar('ojo' + q.nombre)() * 5)); if (R) { cx.globalCompositeOperation = 'destination-over'; cx.fillStyle = '#10151d'; cx.beginPath(); cx.roundRect(14, 34, 228, 190, 40); cx.fill(); cx.globalCompositeOperation = 'source-over' } tx.needsUpdate = true; for (const e of bolas) { e.scale.set(ex === 'sorpresa' || ex === 'miedo' ? 1.2 : 1, o ? ex === 'sorpresa' || ex === 'miedo' ? 1.2 : 1 : .12, 1) } } }
-  return { e: { g, cad, tr, cab, bra, pie, pinta }, K, ca, alto: nino ? alto * .75 : alto, libro: 1.12 * (K.cad + K.hy) / 1.36 }
+  return { e: { g, cad, tr, cab, bra, pie, pinta }, K, ca, alto: nino ? alto * .75 : alto, libro: 1.12 * (K.cad + K.hy) / 1.36 - (K.cab[0] > .26 && !K.plano && !K.rigido ? .1 : 0) }
 }
 
 /** Como se mueve cada familia: marionetas planas que giran en su plano, piezas rigidas, peones que van a saltitos, goma que se estira. */
 export function gesto({ e, K, ca }, q, t, lado) {
   const { g, cad, tr, cab, bra, pie } = e, h = q.hace, anda = h === 'camina' || h === 'corre'
   if (K.cab[0] > .26 && ['saluda', 'celebra'].includes(h)) { bra[1].rotation.z -= .62; if (h === 'celebra') bra[0].rotation.z += .62 }
+  if (K.cab[0] > .26 && !K.plano && !K.rigido && h === 'lee') for (const b of bra) b.rotation.x += .42 // cabezones: que el libro no les tape la cara
   if (K.plano) { const L = lado || 0, f = (o, s, k) => { const x = anda && !L ? -Math.abs(o.rotation.x) * .8 : o.rotation.x; o.rotation.set(0, 0, o.rotation.z - x * (L || -s * k)) }; for (const [i, s] of [[0, -1], [1, 1]]) { f(bra[i], s, -.8); f(bra[i].b, s, -.8); f(pie[i], s, -.45); f(pie[i].b, s, -.5) } f(tr, 0, 0); f(cab, 0, 0); f(cad, 0, 0); g.rotation.set(0, 0, g.rotation.z - g.rotation.x * (L || 1)); ca.position.x = L * K.cab[0] * .2; if (anda) tr.rotation.z += .05 * S(t * 7) }
   if (K.rigido) { for (const p of pie) p.b.rotation.x = ['sentado', 'escribe', 'trepa'].includes(h) ? p.b.rotation.x : 0; for (const b of bra) b.b.rotation.set(-.35, 0, 0); if (anda) cad.rotation.z = .07 * S(t * (h === 'corre' ? 9.7 : 6)) }
   if (K.sinPies && !['duerme', 'cae', 'flota'].includes(h)) { cad.rotation.x = 0; if (anda) { const w = t * (h === 'corre' ? 9.7 : 6); g.position.y = .16 * Math.abs(S(w)); g.rotation.z = .13 * S(w) } else if (['sentado', 'escribe'].includes(h)) g.position.y = 0 }

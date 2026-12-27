@@ -92,7 +92,7 @@ Para desarrollar: `npm install`, `node herramientas/puente.mjs`, `npm start`. Ha
 - **Matemáticas** (`nucleo/mate.js`): escenas `funcion`, `ecuacion` y `circulos`. Las fórmulas se leen con un analizador propio: **nunca pasarlas a eval**.
 - **Música** (`nucleo/musica.js`): escena `musica` (barras o círculo) y, en `escuchar`, `cortes`, `partes`, `subidon` y `golpes`.
 - **Física** (`fisica` en `escena3d.py`): Blender calcula los choques con copias sencillas de cada pieza y el resultado queda como movimiento normal. Hasta 600 piezas.
-- **Voz de estudio, por defecto en español e inglés** (Franky, 27-12-2026: «prefiero que las de Chatterbox sean las default»). Chatterbox V3 con ONNX Runtime, solo procesador; `nucleo/estudio-obrero.cjs`. Unos 10 s por frase en el PC de Franky.
+- **Voz de estudio, por defecto en inglés y de reserva en español** (desde el 27-12 manda Rodrigo, abajo) (Franky, 27-12-2026: «prefiero que las de Chatterbox sean las default»). Chatterbox V3 con ONNX Runtime, solo procesador; `nucleo/estudio-obrero.cjs`. Unos 10 s por frase en el PC de Franky.
   - Se baja sola al pedir la primera voz (963 MB, `bajaBuena`, sigue si se corta y comprueba cada archivo). Mientras, si falla, en otros idiomas o con menos de 7 GB de memoria habla la rápida.
   - Los timbres (`nucleo/timbres`) salen de las voces de Supertonic: no se copia a nadie. Se rehacen con `herramientas/timbres.mjs`.
   - Si la voz tarda más de 40 s, `crear_video` y `voz` responden "ESPERA" y se acaban con `{"seguir":true}`. Lo grabado se recuerda en `dichas`.
@@ -192,4 +192,12 @@ La imagen original sale de un TikTok y es pequeña. Para publicarlo hacen falta 
 - Familias planas (`plano`: papel, riso, vidriera, sombras): giran en su plano y siempre miran a la cámara.
 - `mundo/cosas.js` `conEstilo()`: árboles y nubes cambian de forma. El desierto lleva mesetas en vez de pirámides.
 - `npx electron prueba/muestrario.mjs [accion | seres | luna] [ids]`: lámina con los mismos personajes en todos los estilos. Mirarla siempre que se toque un cuerpo.
-- Investigación de estilos y voces: `docs/investigacion-estilos-y-voces.md`. ZONOS3-Mini probada en Electron: unas 9 veces más rápida que Chatterbox con tarjeta gráfica. Pendiente: que Franky elija de oído y probar un PC sin tarjeta.
+- Investigación de estilos y voces: `docs/investigacion-estilos-y-voces.md`. 
+
+## Voz por defecto: Rodrigo (27-12-2026, sin publicar)
+- Franky eligió de oído: **Rodrigo** por defecto; de reserva, **Ximena** y **Lucía**. Las dos primeras son de ZONOS3-Mini; Lucía es de Chatterbox y va sin tarjeta gráfica.
+- `nucleo/viva.js`: baja el modelo (923 MB, versión fija, cada archivo comprobado), lo sirve en `clipper://app/viva/` y habla en una ventana oculta con WebGPU, que se cierra a los 90 s para soltar la tarjeta. El motor oficial está sin tocar en `nucleo/zonos/`.
+- Solo en español. `valeViva()` mira la tarjeta antes de bajar nada. Si falla, `hablar()` pasa a la reserva; si va muy lenta, deja un archivo `lenta` en la carpeta del modelo y no se vuelve a usar.
+- Prueba real: `npx electron prueba/viva.mjs <carpeta de modelos>`. Sin probar: un PC sin tarjeta gráfica o con una integrada, y la app instalada.
+- Objeto 3D nuevo: `torre` (Torre Eiffel).
+- Ideas de un reel de three.js (@solocreator.ai) para los estilos realistas: dispersión de la luz en el aire, nubes con volumen, chispas a miles y desenfoque de movimiento.

@@ -194,7 +194,7 @@
             "properties": {
              "cosa": {
               "type": "string",
-              "description": "arbol, casa, edificio, coche, barco, avion, cohete, satelite, planeta, sol, luna, moneda, monedas, billetes, caja, cofre, ordenador, movil, libro, libros, bombilla, reloj, taza, maceta, mesa, silla, pantalla, cartel, flecha, engranaje, nube, fuego, volcan, servidor, corazon, estrella, globo, pez, roca, muro, escalera, farola, gota, atomo, iman, pila, cubo, esfera, cilindro, cono, aro, torno, tubo o un emoji"
+              "description": "arbol, casa, edificio, coche, barco, avion, cohete, satelite, planeta, sol, luna, moneda, monedas, billetes, caja, cofre, ordenador, movil, libro, libros, bombilla, reloj, taza, maceta, mesa, silla, pantalla, cartel, flecha, engranaje, nube, fuego, volcan, servidor, corazon, estrella, globo, pez, roca, muro, escalera, torre, farola, gota, atomo, iman, pila, cubo, esfera, cilindro, cono, aro, torno, tubo o un emoji"
              },
              "donde": {
               "type": "string",
@@ -448,7 +448,9 @@
        "mateo",
        "leo",
        "bruno",
-       "dario"
+       "dario",
+       "rodrigo",
+       "ximena"
       ],
       "description": "quien habla; por defecto lucia"
      },
@@ -527,7 +529,7 @@
   },
   {
    "name": "voz",
-   "description": "Lee frases en voz alta con una voz natural hecha en este ordenador (gratis y sin enviar nada) y las coloca con subtitulos. Es la forma normal de dar voz a un video si el usuario no graba la suya. Sin \"frases\" lee las voces del \"guion\". Pon \"clip\" en cada frase para que empiece con su escena. La primera vez baja las voces. Si responde ESPERA, repite solo con \"seguir\":true. Escribe como se habla: numeros raros, siglas y nombres extranjeros, tal como suenan. Voces: lucia, sara, elena, marta, nora, hugo, mateo, leo, bruno, dario (las cinco primeras de mujer, las demas de hombre). Es una voz artificial: no la hagas pasar por una persona real.",
+   "description": "Lee frases en voz alta con una voz natural hecha en este ordenador (gratis y sin enviar nada) y las coloca con subtitulos. Es la forma normal de dar voz a un video si el usuario no graba la suya. Sin \"frases\" lee las voces del \"guion\". Pon \"clip\" en cada frase para que empiece con su escena. La primera vez baja las voces. Si responde ESPERA, repite solo con \"seguir\":true. Escribe como se habla: numeros raros, siglas y nombres extranjeros, tal como suenan. Voces: lucia, sara, elena, marta, nora, hugo, mateo, leo, bruno, dario, rodrigo, ximena (rodrigo, la de por defecto en espanol, y ximena son las mas naturales; de mujer: ximena, lucia, sara, elena, marta y nora; las demas, de hombre). Si el usuario no pide otra, no pongas \"voz\". Es una voz artificial: no la hagas pasar por una persona real.",
    "input_schema": {
     "type": "object",
     "properties": {
@@ -576,7 +578,9 @@
        "mateo",
        "leo",
        "bruno",
-       "dario"
+       "dario",
+       "rodrigo",
+       "ximena"
       ]
      },
      "idioma": {
