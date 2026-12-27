@@ -37,6 +37,7 @@ Una linea por escena, con las palabras exactas de la voz. Si no puedes rellenar 
 - **Acciones que cuentan:** corre (prisa), asustado, empuja (esfuerzo), trepa (superacion), cae (fracaso), mira-arriba (asombro), celebra, piensa, baila, duerme, flota. "habla" y "explica" son lo ultimo que se elige: no cuentan nada.
 - **Que pase algo:** temblor, explosion, destello, confeti, humo, rayo. De uno a tres por video, justo en la palabra que golpea ("cuando", en segundos dentro de la escena). Si los pones en todas, no golpea ninguno.
 - **Cosas:** las de la lista o cualquier emoji. "mueve" les da vida: cae, crece, tiembla, pasa, sube, se-abre. "texto" escribe en carteles, moviles y pantallas. Un objeto raro se hace con "torno" (perfil) o "tubo" (puntos).
+- **Algo sobre la cabeza** (nube, bombilla, corazon): "en":[0,0.1,2.15] con "tam" 0.5 y "camara":["general"]. Mas alto se sale del cuadro. **Algo pequeno al lado** (una taza): "tam" 0.35; con "donde":"delante" tapa a la persona.
 - **Escala:** "tam" cambia el sentido. Una moneda de tam 4 junto a una persona es un problema enorme.
 - **Dos personajes** dan drama gratis: uno corre y otro duerme; uno celebra y otro mira asustado.
 
@@ -67,7 +68,23 @@ Para que se note, cambia de estilo entre partes de la historia (el pasado en gra
 
 Con estilos de linea (pizarra, linea, plano, holograma, grabado) usa menos cosas por plano: todo son contornos y se amontonan.
 
+**De cada referencia, una cosa.** Quien copia un solo video acaba con el mismo video que todos. Si te dan varios, pregunta o decide que coges de cada uno ("de este el ritmo, de este los rotulos, de este el color") y escribelo en una frase antes de empezar.
+
 **Copiar un estilo que gusta:** con "referencia" mira el ritmo y los colores; skills {"nombre":"design-dna"} para describirlo con palabras. Pasa los colores a la ropa del reparto, a las cosas y a "color". Se copia la forma de contar, nunca los personajes ni las marcas.
+
+## Cuando piden "mas realista", "mas pro", "mas vivo"
+Esas palabras no dicen que cambiar, y si las repites sale lo mismo con mas cosas. Traducelas a UN cambio con nombre, hazlo, mira con "ver" y sigue con el siguiente. Uno por ronda: asi sabes cual ha servido.
+
+| Dicen | Cambia, en este orden |
+|---|---|
+| "Mas realista" | "dibujo" cine o realista > "hora":"atardecer" o "noche" > "clima":"niebla" (lo lejano se pierde) > menos cosas y mas grandes > el protagonista, en "escena3d" si hay Blender |
+| "Mas de cine" | un plano general y luego un primer plano > luz de lado ("atardecer") > "clima":"chispas" > algo delante de la camara ("donde":"delante") |
+| "Mas vivo" | otro verbo en "hace" > algo que responda en "pasa" > "mueve" en las cosas > "clima":"viento" |
+| "Parece barato" | quita tarjetas > un solo estilo > menos cosas por plano > menos sucesos |
+| "Mas ritmo" | tacha frases > un sitio nuevo en cada escena > el golpe en la palabra que pesa |
+| "Mas divertido" | ensena la frase al pie de la letra, exagerada: si "le llueve encima", le llueve dentro de casa |
+
+La imagen no espera a la voz: lo que pasa cae justo en su palabra o un pelo antes, nunca despues.
 
 ## Sonido
 - La voz sale sola. Escribe como se habla: frases cortas, numeros con letra si suenan raro, una coma donde quieras una pausa.
@@ -88,3 +105,5 @@ Con estilos de linea (pizarra, linea, plano, holograma, grabado) usa menos cosas
 4. ¿El objeto que cruza esta en el primer y en el ultimo plano?
 5. ¿Algo tapa la cara, el subtitulo o el dato?
 6. ¿La ultima imagen responde a la primera?
+7. ¿Se puede entender mal? Mira cada objeto como si no supieras que es: una cuerda sola colgando, una bandera que es de otro pais, un arbusto cortado que parece una bola. Si hay que explicarlo, cambialo o quitalo.
+8. ¿Alguna cabeza, cara o cartel cortado por el borde? ¿Algo tan cerca de la camara que solo es una mancha?

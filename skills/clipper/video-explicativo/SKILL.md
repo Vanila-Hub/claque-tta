@@ -63,10 +63,15 @@ Un plano nuevo cada 3 a 5 segundos: de 5 a 8 en medio minuto. Para cada uno escr
 | Nubes con cuerpo | volumetric clouds, light through them | "nubes" 10 a 20 |
 | Vapor | condensation over the wing, wispy vapor | "vapor" |
 | Luces que brillan | emissive lights, small town lights below | "luces", "brillo", "pulso" |
+| Muchas copias distintas | instancing: hundreds of varied houses, trees, bricks | "repetir" con "varia" |
+| Reflejos en suelo o agua | planar reflections, wet ground | "escenario":"mar" |
+| Rayos de luz en el aire | volumetric light, god rays through dust | "aire", "particulas" |
+| Chispas y polvo | GPU particles, sparks, embers | "particulas", "polvo" |
 | Desenfoque de movimiento | motion blur, 180 degree shutter | sale solo si algo se mueve |
 | Color de cine | teal shadows, warm highlights, soft contrast, film grain | sale solo |
 | Fondo desenfocado | shallow depth of field, 85mm macro | "camara":{"desenfoque":0.5} |
 Orden de una buena peticion a un generador: que es exactamente > que hace > donde > luz > camara y lente > acabado > lo que NO quieres. Una accion por plano. No pidas texto dentro de la imagen: se pone en Clipper.
+"Hazlo realista" no sirve en ningun sitio: no dice que falta. Mira la imagen, di que capa de la tabla falta y pide esa por su nombre.
 Cambia UNA cosa cada vez que repitas; si cambias cinco, no sabras cual lo arreglo.
 
 ## 6. Luz y camara

@@ -63,6 +63,12 @@ Una duda abierta se contesta en menos de 10 segundos, y al contestarla se abre o
 ### El final que vuelve al principio
 La ultima frase encaja con la primera, para que al repetirse parezca seguir. Final: "...y por eso, cada vez que pides una pizza..." Principio: "Este hombre pago seiscientos millones por dos." Termina en alto y corta: nada de despedidas, ni "sigueme" dicho en voz. La llamada va dentro de la ultima frase o en el rotulo.
 
+### No cuentes lo que ya se ve
+Si en pantalla el puente se cae, la voz no dice "el puente se cae": dice lo que no se ve ("y nadie les habia avisado"). Voz e imagen suman, no se repiten.
+
+### La comparacion de andar por casa
+Lo dificil se explica con algo que el que mira ya ha hecho: un columpio, una olla, una cola del super. Va justo en el giro, cuando ya quiere saber por que: "Es como empujar un columpio: si empujas a tiempo, sube cada vez mas". Una sola por video.
+
 ### Que lo quieran mandar
 Pregunta de control: ¿a quien se lo mandaria y que le diria? ("Mira esto, eres tu"). Si no hay respuesta, falta algo que toque al que mira: su dinero, su cuerpo, su casa, su amigo.
 En los comentarios se discute lo que queda abierto: acaba con una eleccion de verdad ("¿las habrias guardado?"), no con "comenta abajo".
@@ -87,6 +93,17 @@ Una escena por parte; los bloques largos, dos. En "plano" el nuevo gancho lleva 
 | Cierre | "No es un cohete a la Luna. Es una gasolinera y un relevo." | Las tres naves juntas |
 | Llamada | "Esta noche mira la Luna: ahi es donde van." | La Luna desde la Tierra |
 
+## Otro formato: el mundo con una regla ("En este pueblo, cada vez que...")
+Historia inventada, ideal cuando no hay datos que contar. Todo sale de UNA regla absurda sobre algo que todos hacemos. En 40-45 s:
+1. **La regla**, tal cual, en la primera frase. Sin explicar por que.
+2. **Como funciona**, con un numero: "Una queja, una nubecita. Diez, tormenta."
+3. **Tres casos con nombre**, cada uno mas exagerado. El del medio, el mas corto.
+4. **¿Y yo?** Quien cuenta es la excepcion. Aqui cambia el tono.
+5. **Se desmadra**: la regla llevada al extremo afecta a todos.
+6. **Alguien prueba lo contrario** y funciona... demasiado bien.
+7. **Ultima frase corta**: la regla vuelve al reves.
+Elige una regla que se vea sin sonido (crecer, encoger, flotar, llover, cambiar de color) y que hable de la gente: mentir, quejarse, presumir, dar las gracias. Cada caso, un sitio distinto. Inventa la tuya: el molde es de todos, las historias no.
+
 ## Repaso
 0. Lee en voz alta y tacha: toda frase que se pueda quitar sin que se pierda la historia, fuera. Suele sobrar un tercio.
 1. Tapa el gancho: ¿el enganche sigue dando ganas de quedarse?
@@ -94,4 +111,4 @@ Una escena por parte; los bloques largos, dos. En "plano" el nuevo gancho lleva 
 3. Quita el bloque mas flojo. Si no se nota, fuera.
 4. ¿La llamada pide UNA cosa, y es la continuacion de lo contado?
 
-Fuentes: TikTok, "How TikTok recommends videos #ForYou" (newsroom.tiktok.com). Berger y Milkman, "What Makes Online Content Viral?" (2012). Emplifi, datos de Reels (2026). El gancho en tres golpes y el "pero / por eso" los explica la creadora Jenny Hoyos; el "pero / por eso" viene de Parker y Stone, guionistas de South Park.
+Fuentes: el molde de la regla y el de no contar lo que ya se ve estan muy usados en los cortos de animacion de 2026 (repositorios mromidev/claude-animated-shorts, MIT, y erikkos-ai/roblox-story-lite). TikTok, "How TikTok recommends videos #ForYou" (newsroom.tiktok.com). Berger y Milkman, "What Makes Online Content Viral?" (2012). Emplifi, datos de Reels (2026). El gancho en tres golpes y el "pero / por eso" los explica la creadora Jenny Hoyos; el "pero / por eso" viene de Parker y Stone, guionistas de South Park.
