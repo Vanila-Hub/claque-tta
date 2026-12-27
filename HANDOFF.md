@@ -1,6 +1,6 @@
 # Clipper: traspaso
 
-27 de diciembre de 2026, versión 0.9.0 (la 0.8.0 es la última publicada). Escrito por Claude al pasar el proyecto a Claude Code.
+27 de diciembre de 2026, versión 0.9.0, publicada. Escrito por Claude al pasar el proyecto a Claude Code.
 
 ## Qué quiere Franky
 Un editor de vídeo para gente que no sabe editar. Pones vídeos de referencia y tu material, hablas con Claude, acordáis el guion y él monta. Tiene que ser **abrir y usar**: sin buscar repos ni instalar piezas. Para canales, vídeos explicativos y redes, muy basado en CapCut, y combinado con Blender y DaVinci.
@@ -22,7 +22,7 @@ Para desarrollar: `npm install`, `node herramientas/puente.mjs`, `npm start`. Ha
 3. Probar **Blender** (aviso de permiso) e importar un FCPXML en **DaVinci**. La app los detecta a los dos.
 4. Probar la voz con una grabación real de Franky: con voz sintética en español acierta todas las palabras.
 
-## Versión 0.9.0 (27 de diciembre, sin publicar)
+## Versión 0.9.0 (27 de diciembre, publicada)
 - **Selector de IA y modelo** en la caja del chat (`#quien`, `#iap`; `cambiaIA` en `ui/app.js`). `Charla.usar` acepta `{ ia, modelo }`. Al cambiar, `relevo` pasa a la nueva lo hablado que se ha perdido (8.000 letras, dentro de `<clipper>`) y `hilos` guarda la conversación de cada una para retomarla. Pruebas: `prueba/ia.mjs` y `prueba/consolas.mjs`.
 - **Publicar** (`ui/publicar.js`, `nucleo/publicar.js`, `nucleo/youtube.js`, `PUBLICAR` en `main.js`). Un vídeo al día; `rueda` reparte los temas por prioridad. «Hacer» abre un proyecto por día y se lo encarga a la IA del chat; al acabar queda «Para revisar». Al aprobar se exporta y se sube en privado con fecha, así YouTube lo publica con el PC apagado. **Ninguna IA puede aprobar ni publicar**: la herramienta `publicacion` solo guarda título, descripción y etiquetas. No cambiarlo.
 - El acceso de Google no va en el repositorio: `docs/youtube.md` explica cómo crearlo. **Falta probarlo con YouTube de verdad**; hasta ahora solo con un Google de mentira (`prueba/publicar.mjs` y `prueba/calendario.mjs`).
