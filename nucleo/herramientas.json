@@ -70,8 +70,18 @@
    "titulo": "Leer la guia"
   },
   {
+   "name": "ideas",
+   "description": "Usala cuando la persona NO te da un tema (\"hazme un video\", \"sorprendeme\", \"no se de que\") o te da uno muy amplio (\"ciencia\", \"mi tienda\"). Te da sus temas, lo que ya ha hecho y el metodo. La idea la pones TU: no le preguntes de que quiere el video.",
+   "input_schema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "titulo": "Pensar la idea"
+  },
+  {
    "name": "crear_video",
-   "description": "Crea un video desde cero, sin material: tu das el contenido y Clipper dibuja y anima cada escena a pantalla completa y pone SOLO la voz, los subtitulos, la musica de fondo, los sonidos y un estilo que pega con el tema. No preguntes al usuario por nada de eso: sale puesto. En CADA escena escribe \"voz\", la frase que se oye mientras se ve; la escena dura lo que la frase. Es la forma normal de hacer un video explicativo. Tipos de escena y lo que necesitan:\nportada {titulo, texto?, icono?} · impacto {clave: la palabra o el nombre, ENORME y con marco, titulo?: lo que la presenta (\"Se llama\"), etiqueta?, objeto?: estrella, corazon, rayo, play, flecha, bien, moneda, cubo (macizo, gira en 3D), numero?, unidad?, texto?} · cifra {numero, unidad?, titulo?, texto?, icono?} · lista {titulo?, datos:[\"...\", {nombre,texto?,icono?}]} · comparar {titulo?, datos:[{nombre,valor,icono?},{...}]} · barras {titulo?, datos:[{nombre,valor}]} · viaje {titulo?, icono: lo que se mueve, datos:[{nombre,icono} salida, {nombre,icono} llegada]} · tiempo (fechas) {titulo?, datos:[{nombre:\"2027\",texto}]} · ilustracion {icono, titulo?, texto?} · frase {texto} · cierre {titulo, texto?, icono?}.\nPara ciencias: funcion {datos:[{formula:\"sin(x)\", nombre?}...hasta 4], x:[-5,5], y?, punto:true (recorre la curva), area:[a,b]} · ecuacion {datos:[\"2x + 3 = 11\", {formula:\"x = 4\", texto:\"despejamos\"}]} (paso a paso; entiende ^, /, sqrt) · circulos {objeto: estrella, corazon, rayo, play, flecha, bien, cubo} (la figura se dibuja sola con circulos que giran). Para sonido: musica {medio: id de una musica o voz, icono?, forma: \"barras\" o \"circulo\"} (barras que se mueven con lo que suena).\nfondo: espacio, noche, cielo, bosque, fuego, mar, oscuro, claro, transparente o \"#rrggbb\" (\"transparente\" deja ver el video o el 3D que haya debajo). icono: un emoji o cohete, luna, tierra, sol, planeta, ojo. color: \"#rrggbb\" para resaltar. \"estilo\": NO lo pongas; Clipper elige el que pega con el tema. Solo si el usuario pide un aspecto, uno para todo el video: impacto (letras enormes, rejilla oscura; marcas, noticias), documental (cine, historia, misterio), papel (cuaderno a mano; consejos, recetas), neon (tecnologia, juegos), retro (cartel antiguo), comic (humor, curiosidades), lujo (negro y oro), limpio (blanco; negocios, matematicas), normal. Con un estilo no pongas \"fondo\". dur en segundos (si falta, la justa para leerla). Para cambiar una escena ya puesta: \"cambiar\" con su id y una sola escena.",
+   "description": "Crea un video desde cero, sin material y sin Blender: tu cuentas que pasa y Clipper lo rueda en 3D, con personajes que actuan, sitios enteros, luz, camara que se mueve y corta cada 2 segundos. Pone SOLO la voz, los subtitulos, la musica de fondo, los sonidos y un estilo que pega con el tema. No preguntes al usuario por nada de eso: sale puesto. En CADA escena escribe \"voz\", la frase que se oye mientras se ve; la escena dura lo que la frase. Es la forma normal de hacer cualquier video.\nLa escena normal es \"plano\": alguien haciendo algo en un sitio. {\"tipo\":\"plano\",\"lugar\":\"mar\",\"hora\":\"noche\",\"clima\":\"lluvia\",\"quien\":[{\"quien\":\"Leo\",\"hace\":\"asustado\"}],\"cosas\":[{\"cosa\":\"barco\",\"donde\":\"fondo\"}],\"pasa\":[\"rayo\"],\"voz\":\"...\"}. Usa el mismo nombre para que sea el mismo personaje, cambia de sitio y de accion en cada escena y ensena con cosas lo que dice la voz. Al menos 7 de cada 10 escenas son planos.\n\"dibujo\" (arriba, uno para todo el video): lo que pida el usuario (bloques, realista, cine, dibujos, anime, comic, plastilina, poligonos, ladrillos, pixel, retro, maqueta, papel, acuarela, oleo, pizarra, linea, boceto, plano, holograma, grabado, riso, archivo, vhs, termica). Si no pide ninguno, no lo pongas: manda el que haya elegido en la ventana Estilos.\nLas demas son tarjetas para un dato concreto; salen encima del sitio, con alguien que las cuenta. Tipos y lo que necesitan:\nportada {titulo, texto?, icono?} · impacto {clave: la palabra o el nombre, ENORME y con marco, titulo?: lo que la presenta (\"Se llama\"), etiqueta?, objeto?: estrella, corazon, rayo, play, flecha, bien, moneda, cubo (macizo, gira en 3D), numero?, unidad?, texto?} · cifra {numero, unidad?, titulo?, texto?, icono?} · lista {titulo?, datos:[\"...\", {nombre,texto?,icono?}]} · comparar {titulo?, datos:[{nombre,valor,icono?},{...}]} · barras {titulo?, datos:[{nombre,valor}]} · viaje {titulo?, icono: lo que se mueve, datos:[{nombre,icono} salida, {nombre,icono} llegada]} · tiempo (fechas) {titulo?, datos:[{nombre:\"2027\",texto}]} · ilustracion {icono, titulo?, texto?} · frase {texto} · cierre {titulo, texto?, icono?}.\nPara ciencias: funcion {datos:[{formula:\"sin(x)\", nombre?}...hasta 4], x:[-5,5], y?, punto:true (recorre la curva), area:[a,b]} · ecuacion {datos:[\"2x + 3 = 11\", {formula:\"x = 4\", texto:\"despejamos\"}]} (paso a paso; entiende ^, /, sqrt) · circulos {objeto: estrella, corazon, rayo, play, flecha, bien, cubo} (la figura se dibuja sola con circulos que giran). Para sonido: musica {medio: id de una musica o voz, icono?, forma: \"barras\" o \"circulo\"} (barras que se mueven con lo que suena).\nfondo: espacio, noche, cielo, bosque, fuego, mar, oscuro, claro, transparente o \"#rrggbb\" (\"transparente\" deja ver el video o el 3D que haya debajo). icono: un emoji o cohete, luna, tierra, sol, planeta, ojo. color: \"#rrggbb\" para resaltar. \"estilo\": NO lo pongas; Clipper elige el que pega con el tema. Solo si el usuario pide un aspecto, uno para todo el video: impacto (letras enormes, rejilla oscura; marcas, noticias), documental (cine, historia, misterio), papel (cuaderno a mano; consejos, recetas), neon (tecnologia, juegos), retro (cartel antiguo), comic (humor, curiosidades), lujo (negro y oro), limpio (blanco; negocios, matematicas), normal. Con un estilo no pongas \"fondo\". dur en segundos (si falta, la justa para leerla). Para cambiar una escena ya puesta: \"cambiar\" con su id y una sola escena.",
    "input_schema": {
     "type": "object",
     "properties": {
@@ -87,6 +97,7 @@
         "tipo": {
          "type": "string",
          "enum": [
+          "plano",
           "portada",
           "impacto",
           "cifra",
@@ -103,6 +114,183 @@
           "musica",
           "cierre"
          ]
+        },
+        "lugar": {
+         "type": "string",
+         "description": "pueblo, ciudad, campo, bosque, playa, mar, submarino, montana, desierto, habitacion, oficina, aula, laboratorio, cocina, luna, espacio, datos, estudio"
+        },
+        "hora": {
+         "type": "string",
+         "description": "dia, atardecer, noche, gris"
+        },
+        "clima": {
+         "type": "string",
+         "description": "lluvia, nieve, niebla, viento, chispas"
+        },
+        "dibujo": {
+         "type": "string"
+        },
+        "rotulo": {
+         "type": "string",
+         "description": "de 1 a 4 palabras arriba; opcional"
+        },
+        "quien": {
+         "type": "array",
+         "items": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "object",
+            "properties": {
+             "quien": {
+              "type": "string"
+             },
+             "hace": {
+              "type": "string",
+              "description": "quieto, habla, explica, camina, corre, salta, saluda, senala, piensa, celebra, baila, cae, sentado, escribe, trepa, mira-arriba, asustado, triste, empuja, lee, flota, duerme"
+             },
+             "cara": {
+              "type": "string"
+             },
+             "donde": {
+              "type": "string",
+              "description": "centro, izquierda, derecha, delante, detras, fondo, fondo-izquierda, fondo-derecha, arriba"
+             },
+             "en": {
+              "type": "array",
+              "items": {
+               "type": "number"
+              },
+              "description": "en vez de donde: [x, z, altura?] en metros"
+             },
+             "hacia": {
+              "type": "string",
+              "description": "camara, derecha, izquierda, fondo"
+             },
+             "lleva": {
+              "type": "string",
+              "description": "una cosa en la mano"
+             }
+            },
+            "required": [
+             "quien"
+            ],
+            "additionalProperties": false
+           }
+          ]
+         }
+        },
+        "cosas": {
+         "type": "array",
+         "items": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "object",
+            "properties": {
+             "cosa": {
+              "type": "string",
+              "description": "arbol, casa, edificio, coche, barco, avion, cohete, satelite, planeta, sol, luna, moneda, monedas, billetes, caja, cofre, ordenador, movil, libro, libros, bombilla, reloj, taza, maceta, mesa, silla, pantalla, cartel, flecha, engranaje, nube, fuego, volcan, servidor, corazon, estrella, globo, pez, roca, muro, escalera, farola, gota, atomo, iman, pila, cubo, esfera, cilindro, cono, aro, torno, tubo o un emoji"
+             },
+             "donde": {
+              "type": "string",
+              "description": "centro, izquierda, derecha, delante, detras, fondo, fondo-izquierda, fondo-derecha, arriba"
+             },
+             "en": {
+              "type": "array",
+              "items": {
+               "type": "number"
+              },
+              "description": "en vez de donde: [x, z, altura?] en metros"
+             },
+             "tam": {
+              "type": "number"
+             },
+             "mueve": {
+              "type": "string",
+              "description": "gira, flota, cae, crece, late, tiembla, rebota, pasa, sube, se-abre, quieto"
+             },
+             "color": {
+              "type": "string"
+             },
+             "material": {
+              "type": "string",
+              "description": "plastico, metal, oro, cristal, madera, luz, mate"
+             },
+             "texto": {
+              "type": "string",
+              "description": "lo que pone en cartel, pantalla, movil u ordenador"
+             },
+             "cuando": {
+              "type": "number",
+              "description": "segundo en que aparece"
+             },
+             "giro": {
+              "type": "number"
+             },
+             "perfil": {
+              "type": "array",
+              "items": {
+               "type": "array",
+               "items": {
+                "type": "number"
+               }
+              }
+             },
+             "puntos": {
+              "type": "array",
+              "items": {
+               "type": "array",
+               "items": {
+                "type": "number"
+               }
+              }
+             }
+            },
+            "required": [
+             "cosa"
+            ],
+            "additionalProperties": false
+           }
+          ]
+         }
+        },
+        "pasa": {
+         "type": "array",
+         "items": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "object",
+            "properties": {
+             "que": {
+              "type": "string",
+              "description": "temblor, explosion, destello, confeti, humo, rayo"
+             },
+             "cuando": {
+              "type": "number"
+             }
+            },
+            "required": [
+             "que"
+            ],
+            "additionalProperties": false
+           }
+          ]
+         }
+        },
+        "camara": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "normalmente NO la pongas: Clipper corta y mueve la camara cada 2 s. general, medio, primer-plano, bajo, orbita, dron, cenital, espalda, seguir, zambullida, revelar, lateral, detalle"
         },
         "titulo": {
          "type": "string"
@@ -227,9 +415,6 @@
          "type": "number"
         }
        },
-       "required": [
-        "tipo"
-       ],
        "additionalProperties": false
       }
      },
@@ -290,6 +475,46 @@
      },
      "cambiar": {
       "type": "string"
+     },
+     "dibujo": {
+      "type": "string",
+      "description": "estilo de todo el video: bloques, realista, cine, dibujos, anime, comic, plastilina, poligonos, ladrillos, pixel, retro, maqueta, papel, acuarela, oleo, pizarra, linea, boceto, plano, holograma, grabado, riso, archivo, vhs, termica"
+     },
+     "reparto": {
+      "type": "object",
+      "propertyNames": {
+       "type": "string"
+      },
+      "additionalProperties": {
+       "type": "object",
+       "properties": {
+        "ser": {
+         "type": "string",
+         "description": "persona, nino, robot, astronauta, perro, gato"
+        },
+        "piel": {
+         "type": "string"
+        },
+        "pelo": {
+         "type": "string"
+        },
+        "peinado": {
+         "type": "string"
+        },
+        "ropa": {
+         "type": "string"
+        },
+        "pantalon": {
+         "type": "string"
+        }
+       },
+       "additionalProperties": false
+      },
+      "description": "quien sale, por su nombre, con colores \"#rrggbb\". Si falta, Clipper le da un aspecto fijo"
+     },
+     "vivo": {
+      "type": "boolean",
+      "description": "false: tarjetas planas, sin 3D. Solo si el usuario lo pide"
      },
      "datos_del_usuario": {
       "type": "boolean",
@@ -566,7 +791,7 @@
   },
   {
    "name": "editar",
-   "description": "Aplica operaciones en orden; si una falla no se aplica ninguna. \"nota\" es la frase que lee el usuario.\n{op:\"secuencia\",pista:\"V1\",inicio?,comun?,clips:[{medio,desde,dur,...}]} coloca seguidos (comun: campos para todos).\n{op:\"poner\",pista,inicio,dur,...} uno solo. {op:\"cambiar\",id|ids,...campos} (null borra un campo). {op:\"quitar\",ids,cerrar?} cerrar junta el hueco. {op:\"cortar\",id,en}. {op:\"desplazar\",desde,por,pistas?}. {op:\"pista\",id,tipo?,volumen?,silenciada?,oculta?}. {op:\"formato\",formato,fps?,fondo?}.\nPistas: V1,V2 video/foto; G1 graficos; A1 audio; crea mas con op pista (tipo video|grafico|audio).\nVideo/foto: medio, desde, dur, velocidad, volumen(dB, -90 mudo), voz(true si alguien habla: baja la musica), mejorar(true: quita ruido de fondo y da cuerpo a la voz; se oye al exportar), opacidad, encaje{modo:\"cubrir\"|\"contener\",x,y,escala,rotar,recorte:[izq,arr,der,ab],redondeo(px),acercar(zoom por dentro, admite claves),foco:[x,y]} con x,y desplazamiento en fraccion del cuadro; x,y,escala admiten claves [[t,valor,curva?],...], curva: suave (por defecto)|lineal|entrar|salir|rebote (se pasa y vuelve)|fija (salta).\nvelocidad tambien admite claves [[t,v],...] (de 0.1 a 16, sin curva) para acelerar o frenar dentro del plano; ese clip va SIN sonido. fusion:\"pantalla\"|\"multiplicar\"|\"sumar\": mezcla el clip con lo de debajo (luces, humo, grano o texturas sobre negro: pantalla o sumar; sobre blanco: multiplicar).\nCapa de ajuste: {op:\"poner\",pista:\"V2\",ajuste:true,inicio,dur,color:{look,...},opacidad?,entra?,sale?}, sin medio: da color a todo lo que tiene debajo.\nMas campos de video/foto: entra{tipo:\"fundido\"|\"deslizar\"|\"izquierda\"|\"subir\"|\"bajar\"|\"zoom\"|\"barrido\"|\"circulo\"|\"negro\"|\"blanco\",dur} (todos menos negro y blanco solapan con el anterior: necesita material de sobra), sale{tipo:\"fundido\"|\"negro\"|\"blanco\",dur}. color{perfil,look,...}: mejor con \"revelar\".\nAudio: medio, desde, dur, volumen, entra{dur}, sale{dur}, bajar{db:-14} (baja bajo los clips con voz).\nTexto (G1): tipo:\"texto\", texto, antetitulo?, estilo{fuente:Montserrat|Anton|Playfair Display|Caveat|Bebas Neue|Archivo,tam(96, sobre 1080p),color,peso,alinear,x,y(0-1, centro),ancho,caja,borde,sombra,mayusculas,separacion,interlinea}, animacion{entra,sale:fundido|subir|zoom|barrido|maquina|palabras|ninguna,dur}.\nSubtitulos: tipo:\"subtitulos\", lineas:[[ini,fin,texto]] relativas al clip, modo:\"normal\"|\"karaoke\" (cambia color)|\"palabra\" (de 3 en 3)|\"caja\" (recuadro en la palabra, el clasico de CapCut)|\"pop\" (la palabra salta), estilo.destacado. Cuarto valor opcional de cada linea: segundos de inicio de cada palabra (lo da \"transcribir\").\nHTML: tipo:\"html\", html, css. Lienzo a tamano del proyecto con var(--ancho),--alto,--u,--dur; anima solo con CSS @keyframes; sin script ni red.",
+   "description": "Aplica operaciones en orden; si una falla no se aplica ninguna. \"nota\" es la frase que lee el usuario.\n{op:\"secuencia\",pista:\"V1\",inicio?,comun?,clips:[{medio,desde,dur,...}]} coloca seguidos (comun: campos para todos).\n{op:\"poner\",pista,inicio,dur,...} uno solo. {op:\"cambiar\",id|ids,...campos} (null borra un campo). {op:\"quitar\",ids,cerrar?} cerrar junta el hueco. {op:\"cortar\",id,en}. {op:\"desplazar\",desde,por,pistas?}. {op:\"pista\",id,tipo?,volumen?,silenciada?,oculta?}. {op:\"formato\",formato,fps?,fondo?,dibujo?} (dibujo: estilo de todas las escenas en 3D; de una sola: {op:\"cambiar\",id,mundo:{dibujo:\"anime\"}}).\nPistas: V1,V2 video/foto; G1 graficos; A1 audio; crea mas con op pista (tipo video|grafico|audio).\nVideo/foto: medio, desde, dur, velocidad, volumen(dB, -90 mudo), voz(true si alguien habla: baja la musica), mejorar(true: quita ruido de fondo y da cuerpo a la voz; se oye al exportar), opacidad, encaje{modo:\"cubrir\"|\"contener\",x,y,escala,rotar,recorte:[izq,arr,der,ab],redondeo(px),acercar(zoom por dentro, admite claves),foco:[x,y]} con x,y desplazamiento en fraccion del cuadro; x,y,escala admiten claves [[t,valor,curva?],...], curva: suave (por defecto)|lineal|entrar|salir|rebote (se pasa y vuelve)|fija (salta).\nvelocidad tambien admite claves [[t,v],...] (de 0.1 a 16, sin curva) para acelerar o frenar dentro del plano; ese clip va SIN sonido. fusion:\"pantalla\"|\"multiplicar\"|\"sumar\": mezcla el clip con lo de debajo (luces, humo, grano o texturas sobre negro: pantalla o sumar; sobre blanco: multiplicar).\nCapa de ajuste: {op:\"poner\",pista:\"V2\",ajuste:true,inicio,dur,color:{look,...},opacidad?,entra?,sale?}, sin medio: da color a todo lo que tiene debajo.\nMas campos de video/foto: entra{tipo:\"fundido\"|\"deslizar\"|\"izquierda\"|\"subir\"|\"bajar\"|\"zoom\"|\"barrido\"|\"circulo\"|\"negro\"|\"blanco\",dur} (todos menos negro y blanco solapan con el anterior: necesita material de sobra), sale{tipo:\"fundido\"|\"negro\"|\"blanco\",dur}. color{perfil,look,...}: mejor con \"revelar\".\nAudio: medio, desde, dur, volumen, entra{dur}, sale{dur}, bajar{db:-14} (baja bajo los clips con voz).\nTexto (G1): tipo:\"texto\", texto, antetitulo?, estilo{fuente:Montserrat|Anton|Playfair Display|Caveat|Bebas Neue|Archivo,tam(96, sobre 1080p),color,peso,alinear,x,y(0-1, centro),ancho,caja,borde,sombra,mayusculas,separacion,interlinea}, animacion{entra,sale:fundido|subir|zoom|barrido|maquina|palabras|ninguna,dur}.\nSubtitulos: tipo:\"subtitulos\", lineas:[[ini,fin,texto]] relativas al clip, modo:\"normal\"|\"karaoke\" (cambia color)|\"palabra\" (de 3 en 3)|\"caja\" (recuadro en la palabra, el clasico de CapCut)|\"pop\" (la palabra salta)|\"una\" (de una en una, grande), estilo.destacado. Cuarto valor opcional de cada linea: segundos de inicio de cada palabra (lo da \"transcribir\").\nHTML: tipo:\"html\", html, css. Lienzo a tamano del proyecto con var(--ancho),--alto,--u,--dur; anima solo con CSS @keyframes; sin script ni red.",
    "input_schema": {
     "type": "object",
     "properties": {
