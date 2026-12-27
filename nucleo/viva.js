@@ -2,7 +2,7 @@
 import { BrowserWindow } from 'electron'
 import fs from 'node:fs'
 import path from 'node:path'
-import { VIVAS } from './voces.js'
+import { ANIMO, VIVAS } from './voces.js'
 import { bajaPaquete, hayPaquete } from './voz.js'
 export const VIVA = { N: 'zonos3-mini-8843977b', de: 'https://huggingface.co/Zyphra/ZONOS3-Mini/resolve/8843977b1f3340c2bd8d7082692809ad5189e33c/web/', que: 'la voz nueva', carpetas: true, archivos: [
   ['backbone/manifest.json', 33646, 'f814bd3f85cf039b99492f1fce92580adee9b879649bb18ee6d9c52411cd6362'],
@@ -57,18 +57,20 @@ const limpia = x => { x = x.replace(/\s*€/g, ' euros').replace(/\$\s?([\d.,]*\
 function recorta(x) { let m = 0; for (const v of x) m = Math.max(m, Math.abs(v)); if (m < 300) throw Error('La voz ha salido vacia'); let a = 0, b = x.length - 1; while (a < b && Math.abs(x[a]) < m * .02) a++; while (b > a && Math.abs(x[b]) < m * .02) b--; return Int16Array.from(x.subarray(Math.max(0, a - S * .04), Math.min(x.length, b + S * .12)), v => Math.round(v / m * .84 * 32767)) }
 function guarda(f, x) { const b = Buffer.alloc(44); b.write('RIFF'); b.writeUInt32LE(36 + x.byteLength, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(S, 24); b.writeUInt32LE(S * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(x.byteLength, 40); fs.writeFileSync(f, Buffer.concat([b, Buffer.from(x.buffer, x.byteOffset, x.byteLength)])) }
 /** Lee frases: [{ texto, archivo }]. Si no puede, da error y habla otra voz. */
-export async function leeViva(frases, { dir, voz, alHacer }) {
+export async function leeViva(frases, { dir, voz, animo, alHacer }) {
   const id = (VIVAS[voz] ?? (() => { throw Error('No es una voz viva: ' + voz) })())[0]
   try {
     await abre(); await tope(lista ??= js(`import('clipper://app/nucleo/zonos/engine.js').then(m => (window.M = m).engine.init(() => {}, { base: '${BASE}', cache: false })).then(() => true)`), 90, 'La voz tarda demasiado en prepararse'); let gasta = 0, suena = 0
     for (const [i, { texto, archivo }] of frases.entries()) {
-      const t = limpia(texto); let x = null
-      for (const semilla of [42, 7, 99]) {
-        const q = JSON.stringify({ text: t, language: 'es', stream: false, format: 'pcm', seed: semilla, speaker_embedding_id: id }), [s, d] = await tope(js(`(async () => { const t = performance.now(), r = await M.localFetch('/v2/generate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: ${JSON.stringify(q)} }); if (!r.ok) throw Error((await r.text()).slice(0, 200)); const f = new Float32Array(await r.arrayBuffer()), b = new Uint8Array(Int16Array.from(f, v => Math.max(-1, Math.min(1, v)) * 32767).buffer); let q = ''; for (let i = 0; i < b.length; i += 32768) q += String.fromCharCode(...b.subarray(i, i + 32768)); return [(performance.now() - t) / 1000, btoa(q)] })()`), 60, 'La voz tarda demasiado')
+      const t = limpia(texto), mandos = animo === 'animada' && ANIMO[voz]; let x = null, peor = null
+      for (const [semilla, vivo] of mandos ? [[42, 1], [7, 1], [99, 1], [42, 0], [7, 0]] : [[42, 0], [7, 0], [99, 0]]) {
+        const q = JSON.stringify({ text: t, language: 'es', stream: false, format: 'pcm', seed: semilla, speaker_embedding_id: id, ...(vivo && { speaker_mode: 'embedding', controls: mandos }) }), [s, d] = await tope(js(`(async () => { const t = performance.now(), r = await M.localFetch('/v2/generate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: ${JSON.stringify(q)} }); if (!r.ok) throw Error((await r.text()).slice(0, 200)); const f = new Float32Array(await r.arrayBuffer()), b = new Uint8Array(Int16Array.from(f, v => Math.max(-1, Math.min(1, v)) * 32767).buffer); let q = ''; for (let i = 0; i < b.length; i += 32768) q += String.fromCharCode(...b.subarray(i, i + 32768)); return [(performance.now() - t) / 1000, btoa(q)] })()`), 60, 'La voz tarda demasiado')
         const b = Buffer.from(d, 'base64'), y = recorta(new Int16Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length))), dura = y.length / S; gasta += s; suena += dura
-        if (dura > t.length * .03 && dura < 2 + t.length * .16) { x = y; break } // si se come el final o se enrolla, otra toma
+        const n = t.length + (t.match(/\d/g) ?? []).length * 5 + (t.match(/[A-ZÁÉÍÓÚÑ]{2,}/g) ?? []).join('').length * 3
+        if (dura > t.length * .03 && dura < (vivo ? 1 + n * .085 : 1.5 + n * .115)) { x = y; break } // si se come el final o se inventa palabras, otra toma
+        if (dura > t.length * .03 && dura < 2 + n * .16 && !(peor?.length < y.length)) peor = y
       }
-      if (!x) throw Error('No ha sabido leer: ' + t.slice(0, 40)); guarda(archivo, x); alHacer?.(i + 1)
+      if (!(x ??= peor)) throw Error('No ha sabido leer: ' + t.slice(0, 40)); guarda(archivo, x); alHacer?.(i + 1)
     }
     if (gasta > 20 && gasta > suena * 2.5) fs.writeFileSync(lenta(dir), '') // esta tarjeta no da: las proximas veces, la otra voz
   } catch (e) { cierra(); throw e } clearTimeout(reposo); reposo = setTimeout(cierra, 90000) // suelta la tarjeta para el resto del montaje
