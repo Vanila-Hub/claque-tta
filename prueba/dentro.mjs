@@ -1,0 +1,12 @@
+// Tarjetas convertidas en escenas, corte, despiece, contador y la energia de la voz. Uso: node prueba/dentro.mjs
+import assert from 'node:assert/strict'
+import { CAPAS, COSAS, enEscena, ENTRAN, mundo, PIEZAS } from '../nucleo/mundo.js'
+import { ANIMO, animoAuto, VIVAS } from '../nucleo/voces.js'
+const D = [{ nombre: 'León', valor: '190 kg' }, { nombre: 'Tigre', valor: '260 kg' }, { nombre: 'Oso', valor: '300 kg' }], e = (x, i = 0) => mundo(enEscena({ voz: 'x', ...x }, i, 'campo', 'Leo', ['Leo', 'Ana']), i, {}, { dur: 5 })
+for (const x of [{ tipo: 'lista', titulo: 'Tres', datos: D }, { tipo: 'comparar', datos: D.slice(0, 2) }, { tipo: 'barras', datos: D }, { tipo: 'tiempo', datos: [{ nombre: '1858', texto: 'Cable' }] }, { tipo: 'viaje', datos: D.slice(0, 2) }, { tipo: 'cifra', numero: '200.000', unidad: 'km/s' }, { tipo: 'cifra', numero: 'miles de millones' }, { tipo: 'portada', titulo: 'Hola' }, { tipo: 'frase', texto: 'Una frase' }, { tipo: 'cierre', titulo: 'Fin' }, { tipo: 'impacto', clave: 'Bitcoin' }, { tipo: 'ilustracion', icono: 'cohete' }]) { const m = e(x); assert(m.quien.length, x.tipo + ': siempre hay alguien'); assert(!m.encima) }
+assert.equal(e({ tipo: 'cifra', numero: '200.000' }).cosas[0].texto, '200.000'); assert.equal(e({ tipo: 'comparar', datos: D }).cosas[1].etiqueta, 'Tigre: 260 kg'); assert.equal(e({ tipo: 'barras', datos: D }).cosas[2].alto, 1); assert.equal(e({ tipo: 'cierre', titulo: 'Fin' }).quien.length, 2)
+const T = e({ tipo: 'lista', datos: D }).cosas.map(c => c.cuando); assert(T[0] < T[1] && T[1] < T[2] && T[2] < 5, 'salen de una en una')
+const c = mundo({ lugar: 'estudio', cosas: [{ cosa: 'corte', capas: ['piel', 'carne', { capa: 'hueso', etiqueta: 'Fémur' }], entra: 'aguja', hasta: 'musculo' }] }).cosas[0]; assert.deepEqual([c.capas[1].capa, c.capas[2].etiqueta, c.entra, c.hasta], ['musculo', 'Fémur', 'aguja', 1])
+assert.throws(() => mundo({ cosas: [{ cosa: 'corte' }] }), /capas/); assert.throws(() => mundo({ cosas: [{ cosa: 'despiece', piezas: ['eje'] }] }), /piezas/); for (const k of [...CAPAS, ...ENTRAN, ...PIEZAS]) assert(!/\s/.test(k)); assert(COSAS.includes('despiece'))
+assert.deepEqual(Object.keys(ANIMO), Object.keys(VIVAS)); assert.equal(animoAuto('El golpe que tumbó al campeón de boxeo'), 'animada'); assert.equal(animoAuto('Cómo se hizo la Torre Eiffel'), 'animada'); assert.equal(animoAuto('Un cuento triste sobre la muerte'), 'tranquila'); assert.equal(animoAuto('Un robot', 'atleta'), 'animada')
+console.log('dentro: bien')

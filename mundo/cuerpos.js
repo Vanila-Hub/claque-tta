@@ -3,7 +3,7 @@ import * as T from 'three'
 import { mat, bloque, azar } from './util.js'
 const S = Math.sin, C = Math.cos, PI = Math.PI
 /** Que cuerpo lleva cada estilo. Los que no estan (bloques, pixel) usan el muneco de bloques de gente.js. */
-export const FAMILIA = { ladrillos: 'piezas', plastilina: 'barro', dibujos: 'toon', goma: 'goma', comic: 'heroe', anime: 'anime', poligonos: 'facetas', maqueta: 'peon', papel: 'recorte', riso: 'recorte', vidriera: 'recorte', sombras: 'sombra', ukiyo: 'kimono', acuarela: 'cuento', oleo: 'gola', grabado: 'chistera', archivo: 'abrigo', realista: 'humano', cine: 'humano', vhs: 'humano', termica: 'humano', holograma: 'malla', retro: 'consola', pizarra: 'palo', linea: 'palo', plano: 'palo', boceto: 'tubo', inflado: 'globo', atleta: 'atleta' }
+export const FAMILIA = { ladrillos: 'piezas', plastilina: 'barro', dibujos: 'toon', goma: 'goma', comic: 'heroe', anime: 'anime', poligonos: 'facetas', maqueta: 'peon', papel: 'recorte', riso: 'recorte', vidriera: 'recorte', sombras: 'sombra', ukiyo: 'kimono', acuarela: 'cuento', oleo: 'gola', grabado: 'chistera', archivo: 'abrigo', realista: 'humano', cine: 'humano', vhs: 'humano', termica: 'humano', holograma: 'malla', retro: 'consola', pizarra: 'palo', linea: 'palo', plano: 'palo', boceto: 'tubo', inflado: 'globo', atleta: 'atleta', arcade: 'humano', nocturno: 'humano' }
 /** Color de los guantes de quien boxea: siempre el mismo para la misma persona. */
 export const guantes = q => { const h = new T.Color(q.ropa).getHSL({}).h; return h < .12 || h > .9 ? '#1f56c4' : '#d3222a' }
 
@@ -118,7 +118,7 @@ export function cuerpo(q, dibujo) {
   if (K.negro && !A && !R) for (const y of [.06, .2]) tr.add(pon(new T.SphereGeometry(.035, 14, 10), blanco, 0, y, .262 - y * .1)); if (FAMILIA[dibujo] === 'anime' && !A && !R) { for (const s of [-1, 1]) { const c = pon(new T.ConeGeometry(.055, .16, 4), blanco, s * .05, .4, .1); c.rotation.set(PI, 0, s * .5); tr.add(c) } tr.add(pon(new T.ConeGeometry(.03, .2, 4), M('#d8343f'), 0, .3, .1)); tr.children.at(-1).rotation.x = PI }
   if (K.remaches) for (const s of [-1, 1]) tr.add(pon(new T.CylinderGeometry(.018, .018, .02, 12), tinta, s * K.sb, K.hy, .75)); for (const o of K.remaches ? tr.children.slice(-2) : []) o.rotation.x = PI / 2
   /* musculos: bultos bajo la piel, que el sombreado marca */
-  const suelto = K.atleta && !A && !R, desnudo = suelto && !mujer && q.hace === 'boxea', calzon = suelto && (desnudo ? M(ro, { r: .5 }) : pan), franja = suelto && (desnudo ? blanco : ropa)
+  const suelto = K.atleta && !A && !R, desnudo = suelto && !mujer && (q.hace === 'boxea' || q.boxeador), calzon = suelto && (desnudo ? M(ro, { r: .5 }) : pan), franja = suelto && (desnudo ? blanco : ropa)
   if (suelto) {
     const c = desnudo ? piel : ropa, n0 = tr.children.length; tr.traverse(o => { if (desnudo && o.material === ropa) o.material = piel })
     if (!mujer) { for (const s of [-1, 1]) { const o = pon(new T.SphereGeometry(1, 20, 14), c, s * .1, .43, .098, desnudo ? [.112, .085, .058] : [.11, .085, .042]); o.rotation.z = s * .22; tr.add(o); const t = pon(new T.CapsuleGeometry(.05, .13, 6, 12), piel, s * .125, .625, -.015); t.rotation.z = s * 1.05; tr.add(t); const l = pon(new T.SphereGeometry(1, 16, 12), c, s * .175, .3, -.01, [.062, .17, .09]); l.rotation.z = s * -.28; tr.add(l) } if (desnudo) for (const s of [-1, 1]) for (let i = 0; i < 3; i++) tr.add(pon(new T.SphereGeometry(1, 12, 10), c, s * .042, .125 + i * .08, .074 + i * .013, [.046, .043, .026])) }

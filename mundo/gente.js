@@ -35,7 +35,7 @@ export function persona(q, dibujo) {
   }
   const bra = [-1, 1].map(s => { const b = miembro(.2, .33, .31, ropa, R || A ? ropa : osc, [.19, .17, .19], A ? bota : piel); b.position.set(s * .44, .6, 0); tr.add(b); return b }), pie = [-1, 1].map(s => { const b = miembro(.25, .37, .32, pan, pan, [.25, .13, .36], bota); b.position.set(s * .17, 0, 0); cad.add(b); return b })
   if (q.mochila || A) { const m = bloque(.5, .56, .24, mat(A ? '#e3e7ec' : '#c9964a', { r: .9 }), .07); m.position.set(0, .38, -.32); tr.add(m) } if (q.ser === 'nino') g.scale.setScalar(.72)
-  if (q.hace === 'boxea') for (const b of bra) { const u = bloque(.29, .28, .3, mat(guantes(q), { r: .45 }), .11); u.position.set(0, -.34, .02); b.b.add(u) }
+  if (q.hace === 'boxea' || q.boxeador) for (const b of bra) { const u = bloque(.29, .28, .3, mat(guantes(q), { r: .45 }), .11); u.position.set(0, -.34, .02); b.b.add(u) }
   let ult = ''; const pinta = (ex, o, b) => { const k = ex + o + b.toFixed(1); if (k !== ult) { ult = k; dibujaCara(cx, ex, o, b, q); tx.needsUpdate = true } }
   const e = { g, cad, tr, cab, bra, pie, pinta }; return { e, g, mano: bra[1].b, alto: q.ser === 'nino' ? 1.45 : 2, pon: blando(e, q) }
 }
