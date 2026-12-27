@@ -81,7 +81,7 @@
   },
   {
    "name": "crear_video",
-   "description": "Crea un video desde cero, sin material y sin Blender: tu cuentas que pasa y Clipper lo rueda en 3D, con personajes que actuan, sitios enteros, luz, camara que se mueve y corta cada 2 segundos. Pone SOLO la voz, los subtitulos, la musica de fondo, los sonidos y un estilo que pega con el tema. No preguntes al usuario por nada de eso: sale puesto. En CADA escena escribe \"voz\", la frase que se oye mientras se ve; la escena dura lo que la frase. Es la forma normal de hacer cualquier video.\nLa escena normal es \"plano\": alguien haciendo algo en un sitio. {\"tipo\":\"plano\",\"lugar\":\"mar\",\"hora\":\"noche\",\"clima\":\"lluvia\",\"quien\":[{\"quien\":\"Leo\",\"hace\":\"asustado\"}],\"cosas\":[{\"cosa\":\"barco\",\"donde\":\"fondo\"}],\"pasa\":[\"rayo\"],\"voz\":\"...\"}. Usa el mismo nombre para que sea el mismo personaje, cambia de sitio y de accion en cada escena y ensena con cosas lo que dice la voz. Al menos 7 de cada 10 escenas son planos.\n\"dibujo\" (arriba, uno para todo el video): lo que pida el usuario (bloques, realista, cine, dibujos, anime, comic, plastilina, poligonos, ladrillos, pixel, retro, maqueta, papel, acuarela, oleo, pizarra, linea, boceto, plano, holograma, grabado, riso, archivo, vhs, termica, goma, sombras, vidriera, ukiyo, inflado). Si no pide ninguno, no lo pongas: manda el que haya elegido en la ventana Estilos.\nLas demas son tarjetas para un dato concreto; salen encima del sitio, con alguien que las cuenta. Tipos y lo que necesitan:\nportada {titulo, texto?, icono?} · impacto {clave: la palabra o el nombre, ENORME y con marco, titulo?: lo que la presenta (\"Se llama\"), etiqueta?, objeto?: estrella, corazon, rayo, play, flecha, bien, moneda, cubo (macizo, gira en 3D), numero?, unidad?, texto?} · cifra {numero, unidad?, titulo?, texto?, icono?} · lista {titulo?, datos:[\"...\", {nombre,texto?,icono?}]} · comparar {titulo?, datos:[{nombre,valor,icono?},{...}]} · barras {titulo?, datos:[{nombre,valor}]} · viaje {titulo?, icono: lo que se mueve, datos:[{nombre,icono} salida, {nombre,icono} llegada]} · tiempo (fechas) {titulo?, datos:[{nombre:\"2027\",texto}]} · ilustracion {icono, titulo?, texto?} · frase {texto} · cierre {titulo, texto?, icono?}.\nPara ciencias: funcion {datos:[{formula:\"sin(x)\", nombre?}...hasta 4], x:[-5,5], y?, punto:true (recorre la curva), area:[a,b]} · ecuacion {datos:[\"2x + 3 = 11\", {formula:\"x = 4\", texto:\"despejamos\"}]} (paso a paso; entiende ^, /, sqrt) · circulos {objeto: estrella, corazon, rayo, play, flecha, bien, cubo} (la figura se dibuja sola con circulos que giran). Para sonido: musica {medio: id de una musica o voz, icono?, forma: \"barras\" o \"circulo\"} (barras que se mueven con lo que suena).\nfondo: espacio, noche, cielo, bosque, fuego, mar, oscuro, claro, transparente o \"#rrggbb\" (\"transparente\" deja ver el video o el 3D que haya debajo). icono: un emoji o cohete, luna, tierra, sol, planeta, ojo. color: \"#rrggbb\" para resaltar. \"estilo\": NO lo pongas; Clipper elige el que pega con el tema. Solo si el usuario pide un aspecto, uno para todo el video: impacto (letras enormes, rejilla oscura; marcas, noticias), documental (cine, historia, misterio), papel (cuaderno a mano; consejos, recetas), neon (tecnologia, juegos), retro (cartel antiguo), comic (humor, curiosidades), lujo (negro y oro), limpio (blanco; negocios, matematicas), normal. Con un estilo no pongas \"fondo\". dur en segundos (si falta, la justa para leerla). Para cambiar una escena ya puesta: \"cambiar\" con su id y una sola escena.",
+   "description": "Crea un video desde cero, sin material y sin Blender: tu cuentas que pasa y Clipper lo rueda en 3D, con personajes que actuan, sitios enteros, luz, camara que se mueve y corta cada 2 segundos. Pone SOLO la voz, los subtitulos, la musica de fondo, los sonidos y un estilo que pega con el tema. No preguntes al usuario por nada de eso: sale puesto. En CADA escena escribe \"voz\", la frase que se oye mientras se ve; la escena dura lo que la frase. Es la forma normal de hacer cualquier video.\nLa escena normal es \"plano\": alguien haciendo algo en un sitio. {\"tipo\":\"plano\",\"lugar\":\"mar\",\"hora\":\"noche\",\"clima\":\"lluvia\",\"quien\":[{\"quien\":\"Leo\",\"hace\":\"asustado\"}],\"cosas\":[{\"cosa\":\"barco\",\"donde\":\"fondo\"}],\"pasa\":[\"rayo\"],\"voz\":\"...\"}. Usa el mismo nombre para que sea el mismo personaje, cambia de sitio y de accion en cada escena y ensena con cosas lo que dice la voz. Al menos 7 de cada 10 escenas son planos.\n\"dibujo\" (arriba, uno para todo el video): lo que pida el usuario (bloques, realista, cine, dibujos, anime, comic, plastilina, poligonos, ladrillos, pixel, retro, maqueta, papel, acuarela, oleo, pizarra, linea, boceto, plano, holograma, grabado, riso, archivo, vhs, termica, goma, sombras, vidriera, ukiyo, inflado, atleta). Si no pide ninguno, no lo pongas: manda el que haya elegido en la ventana Estilos.\nLas demas son tarjetas para un dato concreto; salen encima del sitio, con alguien que las cuenta. Tipos y lo que necesitan:\nportada {titulo, texto?, icono?} · impacto {clave: la palabra o el nombre, ENORME y con marco, titulo?: lo que la presenta (\"Se llama\"), etiqueta?, objeto?: estrella, corazon, rayo, play, flecha, bien, moneda, cubo (macizo, gira en 3D), numero?, unidad?, texto?} · cifra {numero, unidad?, titulo?, texto?, icono?} · lista {titulo?, datos:[\"...\", {nombre,texto?,icono?}]} · comparar {titulo?, datos:[{nombre,valor,icono?},{...}]} · barras {titulo?, datos:[{nombre,valor}]} · viaje {titulo?, icono: lo que se mueve, datos:[{nombre,icono} salida, {nombre,icono} llegada]} · tiempo (fechas) {titulo?, datos:[{nombre:\"2027\",texto}]} · ilustracion {icono, titulo?, texto?} · frase {texto} · cierre {titulo, texto?, icono?}.\nPara ciencias: funcion {datos:[{formula:\"sin(x)\", nombre?}...hasta 4], x:[-5,5], y?, punto:true (recorre la curva), area:[a,b]} · ecuacion {datos:[\"2x + 3 = 11\", {formula:\"x = 4\", texto:\"despejamos\"}]} (paso a paso; entiende ^, /, sqrt) · circulos {objeto: estrella, corazon, rayo, play, flecha, bien, cubo} (la figura se dibuja sola con circulos que giran). Para sonido: musica {medio: id de una musica o voz, icono?, forma: \"barras\" o \"circulo\"} (barras que se mueven con lo que suena).\nfondo: espacio, noche, cielo, bosque, fuego, mar, oscuro, claro, transparente o \"#rrggbb\" (\"transparente\" deja ver el video o el 3D que haya debajo). icono: un emoji o cohete, luna, tierra, sol, planeta, ojo. color: \"#rrggbb\" para resaltar. \"estilo\": NO lo pongas; Clipper elige el que pega con el tema. Solo si el usuario pide un aspecto, uno para todo el video: impacto (letras enormes, rejilla oscura; marcas, noticias), documental (cine, historia, misterio), papel (cuaderno a mano; consejos, recetas), neon (tecnologia, juegos), retro (cartel antiguo), comic (humor, curiosidades), lujo (negro y oro), limpio (blanco; negocios, matematicas), normal. Con un estilo no pongas \"fondo\". dur en segundos (si falta, la justa para leerla). Para cambiar una escena ya puesta: \"cambiar\" con su id y una sola escena.",
    "input_schema": {
     "type": "object",
     "properties": {
@@ -117,7 +117,7 @@
         },
         "lugar": {
          "type": "string",
-         "description": "pueblo, ciudad, campo, bosque, playa, mar, submarino, montana, desierto, habitacion, oficina, aula, laboratorio, cocina, luna, espacio, datos, estudio"
+         "description": "pueblo, ciudad, campo, bosque, playa, mar, submarino, montana, desierto, habitacion, oficina, aula, laboratorio, cocina, luna, espacio, datos, estudio, estadio, ring"
         },
         "hora": {
          "type": "string",
@@ -149,7 +149,7 @@
              },
              "hace": {
               "type": "string",
-              "description": "quieto, habla, explica, camina, corre, salta, saluda, senala, piensa, celebra, baila, cae, sentado, escribe, trepa, mira-arriba, asustado, triste, empuja, lee, flota, duerme"
+              "description": "quieto, habla, explica, camina, corre, salta, saluda, senala, piensa, celebra, baila, cae, sentado, escribe, trepa, mira-arriba, asustado, triste, empuja, lee, flota, duerme, boxea"
              },
              "cara": {
               "type": "string"
@@ -194,7 +194,7 @@
             "properties": {
              "cosa": {
               "type": "string",
-              "description": "arbol, casa, edificio, coche, barco, avion, cohete, satelite, planeta, sol, luna, moneda, monedas, billetes, caja, cofre, ordenador, movil, libro, libros, bombilla, reloj, taza, maceta, mesa, silla, pantalla, cartel, flecha, engranaje, nube, fuego, volcan, servidor, corazon, estrella, globo, pez, roca, muro, escalera, torre, farola, gota, atomo, iman, pila, cubo, esfera, cilindro, cono, aro, torno, tubo o un emoji"
+              "description": "arbol, casa, edificio, coche, barco, avion, cohete, satelite, planeta, sol, luna, moneda, monedas, billetes, caja, cofre, ordenador, movil, libro, libros, bombilla, reloj, taza, maceta, mesa, silla, pantalla, cartel, flecha, engranaje, nube, fuego, volcan, servidor, corazon, estrella, globo, pez, roca, muro, escalera, torre, farola, gota, atomo, iman, pila, cubo, esfera, cilindro, cono, aro, torno, tubo, balon, balon-americano, porteria, trofeo o un emoji"
              },
              "donde": {
               "type": "string",
@@ -271,10 +271,18 @@
             "properties": {
              "que": {
               "type": "string",
-              "description": "temblor, explosion, destello, confeti, humo, rayo"
+              "description": "temblor, explosion, destello, confeti, humo, rayo, golpe, radiografia, ko, cristal. golpe: impacto con camara lenta; radiografia: igual, y se ve el esqueleto; ko: cae al suelo; cristal: el puno rompe la camara"
              },
              "cuando": {
               "type": "number"
+             },
+             "a": {
+              "type": "string",
+              "description": "quien recibe el golpe"
+             },
+             "zona": {
+              "type": "string",
+              "description": "cabeza o cuerpo"
              }
             },
             "required": [
@@ -480,7 +488,7 @@
      },
      "dibujo": {
       "type": "string",
-      "description": "estilo de todo el video: bloques, realista, cine, dibujos, anime, comic, plastilina, poligonos, ladrillos, pixel, retro, maqueta, papel, acuarela, oleo, pizarra, linea, boceto, plano, holograma, grabado, riso, archivo, vhs, termica, goma, sombras, vidriera, ukiyo, inflado"
+      "description": "estilo de todo el video: bloques, realista, cine, dibujos, anime, comic, plastilina, poligonos, ladrillos, pixel, retro, maqueta, papel, acuarela, oleo, pizarra, linea, boceto, plano, holograma, grabado, riso, archivo, vhs, termica, goma, sombras, vidriera, ukiyo, inflado, atleta"
      },
      "reparto": {
       "type": "object",
