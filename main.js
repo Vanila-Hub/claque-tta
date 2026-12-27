@@ -19,7 +19,7 @@ import { Charla } from './nucleo/charla.js'
 import { cerrarTodas } from './nucleo/consolas.js'
 import { cual, ponIdioma, tx } from './nucleo/idioma.js'
 import { IAS } from './nucleo/ias.js'
-import { investiga, medir as medirGuion, REPASAR, siguiente } from './nucleo/guionista.js'
+import { compara, investiga, medir as medirGuion, REPASAR, siguiente } from './nucleo/guionista.js'
 import { Skills } from './nucleo/skills.js'
 import * as conexion from './nucleo/conectar.js'
 import { tocados } from './nucleo/tiempo.js'
@@ -45,7 +45,7 @@ let portadas = new Map(); function proyectos() {
   const R = [...(act ? [act] : []), ...L.filter(x => x.ruta !== ed.ruta)].slice(0, 24); portadas = new Map(R.filter(x => x.medio).map(x => [claveR(x.ruta ?? 'actual'), x])); return R.map(({ medio, t, ...x }) => ({ ...x, portada: medio ? claveR(x.ruta ?? 'actual') : null }))
 }
 /** Antes de cambiar de proyecto se guarda el actual, aunque nunca se le diera archivo. */
-const repasa = i => i.repasado ? null : (i.repasado = true, { ahora: REPASAR }) // solo tras el primer borrador
+const repasa = i => i.repasado ? null : (i.repasado = true, { ahora: REPASAR, compara: compara(ed.p.guion, i) }) // solo tras el primer borrador
 let skills; const claveP = () => ed.ruta ? claveR(ed.ruta) : 'actual'; let ch // ch: el chat
 function ponRuta(f) { const de = claveP(); ed.ruta = f; ch?.mudar(de, claveP()) }
 function asegurar() { clearTimeout(tGuardar); if (!ed.ruta && conAlgo(ed.p)) ponRuta(libre(path.join(carpetaMia(), nombreArchivo()), '.clipper')); if (!ed.ruta) ch?.olvidarProyecto('actual'); if (ed.ruta) { escribir(ed.ruta, ed.p); anotar(ed.ruta, ed.p) } }
@@ -248,7 +248,7 @@ app.whenReady().then(async () => {
   Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }]) : null)
   const fIdioma = path.join(app.getPath('userData'), 'idioma.json'), carga = () => win.loadURL('clipper://app/ui/index.html?idioma=' + cual()); let suyo; try { suyo = JSON.parse(fs.readFileSync(fIdioma, 'utf8')) } catch {} ponIdioma(suyo ?? (PRUEBA || app.getLocale().startsWith('es') ? 'es' : 'en')) // la primera vez, el del ordenador
   win = new BrowserWindow({ width: 1440, height: 900, minWidth: 1100, minHeight: 620, backgroundColor: '#0b0d10', title: 'Clipper', titleBarStyle: 'hidden', titleBarOverlay: { color: '#0b0d10', symbolColor: '#d7dae0', height: 37 }, show: !PRUEBA || !!process.env.CLIPPER_VER, icon: path.join(AQUI, 'icono.png'), webPreferences: { preload: path.join(AQUI, 'preload.cjs'), sandbox: true, contextIsolation: true, backgroundThrottling: false } })
-  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); win.webContents.on('will-navigate', e => e.preventDefault()); win.on('closed', () => { win = null; app.quit() })
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); win.webContents.on('will-navigate', e => e.preventDefault()); win.on('closed', () => { win = null; app.quit() }); if (PRUEBA) win.webContents.on('dom-ready', () => win.webContents.insertCSS('@keyframes latido{to{background:#222}}html::after{content:"";position:fixed;left:0;bottom:0;width:1px;height:1px;background:#000;animation:latido .3s steps(2) infinite}')) // con la pantalla quieta no hay fotograma y las capturas de las pruebas no acaban
   const deVentana = f => (e, ...a) => e.senderFrame?.url.startsWith('clipper://app/ui/index.html') ? f(...a) : falla('origen no valido')
   ipcMain.handle('llamar', deVentana(async (n, a) => { try { return { ok: await llamar(n, a, 'usuario') } } catch (e) { return { error: e.message } } })); ipcMain.handle('vista', deVentana(() => vista()))
   ipcMain.handle('inicio', deVentana(async (q, a) => { try { return { ok: await (Object.hasOwn(INICIO, q) ? INICIO[q] : falla)(a) } } catch (e) { return { error: e.message } } }))

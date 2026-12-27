@@ -1,6 +1,6 @@
 # Clipper: traspaso
 
-26 de diciembre de 2026, versión 0.7.0. Escrito por Claude al pasar el proyecto a Claude Code.
+27 de diciembre de 2026, versión 0.8.0. Escrito por Claude al pasar el proyecto a Claude Code.
 
 ## Qué quiere Franky
 Un editor de vídeo para gente que no sabe editar. Pones vídeos de referencia y tu material, hablas con Claude, acordáis el guion y él monta. Tiene que ser **abrir y usar**: sin buscar repos ni instalar piezas. Para canales, vídeos explicativos y redes, muy basado en CapCut, y combinado con Blender y DaVinci.
@@ -45,8 +45,9 @@ Para desarrollar: `npm install`, `node herramientas/puente.mjs`, `npm start`. Ha
 - **Charla**: avatar una vez por turno y un icono por paso (`PASOS`). Las filas se reutilizan.
 - **IAs comprobadas de verdad**: `node prueba/servicios.mjs` (llega a cada servicio y una clave falsa se rechaza) y `node prueba/ollama.mjs` (edición real; el modelo de 4B acierta una de cada dos). Faltan claves reales.
 - **Guion y notas** comparten pestaña (`#guion`).
+- **Fácil por etapas (0.8.0).** `etapa()` en `ui/app.js` pone `data-etapa` y el CSS del final de `estilo.css` esconde lo que aún no hace falta. El idioma está en Ajustes; duración, estilo, subtítulos y música, tras "Opciones". Prueba: `prueba/sencillo.mjs`. En modo prueba, `main.js` pinta un punto que parpadea: con la pantalla quieta las capturas no acaban nunca.
 - **Investigar un tema (0.8.0).** Botón en Guion y notas: la IA busca (Claude Code u OpenCode; las demás no pueden aún y la app lo dice), guarda datos con su enlace y 3 enfoques en `p.investigacion`, la persona elige y sale el guion con `fuentes` (ids `d1`, `d2`…) en cada escena. Pulsar el botón vale como permiso para buscar y leer páginas durante esa respuesta (`charla.enviar(…, web)`); si se pide escribiendo, el aviso trae "Permitir todas en esta respuesta".
-  - El método está en `nucleo/guionista.js` y llega a cualquier IA por la herramienta `investigacion`, que devuelve solo las instrucciones del paso que toca: `INVESTIGAR`, `ESCRIBIR` y, tras el primer borrador, `REPASAR`. `medir()` cuenta duración hablada, escenas de más, muletillas y cifras sin fuente; `guion` lo devuelve en `medida`.
+  - El método está en `nucleo/guionista.js` y llega a cualquier IA por la herramienta `investigacion`, que devuelve solo las instrucciones del paso que toca: `INVESTIGAR`, `ESCRIBIR` y, tras el primer borrador, `REPASAR`, que llega con `compara`: cada frase junto a lo que dice su fuente. `medir()` cuenta duración hablada, escenas de más, muletillas y cifras sin fuente; `guion` lo devuelve en `medida`.
   - Deshacer no toca el guion ni la investigación.
   - La idea sale de OpenMontage, que es AGPL: **no copiar sus textos ni su código**. Aquí está escrito de cero.
   - Lo aprendido comparando: pedir más cosas empeora los guiones; mejor 6 a 8 escenas por minuto, un arranque vivido, un solo giro (el "dato estrella") y un repaso que quita.
