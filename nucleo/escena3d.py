@@ -214,7 +214,7 @@ def suelo(q):
             if len(i): d = np.hypot(X[i] - c[0], Y[i] - c[1]) / a; h[i] += crater(d) * a * .3 * R.uniform(.4, 1); al[i] += np.where(d < 1, 0, .04 * np.exp(-(d - 1) * 2))
         for k in range(70): # crateres cerca de la camara, sin tocar donde se posa la nave
             a = .5 + 2.6 * R.rand() ** 3; g = R.uniform(0, TAU); d0 = 4 + a * 1.6 + 26 * R.rand(); c = (d0 * math.cos(g), d0 * math.sin(g)); i = np.nonzero((np.abs(X - c[0]) < a * 2.6) & (np.abs(Y - c[1]) < a * 2.6))[0]; d = np.hypot(X[i] - c[0], Y[i] - c[1]) / a; h[i] += crater(d) * a * .34; al[i] += np.where(d < 1, 0, .05 * np.exp(-(d - 1) * 2))
-        base = np.hypot(X, Y); h = mezcla(h * .25, h, np.clip((base - 2.5) / 14, 0, 1)); lej = np.clip((np.hypot(X, Y) - L * .55) / (L * .5), 0, 1); h += lej * 60 * (fbm(P / 130, 6, 14) ** 2); return malla(np.column_stack([X, Y, h + z0]), rejilla(n, n), con_color(.98, 1.6, .35, 10, .05, .2), col=np.clip(al, .1, .6)[:, None] * np.array([1, .985, .95]), ang=0)
+        base = np.hypot(X, Y); h = mezcla(h * .03, h, np.clip((base - 5) / 16, 0, 1) ** 1.4); lej = np.clip((np.hypot(X, Y) - L * .55) / (L * .5), 0, 1); h += lej * 60 * (fbm(P / 130, 6, 14) ** 2); return malla(np.column_stack([X, Y, h + z0]), rejilla(n, n), con_color(.98, 1.6, .35, 10, .05, .2), col=np.clip(al, .1, .6)[:, None] * np.array([1, .985, .95]), ang=0)
     if q == 'cielo': return
     h = fbm(P / 85 + 3 + .35 * fbm(P / 40, 3, 5)[:, None], 9, 2, True, .5); lla = np.clip((np.hypot(X, Y + 4) - 12) / 70, .10, 1) if not E.get('vuelo') else 1; alt = float(E.get('relieve', 46 if q in ('montanas', 'nieve') else 5 if q == 'submarino' else 26)); H = (h ** 1.7) * alt * lla + (fbm(P / 4, 5, 9) - .5) * .8; G = H.reshape(n, n); gx = np.gradient(G, s, axis=0); gy = np.gradient(G, s, axis=1); pen = np.clip(np.hypot(gx, gy), 0, 1.6).ravel() / 1.6; r = fbm(P / 13, 7, 11); k = np.clip(H / alt, 0, 1)
     C = dict(submarino=('#a89d7c', '#5c5a4c', '#c9bd98'), desierto=('#a8794a', '#5e3d28', '#c79a68'), atardecer=('#a8794a', '#5e3d28', '#c79a68'), marte=('#a4532c', '#5a2a18', '#c4794c'), montanas=('#4d5a34', '#5b5148', '#8a8175'), nieve=('#dfe6ee', '#4b4a4c', '#f4f7fa'))[q]; a, b, c = [np.array(rgb(x)[:3]) for x in C]; col = mezcla(a * (.6 + .8 * r[:, None]), b, np.clip(pen * 2.1 - .25 + (r - .5), 0, 1)[:, None]); col = mezcla(col, c, (np.clip((k - .35) * 3, 0, 1) * (1 - pen))[:, None])
@@ -236,13 +236,15 @@ def losetas(): # escudo negro: teselas hexagonales, alguna algo mas clara
     m.p(Base_Color=b, Roughness=m.op('ADD', .5, m.op('MULTIPLY', (g, 0), .3)), Specular_IOR_Level=.45, Normal=m.bulto((b, 1), -.5, .004)); return m.fin()
 def ojiva(R, L, z0, n=30, punta=.03): ro = (R * R + L * L) / (2 * R); return [(max(0, math.sqrt(max(0, ro * ro - (t * L) ** 2)) - (ro - R)), z0 + t * L) for t in np.linspace(0, 1 - punta, n) ** .92] + [(0, z0 + L * (1 - punta * .35))]
 def tobera(e, r, h, en, m): P = [(r * .28, 0), (r * .42, -h * .18), (r * .68, -h * .45), (r * .88, -h * .74), (r, -h), (r * .95, -h), (r * .82, -h * .72), (r * .6, -h * .42), (0, -h * .12)]; o = torno(P, m, e, 28); o.location = en; return o
-def llama(e, r, L, z, vacio_=True): # el metano arde azulado; en el vacio el chorro se abre y casi no se ve
+def llama(e, r, L, z, vacio_=True, on=None): # el metano arde azulado; en el vacio el chorro se abre y casi no se ve
     G = []
     for k, (ra, la, c, f, fu, al) in enumerate((((r * 2.7, L, '#4f74ff', .32, 2.6, 3.4), (r * 1.6, L * .8, '#7f9bff', .8, 2.2, 3.4), (r * .8, L * .5, '#dfe4ff', 5., 1.6, 3.6)) if vacio_ else ((r * 1.35, L * 1.5, '#ff7a2c', 1.8, 1.8, 2.2), (r * 1.0, L * 1.05, '#ffb765', 5., 1.6, 2.2), (r * .7, L * .55, '#f3eeff', 12., 1.4, 2.4)))):
         P = [(ra * a, -la * b) for a, b in (((.30, 0), (.52, .12), (.72, .3), (.9, .6), (1, 1)) if vacio_ else ((.6, 0), (.95, .1), (1, .35), (.75, .7), (.2, 1)))][::-1]; o = torno(P, halo(c, f, fuera=fu, alto=al, veta=0 if vacio_ else 4), e, 48, ang=0); o.location = (0, 0, z); o.visible_shadow = False; G.append(o)
     for o in G:
-        for k in range(0, N + 2, 2): o.scale = (1, 1, random.uniform(.93, 1.07)); o.keyframe_insert('scale', frame=k)
-    l = bpy.data.lights.new('f', 'POINT'); l.energy = 60 * r if vacio_ else 900 * r; l.color = (.7, .8, 1) if vacio_ else (1, .62, .3); l.shadow_soft_size = r; x = bpy.data.objects.new('f', l); COL.objects.link(x); x.parent = e; x.location = (0, 0, z - r * 1.5)
+        for k in range(0, N + 2, 2): h = 1 if not on else min(1, max(0, (k / FPS - on[0]) / .3), max(0, (on[1] - k / FPS) / .3)); o.scale = (h, h, h * random.uniform(.93, 1.07)); o.keyframe_insert('scale', frame=k)
+    l = bpy.data.lights.new('f', 'POINT'); l.energy = 60 * r if vacio_ else 900 * r; w0 = l.energy
+    for t, k in ((on[0], 0), (on[0] + .3, 1), (on[1] - .3, 1), (on[1], 0)) if on else (): l.energy = w0 * k; l.keyframe_insert('energy', frame=1 + t * FPS)
+    l.color = (.7, .8, 1) if vacio_ else (1, .62, .3); l.shadow_soft_size = r; x = bpy.data.objects.new('f', l); COL.objects.link(x); x.parent = e; x.location = (0, 0, z - r * 1.5)
 def starship(e, o, z0=0): # el escudo negro mira a -Y; el acero, a +Y
     R = .45; AC, LO = acero_nave(), losetas(); G = simple('#26282c', .5, .7); TB = Mat(); TB.p(Base_Color=TB.rampa((TB.ruido(9, 5, escala=(1, 1, .3)), 0), (.3, '#4b3f3a'), (.7, '#8d8a88')), Metallic=1., Roughness=.34); TB = TB.fin(); cu = vacio(e); cu.location = (0, 0, z0)
     zs = [(R, z) for z in np.arange(-2.6, 1.24, .0915)]; P = zs + ojiva(R, 1.42, 1.25)
@@ -276,7 +278,7 @@ def lunar(e, o): # Starship HLS: sin alas ni escudo, porque no vuelve a la Tierr
         tubo([(c * R, s_ * R, -2.02), p], .022, G, e); tubo([(c * R * .98, s_ * R * .98, -2.52), p], .016, G, e); tubo([(c * R, s_ * R, -2.02), (c * (R + .02), s_ * (R + .02), -2.55)], .02, G, e); torno([(0, .03), (.05, .03), (.105, .0), (.105, -.02), (0, -.02)], G, e, 32).location = p
     for k in range(3): a = k * TAU / 3 + .5; tobera(e, .115, .31, (.255 * math.cos(a), .255 * math.sin(a), -2.42), TB); a += TAU / 6; tobera(e, .062, .17, (.085 * math.cos(a), .085 * math.sin(a), -2.42), TB)
     torno([(.075, 2.60), (.10, 2.62), (.10, 2.70), (.07, 2.71), (.07, 2.6)], G, e, 48) # puerto de acople
-    if o.get('motor'): llama(e, .3, 3.4, -2.62)
+    if o.get('motor'): llama(e, .3, 3.4, -2.62, True, o['motor'] if isinstance(o['motor'], list) else None)
 def deposito(e, o): # Starship deposito: se queda en orbita baja y guarda el combustible
     R = .45; BL = blanco(); NE = simple('#1b1c1f', .5, .2); torno([(0, -2.62), (R * .55, -2.6), (R * .88, -2.5), (R, -2.32)] + [(R, z) for z in np.arange(-2.25, 1.24, .0915)] + ojiva(R, 1.42, 1.25), BL, e, 192)
     for k in range(4): a = k * TAU / 4 + .4; w = np.linspace(-.3, .3, 9); malla([((R + .004) * math.cos(a + x), (R + .004) * math.sin(a + x), z) for x in w for z in (-2.33, -1.98 - .25 * abs(x))], [[2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1] for i in range(8)], NE, e)
@@ -406,6 +408,106 @@ def taller(): # banco de trabajo: madera, tapete verde de corte, pared de color 
     d = Vector(A['sol']).normalized(); u = d.cross(Vector((0, 0, 1))).normalized(); v = u.cross(d); ne = simple('#000000'); ro = (-d).to_track_quat('-Z', 'Y').to_euler()
     for i in range(-2, 3): # el marco de la ventana, fuera de cuadro
         for o in ([(u * (i * 3.1), (.32, 30, .05))] + ([(v * (i * 4.2), (30, .26, .05))] if abs(i) < 2 else [])): b = prim('primitive_cube_add', ne, None, tuple(d * 16 + o[0]), ro, o[1], size=1); b.visible_camera = False; b.visible_glossy = False
+# ---- vida: astronautas, polvo, chorros y lo que flota ----
+ANDAN = []; POSAN = []; SUELOS = ('luna', 'marte', 'desierto', 'montanas', 'nieve', 'atardecer'); POLVO = dict(luna='#a9a59c', marte='#b8683c', desierto='#c79a68', nieve='#eef3f8', atardecer='#c79a68', montanas='#a59a86').get(ESC, '#cfcac0')
+def traje(c='#e9e8e3', sucio=0.): # tela gruesa, con arrugas; las botas y las espinillas se manchan
+    m = Mat(); a = m.ruido(7, 6); b = m.ruido(45, 5); col = m.n('Mix', dict(data_type='RGBA')); m.t.links.new(m.rampa((a, 0), (.35, 0.), (.7, 1.)).outputs[0], col.inputs[0]); col.inputs[6].default_value = tuple(mezcla(np.array(rgb(c)[:3]), np.array(rgb(POLVO)[:3]) * .7, sucio)) + (1,); col.inputs[7].default_value = tuple(mezcla(np.array(rgb(c)[:3]) * .8, np.array(rgb(POLVO)[:3]) * .5, min(1, sucio * 1.4))) + (1,)
+    return m.p(Base_Color=(col, 2), Roughness=.88, Normal=m.bulto((b, 0), .3, .004, m.bulto((a, 0), .55, .02))).fin()
+def astronauta(o, e): # mide 1 de alto, los pies en z=0, mira a -Y. Cada articulacion gira sola: la mueve "vive"
+    T, TS = traje(o.get('color') or '#e9e8e3'), traje(o.get('color') or '#e9e8e3', .55); G = simple('#4a4d52', .5, .5); NE = simple('#26282b', .7); FR = simple(o.get('franja') or '#c23b2c', .7); CA = simple('#f2f2ef', .3, Coat_Weight=.5); VI = simple('#d99a35', .06, 1.); LU = simple('#ffffff', Emission_Color=rgb('#eaf3ff'), Emission_Strength=9.)
+    hu = {k: None for k in ()}; v = lambda p, l: (lambda x: (setattr(x, 'location', l), x)[1])(vacio(p)); bola = lambda m, p, en, r: prim('primitive_uv_sphere_add', m, p, en, esc=r if isinstance(r, tuple) else (r,) * 3, radius=1, segments=40, ring_count=20)
+    def tramo(p, L, r0, r1, m, arrugas=4): # manga o pernera: cuelga hacia -z, con pliegues marcados en las puntas
+        z = np.linspace(0, 1, 46); r = mezcla(r0, r1, z) * (1 + .055 * np.sin(z * TAU * arrugas) * (.35 + .65 * np.abs(2 * z - 1)) + .05 * np.sin(z * math.pi)); torno([(0, r0 * .55)] + [(r0 * .75, r0 * .4)] + [(a, -L * b) for a, b in zip(r, z)] + [(r1 * .7, -L - r1 * .4), (0, -L - r1 * .55)], m, p, 32, ang=1.4)
+    cu = v(e, (0, 0, .47)); to = v(cu, (0, 0, .0)); H = {'cuerpo': cu, 'torso': to}
+    bola(T, cu, (0, 0, -.005), (.108, .088, .075)); torno([(.0, -.02), (.098, 0), (.103, .05), (.112, .12), (.124, .20), (.118, .27), (.09, .315), (.06, .33), (0, .33)], T, to, 48, ang=1.4).scale = (1, .82, 1); torno([(.103, .035), (.112, .038), (.112, .058), (.103, .062)], G, to, 48).scale = (1, .84, 1)
+    prim('primitive_cube_add', CA, to, (0, .135, .205), esc=(.215, .115, .315), bisel=.022, size=1); prim('primitive_cube_add', CA, to, (0, .128, .385), esc=(.15, .075, .06), bisel=.012, size=1); prim('primitive_cube_add', G, to, (0, .194, .18), esc=(.13, .012, .16), bisel=.004, size=1) # mochila
+    prim('primitive_cube_add', CA, to, (0, -.112, .175), esc=(.115, .05, .075), bisel=.01, size=1); [prim('primitive_cylinder_add', (FR, G, NE)[k], to, (-.034 + .034 * k, -.142, .185), (math.pi / 2, 0, 0), radius=.0095, depth=.012, vertices=20) for k in range(3)]; prim('primitive_cube_add', NE, to, (0, -.138, .157), esc=(.075, .006, .02), size=1) # mandos del pecho
+    for x in (-1, 1): tubo([(x * .045, -.13, .15), (x * .115, -.12, .12), (x * .135, .02, .13), (x * .10, .11, .14)], .0085, G, to)
+    ca = v(to, (0, -.005, .335)); H['cabeza'] = ca; torno([(.075, -.012), (.088, -.008), (.088, .012), (.075, .016)], G, ca, 48); bola(CA, ca, (0, .012, .083), (.104, .104, .108)); bola(VI, ca, (0, -.018, .085), (.092, .098, .084))
+    for x in (-1, 1): prim('primitive_cube_add', CA, ca, (x * .104, -.02, .12), esc=(.026, .05, .032), bisel=.006, size=1); prim('primitive_cube_add', LU, ca, (x * .104, -.047, .12), esc=(.017, .005, .02), bisel=.002, size=1)
+    for x, l in ((-1, 'd'), (1, 'i')): # mira a -Y: su derecha es -x
+        h = v(to, (x * .122, 0, .262)); bola(T, h, (0, 0, 0), .054); tramo(h, .145, .049, .042, T); torno([(.0475, -.085), (.0505, -.087), (.0495, -.105), (.046, -.107)], FR, h, 32); c = v(h, (0, 0, -.15)); bola(T, c, (0, 0, 0), .042); tramo(c, .115, .041, .034, T, 3); torno([(.033, -.112), (.039, -.113), (.039, -.128), (.033, -.13)], G, c, 32)
+        bola(TS, c, (0, -.004, -.153), (.021, .031, .032)); [bola(TS, c, (x * -.004, -.022 + .0145 * k, -.186 + .003 * abs(k - 1.5)), (.0085, .0078, .024)) for k in range(4)]; bola(TS, c, (-x * .012, -.036, -.158), (.009, .011, .022)); H['hombro_' + l] = h; H['codo_' + l] = c
+        q = v(cu, (x * .056, 0, -.02)); tramo(q, .195, .064, .052, T, 4); r = v(q, (0, 0, -.2)); bola(T, r, (0, 0, 0), .053); prim('primitive_uv_sphere_add', CA, r, (0, -.026, -.004), esc=(.036, .03, .042), radius=1, segments=24, ring_count=12); tramo(r, .15, .051, .046, TS, 4); H['cadera_' + l] = q; H['rodilla_' + l] = r
+        b = v(r, (0, 0, -.185)); H['pie_' + l] = b; bola(TS, b, (0, .0, .012), (.044, .05, .042)); bola(TS, b, (0, -.05, -.012), (.043, .064, .036)); prim('primitive_cube_add', NE, b, (0, -.028, -.049), esc=(.088, .172, .026), bisel=.011, size=1)
+    ANDAN.append((o, e, H))
+def polvo(o, e, t0=None): # lo que levanta un motor, un pie o un golpe: velos blandos y granos que caen segun la gravedad
+    q = o.get('tipo', 'aterrizaje'); t0 = float(o.get('desde', 0) if t0 is None else t0); humo = q == 'humo'; paso = q == 'pisada'; D = float(o.get('dura', .1 if paso else 3)); r = float(o.get('radio', .1 if paso else 3)); n = min(90, int(o.get('n', 3 if paso else 44))); vida = float(o.get('vida', .9 if paso else 3.2 if humo else 1.5)); fu = min(1, float(o.get('fuerza', .8))); R = np.random.RandomState(int(t0 * 97) % 9999 + 3); g = {'luna': 1.62, 'marte': 3.7, 'espacio': 0}.get(ESC, 9.8); c = rgb(o.get('color') or ('#d9d6d2' if humo else POLVO))
+    m = MAT_POLVO.get(c)
+    if not m:
+        w = Mat(False); co = w.n('TexCoord'); oi = w.n('ObjectInfo'); d = w.n('VectorMath', dict(operation='LENGTH'), _0=(w.n('VectorMath', dict(operation='SUBTRACT'), _0=(co, 'UV'), _1=(.5, .5, 0)), 0)); f = w.n('TexNoise', dict(noise_dimensions='4D'), Vector=(co, 'UV'), Scale=2.6, Detail=7, Roughness=.6); w.pon(f, 'W', w.op('MULTIPLY', (oi, 'Random'), 50.)); a = w.op('MULTIPLY', w.op('MULTIPLY', w.n('MapRange', Value=(f, 0), From_Min=.25, From_Max=.62), w.op('POWER', w.n('MapRange', Value=(d, 1), From_Min=.49, From_Max=.05), 1.3)), (oi, 'Alpha')); tn = w.n('Mix', dict(data_type='RGBA')); w.t.links.new(f.outputs[0], tn.inputs[0]); tn.inputs[6].default_value = tuple(x * .45 for x in c[:3]) + (1,); tn.inputs[7].default_value = c; m = MAT_POLVO[c] = w.fin(w.n('MixShader', _0=a, _1=w.n('BsdfTransparent'), _2=w.n('Emission', Color=(tn, 2), Strength=1.75)))
+    for k in range(n):
+        s = prim('primitive_plane_add', m, e, size=1); s.visible_shadow = False; s.visible_diffuse = False; s.visible_glossy = False; tr = s.constraints.new('TRACK_TO'); tr.target = cam; tr.track_axis = 'TRACK_Z'; tr.up_axis = 'UP_Y'; b = t0 + D * (k + R.rand()) / n - (0 if t0 > 0 or paso else vida * .5); a = R.uniform(0, TAU); al = r * R.uniform(.55, 1.15); hz = R.rand() ** 1.5; s0 = r * R.uniform(.12, .2); s1 = r * (R.uniform(.5, .9) if humo else R.uniform(.35, .6) if not paso else R.uniform(.9, 1.5)); f0 = b * FPS + 1
+        for i in range(9):
+            u = i / 8; z = 1 - math.exp(-2.6 * u); al2 = fu * min(1, u * 7) * (1 - u) ** 1.3
+            s.location = (math.cos(a) * al * z * (.55 if humo else 1), math.sin(a) * al * z * (.55 if humo else 1), r * (.1 + 1.5 * u if humo else .06 + (.2 if not paso else .3) * z * (.5 + 1.1 * hz))); s.scale = (mezcla(s0, s1, z) * (1 if humo or paso else 1.7), mezcla(s0, s1, z) * (1 if humo or paso else .72), 1); s.color = (1, 1, 1, al2)
+            for w in ('location', 'scale', 'color'): s.keyframe_insert(w, frame=f0 + u * vida * FPS)
+    if humo: return
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1); b = bpy.context.object; ma = b.data; ma.materials.append(simple(o.get('color') or POLVO, .95)); COL.objects.unlink(b) if b.name in COL.objects else None
+    es = max(.02, float(o.get('escala', .1))) # unidades por metro: la gravedad se nota igual a cualquier tamano
+    for k in range(10 if paso else min(420, n * 7)): # granos: cada uno hace su parabola
+        x = bpy.data.objects.new('g', ma); COL.objects.link(x); x.parent = e; b0 = t0 + D * R.rand(); a = R.uniform(0, TAU); vh = r * R.uniform(.5, 1.6) / (.8 if paso else 1.); vz = r * R.uniform(.25, 1.1) * (1.4 if paso else .32); ra = r * (R.uniform(.012, .035) if paso else .0016 + .0036 * R.rand() ** 3); L = max(.12, min(2.6, 2 * vz / max(.02, g * es))); f0 = b0 * FPS + 1; x.scale = (0, 0, 0); x.keyframe_insert('scale', frame=f0 - 1); x.scale = (ra,) * 3; x.keyframe_insert('scale', frame=f0)
+        for i in range(9): t = L * i / 8; x.location = (math.cos(a) * (r * .06 + vh * t), math.sin(a) * (r * .06 + vh * t), max(0, vz * t - g * es * t * t / 2)); x.keyframe_insert('location', frame=f0 + t * FPS)
+        lineal(x)
+        x.scale = (0, 0, 0); x.keyframe_insert('scale', frame=f0 + L * FPS + (2 if paso else 1))
+MAT_POLVO = {}
+def chorro(o, e): # propulsor pequeno: soplidos cortos hacia -z. "pulsos": [[segundo, cuanto dura]...]
+    L = float(o.get('largo', 1)); r = float(o.get('radio', .22)); G = []
+    for a, l, f, fu in ((1, 1, .7, 2.4), (.5, .7, 1.8, 1.8)): x = torno([(r * a * k, -L * l * z) for k, z in ((.16, 0), (.4, .2), (.7, .5), (.92, .8), (1, 1))][::-1], halo(o.get('color') or '#dfe9ff', f * float(o.get('fuerza', 1)), fuera=fu, alto=3.), e, 40, ang=0); x.visible_shadow = False; G.append(x)
+    for t, d in o.get('pulsos') or [[k * 1.3 + .4, .35] for k in range(int(E['dur'] / 1.3) + 1)]:
+        for x in G:
+            for f, s in ((t - .04, (0, 0, 0)), (t, (.8, .8, .7)), (t + d * .6, (1, 1, 1)), (t + d, (1.25, 1.25, 1.1)), (t + d + .08, (0, 0, 0))): x.scale = s; x.keyframe_insert('scale', frame=1 + f * FPS)
+    for x in G:
+        for c in curvas(x): c.extrapolation = 'CONSTANT'
+def flota(o, e): # nada esta quieto en el espacio: deriva lenta que se suma a "anima"
+    d = o['flota'] if isinstance(o.get('flota'), dict) else {}; k = float(o['flota']) if isinstance(o.get('flota'), (int, float)) and not isinstance(o.get('flota'), bool) else 1.; g = float(d.get('giro', 1.6)) * k; s = float(d.get('sube', .025)) * k; T = float(d.get('segundos', 7)); R = random.Random(str(o.get('en')) + str(o.get('forma'))); F = [R.uniform(0, TAU) for _ in range(6)]
+    for f in range(1, N + 7, 6):
+        t = TAU * (f - 1) / FPS / T; e.delta_location = [s * math.sin(t * w + F[i]) for i, w in enumerate((.7, .6, 1))]; e.delta_rotation_euler = [math.radians(g) * math.sin(t * w + F[i + 3]) for i, w in enumerate((.8, 1, .55))]; e.keyframe_insert('delta_location', frame=f); e.keyframe_insert('delta_rotation_euler', frame=f)
+def vive(o, e, H, suelo_=None):
+    """Mueve al astronauta: camina, salta, saluda, trabaja, flota o quieto. Los pies tocan siempre el terreno."""
+    tam = float(np.mean(v3(o.get('tam'), (1, 1, 1)))); an = o.get('anda') or None; q = str(o.get('accion') or ('camina' if an else 'flota' if ESC == 'espacio' else 'quieto')).lower(); p0 = np.array(v3(o.get('en'), (0, 0, 0))); R = random.Random(int(o.get('semilla', 0)) + int(abs(p0[0] * 100 + p0[1] * 37))); ph = R.uniform(0, TAU); ritmo = 1.; ti = (0, E['dur']); p1 = p0; fz = float(o.get('fase', 0))
+    if an: an = an if isinstance(an, dict) else {'hasta': an}; p1 = np.array(v3(an.get('hasta'), tuple(p0))); ti = tuple(map(float, an.get('t') or ti)); di = np.hypot(*(p1 - p0)[:2]); ritmo = min(1.25, max(.45, di / tam / 1.05 / max(.2, ti[1] - ti[0]))); th = math.atan2(p1[0] - p0[0], -(p1[1] - p0[1])); e.rotation_euler = (0, 0, th)
+    def alto(x, y):
+        if not suelo_: return None
+        ok, l, *_ = suelo_.ray_cast(Vector((x, y, 400)), Vector((0, 0, -1))); return l.z if ok else None
+    pisa = e.parent is None and suelo_ is not None and q != 'flota' and o.get('posa', True); rad = math.radians; antes = {}; s = math.sin; huellas = []
+    for f in range(1, N + 3, 2):
+        t = (f - 1) / FPS; u = min(1, max(0, (t - ti[0]) / max(.01, ti[1] - ti[0]))); r = {k: [0, 0, 0] for k in H}; hop = 0; w = 0; b = s(t * 1.9 + ph); a = t * .8 + ph
+        r['hombro_d'] = [-8 + 2 * b, 13, 0]; r['hombro_i'] = [-8 - 2 * b, -13, 0]; r['codo_d'] = r['codo_i'] = [-28, 0, 0]; r['cabeza'] = [3 * s(a * 1.3), 0, 22 * s(a * .7)]; r['torso'] = [3 + b, 1.5 * s(a), 0]; r['rodilla_d'] = r['rodilla_i'] = [7, 0, 0]; r['cadera_d'] = [-4, 2, 0]; r['cadera_i'] = [-4, -2, 0]
+        if q == 'camina' or an:
+            w = min(1, max(0, (t - ti[0]) / .35), max(0, (ti[1] - t) / .35)); w = w * w * (3 - 2 * w); p = TAU * ritmo * (t - ti[0]) + fz * TAU; sp, cp = s(p), math.cos(p); m = lambda A, B: [mezcla(x, y, w) for x, y in zip(A, B)]
+            for l, d in (('d', 1), ('i', -1)): r['cadera_' + l] = m(r['cadera_' + l], [-11 - 25 * sp * d, 0, 0]); r['rodilla_' + l] = m(r['rodilla_' + l], [15 + 40 * max(0, cp * d) ** 1.3, 0, 0]); r['hombro_' + l] = m(r['hombro_' + l], [-14 + 27 * sp * d, 17 * d, 0]); r['codo_' + l] = m(r['codo_' + l], [-52 - 10 * sp * d, 0, 0])
+            r['torso'] = m(r['torso'], [11 + 2 * math.cos(2 * p), 0, 7 * sp]); r['cabeza'] = m(r['cabeza'], [-7, 0, -5 * sp]); hop = (.045 if ESC == 'luna' else .03 if ESC == 'marte' else .012) * w * abs(sp) ** 1.4
+        elif q == 'salta':
+            c = (t * .5 + fz + ph / TAU) % 1; v = min(1, max(0, (c - .2) / .62)); air = 0 < v < 1; hop = 4 * .26 * v * (1 - v); k = max(0, 1 - abs(c - .12) / .1) + max(0, 1 - abs(c - .88) / .1); k = min(1, k); fl = 1 if air else 0; z = 4 * v * (1 - v) * fl
+            for l, d in (('d', 1), ('i', -1)): r['cadera_' + l] = [-4 - 38 * k - 16 * z, 4 * d, 0]; r['rodilla_' + l] = [7 + 66 * k + 28 * z, 0, 0]; r['hombro_' + l] = [-8 + 24 * k - 45 * z, (14 + 34 * z) * d, 0]; r['codo_' + l] = [-28 - 14 * z, 0, 0]
+            r['torso'] = [3 + 20 * k, 0, 0]
+        elif q == 'saluda': r['hombro_d'] = [-8, 146 + 3 * b, 0]; r['codo_d'] = [0, 24 + 24 * s(t * 5.2), 0]; r['cabeza'] = [-4, 3 * s(a), 5 * s(a)]; r['torso'] = [0, -3, 3 * s(a)]
+        elif q == 'trabaja':
+            for l, d, h in (('d', 1, 0), ('i', -1, 1.9)): r['hombro_' + l] = [-52 + 9 * s(t * 2.1 + h), 4 * d, -10 * d]; r['codo_' + l] = [-42 + 16 * s(t * 3.1 + h), 0, 8 * s(t * 2.3 + h)]
+            r['torso'] = [13 + 3 * s(t * 1.1), 0, 7 * s(t * .9 + ph)]; r['cabeza'] = [13 + 4 * s(t * 1.3), 0, 9 * s(t * .8)]; r['cadera_d'] = [-14, 3, 0]; r['cadera_i'] = [6, -3, 0]; r['rodilla_d'] = [18, 0, 0]
+        elif q == 'flota':
+            for l, d in (('d', 1), ('i', -1)): h = ph + d; r['cadera_' + l] = [-30 + 9 * s(t * .9 + h), 6 * d, 0]; r['rodilla_' + l] = [46 + 12 * s(t * .8 + h), 0, 0]; r['hombro_' + l] = [-42 + 14 * s(t * .8 + h), (32 + 8 * s(t * .6 + h)) * d, 0]; r['codo_' + l] = [-46 + 14 * s(t * 1.1 + h), 0, 0]
+            r['cuerpo'] = [5 * s(t * .5 + ph), 6 * s(t * .4), 5 * s(t * .35 + ph)]; r['cabeza'] = [-6, 0, 18 * s(t * .6)]
+        fondo = {l: (.2 * math.cos(rad(r['cadera_' + l][0])) + .185 * math.cos(rad(r['cadera_' + l][0] + r['rodilla_' + l][0]))) for l in 'di'} # hasta donde llega cada pie
+        for l in 'di': r['pie_' + l] = [-(r['cadera_' + l][0] + r['rodilla_' + l][0]) * (.75 if q != 'flota' else 0) + (22 if q == 'flota' else 0), 0, 0]
+        for k, x in H.items(): x.rotation_euler = [rad(z) for z in r[k]]; x.keyframe_insert('rotation_euler', frame=f)
+        if q != 'flota': H['cuerpo'].location = (0, 0, max(fondo.values()) + .082 + hop); H['cuerpo'].keyframe_insert('location', frame=f)
+        if pisa:
+            P = mezcla(p0, p1, u); z = alto(P[0], P[1]); e.location = (P[0], P[1], P[2] if z is None else z); e.keyframe_insert('location', frame=f)
+            if w > .5:
+                for l, d in (('d', 1), ('i', -1)):
+                    x = sp * d
+                    if antes.get(l, 0) < .8 <= x: huellas.append((t, P + np.array([math.sin(th) * .15 * tam - d * math.cos(th) * .056 * tam, -math.cos(th) * .15 * tam - d * math.sin(th) * .056 * tam, 0]), th))
+                    antes[l] = x
+        elif an: e.location = tuple(mezcla(p0, p1, u)); e.keyframe_insert('location', frame=f)
+        if pisa and q == 'salta' and antes.get('v') and not air: huellas.append((t, p0, None))
+        antes['v'] = q == 'salta' and air
+    if ESC in SUELOS and ESC != 'montanas':
+        hu = simple('#%02x%02x%02x' % tuple(int(int(POLVO[i:i + 2], 16) * .66) for i in (1, 3, 5)), 1.)
+        for t, P, g in huellas[:30]:
+            z = alto(P[0], P[1]); z = P[2] if z is None else z; x = vacio(); x.location = (P[0], P[1], z); polvo({'tipo': 'pisada', 'radio': .17 * tam, 'fuerza': .34, 'escala': tam / 1.9}, x, t)
+            if g is not None: y = prim('primitive_cylinder_add', hu, None, (P[0], P[1], z + .001 * tam), (0, 0, g), radius=1, depth=.002 * tam, vertices=24); y.scale = (0, 0, 0); y.keyframe_insert('scale', frame=t * FPS); y.scale = (.04 * tam, .085 * tam, 1); y.keyframe_insert('scale', frame=t * FPS + 1)
 def crea(o, padre=None):
     e = vacio(padre); q = str(o.get('forma', 'caja')).lower(); M = lambda d='#c9ced6': material(o, d); esp = lambda P: P + [(-x, y) for x, y in P[::-1] if abs(x) > 1e-6]
     if q == 'grupo':
@@ -415,6 +517,9 @@ def crea(o, padre=None):
     elif q in ('starship-lunar', 'hls'): lunar(e, o)
     elif q == 'starship-deposito': deposito(e, o)
     elif q == 'orion': orion(e, o)
+    elif q == 'astronauta': astronauta(o, e)
+    elif q == 'polvo': polvo(o, e); POSAN.append(e) if not padre else None
+    elif q == 'chorro': chorro(o, e)
     elif q == 'luna': luna(e, o)
     elif q == 'tierra': tierra(e, o)
     elif q == 'planeta': planeta(e, o)
@@ -451,6 +556,7 @@ def crea(o, padre=None):
         c = vacio(e)
         for h in [h for h in e.children if h is not c]: h.parent = c
         c.keyframe_insert('rotation_euler', frame=1); c.rotation_euler = (0, 0, math.radians(o['gira'] * E['dur'])); c.keyframe_insert('rotation_euler', frame=N + 1); lineal(c)
+    if o.get('flota') or (o.get('flota') is None and ESC == 'espacio' and not padre and q in ('grupo', 'starship', 'starship-lunar', 'hls', 'starship-deposito', 'orion', 'astronauta', 'modelo')): flota(o, e)
     if o.get('nombre'): NOMBRES[str(o['nombre'])] = e
     return e
 def curvas(o):
@@ -468,6 +574,8 @@ if C.get('sigue') in NOMBRES: s = NOMBRES[C['sigue']]; k = mira.constraints.new(
 if C.get('sigue') in NOMBRES and k2: k2.target = s; k2.use_offset = True; cam.constraints.move(1, 0)
 if C.get('hasta') or C.get('mira_hasta'):
     cam.keyframe_insert('location', frame=1); mira.keyframe_insert('location', frame=1); cam.location = v3(C.get('hasta'), tuple(cam.location)); mira.location = v3(C.get('mira_hasta'), tuple(mira.location)); cam.keyframe_insert('location', frame=N + 1); mira.keyframe_insert('location', frame=N + 1); lineal(cam); lineal(mira)
+if not (C.get('hasta') or C.get('mira_hasta') or C.get('ruta') or C.get('sigue') or C.get('quieta')): # un plano fijo parece una foto: se acerca despacio
+    a = cam.location.copy(); b = mira.location - a; cam.keyframe_insert('location', frame=1); cam.location = a + b * min(.12, .02 * E['dur']) + b.cross(Vector((0, 0, 1))) * .02; cam.keyframe_insert('location', frame=N + 1); lineal(cam)
 if C.get('ruta'): # un solo plano que viaja: la camara pasa por todos los puntos sin cortar
     for k in sorted(C['ruta'], key=lambda k: k.get('t', 0)):
         f = 1 + float(k.get('t', 0)) * FPS
@@ -484,6 +592,16 @@ if C.get('desenfoque', .5 if ESC in ('interior', 'taller') else 0): # 0 a 1. Se 
         f = int(1 + float(k.get('t', 0)) * FPS); S.frame_set(f); bpy.context.view_layer.update(); D0 = max(.05, (cam.matrix_world.translation - mira.matrix_world.translation).length); c.dof.aperture_fstop = c.lens / 1000 / (.05 * D0 * float(C.get('desenfoque', .5))); c.dof.keyframe_insert('aperture_fstop', frame=f)
     S.frame_set(1)
 if ESC in ('luna', 'submarino', 'desierto', 'montanas', 'nieve', 'mar', 'marte', 'atardecer'): suelo('luna' if ESC == 'luna' else ESC)
+TERRENO = max((x for x in COL.objects if x.type == 'MESH' and len(x.data.vertices) > 300000), key=lambda x: len(x.data.vertices), default=None) if ESC in SUELOS else None
+bpy.context.view_layer.update()
+for o, e, H in ANDAN: vive(o, e, H, TERRENO)
+if TERRENO: # la camara nunca queda bajo tierra
+    fa = 0
+    for f in np.linspace(1, N, 9): S.frame_set(int(f)); q = cam.matrix_world.translation; k, l, *_ = TERRENO.ray_cast(Vector((q.x, q.y, 400)), Vector((0, 0, -1))); fa = max(fa, l.z + .1 - q.z if k else 0)
+    cam.delta_location.z += fa; S.frame_set(1)
+for e in POSAN if TERRENO else []: # el polvo sale del suelo, no de debajo
+    k, l, *_ = TERRENO.ray_cast(Vector((e.location.x, e.location.y, 400)), Vector((0, 0, -1)))
+    if k: e.location.z = max(e.location.z, l.z)
 for o in LUCES: bpy.context.view_layer.update(); luces(o)
 if ESC == 'interior': interior()
 if ESC == 'taller': taller()
@@ -513,7 +631,7 @@ try:
             gpu = d; break
 except Exception: pass
 if gpu: # luz y reflejos de verdad; la estela de movimiento sale gratis
-    R.engine = 'CYCLES'; k = S.cycles; k.device = 'GPU'; k.samples = int(E.get('muestras', 30)); k.use_adaptive_sampling = True; k.adaptive_threshold = .05; k.use_denoising = True; k.max_bounces = 5; k.diffuse_bounces = 2; k.glossy_bounces = 3; k.transparent_max_bounces = 24; k.transmission_bounces = 4; R.use_persistent_data = True; R.use_motion_blur = True; R.motion_blur_shutter = .5; k.sample_clamp_indirect = 6
+    R.engine = 'CYCLES'; k = S.cycles; k.device = 'GPU'; k.samples = int(E.get('muestras', 30)); k.use_adaptive_sampling = True; k.adaptive_threshold = .05; k.use_denoising = True; k.max_bounces = 5; k.diffuse_bounces = 2; k.glossy_bounces = 3; k.transparent_max_bounces = 96 if MAT_POLVO else 24; k.transmission_bounces = 4; R.use_persistent_data = True; R.use_motion_blur = True; R.motion_blur_shutter = .5; k.sample_clamp_indirect = 6
     try: k.denoiser = 'OPTIX' if gpu == 'OPTIX' else 'OPENIMAGEDENOISE'
     except TypeError: pass
 else: # sin tarjeta grafica valida: motor rapido

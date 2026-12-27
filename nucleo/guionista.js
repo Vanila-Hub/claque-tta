@@ -27,11 +27,14 @@ Un buen guion corto cuenta POCO y lo cuenta entero. Lo que mas estropea estos vi
 - UNA comparacion de la vida diaria para el mecanismo, o UNA prueba que se vea. No varias.
 - UN giro, hacia dos tercios: el dato estrella. Algo que quien mira no espera y que le toca a el, no una excepcion ni un matiz a lo ya dicho. Se prepara antes y no se adelanta en el gancho.
 2. ORDEN
+- El esqueleto: GANCHO > ENGANCHE (el porque quedarse) > BLOQUE 1 > NUEVO GANCHO > BLOQUE 2 > NUEVO GANCHO > (bloque 3 y cierre, solo si caben) > LLAMADA. En 30 s, dos bloques y un nuevo gancho; en 60, dos o tres bloques y dos. Detalle y ejemplos: skills {"nombre":"guion-que-engancha"}.
+- Enganche, justo tras el gancho: una o dos frases que dicen que se juega quien mira o que va a poder entender, y que hacen la pregunta mas grande. No es una presentacion ni un indice.
+- Nuevo gancho entre bloque y bloque: cierra lo que acabas de contar y abre la duda que contesta el siguiente. Media frase o una entera, distinta cada vez; si vale para cualquier video, no sirve.
 - Arranque (0-5 s): el gancho. Que al acabarlo la pregunta del tema este hecha, dicha o evidente. Sin saludos ni presentaciones.
 - La respuesta empieza ya en la segunda o tercera escena, con lo que mas pesa, y la parte rara queda resuelta antes de la mitad, de forma que se pueda ver o contar con los dedos. Las causas secundarias, juntas en una sola escena o fuera.
 - La prueba, con tiempo: una escena entera, sin cifras encima.
 - El giro, y que significa para quien mira.
-- Final: una cosa sencilla y apetecible que pueda hacer, mirar o probar hoy, sin que suene a deberes ni a papeleo, que salga de lo contado, y una ultima frase que cierre el arranque. Que no abra nada nuevo ni contradiga tus propios datos.
+- Final: una cosa sencilla y apetecible que pueda hacer, mirar o probar hoy, sin que suene a deberes ni a papeleo, que salga de lo contado, y una ultima frase que cierre el arranque. Que no abra nada nuevo ni contradiga tus propios datos. Si el usuario tiene algo que regalar o ensenar (guia, lista, plantilla, otro video) y es la continuacion natural de lo contado, ofrecelo ahi en una frase; no te inventes regalos que no existen.
 3. ESCENAS: entre 6 y 8 por minuto, de 5 a 11 segundos, cada una con una idea acabada. Dentro del plano puede cambiar la imagen varias veces.
 4. VOZ: para el oido, como se lo contarias a alguien en un bar que no sabe del tema.
 - Mezcla frases medianas, unidas con "y", "pero", "porque", "asi que", con alguna corta para rematar. Todo a golpes de cinco palabras cansa y suena a anuncio.
@@ -47,9 +50,10 @@ export const REPASAR = `BORRADOR GUARDADO. Falta el repaso. Para ti, sin contars
 2. Hilo: lee solo la primera frase de cada escena. ¿Se entiende por que va detras de la anterior? Si no, reescribe la union.
 3. Verdad: en "compara" tienes lo que dices en cada escena y lo que dice su fuente. Ve una por una, tambien el texto en pantalla. Si la frase afirma algo que no esta en la fuente (una causa, un pronostico, un origen, una regla general), quitalo o buscale fuente. No predigas. ¿Dice mas, mas seguro o mas general? Cuidado con "depende sobre todo", "siempre", "nunca", con dar como de todos lo medido en unos pocos o en un modelo, y con el mejor caso contado como el normal: usa el valor corriente. Si mezclas dos causas, que quede claro cual explica que. ¿Dos frases tuyas se contradicen? ¿El consejo final cuadra con las fuentes? Si dudas, abre otra vez la pagina.
 4. Oido: dilo en voz alta entero. Junta las frases que suenan a telegrama, parte las que ahogan, cambia lo ambiguo y lo que no dirias a un amigo.
-5. Interes: ¿donde diria alguien "¿en serio?"? Si no hay ningun sitio, cambia el giro por el mejor dato que tengas guardado. ¿La parte rara de la pregunta esta resuelta antes de la mitad?
-6. Al corregir no lo vuelvas soso: cambia la frase falsa por otra igual de concreta que si sea verdad (quien, donde, que paso), no por una vaga ni por una con "segun" y tres matices. El arranque sigue siendo una escena que se ve y que deja con la duda; si ha quedado en tramite, escribe otro.
-7. Arranque y final: ¿el arranque hace la pregunta del tema, la misma y no otra parecida, con algo vivido, y se entiende sin pensar? ¿El final la cierra y se entiende solo?
+5. Esqueleto: ¿hay un nuevo gancho entre cada dos bloques, y el bloque siguiente contesta justo esa duda? ¿El enganche da un motivo para quedarse?
+6. Interes: ¿donde diria alguien "¿en serio?"? Si no hay ningun sitio, cambia el giro por el mejor dato que tengas guardado. ¿La parte rara de la pregunta esta resuelta antes de la mitad?
+7. Al corregir no lo vuelvas soso: cambia la frase falsa por otra igual de concreta que si sea verdad (quien, donde, que paso), no por una vaga ni por una con "segun" y tres matices. El arranque sigue siendo una escena que se ve y que deja con la duda; si ha quedado en tramite, escribe otro.
+8. Arranque y final: ¿el arranque hace la pregunta del tema, la misma y no otra parecida, con algo vivido, y se entiende sin pensar? ¿El final la cierra y se entiende solo?
 Corrige tambien los "avisos" de "medida".`
 const palabras = s => String(s ?? '').split(/\s+/).reduce((n, p) => n + (/\d/.test(p) ? 2 + Math.min(3, p.replace(/\D/g, '').length / 2) : /[\p{L}]/u.test(p) ? 1 : 0), 0)
 const MULETILLAS = [/\bsab[ií]as que\b/i, /\ben este v[ií]deo\b/i, /\bimag[ií]na(te)?\b/i, /\bla realidad es que\b/i, /\by aqu[ií] viene\b/i, /\bincre[ií]ble/i, /\bspoiler\b/i, /\bno es solo\b/i, /\bs[ií]gueme\b|\bdale a me gusta\b/i, /\bdid you know\b/i, /\bin this video\b/i, /\bimagine\b/i, /\bhere's the thing\b/i]

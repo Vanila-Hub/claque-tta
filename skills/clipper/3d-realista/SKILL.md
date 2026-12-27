@@ -18,6 +18,14 @@ Con una frase suelta sale un juguete de cubos. Lo que hace creible una escena so
 9. **Camara.** Como una camara de verdad: cerca, algo baja o en tres cuartos, y moviendose despacio ("hasta"). "lente" 28 a 40 para sentir tamano, 60 a 90 para retratar. El objeto ocupa mas de la mitad del cuadro.
 10. **Mirar.** "probar":[1] y compara con la foto que tienes en la cabeza. Haz al menos dos rondas y arregla lo que peor quede en cada una.
 
+## Que este viva
+Una escena donde solo se mueve la camara parece una foto. En cada plano tienen que moverse tres cosas a la vez, a ritmos distintos:
+1. **El protagonista hace algo** que se pueda decir con un verbo: se acopla, aterriza, camina, se abre. "anima", "anda", "motor":[0,3.4].
+2. **Algo responde a eso.** Un motor cerca del suelo levanta "polvo"; un pie deja huella y polvo (sale solo); una nave que se coloca suelta "chorro"; un cable lleva "pulso".
+3. **El ambiente respira.** La Tierra gira ("gira":0.6), lo que flota deriva (sale solo en "espacio"; "flota":false lo quita), hay particulas, la camara avanza.
+**Gente.** Si en la historia hay personas, que se vean: dan escala y emocion. "astronauta" con "accion": camina, salta, saluda, trabaja, flota o quieto. Dale a cada uno una distinta, y otro color de "franja". Al lado de una Starship mide "tam":0.2 (2 metros); para un primer plano, "tam":1.5 y la camara a 4.
+**Una sorpresa por plano**, hacia la mitad: el polvo que llega a camara, el soplido justo antes de tocar, la mano que saluda.
+
 Al mirar la prueba, contesta: ¿se reconoce en un segundo sin leer nada? ¿sale entero, grande y separado del fondo? ¿hay piezas flotando o giradas mal? ¿se ve una cara iluminada? ¿parece una foto? Si una respuesta es no, corrige antes de seguir. Si no puedes ver imagenes, usa los ejemplos de abajo cambiando lo justo.
 
 ## Nivel "documental de cerca" (macro)
@@ -56,7 +64,7 @@ Un torno nace de pie, con z hacia arriba.
 ## Ejemplo: Orion se acopla a la Starship lunar
 {"nombre":"acople","dur":5,"escenario":"espacio","probar":[1,5],
  "objetos":[{"forma":"luna","en":[-9,30,-9],"tam":11},{"forma":"grupo","giro":[0,64,18],"partes":[{"forma":"starship-lunar","patas":false,"giro":[0,0,30]},
-  {"forma":"orion","giro":[180,0,0],"en":[0,0,4.1],"anima":[{"t":5,"en":[0,0,3.11]}]}]}],
+  {"forma":"orion","giro":[180,0,0],"en":[0,0,4.1],"anima":[{"t":4.6,"en":[0,0,3.11]}]},{"forma":"chorro","en":[0.26,0,3.75],"giro":[0,-90,0],"largo":0.7,"radio":0.16,"pulsos":[[0.6,0.3],[2.4,0.2],[3.6,0.2]]}]}],
  "camara":{"en":[3,-10.5,2.6],"mira":[1.9,0.3,1],"lente":42}}
 
 ## Ejemplo: una Starship normal en orbita (la que sube y baja, no la que va a la Luna)
@@ -71,10 +79,17 @@ Para ensenar el escudo negro, "giro":[-10,-24,52]. Para verla de acero, el de ar
  "objetos":[{"forma":"starship-completa","en":[0,0,1],"giro":[0,0,120],"anima":[{"t":5,"en":[0,0,7]}]}],
  "camara":{"en":[5,-22,-5],"mira":[0,0,2],"mira_hasta":[0,0,6],"lente":36,"temblor":1}}
 
-## Ejemplo: la lunar, posada en la Luna
-{"nombre":"alunizaje","dur":5,"escenario":"luna","suelo":-3,"probar":[1],
- "objetos":[{"forma":"starship-lunar","en":[0,0,0.05],"giro":[0,0,-15]},{"forma":"tierra","en":[60,300,100],"tam":17}],
- "camara":{"en":[-4,-13,-1.6],"hasta":[-2,-12,-1.6],"mira":[0,0,0.6],"lente":32}}
+## Ejemplo: la lunar aluniza y levanta polvo
+{"nombre":"alunizaje","dur":5,"escenario":"luna","suelo":-3,"probar":[2.6,4],
+ "objetos":[{"forma":"starship-lunar","giro":[0,0,-15],"en":[0,0,4],"motor":[0,3.4],"anima":[{"t":3.4,"en":[0,0,0.05]}]},{"forma":"polvo","en":[0,0,-3],"desde":1.1,"dura":2.3,"radio":4},{"forma":"tierra","en":[60,300,110],"tam":17}],
+ "camara":{"en":[-2.6,-10,-1.6],"hasta":[-1.8,-9,-1.7],"mira":[0,0,-0.9],"lente":34,"temblor":0.4}}
+
+## Ejemplo: dos astronautas caminan junto a la nave
+{"nombre":"paseo_lunar","dur":5,"escenario":"luna","suelo":-3,"probar":[1,4],
+ "objetos":[{"forma":"starship-lunar","en":[0.9,3.4,0.05],"giro":[0,0,-15]},
+  {"forma":"astronauta","tam":0.2,"en":[-0.42,-1.7,-3],"anda":{"hasta":[0.2,-2.1,-3],"t":[0,5]}},
+  {"forma":"astronauta","tam":0.2,"franja":"#2f6fd0","en":[0.3,-1.2,-3],"accion":"trabaja","giro":[0,0,-30]}],
+ "camara":{"en":[-0.25,-3.3,-2.72],"hasta":[-0.1,-3.15,-2.74],"mira":[0,-1.4,-2.6],"lente":30}}
 
 ## Ejemplo: un avion que no esta hecho (B-2; 1 unidad = 5 m, 52 m de ala a ala)
 {"nombre":"b2","dur":5,"escenario":"montanas","hora":"atardecer","vuelo":true,"suelo":-62,"nubes":14,"nubes_altura":-20,"sol":[-6,-3,2.4],"probar":[1],
@@ -147,6 +162,7 @@ Para ensenar el escudo negro, "giro":[-10,-24,52]. Para verla de acero, el de ar
 - Objeto de casa: "escenario":"interior" (mesa de madera, estanteria desenfocada y lampara). "suelo" es la altura de la mesa: que el objeto la toque.
 - Luz por una fibra, corriente, sangre: "tubo" con "pulso":{"n":6,"color":"#ff3d6e"}.
 - Polvo, burbujas, gotas: "particulas" con "zona", "n", "radio" y "deriva".
+- Polvo que levanta un motor, un golpe o una rueda: "polvo" con "radio", "desde" y "dura". Humo que sube: "tipo":"humo".
 - Piel, agua, cobre, madera, papel: son materiales.
 - Botella, vaso, planeta con anillo, torre, rueda, bala, jarron: "torno" con el perfil real de abajo arriba, 8 a 15 puntos.
 - Pez, hoja, ala, tabla, cuchillo, moneda, letra: "silueta" con "abomba".
