@@ -1,0 +1,439 @@
+# Escena 3D a partir de escena.json: la IA manda solo datos y el codigo es nuestro. Lo lanza "escena3d" en main.js. Probado en Blender 5.3.
+# Medidas: 1 unidad = 10 metros en starship; en lo demas, lo que diga "tam".
+import bpy, json, math, os, random, time
+import numpy as np
+from mathutils import Vector
+from mathutils.geometry import delaunay_2d_cdt
+E = json.load(open('escena.json', encoding='utf8')); FPS = E['fps']; N = max(2, round(E['dur'] * FPS)); random.seed(4); T0 = time.time()
+bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; COL = S.collection; ESC = str(E.get('escenario') or ('espacio' if E.get('estrellas') else 'estudio')).lower()
+TAU = math.pi * 2; NOMBRES = {}
+def rgb(h, a=1):
+    h = str(h).lstrip('#'); h = h if len(h) == 6 else 'cccccc'; f = lambda c: c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4
+    try: return tuple(f(int(h[i:i + 2], 16) / 255) for i in (0, 2, 4)) + (a,)
+    except ValueError: return (.6, .6, .6, a)
+def mezcla(a, b, t): return a * (1 - t) + b * t
+def v3(x, d):
+    if isinstance(x, (int, float)): return (float(x),) * 3
+    return tuple(float(a) for a in x) if x and len(x) == 3 else d
+
+# ---- ambiente: sol, cielo y aire de cada escenario ----
+#            sol: desde donde, fuerza, color        cenit, horizonte, luz de relleno   aire: color, densidad
+AMB = {
+ 'espacio':  dict(sol=(-6, -5, 3), f=5.2, c='#fff6ea', cenit='#000000', hor='#000000', rell=.10, aire=None),
+ 'luna':     dict(sol=(-7, 2, 2.2), f=5.0, c='#fff8ee', cenit='#000000', hor='#000000', rell=.07, aire=None),
+ 'estudio':  dict(sol=(-5, -6, 7), f=2.6, c='#fff1dc', cenit='#8fa3bd', hor='#dfe6ee', rell=.7, aire=None),
+ 'atardecer':dict(sol=(-7, 4, 1.7), f=5., c='#ffc492', cenit='#4d6f9e', hor='#dcae8a', rell=.95, aire=('#9a939c', .0026)),
+ 'desierto': dict(sol=(-6, 3, 2.6), f=5.4, c='#ffcf9c', cenit='#3a6fae', hor='#d9c2a6', rell=.75, aire=('#aaa3a0', .0024)),
+ 'montanas': dict(sol=(-6, 3, 3), f=4.8, c='#ffe2bd', cenit='#3f78bd', hor='#c9d6e2', rell=.8, aire=('#9fb0c4', .0026)),
+ 'nieve':    dict(sol=(-6, 3, 3), f=4.4, c='#ffe9d0', cenit='#4a83c4', hor='#d6e2ec', rell=.8, aire=('#aebfd0', .0028)),
+ 'mar':      dict(sol=(-6, 6, 2.4), f=4.8, c='#ffd9a8', cenit='#3772b5', hor='#cfdbe4', rell=.8, aire=('#aebfcd', .0036)),
+ 'marte':    dict(sol=(-6, 3, 2.8), f=4.4, c='#ffe0c2', cenit='#8a5b43', hor='#d8a983', rell=.75, aire=('#c29473', .005)),
+ 'interior': dict(sol=(-5, -2, 5), f=.0, c='#ffdcb0', cenit='#1d1613', hor='#33251c', rell=.35, aire=None),
+ 'submarino': dict(sol=(-2, 1.5, 6), f=3.4, c='#c6ecff', cenit='#2b86a8', hor='#0b3a52', rell=.6, aire=('#0c4059', .045)),
+ 'cielo':    dict(sol=(-6, -3, 5), f=4.8, c='#fff0d8', cenit='#2f72c0', hor='#bfd9ee', rell=.9, aire=None),
+}
+A = dict(AMB.get(ESC, AMB['estudio']))
+if E.get('hora') in ('atardecer', 'amanecer') and ESC not in ('espacio', 'luna'): z = AMB['atardecer']; A.update(sol=z['sol'], c=z['c'], cenit=z['cenit'], hor=z['hor'], aire=A['aire'] and (z['aire'][0], A['aire'][1]))
+if E.get('sol'): A['sol'] = v3(E['sol'], A['sol'])
+if E.get('fondo') and ESC == 'estudio': A.update(cenit=E['fondo'], hor=E['fondo'])
+
+# ---- materiales ----
+class Mat:
+    """Atajo para montar nodos: m.n('Tipo', entrada=valor o (nodo, salida))."""
+    def __init__(s, aire=True):
+        s.m = bpy.data.materials.new('m'); s.m.use_nodes = True; s.t = s.m.node_tree; s.t.nodes.clear(); s.o = s.t.nodes.new('ShaderNodeOutputMaterial'); s.aire = aire; s.b = s.n('BsdfPrincipled')
+    def n(s, tipo, _p=None, **k):
+        x = s.t.nodes.new('ShaderNode' + tipo)
+        for a, b in (_p or {}).items(): setattr(x, a, b)
+        for a, b in k.items(): s.pon(x, a, b)
+        return x
+    def pon(s, x, a, b):
+        a = int(a[1:]) if a[0] == '_' and a[1:].isdigit() else a.replace('_', ' '); e = x.inputs[a] if isinstance(a, int) else x.inputs.get(a)
+        if e is None: return
+        if isinstance(b, tuple) and len(b) == 2 and hasattr(b[0], 'outputs'): s.t.links.new(b[0].outputs[b[1]], e)
+        elif hasattr(b, 'outputs'): s.t.links.new(b.outputs[0], e)
+        else: e.default_value = b
+    def p(s, **k):
+        for a, b in k.items(): s.pon(s.b, a, b)
+        return s
+    def op(s, q, a, b=0., c=0.): return s.n('Math', dict(operation=q), _0=a, _1=b, _2=c)
+    def rampa(s, f, *P):
+        r = s.n('ValToRGB', _0=f); e = r.color_ramp.elements
+        while len(e) < len(P): e.new(.5)
+        for i, (q, c) in enumerate(P): e[i].position = q; e[i].color = rgb(c) if isinstance(c, str) else (c, c, c, 1)
+        return r
+    def ruido(s, esc, det=6, coord='Object', escala=None, rug=.55):
+        c = (s.n('TexCoord'), coord)
+        if escala: c = s.n('Mapping', _0=c); c.inputs['Scale'].default_value = escala
+        return s.n('TexNoise', Vector=c, Scale=esc, Detail=det, Roughness=rug)
+    def bulto(s, f, fuerza, dist=.02, antes=None):
+        b = s.n('Bump', Height=f, Strength=fuerza, Distance=dist)
+        if antes: s.pon(b, 'Normal', antes)
+        return b
+    def fin(s, sale=None):
+        x = sale or s.b
+        if s.aire and A['aire']: # perspectiva aerea: lo lejano se funde con el cielo. Barata: no es niebla de verdad
+            z = s.n('CameraData'); d = s.op('SUBTRACT', 1., s.op('EXPONENT', s.op('MULTIPLY', (z, 'View Distance'), -A['aire'][1] * float(E.get('niebla', 1)))))
+            em = s.n('Emission', Color=rgb(A['aire'][0]), Strength=.95); x = s.n('MixShader', _0=d, _1=x, _2=em)
+        s.t.links.new(x.outputs[0], s.o.inputs[0]); return s.m
+def material(o, d='#c9ced6'):
+    """Materiales por nombre: ninguno es liso del todo, porque nada real lo es."""
+    q = str(o.get('material', 'metal' if o.get('metal', 0) > .5 else 'pintura')).lower(); c = rgb(o.get('color') or d); m = Mat()
+    if o.get('brillo'): return m.p(Base_Color=c, Emission_Color=c, Emission_Strength=float(o['brillo'])).fin()
+    f = m.ruido(5, 9); g = m.ruido(60, 3); osc = tuple(x * .72 for x in c[:3]) + (1,); mz = m.n('Mix', dict(data_type='RGBA')); mz.inputs[0].default_value = 0; m.t.links.new(m.rampa(f, (.35, 0.), (.75, 1.)).outputs[0], mz.inputs[0]); mz.inputs[6].default_value = c; mz.inputs[7].default_value = osc; col = (mz, 2)
+    base = dict(metal=(1, .3), acero=(1, .24), oro=(1, .22), pintura=(0, .38), plastico=(0, .34), goma=(0, .75), mate=(0, .85), militar=(.25, .52), tela=(0, .95), madera=(0, .6), roca=(0, .92), cristal=(0, .03), hormigon=(0, .9), cobre=(1, .28), piel=(0, .42), agua=(0, .02), carton=(0, .9), papel=(0, .8)).get(q, (0, .45))
+    rg = m.n('MapRange', Value=(f, 0)); rg.inputs[1].default_value = .3; rg.inputs[2].default_value = .7; rg.inputs[3].default_value = max(.02, base[1] - .07); rg.inputs[4].default_value = min(1, base[1] + .12); m.p(Base_Color=col, Metallic=float(base[0]), Roughness=(rg, 0))
+    if q == 'cristal': m.p(Transmission_Weight=1., Roughness=.03, IOR=1.45)
+    if q == 'agua': m.p(Transmission_Weight=1., Roughness=.02, IOR=1.33)
+    if q == 'piel': m.p(Subsurface_Weight=.3, Subsurface_Radius=(.12, .04, .02), Subsurface_Scale=.6)
+    if q in ('pintura', 'plastico'): m.p(Coat_Weight=.35, Coat_Roughness=.12)
+    if q == 'madera': v = m.n('TexWave', dict(bands_direction='Y'), Vector=m.n('Mapping', _0=(m.n('TexCoord'), 'Object')), Scale=1.1, Distortion=7., Detail=4., Detail_Scale=.8); m.t.links.new(m.rampa((v, 0), (.1, 0.), (.9, .85)).outputs[0], mz.inputs[0]); mz.inputs[7].default_value = tuple(x * .45 for x in c[:3]) + (1,)
+    if q == 'piel': g = m.ruido(38, 8)
+    nor = m.bulto((g, 0), .22 if q == 'piel' else .5 if q in ('roca', 'hormigon', 'tela') else .06, .01)
+    if o.get('paneles', q == 'militar'): # juntas entre planchas
+        p = m.n('TexBrick', Vector=(m.n('TexCoord'), 'Object'), Scale=float(o.get('paneles_escala', 1.3)), Mortar_Size=.006, Mortar_Smooth=.1); p.inputs['Color1'].default_value = p.inputs['Color2'].default_value = (1, 1, 1, 1); p.inputs['Mortar'].default_value = (0, 0, 0, 1); nor = m.bulto((p, 0), .45, .012, nor)
+    if q == 'roca': nor = m.bulto((f, 0), 1., .15, nor)
+    return m.p(Normal=nor).fin()
+def simple(c, r=.5, me=0., **k): return Mat().p(Base_Color=rgb(c), Roughness=r, Metallic=me, **k).fin()
+def halo(c, fuerza, dentro=.0, fuera=3., alto=None, veta=0): # luz sin borde: llama, atmosfera, estela
+    m = Mat(False); w = m.n('LayerWeight', _0=.5); f = m.op('POWER', m.op('SUBTRACT', 1., (w, 'Facing')), fuera); co = m.n('SeparateXYZ', _0=(m.n('TexCoord'), 'Generated'))
+    if alto: f = m.op('MULTIPLY', f, m.op('POWER', (co, 'Z'), alto))
+    if veta: f = m.op('MULTIPLY', f, m.n('MapRange', Value=(m.ruido(veta, 4, escala=(1, 1, .15)), 0), From_Min=.35, From_Max=.7, To_Min=.35, To_Max=1.3))
+    e = m.n('Emission', Color=rgb(c), Strength=fuerza); return m.fin(m.n('MixShader', _0=m.op('MINIMUM', f, 1.), _1=m.n('BsdfTransparent'), _2=e))
+
+# ---- mallas ----
+def vacio(p=None): o = bpy.data.objects.new('e', None); COL.objects.link(o); o.parent = p; return o
+def malla(V, F, m, padre=None, liso=True, col=None, ang=.7, mi=None):
+    V = np.asarray(V, dtype=np.float32); M = bpy.data.meshes.new('m')
+    if isinstance(F, np.ndarray) and F.ndim == 2:
+        k = F.shape[1]; M.vertices.add(len(V)); M.vertices.foreach_set('co', V.ravel()); M.loops.add(F.size); M.loops.foreach_set('vertex_index', F.astype(np.int32).ravel()); M.polygons.add(len(F)); M.polygons.foreach_set('loop_start', np.arange(0, F.size, k, dtype=np.int32)); M.update(calc_edges=True); M.validate()
+    else: M.from_pydata([tuple(map(float, v)) for v in V], [], [list(map(int, f)) for f in F])
+    for x in (m if isinstance(m, (list, tuple)) else [m]): M.materials.append(x)
+    if mi is not None: M.polygons.foreach_set('material_index', np.asarray(mi, dtype=np.int32)[:len(M.polygons)])
+    if col is not None: a = M.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); a.data.foreach_set('color', np.column_stack([col, np.ones(len(V))]).astype(np.float32).ravel())
+    M.polygons.foreach_set('use_smooth', np.full(len(M.polygons), liso)); M.update()
+    if liso and ang:
+        try: M.set_sharp_from_angle(angle=ang)
+        except Exception: pass
+    o = bpy.data.objects.new('m', M); COL.objects.link(o); o.parent = padre; return o
+def rejilla(nu, nv, cierra=False): # caras de una rejilla nu x nv
+    i, j = np.meshgrid(np.arange(nu if cierra else nu - 1), np.arange(nv - 1), indexing='ij'); a = i * nv + j; b = ((i + 1) % nu) * nv + j; return np.stack([a, b, b + 1, a + 1], -1).reshape(-1, 4)
+def torno(P, m, padre=None, seg=96, mi=None, ang=.6): # P: [(radio, z)]
+    P = np.asarray(P, float); a = np.arange(seg) * TAU / seg; V = np.stack([np.outer(np.cos(a), P[:, 0]), np.outer(np.sin(a), P[:, 0]), np.tile(P[:, 1], (seg, 1))], -1).reshape(-1, 3); F = rejilla(seg, len(P), True); q = None
+    if mi: q = [mi((i + .5) * TAU / seg, (P[j, 1] + P[j + 1, 1]) / 2) for i in range(seg) for j in range(len(P) - 1)]
+    M = malla(V, F, m, padre, ang=ang); 
+    if q: M.data.polygons.foreach_set('material_index', np.asarray(q, dtype=np.int32)) if len(M.data.polygons) == len(q) else None
+    return M
+def corte(P, m, dentro, padre, quita, seg=128): # torno abierto como una tarta: se ve lo que hay dentro. El hueco mira a -Y
+    P = np.asarray(P, float); q = math.radians(min(300, max(20, quita))); a = -math.pi / 2 + q / 2 + np.linspace(0, TAU - q, seg); V = np.stack([np.outer(np.cos(a), P[:, 0]), np.outer(np.sin(a), P[:, 0]), np.tile(P[:, 1], (seg, 1))], -1).reshape(-1, 3); malla(V, rejilla(seg, len(P)), m, padre, ang=.6)
+    for i in (0, seg - 1): # las dos caras cortadas
+        L = [tuple(v) for v in V[i * len(P):(i + 1) * len(P)]]
+        if P[-1, 0] > 1e-4 and P[0, 0] > 1e-4 and np.hypot(*(P[-1] - P[0])) > 1e-3 and not np.any(P[:, 0] < 1e-4) and P[-1, 1] > P[0, 1]: L += [(0, 0, P[-1, 1]), (0, 0, P[0, 1])]
+        malla(L, [list(range(len(L)))], dentro, padre, liso=False, ang=0)
+def suaviza(P, n=6): # curva que pasa por los puntos
+    P = [np.array(p, float) for p in P]; Q = []
+    for i in range(len(P) - 1):
+        a, b, c, d = P[max(0, i - 1)], P[i], P[i + 1], P[min(len(P) - 1, i + 2)]
+        for t in np.linspace(0, 1, n, endpoint=False): Q.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    return Q + [P[-1]]
+def silueta(P, grosor, m, padre=None, abomba=0., bisel=.01, det=34):
+    """Un contorno [(x,y)] con grosor. "abomba" 0-1: 0 es una plancha; 1 engorda hacia el centro, como un ala o un pez."""
+    P = [Vector(p[:2]) for p in P]; n = len(P)
+    if not abomba:
+        M = malla([(p.x, p.y, z) for z in (-grosor / 2, grosor / 2) for p in P], [list(range(n))[::-1], list(range(n, 2 * n))] + [[i, (i + 1) % n, n + (i + 1) % n, n + i] for i in range(n)], m, padre, False)
+        if bisel: b = M.modifiers.new('b', 'BEVEL'); b.width = min(bisel, grosor * .4); b.segments = 2; b.limit_method = 'ANGLE'
+        bpy.context.view_layer.objects.active = M; return M
+    x0, x1 = min(p.x for p in P), max(p.x for p in P); y0, y1 = min(p.y for p in P), max(p.y for p in P); h = max(x1 - x0, y1 - y0) / det; B = []
+    for i in range(n):
+        a, b = P[i], P[(i + 1) % n]; k = max(1, int((b - a).length / h)); B += [a.lerp(b, j / k) for j in range(k)]
+    nb = len(B); G = [Vector((x, y)) for x in np.arange(x0 + h / 2, x1, h) for y in np.arange(y0 + h / 2, y1, h)]
+    V, _, F, *_ = delaunay_2d_cdt(B + G, [(i, (i + 1) % nb) for i in range(nb)], [], 1, 1e-5, False); Q = np.array([tuple(v) for v in V]); d = np.full(len(Q), 9e9)
+    for i in range(n):
+        a, b = np.array(P[i]), np.array(P[(i + 1) % n]); u = b - a; t = np.clip(((Q - a) @ u) / max(1e-9, u @ u), 0, 1); d = np.minimum(d, np.linalg.norm(Q - a - t[:, None] * u, axis=1))
+    k = d / max(1e-9, d.max()); z = grosor / 2 * (mezcla(np.minimum(1, k * 6), np.sqrt(np.clip(1 - (1 - k) ** 2, 0, 1)), abomba)); nv = len(Q); C = [tuple(f) for f in F]
+    caras = np.array([f for f in C if len(f) == 3]); borde = d < 1e-6; aba = np.where(borde, np.arange(nv), np.arange(nv) + nv); cen = Q[caras].mean(1); s = np.sign(np.cross(Q[caras[:, 1]] - Q[caras[:, 0]], Q[caras[:, 2]] - Q[caras[:, 0]])); arr = np.where(s[:, None] > 0, caras, caras[:, ::-1])
+    return malla(np.vstack([np.column_stack([Q, z]), np.column_stack([Q, -z * .7])]), np.vstack([arr, aba[arr[:, ::-1]]]), m, padre, ang=.5)
+def tubo(P, r, m, padre=None, res=10):
+    c = bpy.data.curves.new('t', 'CURVE'); c.dimensions = '3D'; c.bevel_depth = r; c.bevel_resolution = 4; c.resolution_u = res; s = c.splines.new('NURBS' if len(P) > 2 else 'POLY'); s.points.add(len(P) - 1)
+    for i, p in enumerate(P): s.points[i].co = (*map(float, p), 1)
+    s.use_endpoint_u = True; s.order_u = min(3, len(P)); c.use_fill_caps = True; c.materials.append(m); o = bpy.data.objects.new('t', c); COL.objects.link(o); o.parent = padre; return o
+def prim(f, m, padre, en=(0, 0, 0), giro=(0, 0, 0), esc=(1, 1, 1), bisel=0, **k):
+    getattr(bpy.ops.mesh, f)(**k); o = bpy.context.object; o.location = en; o.rotation_euler = giro; o.scale = esc; o.data.materials.append(m); o.parent = padre
+    if bisel: b = o.modifiers.new('b', 'BEVEL'); b.width = bisel; b.segments = 3; b.limit_method = 'ANGLE'
+    o.data.polygons.foreach_set('use_smooth', np.full(len(o.data.polygons), True))
+    try: o.data.set_sharp_from_angle(angle=.7)
+    except Exception: pass
+    return o
+
+# ---- relieve ----
+_R = np.random.RandomState(7).rand(64, 64, 64).astype(np.float32)
+def ruido(P, s=0):
+    P = P + s * 17.31; i = np.floor(P).astype(int); f = (P - i).astype(np.float32); f = f * f * (3 - 2 * f); r = 0
+    for a in (0, 1):
+        for b in (0, 1):
+            for c in (0, 1): r = r + _R[(i[:, 0] + a) % 64, (i[:, 1] + b) % 64, (i[:, 2] + c) % 64] * (f[:, 0] if a else 1 - f[:, 0]) * (f[:, 1] if b else 1 - f[:, 1]) * (f[:, 2] if c else 1 - f[:, 2])
+    return r
+def fbm(P, oct=6, s=0, cresta=False, g=.5):
+    r = 0; a = 1; t = 0
+    for k in range(oct): x = ruido(P * 2 ** k, s + k); r = r + a * ((1 - np.abs(2 * x - 1)) ** 2 if cresta else x); t += a; a *= g
+    return r / t
+def crater(d): # d: distancia al centro, 1 = borde
+    return np.where(d < 1, np.maximum(-1, 1.35 * d ** 2.4 - 1.1), .25 * np.exp(-np.clip(d - 1, 0, 9) * 4.5))
+def esfera_dir(nu, nv):
+    u = np.arange(nu) * TAU / nu; v = np.linspace(0, math.pi, nv); return np.stack([np.outer(np.cos(u), np.sin(v)), np.outer(np.sin(u), np.sin(v)), np.tile(-np.cos(v), (nu, 1))], -1).reshape(-1, 3)
+def con_color(rug=.95, fino=60, fuerza=.5, det=9, dist=.02, mancha=.45): m = Mat(); c = m.n('VertexColor'); c.layer_name = 'Col'; r = m.ruido(fino, det); k = m.n('Mix', dict(data_type='RGBA', blend_type='OVERLAY')); k.inputs[0].default_value = mancha; m.t.links.new(c.outputs[0], k.inputs[6]); m.t.links.new(r.outputs[0], k.inputs[7]); return m.p(Base_Color=(k, 2), Roughness=rug, Specular_IOR_Level=.15, Normal=m.bulto((r, 0), fuerza, dist)).fin()
+def luna(e, o):
+    D = esfera_dir(900, 450); R = np.random.RandomState(3); h = (fbm(D * 5, 6, 2) - .5) * .012; mar = np.clip((fbm(D * 1.3 + 3, 5, 9) - .52) * 9, 0, 1); alb = mezcla(.56, .27, mar) * (0.9 + .25 * (fbm(D * 9, 5, 4) - .5))
+    for k in range(900):
+        a = .010 / max(.004, R.rand()) ** .62; a = min(a, .17); c = R.normal(size=3); c /= np.linalg.norm(c); dt = D @ c; m = dt > math.cos(min(3, a * (6 if k % 31 == 0 else 2.2)))
+        if not m.any(): continue
+        d = np.arccos(np.clip(dt[m], -1, 1)) / a; h[m] += crater(d) * a * .11 * (1 - .5 * mar[m] * (R.rand() > .4)); alb[m] += np.where(d < 1, .02, .05 * np.exp(-(d - 1) * 2)) * (1 if a > .02 else .4)
+        if k % 31 == 0 and a < .08: t = np.cross(c, [.3, .5, .8]); t /= np.linalg.norm(t); w = np.cross(c, t); an = np.arctan2(D[m] @ w, D[m] @ t); alb[m] += .22 * np.clip(np.sin(an * 7 + k) * np.sin(an * 11 + 2 * k), 0, 1) * np.exp(-d * .55) + .12 * (d < 1.1)
+    alb = np.clip(alb, .08, .95)[:, None]; malla(D * (1 + h[:, None]), rejilla(900, 450, True), con_color(.97, 45, .35, 10, .012), e, col=alb * np.array([1, .975, .93]), ang=0)
+def tierra(e, o):
+    D = esfera_dir(720, 360); q = fbm(D * 1.25 + .5 * fbm(D * 3, 4, 3)[:, None] + 1.7, 8, 5, g=.56); t = np.clip((q - .53) * 40, 0, 1); lat = np.abs(D[:, 2]); arido = np.clip((fbm(D * 2.5, 6, 21) - .45) * 6 + (1 - np.abs(lat - .38) * 6) * .7, 0, 1); hielo = np.clip((lat - .86 + (fbm(D * 6, 5, 8) - .5) * .12) * 25, 0, 1)
+    mar = np.array([.006, .028, .085]) + np.clip((q - .47) * 12, 0, 1)[:, None] * np.array([.0, .03, .045]); verde = np.array([.035, .075, .022]); seco = np.array([.30, .20, .10]); tie = mezcla(verde, seco, arido[:, None]) * (.7 + .6 * fbm(D * 14, 5, 6))[:, None]; col = mezcla(mezcla(mar, tie, t[:, None]), np.array([.8, .84, .88]), hielo[:, None])
+    m = Mat(); c = m.n('VertexColor'); c.layer_name = 'Col'; r = m.n('SeparateColor', _0=c); m.p(Base_Color=c, Roughness=m.n('MapRange', Value=(r, 0), From_Min=.006, From_Max=.03, To_Min=.32, To_Max=.95), Specular_IOR_Level=.4); malla(D, rejilla(720, 360, True), m.fin(), e, col=col, ang=0)
+    n = Mat(); w = n.ruido(1.6, 4); mz = n.n('VectorMath', dict(operation='MULTIPLY_ADD'), _0=(w, 1), _1=(.9, .9, .5), _2=(n.n('TexCoord'), 'Object')); f = n.n('TexNoise', Vector=mz, Scale=2.3, Detail=13, Roughness=.62); g = n.rampa((f, 0), (.50, 0.), (.68, 1.)); n.p(Base_Color=(1, 1, 1, 1), Roughness=1., Alpha=g, Specular_IOR_Level=0.); malla(D * 1.008, rejilla(720, 360, True), n.fin(), e, ang=0)
+    for r, fu, st, cc in ((1.035, 3.2, 1.1, '#4f9dff'), (1.012, 5., .5, '#9fd0ff')): # aire: brilla en el borde y solo de dia
+        a = Mat(False); lw = a.n('LayerWeight', _0=.5); gm = a.n('NewGeometry'); dia = a.n('VectorMath', dict(operation='DOT_PRODUCT'), _0=(gm, 'Normal')); dia.inputs[1].default_value = Vector(A['sol']).normalized(); bo = a.op('MULTIPLY', a.op('POWER', (lw, 'Facing'), 2.2), a.op('SMOOTH_MIN', 1., a.op('MULTIPLY', a.op('SUBTRACT', 1., (lw, 'Facing')), fu), .3)); a_ = a.op('MULTIPLY', bo, a.n('MapRange', Value=(dia, 1), From_Min=-.25, From_Max=.5)); malla(D * r, rejilla(720, 360, True), a.fin(a.n('AddShader', _0=a.n('BsdfTransparent'), _1=a.n('Emission', Color=rgb(cc), Strength=a.op('MULTIPLY', a_, st * 2)))), e, ang=0)
+def planeta(e, o):
+    D = esfera_dir(480, 240); c1 = np.array(rgb(o.get('color') or '#c9713a')[:3]); w = fbm(D * 2, 5, 3); k = (.5 + .5 * np.sin(D[:, 2] * 16 + w * 5)) if o.get('gas') else fbm(D * 3, 8, 2); malla(D * (1 if o.get('gas') else (1 + (fbm(D * 6, 7, 5) - .5) * .02)[:, None]), rejilla(480, 240, True), con_color(.95, 40, .3), e, col=mezcla(c1 * .55, np.minimum(1, c1 * 1.25), k[:, None]), ang=0)
+def suelo(q):
+    """Terreno hasta el horizonte, con mas detalle cerca de la camara."""
+    L = float(E.get('extension', 420)); n = 620; u = np.linspace(-1, 1, n); s = np.sign(u) * np.abs(u) ** 1.7 * L; X, Y = np.meshgrid(s, s, indexing='ij'); X = X.ravel(); Y = Y.ravel() + L * .25; P = np.column_stack([X, Y, X * 0]); z0 = float(E.get('suelo', 0))
+    if q == 'mar':
+        m = Mat(); r = m.ruido(.35, 10, escala=(1, .55, 1)); r2 = m.ruido(2.2, 6); m.p(Base_Color=rgb('#04202e'), Roughness=.12, IOR=1.33, Normal=m.bulto((r2, 0), .35, .12, m.bulto((r, 0), .8, 1.1))); return malla(np.column_stack([X, Y, z0 + (fbm(P / 30, 4, 1) - .5) * 1.2]), rejilla(n, n), m.fin(), ang=0)
+    if q == 'luna':
+        R = np.random.RandomState(int(E.get('semilla', 5))); h = (fbm(P / 60, 6, 3) - .5) * 9 + (fbm(P / 5, 5, 8) - .5) * .5; al = np.full(len(X), .30)
+        for k in range(2200):
+            a = .35 / max(.003, R.rand()) ** .75; a = min(a, 34); c = np.array([R.uniform(-1, 1), R.uniform(-1, 1)]); c = np.sign(c) * np.abs(c) ** 1.7 * L + [0, L * .25]; m = np.abs(X - c[0]) < a * 2.6; i = np.nonzero(m)[0]; i = i[np.abs(Y[i] - c[1]) < a * 2.6]
+            if len(i): d = np.hypot(X[i] - c[0], Y[i] - c[1]) / a; h[i] += crater(d) * a * .3 * R.uniform(.4, 1); al[i] += np.where(d < 1, 0, .04 * np.exp(-(d - 1) * 2))
+        for k in range(70): # crateres cerca de la camara, sin tocar donde se posa la nave
+            a = .5 + 2.6 * R.rand() ** 3; g = R.uniform(0, TAU); d0 = 4 + a * 1.6 + 26 * R.rand(); c = (d0 * math.cos(g), d0 * math.sin(g)); i = np.nonzero((np.abs(X - c[0]) < a * 2.6) & (np.abs(Y - c[1]) < a * 2.6))[0]; d = np.hypot(X[i] - c[0], Y[i] - c[1]) / a; h[i] += crater(d) * a * .34; al[i] += np.where(d < 1, 0, .05 * np.exp(-(d - 1) * 2))
+        base = np.hypot(X, Y); h = mezcla(h * .25, h, np.clip((base - 2.5) / 14, 0, 1)); lej = np.clip((np.hypot(X, Y) - L * .55) / (L * .5), 0, 1); h += lej * 60 * (fbm(P / 130, 6, 14) ** 2); return malla(np.column_stack([X, Y, h + z0]), rejilla(n, n), con_color(.98, 1.6, .35, 10, .05, .2), col=np.clip(al, .1, .6)[:, None] * np.array([1, .985, .95]), ang=0)
+    if q == 'cielo': return
+    h = fbm(P / 85 + 3 + .35 * fbm(P / 40, 3, 5)[:, None], 9, 2, True, .5); lla = np.clip((np.hypot(X, Y + 4) - 12) / 70, .10, 1) if not E.get('vuelo') else 1; alt = float(E.get('relieve', 46 if q in ('montanas', 'nieve') else 5 if q == 'submarino' else 26)); H = (h ** 1.7) * alt * lla + (fbm(P / 4, 5, 9) - .5) * .8; G = H.reshape(n, n); gx = np.gradient(G, s, axis=0); gy = np.gradient(G, s, axis=1); pen = np.clip(np.hypot(gx, gy), 0, 1.6).ravel() / 1.6; r = fbm(P / 13, 7, 11); k = np.clip(H / alt, 0, 1)
+    C = dict(submarino=('#a89d7c', '#5c5a4c', '#c9bd98'), desierto=('#a8794a', '#5e3d28', '#c79a68'), atardecer=('#a8794a', '#5e3d28', '#c79a68'), marte=('#a4532c', '#5a2a18', '#c4794c'), montanas=('#4d5a34', '#5b5148', '#8a8175'), nieve=('#dfe6ee', '#4b4a4c', '#f4f7fa'))[q]; a, b, c = [np.array(rgb(x)[:3]) for x in C]; col = mezcla(a * (.6 + .8 * r[:, None]), b, np.clip(pen * 2.1 - .25 + (r - .5), 0, 1)[:, None]); col = mezcla(col, c, (np.clip((k - .35) * 3, 0, 1) * (1 - pen))[:, None])
+    if q == 'montanas': col = mezcla(col, np.array([.82, .86, .9]), (np.clip((k - .52 + (r - .5) * .3) * 9, 0, 1) * np.clip(1.4 - pen * 1.6, 0, 1))[:, None])
+    malla(np.column_stack([X, Y, H + z0]), rejilla(n, n), con_color(.96, 1.1, .9, 12, .35), col=np.clip(col, 0, 1), ang=0)
+def nubes(n):
+    """Bancos de nubes: laminas blandas de cara a la camara."""
+    m = Mat(False); co = m.n('TexCoord'); r = m.n('VectorMath', dict(operation='LENGTH'), _0=(m.n('VectorMath', dict(operation='SUBTRACT'), _0=(co, 'UV'), _1=(.5, .5, 0)), 0)); oi = m.n('ObjectInfo'); f = m.n('TexNoise', dict(noise_dimensions='4D'), Vector=(co, 'UV'), Scale=3.2, Detail=10, Roughness=.6); m.pon(f, 'W', m.op('MULTIPLY', (oi, 'Random'), 50.)); a = m.op('MULTIPLY', m.n('MapRange', Value=(f, 0), From_Min=.42, From_Max=.78), m.n('MapRange', Value=(r, 1), From_Min=.5, From_Max=.12)); c = m.n('Mix', dict(data_type='RGBA')); m.t.links.new(f.outputs[0], c.inputs[0]); c.inputs[6].default_value = rgb(A['hor']); c.inputs[7].default_value = (1, .97, .93, 1); M = m.fin(m.n('MixShader', _0=m.op('MULTIPLY', a, .85), _1=m.n('BsdfTransparent'), _2=m.n('Emission', Color=(c, 2), Strength=.9)))
+    R = random.Random(8); alt = float(E.get('nubes_altura', 16))
+    for i in range(n):
+        o = prim('primitive_plane_add', M, None, (R.uniform(-140, 140), R.uniform(30, 300), alt + R.uniform(-5, 9)), size=1); o.scale = (R.uniform(35, 90), R.uniform(12, 26), 1); k = o.constraints.new('TRACK_TO'); k.target = cam; k.track_axis = 'TRACK_Z'; k.up_axis = 'UP_Y'
+
+# ---- Starship: medidas reales / 10 (9 m de diametro; nave 52 m, propulsor 71 m) ----
+def acero_nave(): # acero en anillos de 1,8 m, con soldaduras y tono algo distinto en cada chapa
+    m = Mat(); z = m.n('SeparateXYZ', _0=(m.n('TexCoord'), 'Object')); an = m.op('DIVIDE', (z, 'Z'), .183); fr = m.op('FRACT', an); jun = m.op('LESS_THAN', m.op('ABSOLUTE', m.op('SUBTRACT', fr, .5)), .47); w = m.n('TexWhiteNoise', dict(noise_dimensions='1D')); m.pon(w, 'W', m.op('FLOOR', an)); g = m.ruido(7, 8, escala=(1, 1, .12)); on = m.ruido(5, 3, escala=(1, 1, 3))
+    v = m.op('ADD', m.op('MULTIPLY', (w, 0), .12), m.op('MULTIPLY', (g, 0), .22)); col = m.rampa(v, (.05, '#a9a9a8'), (.3, '#dcdad6')); m.p(Base_Color=col, Metallic=1., Roughness=m.op('ADD', .17, m.op('MULTIPLY', v, .5)), Normal=m.bulto((on, 0), .22, .03, m.bulto(jun, .35, .006))); return m.fin()
+def losetas(): # escudo negro: teselas hexagonales, alguna algo mas clara
+    m = Mat(); c = m.n('SeparateXYZ', _0=(m.n('TexCoord'), 'Object')); an = m.op('MULTIPLY', m.op('ARCTAN2', (c, 'Y'), (c, 'X')), .45); v = m.n('CombineXYZ', _0=an, _1=(c, 'Z')); b = m.n('TexBrick', Vector=v, Scale=1., Mortar_Size=.0022, Mortar_Smooth=.2, Brick_Width=.034, Row_Height=.029); b.inputs['Color1'].default_value = rgb('#1b1c1f'); b.inputs['Color2'].default_value = rgb('#0c0d0f'); b.inputs['Mortar'].default_value = rgb('#34363a'); g = m.ruido(3, 7)
+    m.p(Base_Color=b, Roughness=m.op('ADD', .5, m.op('MULTIPLY', (g, 0), .3)), Specular_IOR_Level=.45, Normal=m.bulto((b, 1), -.5, .004)); return m.fin()
+def ojiva(R, L, z0, n=30, punta=.03): ro = (R * R + L * L) / (2 * R); return [(max(0, math.sqrt(max(0, ro * ro - (t * L) ** 2)) - (ro - R)), z0 + t * L) for t in np.linspace(0, 1 - punta, n) ** .92] + [(0, z0 + L * (1 - punta * .35))]
+def tobera(e, r, h, en, m): P = [(r * .28, 0), (r * .42, -h * .18), (r * .68, -h * .45), (r * .88, -h * .74), (r, -h), (r * .95, -h), (r * .82, -h * .72), (r * .6, -h * .42), (0, -h * .12)]; o = torno(P, m, e, 28); o.location = en; return o
+def llama(e, r, L, z, vacio_=True): # el metano arde azulado; en el vacio el chorro se abre y casi no se ve
+    G = []
+    for k, (ra, la, c, f, fu, al) in enumerate((((r * 2.7, L, '#4f74ff', .32, 2.6, 3.4), (r * 1.6, L * .8, '#7f9bff', .8, 2.2, 3.4), (r * .8, L * .5, '#dfe4ff', 5., 1.6, 3.6)) if vacio_ else ((r * 1.35, L * 1.5, '#ff7a2c', 1.8, 1.8, 2.2), (r * 1.0, L * 1.05, '#ffb765', 5., 1.6, 2.2), (r * .7, L * .55, '#f3eeff', 12., 1.4, 2.4)))):
+        P = [(ra * a, -la * b) for a, b in (((.30, 0), (.52, .12), (.72, .3), (.9, .6), (1, 1)) if vacio_ else ((.6, 0), (.95, .1), (1, .35), (.75, .7), (.2, 1)))][::-1]; o = torno(P, halo(c, f, fuera=fu, alto=al, veta=0 if vacio_ else 4), e, 48, ang=0); o.location = (0, 0, z); o.visible_shadow = False; G.append(o)
+    for o in G:
+        for k in range(0, N + 2, 2): o.scale = (1, 1, random.uniform(.93, 1.07)); o.keyframe_insert('scale', frame=k)
+    l = bpy.data.lights.new('f', 'POINT'); l.energy = 60 * r if vacio_ else 900 * r; l.color = (.7, .8, 1) if vacio_ else (1, .62, .3); l.shadow_soft_size = r; x = bpy.data.objects.new('f', l); COL.objects.link(x); x.parent = e; x.location = (0, 0, z - r * 1.5)
+def starship(e, o, z0=0): # el escudo negro mira a -Y; el acero, a +Y
+    R = .45; AC, LO = acero_nave(), losetas(); G = simple('#26282c', .5, .7); TB = Mat(); TB.p(Base_Color=TB.rampa((TB.ruido(9, 5, escala=(1, 1, .3)), 0), (.3, '#4b3f3a'), (.7, '#8d8a88')), Metallic=1., Roughness=.34); TB = TB.fin(); cu = vacio(e); cu.location = (0, 0, z0)
+    zs = [(R, z) for z in np.arange(-2.6, 1.24, .0915)]; P = zs + ojiva(R, 1.42, 1.25)
+    torno(P, [AC, LO], cu, 192, lambda a, z: 1 if (z > 2.35 or math.sin(a) < (.10 if z < 1.2 else .10 + .55 * ((z - 1.2) / 1.2) ** 2) and z > -2.52) else 0)
+    # alas: las de atras, grandes y bajas; las de delante, en la base de la ojiva y algo giradas hacia el acero
+    at = [(.0, -2.56), (.50, -2.56), (.56, -2.50), (.56, -1.86), (.0, -1.18)]; de = [(.0, .98), (.40, 1.02), (.44, 1.07), (.40, 1.50), (.0, 2.02)]
+    for lado in (1, -1):
+        for F, an, rx in ((at, .0, R - .03), (de, .42, None)):
+            g = vacio(cu); x0 = rx if rx else R - .035; g.rotation_euler = (0, 0, an if lado > 0 else math.pi - an); K = [(x0 + x - (0 if rx else .17 * max(0, (z - 1.2)) ** 1.25 / .8), z) for x, z in F]
+            for cara, mt, y in ((1, AC, .0), (-1, LO, -.022)): f = silueta(K, .024, mt, g, bisel=.006); f.rotation_euler = (math.pi / 2, 0, 0); f.location = (0, (y + .011) * lado, 0)
+            b = silueta([(x0 - .02, F[0][1] + .05), (x0 + .05, F[0][1] + .05), (x0 + .05, F[-1][1] - .22), (x0 - .02, F[-1][1] - .16)], .10, LO, g, bisel=.03); b.rotation_euler = (math.pi / 2, 0, 0)
+    torno([(R, -2.6), (R * .97, -2.605), (R * .96, -2.4), (0, -2.38)], G, cu, 64)
+    for k in range(3): a = k * TAU / 3 + .5; tobera(cu, .115, .31, (.255 * math.cos(a), .255 * math.sin(a), -2.42), TB); a += TAU / 6; tobera(cu, .062, .17, (.085 * math.cos(a), .085 * math.sin(a), -2.42), TB)
+    for y, z in ((1, .55), (1, -.4)): b = prim('primitive_cube_add', G, cu, (0, R * .995, z), esc=(.09, .012, .012), size=1) # compuerta y anclajes
+    if o.get('motor', True) and not z0: llama(cu, .3, 3.4 if ESC in ('espacio', 'luna') else 2.6, -2.62, ESC in ('espacio', 'luna'))
+def blanco(): # aislante blanco, con juntas suaves y algo de uso
+    m = Mat(); g = m.ruido(4, 8, escala=(1, 1, .4)); b = m.n('TexBrick', Vector=m.n('CombineXYZ', _0=m.op('MULTIPLY', m.op('ARCTAN2', (m.n('SeparateXYZ', _0=(m.n('TexCoord'), 'Object')), 'Y'), (m.n('SeparateXYZ', _0=(m.n('TexCoord'), 'Object')), 'X')), .45), _1=(m.n('SeparateXYZ', _0=(m.n('TexCoord'), 'Object')), 'Z')), Scale=1., Mortar_Size=.0022, Mortar_Smooth=.3, Brick_Width=.35, Row_Height=.183); b.inputs['Color1'].default_value = b.inputs['Color2'].default_value = (0, 0, 0, 1); b.inputs['Mortar'].default_value = (1, 1, 1, 1)
+    return m.p(Base_Color=m.rampa((g, 0), (.3, '#d9d9d6'), (.65, '#f1f1ee')), Roughness=.42, Normal=m.bulto((b, 0), -.25, .004)).fin()
+def lunar(e, o): # Starship HLS: sin alas ni escudo, porque no vuelve a la Tierra. Ventanas, franja de motores de alunizaje, patas y ascensor. Mira a -Y
+    R = .45; BL = blanco(); NE = simple('#17181b', .5, .2); G = simple('#2b2d31', .5, .7); LU = Mat().p(Base_Color=rgb('#fff0cf'), Emission_Color=rgb('#ffe9bd'), Emission_Strength=5.).fin(); TB = simple('#7d7671', .32, 1.); an = lambda f, n, a0=0: [a0 + k * TAU * f / n for k in range(n)]
+    torno([(R, z) for z in np.arange(-2.6, 1.24, .0915)] + ojiva(R, 1.42, 1.25), BL, e, 192); torno([(R, -2.6), (R * .97, -2.605), (R * .96, -2.4), (0, -2.38)], G, e, 64)
+    for k in range(9): a = -math.pi / 2 + (k - 4) * .105; r = R - .02; prim('primitive_cube_add', LU, e, (r * math.cos(a), r * math.sin(a), 1.62), (0, .0, a), (.03, .026, .075), .008, size=1) # ventanas de la cabina
+    torno([(R + .001, .86), (R + .006, .865), (R + .006, 1.0), (R + .001, 1.005)], NE, e, 128)
+    for a in an(1, 12): prim('primitive_cylinder_add', TB, e, ((R + .006) * math.cos(a), (R + .006) * math.sin(a), .932), (0, math.pi / 2, a), radius=.035, depth=.02, vertices=24)
+    for a in an(1, 12, .26): prim('primitive_cube_add', simple('#3a3d44', .4, .6), e, ((R + .004) * math.cos(a), (R + .004) * math.sin(a), .932), (0, 0, a), (.012, .012, .13), size=1)
+    P = [(math.sin(a) * (R + .006), math.cos(a)) for a in (0,)]; q = -math.pi / 2; w = np.linspace(-.42, .42, 15); V = [((R + .005) * math.cos(q + x), (R + .005) * math.sin(q + x), z) for x in w for z in (-2.59, -1.95 - .28 * max(0, abs(x) - .28) / .14)]; malla(V, [[2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1] for i in range(14)], NE, e) # hueco oscuro de abajo
+    prim('primitive_cube_add', BL, e, (0, -R - .012, 1.25), esc=(.17, .05, .26), bisel=.03, size=1); prim('primitive_cube_add', G, e, (0, -R - .008, -.35), esc=(.035, .012, 2.95), size=1); prim('primitive_cube_add', BL, e, (0, -R - .06, float(o.get('ascensor', -1.7))), esc=(.20, .11, .27), bisel=.02, size=1) # puerta, guia y ascensor
+    for k in range(6): # patas
+        a = k * TAU / 6 + TAU / 12; c, s_ = math.cos(a), math.sin(a); p = (c * .95, s_ * .95, -3.0)
+        if not o.get('patas', True): continue
+        tubo([(c * R, s_ * R, -2.02), p], .022, G, e); tubo([(c * R * .98, s_ * R * .98, -2.52), p], .016, G, e); tubo([(c * R, s_ * R, -2.02), (c * (R + .02), s_ * (R + .02), -2.55)], .02, G, e); torno([(0, .03), (.05, .03), (.105, .0), (.105, -.02), (0, -.02)], G, e, 32).location = p
+    for k in range(3): a = k * TAU / 3 + .5; tobera(e, .115, .31, (.255 * math.cos(a), .255 * math.sin(a), -2.42), TB); a += TAU / 6; tobera(e, .062, .17, (.085 * math.cos(a), .085 * math.sin(a), -2.42), TB)
+    torno([(.075, 2.60), (.10, 2.62), (.10, 2.70), (.07, 2.71), (.07, 2.6)], G, e, 48) # puerto de acople
+    if o.get('motor'): llama(e, .3, 3.4, -2.62)
+def deposito(e, o): # Starship deposito: se queda en orbita baja y guarda el combustible
+    R = .45; BL = blanco(); NE = simple('#1b1c1f', .5, .2); torno([(0, -2.62), (R * .55, -2.6), (R * .88, -2.5), (R, -2.32)] + [(R, z) for z in np.arange(-2.25, 1.24, .0915)] + ojiva(R, 1.42, 1.25), BL, e, 192)
+    for k in range(4): a = k * TAU / 4 + .4; w = np.linspace(-.3, .3, 9); malla([((R + .004) * math.cos(a + x), (R + .004) * math.sin(a + x), z) for x in w for z in (-2.33, -1.98 - .25 * abs(x))], [[2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1] for i in range(8)], NE, e)
+def orion(e, o): # capsula de 5 m, modulo de servicio europeo y cuatro alas solares (19 m de punta a punta). El morro, hacia +z
+    PL = simple('#c3c6cb', .28, .9); NE = simple('#20242b', .55, .1); BL = simple('#e4e4e0', .5); OR = simple('#c79a4a', .3, .9); G = simple('#4a4e55', .4, .8); so = Mat(); b = so.n('TexBrick', Vector=(so.n('TexCoord'), 'Object'), Scale=1., Mortar_Size=.0018, Brick_Width=.055, Row_Height=.055); b.offset = 0; b.inputs['Color1'].default_value = rgb('#10214d'); b.inputs['Color2'].default_value = rgb('#0b1838'); b.inputs['Mortar'].default_value = rgb('#a9b3c4'); so.p(Base_Color=b, Roughness=.18, Metallic=.3, Coat_Weight=.6); so = so.fin()
+    torno([(0, .33), (.075, .33), (.085, .30), (.105, .28), (.245, .02), (.252, -.01), (.235, -.035), (0, -.04)], PL, e, 96); torno([(.07, .33), (.095, .335), (.095, .385), (.065, .39), (.065, .33)], G, e, 48); torno([(.253, -.01), (.257, -.03), (.24, -.05), (0, -.055)], NE, e, 96)
+    for k in range(4): a = k * TAU / 4 + .5; r = .195; prim('primitive_cube_add', NE, e, (r * math.cos(a), r * math.sin(a), .125), (0, -.50, a), (.012, .05, .04), .008, size=1)
+    torno([(0, -.055), (.225, -.055), (.225, -.13), (.205, -.14), (.205, -.44), (.19, -.45), (0, -.45)], BL, e, 96); torno([(.207, -.18), (.207, -.24)], OR, e, 96); tobera(e, .06, .13, (0, 0, -.43), G)
+    for k in range(8): a = k * TAU / 8 + .2; tobera(e, .018, .04, (.13 * math.cos(a), .13 * math.sin(a), -.445), G)
+    for k in range(4):
+        a = k * TAU / 4 + TAU / 8; g = vacio(e); g.rotation_euler = (0, 0, a); g.location = (0, 0, -.36); tubo([(.2, 0, 0), (.27, 0, 0)], .008, G, g)
+        for j in range(3): x = .27 + j * .232 + .113; f = prim('primitive_cube_add', so, g, (x, 0, 0), (.25, 0, 0), size=1); f.scale = (.222, .2, .006); bpy.context.view_layer.update()
+def pila(e, o): # nave sobre propulsor, con el origen en el centro
+    R = .45; AC = acero_nave(); G = simple('#2b2d31', .5, .7); TB = simple('#6f6a67', .32, 1.); b = vacio(e); z1 = 1.0; z0 = z1 - 7.1; torno([(R, z) for z in np.arange(z0, z1 - .17, .0915)] + [(R, z1 - .17)], AC, b, 160); torno([(R * .9, z1 - .17), (R * .9, z1)], G, b, 64)
+    for k in range(36): a = k * TAU / 36; prim('primitive_cube_add', AC, b, (R * .98 * math.cos(a), R * .98 * math.sin(a), z1 - .085), (0, 0, a), (.02, .028, .17), size=1)
+    torno([(R * 1.005, z1 - .02), (R * 1.005, z1)], AC, b, 96)
+    for k in range(4): # rejillas para frenar
+        a = k * math.pi / 2 + .62; g = vacio(b); g.location = (R * math.cos(a), R * math.sin(a), z1 - .62); g.rotation_euler = (0, 0, a); W, H = .40, .34
+        for i in range(7): prim('primitive_cube_add', G, g, (.05 + W * i / 6, 0, 0), esc=(.012, H, .10), size=1); prim('primitive_cube_add', G, g, (.05 + W / 2, -H / 2 + H * i / 6, 0), esc=(W, .012, .10), size=1)
+        c = prim('primitive_cube_add', AC, b, (R * 1.02 * math.cos(a + .6), R * 1.02 * math.sin(a + .6), z0 + 1.35), (0, 0, a + .6), (.10, .16, 2.6), .02, size=1)
+    torno([(R, z0), (R * .97, z0 - .01), (R * .96, z0 + .1), (0, z0 + .12)], G, b, 64)
+    for n_, r, gi in ((3, .06, 0), (10, .19, .2), (20, .37, .1)):
+        for k in range(n_): a = k * TAU / n_ + gi; tobera(b, .062, .17, (r * math.cos(a), r * math.sin(a), z0 + .05), TB)
+    if o.get('motor', True): llama(b, .42, 5.5, z0 - .12, ESC in ('espacio', 'luna'))
+    starship(e, {'motor': False}, z1 + 2.6)
+
+# ---- objetos ----
+LUCES = []
+def pulso(o, e): # destellos que recorren el tubo: luz por una fibra, corriente por un cable, sangre por una vena
+    u = o['pulso'] if isinstance(o['pulso'], dict) else {}; P = np.array(suaviza([v3(p, (0, 0, 0)) for p in o['puntos']], 24)) if len(o['puntos']) > 2 else np.array([v3(p, (0, 0, 0)) for p in o['puntos']]); d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]); n = min(40, int(u.get('n', 5))); r = float(o.get('radio', .05)); vel = float(u.get('velocidad', .35)); m = Mat(False).p(Base_Color=(0, 0, 0, 1), Emission_Color=rgb(u.get('color', '#ff3d6e')), Emission_Strength=float(u.get('brillo', 3))).fin()
+    for k in range(n):
+        b = prim('primitive_uv_sphere_add', m, e, radius=r * float(u.get('tam', .45)), segments=24, ring_count=12); antes = None
+        for f in range(1, N + 2, 2):
+            t = (k / n + vel * (f - 1) / FPS) % 1; x = t * d[-1]; b.location = [np.interp(x, d, P[:, i]) for i in range(3)]; b.keyframe_insert('location', frame=f); z = 0 if antes is not None and t < antes else 1; w = [np.interp(min(d[-1], x + .05 * d[-1]), d, P[:, i]) - np.interp(max(0, x - .05 * d[-1]), d, P[:, i]) for i in range(3)]; b.rotation_euler = Vector(w).to_track_quat('Z', 'Y').to_euler(); b.keyframe_insert('rotation_euler', frame=f); b.scale = (z, z, z * 3.5); b.keyframe_insert('scale', frame=f); antes = t
+        lineal(b)
+def vapor(o, e): # humedad que se condensa sobre un ala: manto fino, roto en hebras, que corre hacia atras (-y)
+    w, l = (list(o.get('zona') or [3, 2]) + [2])[:2]; h = float(o.get('alto', .18)); n = 24; X, Y = np.meshgrid(np.linspace(-1, 1, n), np.linspace(0, 1, n), indexing='ij'); F = rejilla(n, n)
+    for k in range(3):
+        m = Mat(False); co = (m.n('TexCoord'), 'Object'); g = m.n('Mapping', _0=co); g.inputs['Scale'].default_value = (4.2 / w * 3, .42 / l * 2, 1); a = g.inputs['Location']; vel = float(o.get('velocidad', 2.2)); a.default_value = (k * 7.3, 0, k); a.keyframe_insert('default_value', frame=1); a.default_value = (k * 7.3, vel * E['dur'], k); a.keyframe_insert('default_value', frame=N + 1)
+        f = m.n('TexNoise', Vector=g, Scale=1.6, Detail=5, Roughness=.5); s = m.n('SeparateXYZ', _0=(m.n('TexCoord'), 'Generated')); by = m.op('MULTIPLY', m.n('MapRange', Value=(s, 'Y'), From_Min=1., From_Max=.86), m.n('MapRange', Value=(s, 'Y'), From_Min=0., From_Max=.55)); bx = m.op('MULTIPLY', m.n('MapRange', Value=(s, 'X'), From_Min=0., From_Max=.2), m.n('MapRange', Value=(s, 'X'), From_Min=1., From_Max=.8)); q = m.op('MULTIPLY', m.op('MULTIPLY', by, bx), m.n('MapRange', Value=(f, 0), From_Min=.40, From_Max=.92)); q = m.op('MULTIPLY', q, float(o.get('fuerza', .75)))
+        x = malla(np.stack([X * w / 2, -Y * l, h * (k + 1) / 3 * np.sin(math.pi * np.clip(Y * 1.1, 0, 1)) ** .6 + .02 * k], -1).reshape(-1, 3), F, m.fin(m.n('MixShader', _0=q, _1=m.n('BsdfTransparent'), _2=m.n('Emission', Color=(.93, .90, .90, 1), Strength=.62))), e, ang=0); x.visible_shadow = False
+def particulas(o, e): # polvo, burbujas, gotas, chispas o pienso: muchas cosas pequenas que derivan
+    R = np.random.RandomState(4); z = v3(o.get('zona'), (3, 3, 3)); n = min(1500, int(o.get('n', 120))); r0 = float(o.get('radio', .03)); m = material(o, '#ffffff')
+    for g in range(4): # cuatro grupos a distinta velocidad: no se mueven en bloque
+        k = n // 4 + 1; bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1); b = bpy.context.object; v = np.array([tuple(q.co) for q in b.data.vertices]); f = np.array([tuple(q.vertices) for q in b.data.polygons]); bpy.data.objects.remove(b); p = (R.rand(k, 3) - .5) * z; r = r0 * (.4 + 1.2 * R.rand(k) ** 2); x = malla((p[:, None] + r[:, None, None] * v[None]).reshape(-1, 3), (np.arange(k)[:, None, None] * len(v) + f[None]).reshape(-1, 3), m, e, ang=0); d = v3(o.get('deriva'), (0, 0, .12)); x.keyframe_insert('location', frame=1); x.location = [a * E['dur'] * (.6 + .3 * g) for a in d]; x.keyframe_insert('location', frame=N + 1); lineal(x)
+def luces(o): # pueblos vistos desde el aire: puntos calidos sobre el terreno, en racimos
+    R = np.random.RandomState(int(o.get('semilla', 3))); n = min(4000, int(o.get('n', 700))); w, l = (list(o.get('zona') or [120, 120]) + [120])[:2]; c0 = v3(o.get('en'), (0, 40, 0)); g = max(1, int(o.get('pueblos', 5))); C0 = (R.rand(g, 2) - .5) * [w, l]; i = R.randint(0, g, n); q = C0[i] + R.normal(size=(n, 2)) * [w, l] * .07 * (.4 + 1.3 * R.rand(g)[i])[:, None]; dg = bpy.context.evaluated_depsgraph_get(); V = []; r = float(o.get('radio', .1)); T = r * np.array([(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)])
+    for x, y in q:
+        h = S.ray_cast(dg, Vector((c0[0] + x, c0[1] + y, float(E.get('suelo', 0)) + 90)), Vector((0, 0, -1)))
+        if h[0]: V.append(np.array(h[1]) + [0, 0, r] + T * (.5 + R.rand()))
+    if not V: return
+    k = len(V); F = (np.arange(k) * 6)[:, None, None] + np.array([(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)]); x = malla(np.array(V).reshape(-1, 3), F.reshape(-1, 3), Mat(False).p(Base_Color=(0, 0, 0, 1), Emission_Color=rgb(o.get('color', '#ffc77a')), Emission_Strength=float(o.get('brillo', 4))).fin(), ang=0); x.visible_diffuse = False; x.visible_shadow = False
+def interior(): # mesa de madera, habitacion en penumbra desenfocada y una lampara de lado
+    z = float(E.get('suelo', -1.2)); T = str(E.get('mesa', 'madera')); m = material({'material': T, 'color': E.get('color_mesa') or {'madera': '#8a5a34'}.get(T, '#c9c4bb')}); prim('primitive_cube_add', m, None, (0, 3, z - .15), bisel=.03, esc=(9, 6, .15), size=2)
+    pa = simple('#3b2f28', .9); prim('primitive_cube_add', pa, None, (0, 17, 4), esc=(40, .2, 24), size=1); R = random.Random(5); co = ['#7a3b2a', '#c9b48a', '#2f4a55', '#8a8478', '#40302a', '#a5672f']
+    for f in (0, 3.4):
+        prim('primitive_cube_add', simple('#5b3d28', .6), None, (0, 15.6, z + 2.2 + f), esc=(26, 2, .18), size=1); x = -12
+        while x < 12: g = R.uniform(.25, .6); h = R.uniform(1.2, 2.3); prim('primitive_cube_add', simple(R.choice(co), .8), None, (x, 15.4, z + 2.3 + f + h / 2), esc=(g, 1.4, h), size=1) if R.random() < .8 else None; x += g + .06
+    for p, r in (((-7, 13.8, z + 5.2), .5), ((6.5, 13.5, z + 3.1), .32), ((9, 14, z + 6.6), .4)): prim('primitive_uv_sphere_add', Mat(False).p(Base_Color=(0, 0, 0, 1), Emission_Color=rgb('#ffb35c'), Emission_Strength=5.).fin(), None, p, radius=r)
+    for p, f, t, c in (((-4.5, -2.5, 5.2), 620, 2.6, '#ffdcb0'), ((5, 4.5, 3.6), 420, 1.6, '#ffb878'), ((3.5, -6, 2.5), 90, 4, '#a9c4ff')): l = bpy.data.lights.new('l', 'AREA'); l.energy = f; l.size = t; l.color = rgb(c)[:3]; o = bpy.data.objects.new('l', l); COL.objects.link(o); o.location = p; o.rotation_euler = (Vector((0, 0, 0)) - Vector(p)).to_track_quat('-Z', 'Y').to_euler()
+def crea(o, padre=None):
+    e = vacio(padre); q = str(o.get('forma', 'caja')).lower(); M = lambda d='#c9ced6': material(o, d); esp = lambda P: P + [(-x, y) for x, y in P[::-1] if abs(x) > 1e-6]
+    if q == 'grupo':
+        for h in o.get('partes', []): crea(h, e)
+    elif q in ('starship', 'cohete'): starship(e, o)
+    elif q in ('starship-completa', 'starship_completa', 'pila'): pila(e, o)
+    elif q in ('starship-lunar', 'hls'): lunar(e, o)
+    elif q == 'starship-deposito': deposito(e, o)
+    elif q == 'orion': orion(e, o)
+    elif q == 'luna': luna(e, o)
+    elif q == 'tierra': tierra(e, o)
+    elif q == 'planeta': planeta(e, o)
+    elif q == 'silueta': P = [tuple(map(float, p[:2])) for p in o['puntos']]; silueta(esp(P) if o.get('espejo') else P, float(o.get('grosor', .2)), M(), e, float(o.get('abomba', 0)), float(o.get('bisel', .015)))
+    elif q == 'torno': P = o['perfil']; P = suaviza(P) if o.get('suave', True) and len(P) > 2 else P; corte(P, M(), material({'material': o.get('material_corte', 'mate')}, o.get('color_corte') or '#e8842a'), e, float(o['corte'])) if o.get('corte') else torno(P, M(), e, 96)
+    elif q == 'tubo': tubo(suaviza([v3(p, (0, 0, 0)) for p in o['puntos']], 12) if o.get('pulso') and len(o['puntos']) > 2 else o['puntos'], float(o.get('radio', .05)), M(), e); pulso(o, e) if o.get('pulso') else None
+    elif q == 'vapor': vapor(o, e)
+    elif q == 'particulas': particulas(o, e)
+    elif q == 'luces': LUCES.append(o)
+    elif q == 'esfera': prim('primitive_uv_sphere_add', M(), e, radius=1, segments=96, ring_count=48)
+    elif q == 'cilindro': prim('primitive_cylinder_add', M(), e, bisel=.04, radius=1, depth=2, vertices=96)
+    elif q == 'cono': prim('primitive_cone_add', M(), e, bisel=.02, radius1=1, radius2=float(o.get('punta', 0)), depth=2, vertices=96)
+    elif q == 'toro': prim('primitive_torus_add', M(), e, major_radius=1, minor_radius=float(o.get('radio', .3)), major_segments=96, minor_segments=32)
+    elif q == 'plano': prim('primitive_plane_add', M('#3a4150'), e, size=2)
+    elif q == 'estela': m = halo(o.get('color') or '#ffffff', float(o.get('brillo', 1.2)), fuera=1.6); t = tubo(o.get('puntos') or [(0, 0, 0), (0, -14, 0)], float(o.get('radio', .06)), m, e); t.visible_shadow = False
+    elif q == 'texto': t = bpy.data.curves.new('t', 'FONT'); t.body = str(o.get('texto', 'Texto')); t.size = 1; t.extrude = .08; t.bevel_depth = .012; t.align_x = 'CENTER'; t.align_y = 'CENTER'; x = bpy.data.objects.new('t', t); COL.objects.link(x); x.rotation_euler = (math.pi / 2, 0, 0); t.materials.append(M('#ffffff')); x.parent = e
+    else: prim('primitive_cube_add', M(), e, bisel=float(o.get('bisel', .05)), size=2)
+    p0 = v3(o.get('en'), (0, 0, 0)); g0 = v3(o.get('giro'), (0, 0, 0)); t0 = v3(o.get('tam'), (1, 1, 1)); K = sorted(o.get('anima') or [], key=lambda k: k.get('t', 0)); rad = lambda g: tuple(math.radians(a) for a in g); e.location = p0; e.rotation_euler = rad(g0); e.scale = t0
+    if K and K[0].get('t', 0) > 0: K.insert(0, {'t': 0, 'en': p0, 'giro': g0, 'tam': t0})
+    for k in K:
+        f = 1 + k.get('t', 0) * FPS
+        if 'en' in k: e.location = v3(k['en'], p0); e.keyframe_insert('location', frame=f)
+        if 'giro' in k: e.rotation_euler = rad(v3(k['giro'], g0)); e.keyframe_insert('rotation_euler', frame=f)
+        if 'tam' in k: e.scale = v3(k['tam'], t0); e.keyframe_insert('scale', frame=f)
+    lineal(e, len(K) == 2)
+    if o.get('gira'):
+        c = vacio(e)
+        for h in [h for h in e.children if h is not c]: h.parent = c
+        c.keyframe_insert('rotation_euler', frame=1); c.rotation_euler = (0, 0, math.radians(o['gira'] * E['dur'])); c.keyframe_insert('rotation_euler', frame=N + 1); lineal(c)
+    if o.get('nombre'): NOMBRES[str(o['nombre'])] = e
+    return e
+def curvas(o):
+    a = o.animation_data and o.animation_data.action
+    if not a: return []
+    try: return list(a.fcurves)
+    except AttributeError: return [f for l in a.layers for s in l.strips for b in s.channelbags for f in b.fcurves]
+def lineal(o, si=True): # de un punto a otro sin frenar: lo que vuela no para al final del plano
+    for f in curvas(o) if si else []:
+        for k in f.keyframe_points: k.interpolation = 'LINEAR'
+
+C = E.get('camara') or {}; c = bpy.data.cameras.new('c'); c.lens = float(C.get('lente', 40)); c.clip_end = 3000; c.clip_start = .02; cam = bpy.data.objects.new('c', c); COL.objects.link(cam); S.camera = cam; mira = vacio(); mira.location = v3(C.get('mira'), (0, 0, 0)); cam.location = v3(C.get('en'), (0, -9, 2.5)); q = cam.constraints.new('TRACK_TO'); q.target = mira; q.track_axis = 'TRACK_NEGATIVE_Z'; q.up_axis = 'UP_Y'
+for o in E['objetos']: crea(o)
+if C.get('sigue') in NOMBRES: s = NOMBRES[C['sigue']]; k = mira.constraints.new('COPY_LOCATION'); k.target = s; k.use_offset = True; mira.location = v3(C.get('mira'), (0, 0, 0)); k2 = cam.constraints.new('COPY_LOCATION') if C.get('acompana') else None
+if C.get('sigue') in NOMBRES and k2: k2.target = s; k2.use_offset = True; cam.constraints.move(1, 0)
+if C.get('hasta') or C.get('mira_hasta'):
+    cam.keyframe_insert('location', frame=1); mira.keyframe_insert('location', frame=1); cam.location = v3(C.get('hasta'), tuple(cam.location)); mira.location = v3(C.get('mira_hasta'), tuple(mira.location)); cam.keyframe_insert('location', frame=N + 1); mira.keyframe_insert('location', frame=N + 1); lineal(cam); lineal(mira)
+if C.get('temblor'):
+    for f in range(1, N + 2, 2): mira.delta_location = [random.gauss(0, .02 * float(C['temblor'])) for _ in range(3)]; mira.keyframe_insert('delta_location', frame=f)
+if C.get('enfoque'): c.dof.use_dof = True; c.dof.aperture_fstop = float(C['enfoque']); c.dof.focus_object = mira
+if C.get('desenfoque', .5 if ESC == 'interior' else 0): # 0 a 1. Se mide sobre la distancia: igual para una hormiga que para un avion
+    bpy.context.view_layer.update(); D0 = max(.05, (cam.matrix_world.translation - mira.matrix_world.translation).length); c.dof.use_dof = True; c.dof.focus_object = mira; c.dof.aperture_fstop = c.lens / 1000 / (.05 * D0 * float(C.get('desenfoque', .5)))
+if ESC in ('luna', 'submarino', 'desierto', 'montanas', 'nieve', 'mar', 'marte', 'atardecer'): suelo('luna' if ESC == 'luna' else ESC)
+for o in LUCES: bpy.context.view_layer.update(); luces(o)
+if ESC == 'interior': interior()
+if ESC == 'estudio' and not E.get('fondo') and not E.get('sin_suelo'): m = simple('#c9d0d8', .55); x = prim('primitive_plane_add', m, None, (0, 0, float(E.get('suelo', -2))), size=400)
+if E.get('nubes'): nubes(min(40, int(E['nubes'] if not isinstance(E['nubes'], bool) else 16)))
+if (E.get('estrellas') or ESC in ('espacio', 'luna')) and not E.get('sin_estrellas'):
+    R = np.random.RandomState(2); n = 2600; d = R.normal(size=(n, 3)); d /= np.linalg.norm(d, axis=1)[:, None]; r = (.35 + 1.5 * R.rand(n) ** 9) * 1.15; V = (d * 1500)[:, None] + r[:, None, None] * np.array([(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]); F = (np.arange(n) * 6)[:, None, None] + np.array([(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)]); m = Mat(False); m.p(Base_Color=(0, 0, 0, 1), Emission_Color=(1, .97, .92, 1), Emission_Strength=1.6); x = malla(V.reshape(-1, 3), F.reshape(-1, 3), m.fin(), ang=0); x.visible_shadow = False; x.visible_diffuse = False
+W = bpy.data.worlds.new('w'); S.world = W; W.use_nodes = True; t = W.node_tree; t.nodes.clear(); L = t.links.new; n = lambda k: t.nodes.new('ShaderNode' + k); tc = n('TexCoord'); sp = n('SeparateXYZ'); L(tc.outputs['Generated'], sp.inputs[0]); r = n('ValToRGB'); L(sp.outputs[2], r.inputs[0]); e = r.color_ramp.elements; e[0].position = 0; e[0].color = rgb(A['hor']); e[1].position = .45; e[1].color = rgb(A['cenit']); x = e.new(.1); x.color = tuple(.45 * a + .55 * b for a, b in zip(rgb(A['hor']), rgb(A['cenit'])))
+ve = n('Background'); L(r.outputs[0], ve.inputs[0]); ve.inputs[1].default_value = 1.; il = n('Background'); lp = n('LightPath'); mx = n('MixShader'); L(lp.outputs['Is Camera Ray'], mx.inputs[0]); L(il.outputs[0], mx.inputs[1]); L(ve.outputs[0], mx.inputs[2]); L(mx.outputs[0], n('OutputWorld').inputs[0])
+if ESC in ('espacio', 'luna'): # un metal en lo negro sale gris: se le da algo que reflejar, que la camara no ve
+    rr = n('ValToRGB'); L(sp.outputs[0], rr.inputs[0]); e = rr.color_ramp.elements; mp = n('MapRange'); L(sp.outputs[0], mp.inputs[0]); mp.inputs[1].default_value = -1; L(mp.outputs[0], rr.inputs[0]); e[0].position = .0; e[0].color = (.9, .86, .8, 1); e[1].position = 1; e[1].color = (.10, .16, .30, 1); x = e.new(.32); x.color = (.05, .055, .07, 1); x = e.new(.8); x.color = (.02, .025, .04, 1); L(rr.outputs[0], il.inputs[0]); gl = n('MixShader'); i2 = n('Background'); i2.inputs[0].default_value = (.35, .5, .9, 1); i2.inputs[1].default_value = A['rell']; il.inputs[1].default_value = .9; L(lp.outputs['Is Glossy Ray'], gl.inputs[0]); L(i2.outputs[0], gl.inputs[1]); L(il.outputs[0], gl.inputs[2]); L(gl.outputs[0], mx.inputs[1])
+else: L(r.outputs[0], il.inputs[0]); il.inputs[1].default_value = A['rell']
+def sol(p, f, c, ang=.009, s=True): l = bpy.data.lights.new('l', 'SUN'); l.energy = f; l.angle = ang; l.color = rgb(c)[:3]; l.use_shadow = s; o = bpy.data.objects.new('l', l); COL.objects.link(o); o.rotation_euler = (-Vector(p)).to_track_quat('-Z', 'Y').to_euler()
+if A['f']: sol(A['sol'], A['f'], A['c'], .009 if ESC != 'estudio' else .25)
+R = S.render; R.resolution_x = E['ancho']; R.resolution_y = E['alto']; R.resolution_percentage = 100; R.fps = FPS; S.frame_start = 1; S.frame_end = N; S.view_settings.view_transform = 'AgX'; S.view_settings.exposure = float(E.get('exposicion', .15))
+for k in ('AgX - Medium High Contrast', 'Medium High Contrast'):
+    try: S.view_settings.look = k; break
+    except TypeError: pass
+gpu = None
+try:
+    P = bpy.context.preferences.addons['cycles'].preferences
+    for d in ('OPTIX', 'CUDA', 'HIP', 'METAL', 'ONEAPI'):
+        try: P.compute_device_type = d; P.get_devices()
+        except Exception: continue
+        if any(x.type == d for x in P.devices):
+            for x in P.devices: x.use = x.type == d
+            gpu = d; break
+except Exception: pass
+if gpu: # luz y reflejos de verdad; la estela de movimiento sale gratis
+    R.engine = 'CYCLES'; k = S.cycles; k.device = 'GPU'; k.samples = int(E.get('muestras', 30)); k.use_adaptive_sampling = True; k.adaptive_threshold = .05; k.use_denoising = True; k.max_bounces = 5; k.diffuse_bounces = 2; k.glossy_bounces = 3; k.transparent_max_bounces = 24; k.transmission_bounces = 4; R.use_persistent_data = True; R.use_motion_blur = True; R.motion_blur_shutter = .5; k.sample_clamp_indirect = 6
+    try: k.denoiser = 'OPTIX' if gpu == 'OPTIX' else 'OPENIMAGEDENOISE'
+    except TypeError: pass
+else: # sin tarjeta grafica valida: motor rapido
+    for m in ('BLENDER_EEVEE', 'BLENDER_EEVEE_NEXT'):
+        try: R.engine = m; break
+        except TypeError: pass
+    try: S.eevee.taa_render_samples = 16
+    except Exception: pass
+    R.use_motion_blur = False
+R.image_settings.file_format = 'JPEG'; R.image_settings.quality = 95; D = os.path.abspath('fotogramas') + os.sep; print('CLIPPER motor', gpu or 'eevee', 'montar', round(time.time() - T0, 1), flush=True)
+if E.get('probar'):
+    for i, t in enumerate(E['probar']): t1 = time.time(); f = 1 + float(t) * FPS; S.frame_set(int(f), subframe=f % 1); R.filepath = D + f'p{i}.jpg'; bpy.ops.render.render(write_still=True); print('CLIPPER prueba', i, round(time.time() - t1, 1), flush=True)
+else: R.filepath = D; bpy.ops.render.render(animation=True)

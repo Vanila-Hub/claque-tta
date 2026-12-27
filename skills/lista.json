@@ -1,4 +1,5 @@
 [
+  { "id": "clipper", "nombre": "Vídeos que enganchan", "de": "Clipper", "repo": "Vanila-Hub/claque-tta", "version": "0.8.0", "que": "El método para explicar algo y que se vea entero, y para que el 3D parezca de verdad" },
   { "id": "movimiento", "nombre": "Movimiento", "de": "LottieFiles", "repo": "LottieFiles/motion-design-skill", "version": "d77a9fc8cb371cab1ba5420df5bfd232cd14c9bb", "que": "Ritmo, curvas y entradas para que nada se mueva a lo tonto" },
   { "id": "hyperframes", "nombre": "HyperFrames", "de": "HeyGen", "repo": "heygen-com/hyperframes", "version": "9beec91433ad28faa251f626143b296b6ded16c1", "que": "Transiciones que enlazan una escena con otra y subtítulos" },
   { "id": "gsap", "nombre": "GSAP", "de": "GreenSock", "repo": "greensock/gsap-skills", "version": "aed9cfd3277740755f6bfc1155c7aa645403b760", "que": "Animaciones encadenadas y textos por partes" },
