@@ -4,6 +4,8 @@ import path from 'node:path'
 import { IAS, limpiaUrl, modelos, turno } from './ias.js'
 import { MANUAL } from './manual.js'
 import { cual } from './idioma.js'
+/** Fallos del servicio de la IA que se pasan solos: se espera y se sigue. */
+const PASAJERO = /temporarily unavailable|overloaded|try again later|\b(502|503|529)\b/i
 import { CONSOLAS, consola, detalle, hay, quiere } from './consolas.js'
 const TODAS = { ...Object.fromEntries(Object.entries(CONSOLAS).map(([k, v]) => [k, { ...v, sinClave: true, consola: true }])), ...IAS }
 export const MODELOS = { 'claude-sonnet-5-6': { nombre: 'Sonnet 5.6', precio: [2, 10] }, 'claude-opus-5-6': { nombre: 'Opus 5.6', precio: [4, 20] } }
@@ -95,7 +97,7 @@ export class Charla {
   parar() { this.corte?.abort(); return this.estado() }
   async enviar(texto, visto, web = false) { if (!this.corte) this.web = web;
     if (CONSOLAS[this.ia] && this.#a.lista && !this.corte) { // la consola lleva su propia cuenta de lo hablado
-      const C = this.corte = new AbortController(); this.emitir({ tipo: 'inicio' }); try { await this.cargando; await this.#hablaConsola(String(texto).slice(0, 60000), visto, C) } catch (e) { if (!C.signal.aborted) this.emitir({ tipo: 'error', texto: e.message }) } finally { for (const f of [...this.permisos.values()]) f(false); this.corte = null; this.#suya(this.con?.sesion); this.emitir({ tipo: 'fin', ...this.estado() }) } return this.estado()
+      const C = this.corte = new AbortController(); this.emitir({ tipo: 'inicio' }); try { await this.cargando; for (let i = 0, t = String(texto).slice(0, 60000), v = visto; ; i++) try { await this.#hablaConsola(t, v, C); break } catch (e) { if (i > 1 || C.signal.aborted || !PASAJERO.test(e.message) || !this.con?.sesion) throw e; await new Promise(r => setTimeout(r, 4000 * (i + 1))); if (C.signal.aborted) break; t = v = 'El servicio ha fallado un momento. Sigue justo donde lo dejaste, sin repetir lo que ya esta hecho.' } } catch (e) { if (!C.signal.aborted) this.emitir({ tipo: 'error', texto: e.message }) } finally { for (const f of [...this.permisos.values()]) f(false); this.corte = null; this.#suya(this.con?.sesion); this.emitir({ tipo: 'fin', ...this.estado() }) } return this.estado()
     }
     if (!this.#a.lista) throw Error('Conecta una IA primero'); if (this.corte) throw Error('Todavía está trabajando'); const C = this.corte = new AbortController(), n0 = this.msgs.length; this.msgs.push({ role: 'user', content: [{ type: 'text', text: [String(texto).slice(0, 60000), this.#ahora()].filter(Boolean).join('\n\n') }] }); this.emitir({ tipo: 'inicio' })
     try {
