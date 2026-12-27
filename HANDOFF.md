@@ -1,6 +1,6 @@
 # Clipper: traspaso
 
-27 de diciembre de 2026. Publicada la 0.9.0; preparada la 0.10.0, sin publicar. Escrito por Claude al pasar el proyecto a Claude Code.
+27 de diciembre de 2026. Publicada la 0.10.0. Escrito por Claude al pasar el proyecto a Claude Code.
 
 ## Qué quiere Franky
 Un editor de vídeo para gente que no sabe editar. Pones vídeos de referencia y tu material, hablas con Claude, acordáis el guion y él monta. Tiene que ser **abrir y usar**: sin buscar repos ni instalar piezas. Para canales, vídeos explicativos y redes, muy basado en CapCut, y combinado con Blender y DaVinci.
@@ -187,14 +187,14 @@ La imagen original sale de un TikTok y es pequeña. Para publicarlo hacen falta 
 - Ningún estilo va ya a 12 pasos por segundo (`PASOS` está vacío): se veía entrecortado.
 - Al exportar, si una escena 3D cubre el cuadro se captura en JPEG (el doble de rápido). ProRes sigue en PNG.
 
-## Diseño propio por estilo (27-12-2026, sin publicar)
+## Diseño propio por estilo (27-12-2026, en la 0.10.0)
 - `mundo/cuerpos.js`: `FAMILIA` dice qué cuerpo lleva cada estilo; `CUERPOS`, las medidas; `ELLA`, lo que cambia con el pelo largo; `cara()`, los ojos y la boca de cada familia; `gesto()`, su forma de moverse. El esqueleto es el de `gente.js`, así que toda acción nueva sirve en todos. Bloques y píxeles siguen con el muñeco de `gente.js`.
 - Familias planas (`plano`: papel, riso, vidriera, sombras): giran en su plano y siempre miran a la cámara.
 - `mundo/cosas.js` `conEstilo()`: árboles y nubes cambian de forma. El desierto lleva mesetas en vez de pirámides.
 - `npx electron prueba/muestrario.mjs [accion | seres | luna] [ids]`: lámina con los mismos personajes en todos los estilos. Mirarla siempre que se toque un cuerpo.
 - Investigación de estilos y voces: `docs/investigacion-estilos-y-voces.md`. 
 
-## Automático, golpes y Atleta (27-12-2026, sin publicar)
+## Automático, golpes y Atleta (27-12-2026, en la 0.10.0)
 - **Dos niveles** (`data-nivel` en `<html>`, `ponNivel` en `ui/app.js`): `base` es Automático (temas, estilo, días: `ui/publicar.js`) y `pro` el editor de siempre con sus vistas Sencilla y Completa (`data-modo`: `facil` y `pro`). Lo que se le pide a la IA cada día es `encargo` en `nucleo/publicar.js`; obliga a leer las guías.
 - **Sin / con, números y bocadillos**: `sello` y `bocadillo` se pintan en `sellado()` (`nucleo/escenas.js`); `sin` pone `gris` en la escena (sin color, cámara y sucesos parados) y `con` usa la semilla de la anterior para que el sitio sea idéntico. `mundo/cerca.js` pone lo que asoma pegado a la cámara (dos de cada tres escenas). Muestra: `prueba/sal/cinco`. Con tarjeta encima, `setViewOffset` recibe el ancho real: con 1000×1000 la gente salía estirada.
 - **Imagen negra**: visto una vez en la primera imagen tras grabar la voz, sin poder repetirlo. `lienzo()` en `main.js` detecta la escena 3D negra (`negra()`) y la vuelve a pintar con `repintar`; probado simulando el fallo. Sale `NEGRA arreglada` por consola.
@@ -202,7 +202,7 @@ La imagen original sale de un TikTok y es pequeña. Para publicarlo hacen falta 
 - Sonido: `ruidos` da varias capas por golpe y `main.js` las reparte en dos pistas.
 - Pruebas: `golpes`, `sencillo raton` (que todo botón se note) y `automatico-real` (IA de verdad, gasta de la cuenta, no publica).
 
-## Voz por defecto: Rodrigo (27-12-2026, sin publicar)
+## Voz por defecto: Rodrigo (27-12-2026, en la 0.10.0)
 - Franky eligió de oído: **Rodrigo** por defecto; de reserva, **Ximena** y **Lucía**. Las dos primeras son de ZONOS3-Mini; Lucía es de Chatterbox y va sin tarjeta gráfica.
 - `nucleo/viva.js`: baja el modelo (923 MB, versión fija, cada archivo comprobado), lo sirve en `clipper://app/viva/` y habla en una ventana oculta con WebGPU, que se cierra a los 90 s para soltar la tarjeta. El motor oficial está sin tocar en `nucleo/zonos/`.
 - Solo en español. `valeViva()` mira la tarjeta antes de bajar nada. Si falla, `hablar()` pasa a la reserva; si va muy lenta, deja un archivo `lenta` en la carpeta del modelo y no se vuelve a usar.
