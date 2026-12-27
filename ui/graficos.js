@@ -3,6 +3,8 @@ import { fin, suave } from '../nucleo/tiempo.js'
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sal = p => 1 - (1 - cl(p)) ** 3
 let Motor, trae // el motor 3D pesa: solo se carga si el video tiene escenas en 3D
 export const cargaMundo = () => trae ??= import('./mundo.js').then(m => { Motor = m.motor })
+/** Palabras de una en una, sin dejar sola a "a", "un" o "se": esas van con la siguiente. */
+export const sueltas = w => { const L = []; for (let i = 0; i < w.length; i++) { const u = L.at(-1); if (u && u.x.length <= 3 && u.n < 3 && (u.x + w[i]).length <= 13 && !/[.,;:!?…]$/.test(u.x)) { u.x += ' ' + w[i]; u.n++ } else L.push({ i, x: w[i], n: 1 }) } return L }
 export class Graficos {
   constructor(raiz) { this.raiz = raiz; this.mapa = new Map() }
   proyecto(p) {
@@ -26,7 +28,7 @@ export class Graficos {
   medidas() {
     const R = this.raiz.getBoundingClientRect(), r = []
     for (const m of this.mapa.values()) {
-      if (!m.d) continue; const c = m.c, sub = c.tipo === 'subtitulos', L = sub ? c.lineas.flatMap(l => { const w = l[2].split(/\s+/); return c.modo === 'una' ? w.map(x => [l[0], x]) : c.modo === 'palabra' ? w.map((_, i) => i % 3 ? null : [l[0], w.slice(i, i + 3).join(' ')]).filter(Boolean) : [[l[0], l[2]]] }) : [[0, null]], b = { x0: 9, y0: 9, x1: -9, y1: -9 }; let peor = -9, l0 = 0
+      if (!m.d) continue; const c = m.c, sub = c.tipo === 'subtitulos', L = sub ? c.lineas.flatMap(l => { const w = l[2].split(/\s+/); return c.modo === 'una' ? sueltas(w).map(g => [l[0], g.x]) : c.modo === 'palabra' ? w.map((_, i) => i % 3 ? null : [l[0], w.slice(i, i + 3).join(' ')]).filter(Boolean) : [[l[0], l[2]]] }) : [[0, null]], b = { x0: 9, y0: 9, x1: -9, y1: -9 }; let peor = -9, l0 = 0
       const tf = m.d.style.transform; m.d.style.transform = tf.match(/translate\([^)]*\)/)[0]
       for (const [l, x] of L) { if (sub) m.palabras(x); const q = m.d.getBoundingClientRect(), k = { x0: (q.left - R.left) / R.width, y0: (q.top - R.top) / R.height, x1: (q.right - R.left) / R.width, y1: (q.bottom - R.top) / R.height }, s = Math.max(-k.x0, -k.y0, k.x1 - 1, k.y1 - 1); if (s > peor) { peor = s; l0 = l } b.x0 = Math.min(b.x0, k.x0); b.y0 = Math.min(b.y0, k.y0); b.x1 = Math.max(b.x1, k.x1); b.y1 = Math.max(b.y1, k.y1) }
       m.d.style.transform = tf; m.q = m.t0 = null; if (L.length) r.push({ id: c.id, l: l0, x: m.e.x, y: m.e.y, tam: m.e.tam, ...b })
@@ -42,7 +44,7 @@ export class Graficos {
       if (c.tipo === 'html') { const A = m.r.getAnimations(); for (const a of A) { a.pause(); a.currentTime = l * 1000 } k += `|${c.id}:${A.length && !c.estatico ? l.toFixed(4) : 0}`; continue }
       if (c.tipo === 'subtitulos') {
         const L = c.lineas.find(([a, b]) => l >= a && l < b); let s = '', on = null, ini = null
-        if (L) { s = L[2]; if (c.modo && c.modo !== 'normal') { const w = s.split(/\s+/); let i = 0; if (L[3]) while (i < w.length - 1 && l >= L[3][i + 1]) i++; else { const tot = w.reduce((a, x) => a + x.length + 2, 0); let q = (l - L[0]) / (L[1] - L[0]) * tot; while (i < w.length - 1 && q > w[i].length + 2) q -= w[i++].length + 2 } if (c.modo === 'palabra') { const g = Math.floor(i / 3) * 3; s = w.slice(g, g + 3).join(' '); on = i - g } else if (c.modo === 'una') { s = w[i].replace(/^[¿¡"«(]+|[.,;:"»)…]+$/g, '') || w[i]; on = 0 } else on = i; ini = L[3]?.[i] ?? null } }
+        if (L) { s = L[2]; if (c.modo && c.modo !== 'normal') { const w = s.split(/\s+/); let i = 0; if (L[3]) while (i < w.length - 1 && l >= L[3][i + 1]) i++; else { const tot = w.reduce((a, x) => a + x.length + 2, 0); let q = (l - L[0]) / (L[1] - L[0]) * tot; while (i < w.length - 1 && q > w[i].length + 2) q -= w[i++].length + 2 } if (c.modo === 'palabra') { const g = Math.floor(i / 3) * 3; s = w.slice(g, g + 3).join(' '); on = i - g } else if (c.modo === 'una') { const g = sueltas(w).findLast(g => g.i <= i); i = g.i; s = g.x.replace(/^[¿¡"«(]+|[.,;:"»)…]+$/g, '') || g.x; on = 0 } else on = i; ini = L[3]?.[i] ?? null } }
         const q = s + '#' + on; if (m.q !== q) { m.q = q; m.palabras(s, on) } m.d.style.visibility = s ? 'inherit' : 'hidden'; let z = 1
         if (s && (['pop', 'caja', 'una'].includes(c.modo))) { if (m.t0 !== q) { m.t0 = q; m.ini = ini } const e = cl((l - (c.modo !== 'caja' ? ini ?? L[0] : L[0])) / (c.modo === 'una' ? .11 : .16)); z = c.modo === 'una' ? .8 + .2 * sal(e) : c.modo === 'pop' ? 1 + .16 * Math.sin(e * Math.PI) * (1 - e * .3) : .86 + .14 * sal(e); if (c.modo === 'pop') m.w.forEach((p, i) => p.style.transform = i === on ? `scale(${z})` : ''); else { m.d.style.transform = m.d.style.transform.replace(/ scale.*$/, '') + ` scale(${z})`; if (c.modo === 'caja') m.w.forEach((p, i) => { p.style.background = i === on ? m.e.destacado : ''; p.style.color = i === on ? '#0b0c0d' : ''; p.style.boxShadow = i === on ? `0 0 0 .1em ${m.e.destacado}` : ''; p.style.borderRadius = '.08em'; p.style.textShadow = i === on ? 'none' : '' }) } }
         k += `|${c.id}:${q}:${z.toFixed(3)}`; continue

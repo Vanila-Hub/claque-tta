@@ -52,7 +52,7 @@ export class Skills {
   #escribe(id, R) {
     const n = path.join(this.mias, '.' + id), f = path.join(this.mias, id); fs.rmSync(n, { recursive: true, force: true })
     for (const [k, L] of Object.entries(R)) for (const a of L) { const s = path.resolve(n, k, a.ruta); if (!s.startsWith(path.resolve(n, k) + path.sep) || /[<>:"|?*\0]/.test(a.ruta)) continue; fs.mkdirSync(path.dirname(s), { recursive: true }); fs.writeFileSync(s, a.datos) }
-    fs.rmSync(f, { recursive: true, force: true }); fs.renameSync(n, f)
+    fs.rmSync(f, { recursive: true, force: true }); for (let i = 0; ; i++) try { fs.renameSync(n, f); break } catch (e) { if (i > 24 || !['EPERM', 'EBUSY', 'EACCES'].includes(e.code)) throw e; Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 80) } // el antivirus la tiene cogida un instante
   }
   /** De un proyecto enorme, solo los textos que hacen falta, con un indice nuestro delante. */
   async #piezas({ id, nombre, repo, version, piezas, de_pieza }) {
