@@ -1,14 +1,24 @@
-**Descarga `Clipper-Instalar-0.7.0.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.7.0.exe` and open it.** 64-bit Windows 10 or 11.
+**Descarga `Clipper-Instalar-0.8.0.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.8.0.exe` and open it.** 64-bit Windows 10 or 11.
 
 Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información* y *Ejecutar de todas formas*. Con el *Control inteligente de aplicaciones* activado no se puede abrir. / Clipper is not signed yet: if Windows warns you, choose *More info*, then *Run anyway*. It will not open with *Smart App Control* turned on.
 
 ### Novedades
+- **Vídeos desde cero con cualquier IA**, también las pequeñas y gratuitas: diez tipos de escena ya diseñados y animados (cifras, comparaciones, barras, viajes, fechas…) y una guía completa que la IA recibe al empezar.
+- **Escenas en 3D con Blender sin escribir código**: la IA las describe y entran solas en la línea de tiempo.
+- **Ya no hace falta arrastrar los archivos**: la IA busca en Vídeos, Descargas, Escritorio, Imágenes y Música, y sabe en todo momento qué hay en tu proyecto.
+- **Investigar un tema**: la IA busca en internet, te propone tres enfoques y escribe el guion con el enlace de cada dato al lado. Con Claude Code u OpenCode.
+- **Modo Fácil más limpio**: empiezas solo con la conversación, y lo demás aparece cuando hace falta.
 - **Claude Code, OpenCode y Antigravity dentro del chat**, con la sesión que ya tienes iniciada y sin poner claves. Ves la respuesta mientras se escribe, te piden permiso y puedes parar.
 - **Cada proyecto tiene su conversación**: al abrirlo vuelve la suya. Solo salen las conversaciones de la carpeta de Clipper.
 - **Ajustes, con tus skills**: guías de movimiento, transiciones y 3D que la IA lee cuando le hacen falta. Ya vienen puestas, valen para cualquier IA y puedes añadir más desde GitHub o una carpeta.
 - Estas consolas solo pueden editar en Clipper: no usan la terminal ni cambian tus archivos.
 
 ### What's new
+- **Videos from scratch with any AI**, small and free ones included: ten designed, animated scene types (figures, comparisons, bars, journeys, dates…) and a full guide the AI gets when it starts.
+- **3D scenes with Blender, no code needed**: the AI describes them and they land on the timeline by themselves.
+- **No more dragging files in**: the AI looks in Videos, Downloads, Desktop, Pictures and Music, and always knows what is in your project.
+- **Research a topic**: the AI searches the web, suggests three angles and writes the script with a link next to every fact. With Claude Code or OpenCode.
+- **A cleaner Easy mode**: you start with just the conversation, and the rest appears when you need it.
 - **Claude Code, OpenCode and Antigravity inside the chat**, using the session you already have and no keys. Replies appear as they are written, they ask for permission and you can stop them.
 - **Every project has its own conversation**: it comes back when you open the project. Only conversations from Clipper's folder are shown.
 - **Settings, with your skills**: motion, transition and 3D guides the AI reads when it needs them. They come ready, work with any AI, and you can add more from GitHub or a folder.

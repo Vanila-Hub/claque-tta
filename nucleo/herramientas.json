@@ -1,5 +1,5 @@
 {
- "guia": "Clipper es el editor de video de este ordenador. El usuario ve en directo lo que haces y deja notas. Los originales nunca se modifican.\nOrden: estado > proyecto nuevo > importar > mirar (MIRA los clips) > escuchar (silencios, ritmo) > editar > revelar (color) > ver (COMPRUEBA) > revisar (busca fallos) > exportar. Tiempos en segundos. Para redes (9:16), estilo CapCut: gancho en los 2 primeros segundos, un cambio visual cada 1-3 s, subtitulos \"caja\" o \"pop\" con las palabras de \"transcribir\", zooms cortos con claves de escala, efectos de sonido en los cortes, y nada importante en el 15 % de arriba ni en el 20 % de abajo. Lee \"notas\" al empezar cada turno y marcalas hechas al resolverlas.",
+ "guia": "Clipper es el editor de video de este ordenador. El usuario ve en directo lo que haces y deja notas. Los originales nunca se modifican. Antes de tu primer montaje lee \"guia\": trae recetas y ejemplos.\nSin material tambien se hacen videos: \"crear_video\" (escenas animadas) y \"escena3d\" (Blender). Si hace falta material, buscalo tu con \"buscar_material\" e \"importar\": no pidas al usuario que lo arrastre.\nOrden: estado > proyecto nuevo > importar > mirar (MIRA los clips) > escuchar (silencios, ritmo) > editar > revelar (color) > ver (COMPRUEBA) > revisar (busca fallos) > exportar. Tiempos en segundos. Para redes (9:16), estilo CapCut: gancho en los 2 primeros segundos, un cambio visual cada 1-3 s, subtitulos \"caja\" o \"pop\" con las palabras de \"transcribir\", zooms cortos con claves de escala, efectos de sonido en los cortes, y nada importante en el 15 % de arriba ni en el 20 % de abajo. Lee \"notas\" al empezar cada turno y marcalas hechas al resolverlas.",
  "lista": [
   {
    "name": "estado",
@@ -58,6 +58,162 @@
     "additionalProperties": false
    },
    "titulo": "Crear, abrir o guardar proyecto"
+  },
+  {
+   "name": "guia",
+   "description": "Recetas paso a paso y ejemplos listos para copiar: video desde cero, con clips propios, alguien hablando, 3D. Leela una vez antes de tu primer montaje si no la tienes ya.",
+   "input_schema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "titulo": "Leer la guia"
+  },
+  {
+   "name": "crear_video",
+   "description": "Crea un video desde cero, sin material: tu das el contenido y Clipper dibuja y anima cada escena a pantalla completa, las pone seguidas y anade sonido en los cortes. Es la forma normal de hacer un video explicativo. Tipos de escena y lo que necesitan:\nportada {titulo, texto?, icono?} · cifra {numero, unidad?, titulo?, texto?, icono?} · lista {titulo?, datos:[\"...\", {nombre,texto?,icono?}]} · comparar {titulo?, datos:[{nombre,valor,icono?},{...}]} · barras {titulo?, datos:[{nombre,valor}]} · viaje {titulo?, icono: lo que se mueve, datos:[{nombre,icono} salida, {nombre,icono} llegada]} · tiempo (fechas) {titulo?, datos:[{nombre:\"2027\",texto}]} · ilustracion {icono, titulo?, texto?} · frase {texto} · cierre {titulo, texto?, icono?}.\nfondo: espacio, noche, cielo, bosque, fuego, oscuro, claro, transparente o \"#rrggbb\" (\"transparente\" deja ver el video o el 3D que haya debajo). icono: un emoji o cohete, luna, tierra, sol, planeta, ojo. color: \"#rrggbb\" para resaltar. dur en segundos (si falta, la justa para leerla). Para cambiar una escena ya puesta: \"cambiar\" con su id y una sola escena.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "escenas": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "tipo": {
+         "type": "string",
+         "enum": [
+          "portada",
+          "cifra",
+          "lista",
+          "comparar",
+          "barras",
+          "viaje",
+          "tiempo",
+          "ilustracion",
+          "frase",
+          "cierre"
+         ]
+        },
+        "titulo": {
+         "type": "string"
+        },
+        "texto": {
+         "type": "string"
+        },
+        "numero": {
+         "type": [
+          "string",
+          "number"
+         ]
+        },
+        "unidad": {
+         "type": "string"
+        },
+        "icono": {
+         "type": "string"
+        },
+        "datos": {
+         "type": "array",
+         "items": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "object",
+            "properties": {
+             "nombre": {
+              "type": "string"
+             },
+             "valor": {
+              "type": [
+               "string",
+               "number"
+              ]
+             },
+             "texto": {
+              "type": "string"
+             },
+             "icono": {
+              "type": "string"
+             }
+            },
+            "additionalProperties": false
+           }
+          ]
+         }
+        },
+        "fondo": {
+         "type": "string"
+        },
+        "color": {
+         "type": "string"
+        },
+        "dur": {
+         "type": "number"
+        }
+       },
+       "required": [
+        "tipo"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "formato": {
+      "type": "string",
+      "description": "9:16, 16:9, 1:1… Solo si el proyecto esta vacio"
+     },
+     "inicio": {
+      "type": "number",
+      "description": "segundo; por defecto, al final de lo que haya"
+     },
+     "sonido": {
+      "type": "boolean"
+     },
+     "cambiar": {
+      "type": "string"
+     },
+     "datos_del_usuario": {
+      "type": "boolean",
+      "description": "true solo si todas las cifras las ha dado el usuario"
+     }
+    },
+    "required": [
+     "escenas"
+    ],
+    "additionalProperties": false
+   },
+   "titulo": "Crear escenas animadas"
+  },
+  {
+   "name": "buscar_material",
+   "description": "Busca videos, fotos y audios en las carpetas del usuario (Videos, Descargas, Escritorio, Imagenes, Musica), los mas nuevos primero, con su ruta para \"importar\". Usalo tu cuando haga falta material: no pidas que lo arrastren. \"texto\": parte del nombre. \"carpeta\": otra carpeta que haya dicho el usuario.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "texto": {
+      "type": "string"
+     },
+     "tipo": {
+      "type": "string",
+      "enum": [
+       "video",
+       "foto",
+       "audio"
+      ]
+     },
+     "dias": {
+      "type": "number",
+      "description": "solo lo de los ultimos dias"
+     },
+     "carpeta": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   },
+   "titulo": "Buscar material en el ordenador"
   },
   {
    "name": "importar",
@@ -452,8 +608,100 @@
    "titulo": "Corte limpio de una grabacion"
   },
   {
+   "name": "escena3d",
+   "description": "Crea un video 3D realista con el Blender del usuario SIN escribir codigo: describes la escena y al terminar entra sola en la linea de tiempo. Lee antes skills {\"nombre\":\"3d-realista\"} (metodo y ejemplos) y, si el video explica algo, {\"nombre\":\"video-explicativo\"}.\nPrimero SIEMPRE \"probar\":[1] (uno o varios segundos): devuelve esos fotogramas en unos 15 s, sin crear el video. Miralos, corrige y repite. Cuando este bien, llama igual sin \"probar\" (1 a 6 minutos; \"tareas\" con esperar).\nEjes: x derecha, y hacia el fondo, z arriba. Camara por defecto en [0,-9,2.5] mirando a [0,0,0]: en vertical se ven unos 5 de ancho por 8 de alto; en horizontal, 8 por 4,5.\nobjetos: [{forma, nombre, en:[x,y,z], tam, giro:[grados], material, color, gira: grados/s, anima:[{t:segundo, en?, giro?, tam?}]}].\nFormas hechas: starship (la nave, 5,2 de alto, escudo negro hacia -y y acero hacia +y; motor:false la apaga), starship-completa (con el propulsor, 12,3 de alto, su centro es la union), starship-lunar (la que aluniza: blanca, sin alas, con patas que llegan a z=-3, puerto de acople en el morro), starship-deposito (blanca, guarda combustible en orbita), orion (capsula con alas solares, mide 0,8 y 1,9 de ancho; morro hacia +z), tierra, luna, planeta (radio 1; \"gas\":true con bandas).\nFormas para construir lo demas: silueta {puntos:[[x,y]...] contorno visto desde arriba, espejo:true refleja la mitad, grosor, abomba:0-1}, torno {perfil:[[radio,z]...]} (todo lo redondo; corte:110 lo abre para ver por dentro, con color_corte), tubo {puntos:[[x,y,z]...], radio, pulso:{n,color} destellos que lo recorren}, grupo {partes:[...]}, caja, cilindro, cono, esfera, toro (miden 2), plano, texto, estela, vapor {zona:[ancho,largo]} sobre un ala, luces {zona, n, pueblos} de casas en el suelo, particulas {zona:[x,y,z], n, radio, deriva} (polvo, burbujas, gotas).\nmaterial: metal, acero, oro, pintura, plastico, cristal, goma, mate, militar (con planchas), madera, tela, roca, hormigon, cobre, piel, agua, papel. \"brillo\":n da luz propia.\nescenario: espacio, luna, marte, desierto, montanas, nieve, mar, submarino, cielo, estudio, interior (mesa de madera y habitacion desenfocada; suelo = altura de la mesa). hora:\"atardecer\". nubes: cuantas. suelo: altura del terreno (z). vuelo:true si la camara va alta. niebla: 0-3.\ncamara: {en, mira, hasta (donde acaba), mira_hasta, lente, sigue:\"nombre\", acompana:true (viaja con el), temblor:0-3, desenfoque:0-1 (fondo borroso)}.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "objetos": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "forma": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "forma"
+       ],
+       "additionalProperties": {}
+      }
+     },
+     "camara": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": {}
+     },
+     "escenario": {
+      "type": "string"
+     },
+     "hora": {
+      "type": "string"
+     },
+     "nubes": {
+      "type": "number"
+     },
+     "nubes_altura": {
+      "type": "number"
+     },
+     "suelo": {
+      "type": "number"
+     },
+     "relieve": {
+      "type": "number"
+     },
+     "vuelo": {
+      "type": "boolean"
+     },
+     "niebla": {
+      "type": "number"
+     },
+     "sol": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "description": "de donde viene la luz [x,y,z]"
+     },
+     "fondo": {
+      "type": "string"
+     },
+     "exposicion": {
+      "type": "number"
+     },
+     "probar": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      },
+      "description": "segundos que quieres ver antes de hacer el video"
+     },
+     "dur": {
+      "type": "number",
+      "description": "segundos, hasta 12; por defecto 5"
+     },
+     "nombre": {
+      "type": "string"
+     },
+     "inicio": {
+      "type": "number",
+      "description": "segundo del montaje donde se coloca; por defecto, al final"
+     },
+     "colocar": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "objetos"
+    ],
+    "additionalProperties": false
+   },
+   "titulo": "Crear escena en 3D"
+  },
+  {
    "name": "blender",
-   "description": "Ejecuta un script de Python (bpy) en el Blender del usuario, sin ventana, y anade el resultado a los medios. El usuario da permiso una vez por sesion. El script renderiza en la carpeta actual: secuencia en fotogramas/ (se convierte en video a \"fps\") o una imagen suelta. Escena vacia: bpy.ops.wm.read_factory_settings(use_empty=True). En segundo plano: consulta \"tareas\". No lo uses para nada que no sea crear la escena.",
+   "description": "Solo para lo que \"escena3d\" no sabe hacer. Ejecuta un script de Python (bpy) en el Blender del usuario, sin ventana, y anade el resultado a los medios. El usuario da permiso una vez por sesion. El script renderiza en la carpeta actual: secuencia en fotogramas/ (se convierte en video a \"fps\") o una imagen suelta. Escena vacia: bpy.ops.wm.read_factory_settings(use_empty=True). En segundo plano: consulta \"tareas\". No lo uses para nada que no sea crear la escena.",
    "input_schema": {
     "type": "object",
     "properties": {
@@ -476,12 +724,15 @@
   },
   {
    "name": "tareas",
-   "description": "Estado de las escenas de Blender. \"cancelar\" detiene una.",
+   "description": "Estado de las escenas 3D. \"esperar\": segundos que espera a que acaben (hasta 50; repite si siguen en marcha). \"cancelar\" detiene una.",
    "input_schema": {
     "type": "object",
     "properties": {
      "cancelar": {
       "type": "string"
+     },
+     "esperar": {
+      "type": "number"
      }
     },
     "additionalProperties": false
@@ -687,6 +938,34 @@
        ],
        "additionalProperties": false
       }
+     },
+     "como_funciona": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "paso": {
+         "type": "string",
+         "description": "que pasa"
+        },
+        "donde": {
+         "type": "string"
+        },
+        "quien": {
+         "type": "string",
+         "description": "que maquina, version o persona exacta"
+        },
+        "se_ve": {
+         "type": "string",
+         "description": "como es: forma, color, tamano, piezas que la distinguen"
+        }
+       },
+       "required": [
+        "paso"
+       ],
+       "additionalProperties": false
+      },
+      "description": "el proceso real, en orden y con su version exacta"
      },
      "dudas": {
       "type": "array",

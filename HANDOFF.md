@@ -46,6 +46,11 @@ Para desarrollar: `npm install`, `node herramientas/puente.mjs`, `npm start`. Ha
 - **IAs comprobadas de verdad**: `node prueba/servicios.mjs` (llega a cada servicio y una clave falsa se rechaza) y `node prueba/ollama.mjs` (edición real; el modelo de 4B acierta una de cada dos). Faltan claves reales.
 - **Guion y notas** comparten pestaña (`#guion`).
 - **Fácil por etapas (0.8.0).** `etapa()` en `ui/app.js` pone `data-etapa` y el CSS del final de `estilo.css` esconde lo que aún no hace falta. El idioma está en Ajustes; duración, estilo, subtítulos y música, tras "Opciones". Prueba: `prueba/sencillo.mjs`. En modo prueba, `main.js` pinta un punto que parpadea: con la pantalla quieta las capturas no acaban nunca.
+- **Crear desde cero con cualquier IA (0.8.0).** Nemotron solo ponía textos sobre negro y fallaba con Blender. Ahora:
+  - `nucleo/manual.js` (`MANUAL`): la guía larga con recetas y ejemplos que se copian. Va en `SISTEMA` para todas las IAs del chat; las de fuera la leen con la herramienta `guia`.
+  - `crear_video` → `nucleo/escenas.js`: diez tipos de escena ya diseñados. `escena3d` → `nucleo/escena3d.py`: 3D sin código, se coloca solo al terminar. Una sola luz con sombra y sin estela: con tres tardaba 25 s por fotograma.
+  - `buscar_material`: nombres de archivos de las carpetas de siempre. `contexto()` en `main.js` cuenta el estado de la app en cada mensaje (va en `<clipper>`, no se ve en el chat).
+  - Pruebas: `prueba/crear.mjs` y `prueba/crear.mjs 3d` (gratis); `prueba/crear-real.mjs ia modelo` (gasta cuenta).
 - **Investigar un tema (0.8.0).** Botón en Guion y notas: la IA busca (Claude Code u OpenCode; las demás no pueden aún y la app lo dice), guarda datos con su enlace y 3 enfoques en `p.investigacion`, la persona elige y sale el guion con `fuentes` (ids `d1`, `d2`…) en cada escena. Pulsar el botón vale como permiso para buscar y leer páginas durante esa respuesta (`charla.enviar(…, web)`); si se pide escribiendo, el aviso trae "Permitir todas en esta respuesta".
   - El método está en `nucleo/guionista.js` y llega a cualquier IA por la herramienta `investigacion`, que devuelve solo las instrucciones del paso que toca: `INVESTIGAR`, `ESCRIBIR` y, tras el primer borrador, `REPASAR`, que llega con `compara`: cada frase junto a lo que dice su fuente. `medir()` cuenta duración hablada, escenas de más, muletillas y cifras sin fuente; `guion` lo devuelve en `medida`.
   - Deshacer no toca el guion ni la investigación.
@@ -110,7 +115,7 @@ De Linux: `prueba/mcp.mjs`, `pantalla.mjs`, `completa.mjs` y `trans.mjs`, con `h
 - `mejorar` (limpiar la voz) solo se oye al exportar.
 - A DaVinci no pasan color, encaje, mezclas, capas de ajuste ni transiciones; los textos van como vídeo con transparencia.
 - `limpiar` no quita repeticiones de una palabra ("y y") si van pegadas.
-- Blender ejecuta código escrito por Claude: el permiso se pide una vez por sesión. No quitar ese aviso.
+- La herramienta `blender` ejecuta código escrito por la IA: el permiso se pide una vez por sesión. No quitar ese aviso. `escena3d` no lo pide porque la IA solo manda datos (`escena.json`) y el código es nuestro (`nucleo/escena3d.py`): no meter ahí nada que ejecute texto de la IA.
 - Vídeo HDR PQ: hay que convertirlo antes.
 - Los subtítulos automáticos bajan unos 490 MB la primera vez.
 

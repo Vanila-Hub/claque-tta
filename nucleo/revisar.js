@@ -62,6 +62,7 @@ async function sonido(p, med) {
   }
   const D = duracion(p); if (D > 4) {
     const C = await med.callados(p), todo = C.some(([a, b]) => b - a > D - .3); if (todo) r.push({ id: 'sin-sonido', grave: 3, t: 0, titulo: 'No suena nada', detalle: 'El vídeo no tiene sonido.', clips: [] })
+    else if (C.length > 2 && C.reduce((x, [a, b]) => x + b - a, 0) > D * .6) r.push({ id: 'solo-efectos', grave: 3, t: 0, titulo: 'Solo suenan efectos', detalle: 'Le falta una voz o música de fondo.', clips: [] })
     else C.filter(([a, b]) => b - a >= 1.5 && b < D - .3).forEach(([a, b]) => { const c = p.clips.find(c => c.medio && p.pistas.find(k => k.id === c.pista).tipo === 'video' && a + .05 >= c.inicio && a + .05 < fin(c)); r.push({ id: `silencio:${c?.id ?? 'x'}:${c ? Math.round(a - c.inicio) : Math.round(a)}`, grave: 3, t: a, dur: b - a, titulo: 'Silencio largo', detalle: `No suena nada durante ${s(b - a)}.`, clips: c ? [c.id] : [] }) })
   }
   return r
@@ -88,7 +89,7 @@ async function textos(p, med) {
   }
   return r
 }
-const PARTES = { imagen, sonido, textos }, DE = { hueco: 'imagen', falta: 'imagen', destello: 'imagen', borroso: 'imagen', apagado: 'imagen', repetido: 'imagen', oscuro: 'imagen', muda: 'sonido', voz: 'sonido', tapa: 'sonido', 'sin-sonido': 'sonido', silencio: 'sonido', leer: 'textos', rapido: 'textos', pisado: 'textos', cortado: 'textos', fuera: 'textos', zona: 'textos' }
+const PARTES = { imagen, sonido, textos }, DE = { hueco: 'imagen', falta: 'imagen', destello: 'imagen', borroso: 'imagen', apagado: 'imagen', repetido: 'imagen', oscuro: 'imagen', muda: 'sonido', voz: 'sonido', tapa: 'sonido', 'sin-sonido': 'sonido', silencio: 'sonido', 'solo-efectos': 'sonido', leer: 'textos', rapido: 'textos', pisado: 'textos', cortado: 'textos', fuera: 'textos', zona: 'textos' }
 /** Fallos del proyecto, los mas graves primero. "id" solo mira la parte de ese fallo. */
 export async function revisar(p, med, id) {
   const r = (await Promise.all(Object.entries(PARTES).filter(([k]) => !id || DE[id.split(':')[0]] === k).map(([, f]) => f(p, med)))).flat()
