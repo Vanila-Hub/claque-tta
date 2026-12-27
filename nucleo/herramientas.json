@@ -71,7 +71,7 @@
   },
   {
    "name": "crear_video",
-   "description": "Crea un video desde cero, sin material: tu das el contenido y Clipper dibuja y anima cada escena a pantalla completa, las pone seguidas y anade sonido en los cortes. Es la forma normal de hacer un video explicativo. Tipos de escena y lo que necesitan:\nportada {titulo, texto?, icono?} · cifra {numero, unidad?, titulo?, texto?, icono?} · lista {titulo?, datos:[\"...\", {nombre,texto?,icono?}]} · comparar {titulo?, datos:[{nombre,valor,icono?},{...}]} · barras {titulo?, datos:[{nombre,valor}]} · viaje {titulo?, icono: lo que se mueve, datos:[{nombre,icono} salida, {nombre,icono} llegada]} · tiempo (fechas) {titulo?, datos:[{nombre:\"2027\",texto}]} · ilustracion {icono, titulo?, texto?} · frase {texto} · cierre {titulo, texto?, icono?}.\nfondo: espacio, noche, cielo, bosque, fuego, oscuro, claro, transparente o \"#rrggbb\" (\"transparente\" deja ver el video o el 3D que haya debajo). icono: un emoji o cohete, luna, tierra, sol, planeta, ojo. color: \"#rrggbb\" para resaltar. dur en segundos (si falta, la justa para leerla). Para cambiar una escena ya puesta: \"cambiar\" con su id y una sola escena.",
+   "description": "Crea un video desde cero, sin material: tu das el contenido y Clipper dibuja y anima cada escena a pantalla completa, las pone seguidas y anade sonido en los cortes. Es la forma normal de hacer un video explicativo. Tipos de escena y lo que necesitan:\nportada {titulo, texto?, icono?} · impacto {clave: la palabra o el nombre, ENORME y con marco, titulo?: lo que la presenta (\"Se llama\"), etiqueta?, objeto?: estrella, corazon, rayo, play, flecha, bien, moneda, cubo (macizo, gira en 3D), numero?, unidad?, texto?} · cifra {numero, unidad?, titulo?, texto?, icono?} · lista {titulo?, datos:[\"...\", {nombre,texto?,icono?}]} · comparar {titulo?, datos:[{nombre,valor,icono?},{...}]} · barras {titulo?, datos:[{nombre,valor}]} · viaje {titulo?, icono: lo que se mueve, datos:[{nombre,icono} salida, {nombre,icono} llegada]} · tiempo (fechas) {titulo?, datos:[{nombre:\"2027\",texto}]} · ilustracion {icono, titulo?, texto?} · frase {texto} · cierre {titulo, texto?, icono?}.\nfondo: espacio, noche, cielo, bosque, fuego, oscuro, claro, transparente o \"#rrggbb\" (\"transparente\" deja ver el video o el 3D que haya debajo). icono: un emoji o cohete, luna, tierra, sol, planeta, ojo. color: \"#rrggbb\" para resaltar. \"estilo\":\"impacto\" en cualquier escena: letras grandes y juntas, rejilla oscura y un solo color vivo; si lo usas, en todas. Va bien para herramientas, marcas, noticias y cifras. dur en segundos (si falta, la justa para leerla). Para cambiar una escena ya puesta: \"cambiar\" con su id y una sola escena.",
    "input_schema": {
     "type": "object",
     "properties": {
@@ -84,6 +84,7 @@
          "type": "string",
          "enum": [
           "portada",
+          "impacto",
           "cifra",
           "lista",
           "comparar",
@@ -97,6 +98,22 @@
         },
         "titulo": {
          "type": "string"
+        },
+        "clave": {
+         "type": "string"
+        },
+        "etiqueta": {
+         "type": "string"
+        },
+        "objeto": {
+         "type": "string"
+        },
+        "estilo": {
+         "type": "string",
+         "enum": [
+          "normal",
+          "impacto"
+         ]
         },
         "texto": {
          "type": "string"
