@@ -1,4 +1,5 @@
 // El proyecto es un JSON. Todo cambio pasa por aplicar(): validado, en bloque y reversible.
+import { DIBUJOS, LUGARES } from './mundo.js'
 import { avance, cola, correr, CURVAS, dePista, duracion, fin, inverso } from './tiempo.js'
 import { LOOKS, PERFILES, BASE } from './color.js'
 import { recortar } from './texto.js'
@@ -14,11 +15,11 @@ const CAMPOS = {
   comun: ['id', 'pista', 'inicio', 'dur', 'nota'],
   video: ['medio', 'desde', 'velocidad', 'volumen', 'voz', 'mejorar', 'encaje', 'color', 'opacidad', 'entra', 'sale', 'fusion', 'ajuste'],
   audio: ['medio', 'desde', 'velocidad', 'volumen', 'voz', 'mejorar', 'entra', 'sale', 'bajar'],
-  grafico: ['tipo', 'texto', 'antetitulo', 'html', 'css', 'lineas', 'modo', 'estilo', 'animacion', 'estatico']
+  grafico: ['tipo', 'texto', 'antetitulo', 'html', 'css', 'lineas', 'modo', 'estilo', 'animacion', 'estatico', 'mundo']
 }
 const TR = ['fundido', 'negro', 'blanco', 'deslizar', 'izquierda', 'subir', 'bajar', 'zoom', 'barrido', 'circulo'], ANIM = ['ninguna', 'fundido', 'subir', 'zoom', 'maquina', 'palabras', 'barrido']
 export const FUSION = ['normal', 'pantalla', 'multiplicar', 'sumar']
-const MODOS = ['normal', 'karaoke', 'palabra', 'caja', 'pop']
+const MODOS = ['normal', 'karaoke', 'palabra', 'caja', 'pop', 'una']
 const ESTILO = ['fuente', 'tam', 'color', 'peso', 'alinear', 'x', 'y', 'ancho', 'caja', 'borde', 'sombra', 'mayusculas', 'separacion', 'interlinea', 'destacado']
 const solo = (o, ks, q) => { const m = Object.keys(o ?? {}).filter(k => !ks.includes(k)); if (m.length) falla(`${q}: campos desconocidos: ${m.join(', ')}. Validos: ${ks.join(', ')}`) }
 const mezcla = (a, b) => { const r = { ...a }; for (const [k, v] of Object.entries(b)) { if (v === null) delete r[k]; else r[k] = v && typeof v === 'object' && !Array.isArray(v) && r[k] && typeof r[k] === 'object' && !Array.isArray(r[k]) ? mezcla(r[k], v) : v } return r }
@@ -52,7 +53,7 @@ export class Editor {
       case 'recortar': { solo(o, ['tramos'], 'recortar'); if (!Array.isArray(o.tramos) || !o.tramos.length || o.tramos.some(x => !(Array.isArray(x) && x.length === 2 && x.every(Number.isFinite) && x[1] > x[0]))) falla('"tramos": [[desde, hasta], ...] en segundos del montaje')
         recortar(p, o.tramos, (q, todos, k) => { const t = { video: 'v', audio: 'a' }[k]; let n = 1; while ([...todos, ...q.clips].some(c => c.id === t + n)) n++; creados.push(t + n); return t + n }); break }
       case 'pista': { const k = p.pistas.find(x => x.id === o.id); solo(o, ['id', 'tipo', 'volumen', 'silenciada', 'oculta', 'quitar'], 'pista'); if (o.quitar) { p.pistas = p.pistas.filter(x => x !== k); p.clips = p.clips.filter(c => c.pista !== o.id) } else if (k) Object.assign(k, o, { tipo: k.tipo }); else p.pistas.push({ id: o.id, tipo: ['video', 'grafico', 'audio'].includes(o.tipo) ? o.tipo : falla('tipo: video, grafico o audio'), ...o }); break }
-      case 'formato': { solo(o, ['formato', 'fps', 'fondo', 'nombre'], 'formato'); if (o.formato) { const [w, h] = medida(o.formato); p.ancho = w; p.alto = h } if (o.fps) p.fps = o.fps; if (o.fondo) p.fondo = o.fondo; if (o.nombre) p.nombre = o.nombre; break }
+      case 'formato': { solo(o, ['formato', 'fps', 'fondo', 'nombre', 'dibujo'], 'formato'); if (o.dibujo !== undefined) { if (o.dibujo) { if (!DIBUJOS.includes(o.dibujo)) falla(`dibujo: ${DIBUJOS.join(', ')}`); p.dibujo = o.dibujo; for (const c of p.clips) if (c.mundo) c.mundo.dibujo = o.dibujo } else delete p.dibujo } if (o.formato) { const [w, h] = medida(o.formato); p.ancho = w; p.alto = h } if (o.fps) p.fps = o.fps; if (o.fondo) p.fondo = o.fondo; if (o.nombre) p.nombre = o.nombre; break }
       default: falla(`Operacion desconocida: ${op}. Validas: poner, secuencia, cambiar, quitar, cortar, recortar, desplazar, pista, formato`)
     }
   }
@@ -78,6 +79,7 @@ export function validar(p) {
       if (c.color) vColor(c, q)
       if (c.bajar) { solo(c.bajar, ['db'], q + '.bajar'); num(c.bajar.db, q + '.bajar.db', -60, 0) } num(c.opacidad, q + '.opacidad', 0, 1)
     } else {
+      if (c.mundo) { const w = c.mundo; if (c.tipo !== 'html' || !LUGARES.includes(w.lugar) || ![w.quien, w.cosas, w.pasa, w.camara].every(Array.isArray)) falla(`${q}.mundo: lo escribe "crear_video"; aqui solo se puede cambiar "dibujo"`); if (!DIBUJOS.includes(w.dibujo)) falla(`${q}.mundo.dibujo: ${DIBUJOS.join(', ')}`) }
       if (!['texto', 'subtitulos', 'html'].includes(c.tipo)) falla(`${q}.tipo: texto, subtitulos o html`); solo(c.estilo, ESTILO, q + '.estilo'); if (c.modo && !MODOS.includes(c.modo)) falla(`${q}.modo: ${MODOS.join(', ')}`); if (c.animacion) { solo(c.animacion, ['entra', 'sale', 'dur'], q + '.animacion'); for (const z of ['entra', 'sale']) if (c.animacion[z] && !ANIM.includes(c.animacion[z])) falla(`${q}.animacion.${z}: ${ANIM.join(', ')}`) }
       if (c.tipo === 'subtitulos' && !(Array.isArray(c.lineas) && c.lineas.every(l => Array.isArray(l) && (l.length === 3 || (l.length === 4 && Array.isArray(l[3]))) && l[1] > l[0]))) falla(`${q}.lineas: [[desde, hasta, texto, inicio_de_cada_palabra?], ...] en segundos del clip`); if (c.tipo === 'texto' && !c.texto) falla(`${q}: falta texto`); if (c.tipo === 'html' && !c.html) falla(`${q}: falta html`)
     }
@@ -86,5 +88,5 @@ export function validar(p) {
 }
 export function resumen(e) {
   const p = e.p, r = x => +x.toFixed(2)
-  return { nombre: p.nombre, ruta: e.ruta, formato: `${p.ancho}x${p.alto}`, fps: p.fps, duracion: r(duracion(p)), medios: Object.keys(p.medios).length, pistas: p.pistas.map(k => ({ ...k, clips: dePista(p, k.id).map(({ pista, ...c }) => ({ ...c, inicio: r(c.inicio), dur: r(c.dur), html: c.html ? '(html)' : undefined, css: undefined })) })), notas_del_usuario: p.notas.filter(n => !n.hecha) }
+  return { nombre: p.nombre, ruta: e.ruta, formato: `${p.ancho}x${p.alto}`, fps: p.fps, duracion: r(duracion(p)), ...(p.dibujo && { dibujo_elegido: p.dibujo }), medios: Object.keys(p.medios).length, pistas: p.pistas.map(k => ({ ...k, clips: dePista(p, k.id).map(({ pista, ...c }) => ({ ...c, inicio: r(c.inicio), dur: r(c.dur), html: c.html ? '(html)' : undefined, css: undefined, ...(c.mundo && { mundo: { lugar: c.mundo.lugar, dibujo: c.mundo.dibujo, quien: c.mundo.quien.map(x => x.nombre + ' ' + x.hace), cosas: c.mundo.cosas.map(x => x.cosa) } }) })) })), notas_del_usuario: p.notas.filter(n => !n.hecha) }
 }
