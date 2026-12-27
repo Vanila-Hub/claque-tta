@@ -192,4 +192,4 @@ La imagen original sale de un TikTok y es pequeña. Para publicarlo hacen falta 
 - Familias planas (`plano`: papel, riso, vidriera, sombras): giran en su plano y siempre miran a la cámara.
 - `mundo/cosas.js` `conEstilo()`: árboles y nubes cambian de forma. El desierto lleva mesetas en vez de pirámides.
 - `npx electron prueba/muestrario.mjs [accion | seres | luna] [ids]`: lámina con los mismos personajes en todos los estilos. Mirarla siempre que se toque un cuerpo.
-- Investigación de estilos y voces: `docs/investigacion-estilos-y-voces.md`. Pendiente: probar ZONOS3-Mini.
+- Investigación de estilos y voces: `docs/investigacion-estilos-y-voces.md`. ZONOS3-Mini probada en Electron: unas 9 veces más rápida que Chatterbox con tarjeta gráfica. Pendiente: que Franky elija de oído y probar un PC sin tarjeta.

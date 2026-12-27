@@ -23,7 +23,7 @@ Ideas sin hacer: noticiario, art déco, Memphis, pegatinas, una sola línea, pla
 
 ## Voces
 
-Hoy: Chatterbox (MIT) por defecto y Supertonic 3 como rápida. Datos de las fichas y de los propios autores; **nada probado aquí todavía**.
+Hoy: Chatterbox (MIT) por defecto y Supertonic 3 como rápida. Datos de las fichas y de los propios autores; solo ZONOS3-Mini está probada aquí (al final).
 
 | Voz | Licencia | Español | Para Clipper |
 |---|---|---|---|
@@ -37,3 +37,17 @@ Hoy: Chatterbox (MIT) por defecto y Supertonic 3 como rápida. Datos de las fich
 ZONOS3-Mini frente a ElevenLabs v4, según [su informe](https://arxiv.org/abs/2611.16525): parecido de voz 83,1 contra 82,9. En [una prueba pequeña de otros](https://www.promptus.ai/blog/clone-your-voice-free-local-ai-zonos3) gana en español, pero ElevenLabs suena más pulido y actúa mejor los susurros y el enfado. Los números los mide el propio fabricante. Chatterbox ya no tiene mantenimiento desde agosto de 2026 según una comparativa; hay que confirmarlo.
 
 Para decidir: grabar las mismas diez frases en español con Chatterbox y ZONOS3-Mini, medir segundos por frase en este PC (tarjeta de 4 GB) y sin tarjeta, y que elija Franky de oído.
+
+### Prueba en este PC (27-12-2026, tarjeta RTX A2000 de 4 GB)
+
+Diez frases en español por voz, de mujer y de hombre. ZONOS3-Mini va en una ventana de Electron aislada, con la página oficial.
+
+| | Chatterbox | ZONOS3-Mini |
+|---|---|---|
+| Descarga | 963 MB | 920 MB |
+| Segundos por frase | 10 a 12 (procesador) | 0,7 a 2 (tarjeta gráfica) |
+| Preparar | unos 10 s | sin medir por separado; 32 s con la descarga |
+| Se entiende (Parakeet, sin contar números en cifras) | un fallo menor en 238 palabras | ninguno en 238 palabras |
+| Memoria de la tarjeta | no usa | alrededor de 1,4 GB |
+
+Sin probar: un PC sin tarjeta gráfica, inglés y clonar una voz. Trae dos voces en español (Ximena y Rodrigo); Clipper ofrece diez. El gusto lo decide Franky con `prueba/sal/voces/comparar-voces.html`, que no dice cuál es cuál hasta el final.
