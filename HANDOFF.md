@@ -1,6 +1,6 @@
 # Clipper: traspaso
 
-27 de diciembre de 2026, versión 0.8.0. Escrito por Claude al pasar el proyecto a Claude Code.
+27 de diciembre de 2026, versión 0.9.0 (la 0.8.0 es la última publicada). Escrito por Claude al pasar el proyecto a Claude Code.
 
 ## Qué quiere Franky
 Un editor de vídeo para gente que no sabe editar. Pones vídeos de referencia y tu material, hablas con Claude, acordáis el guion y él monta. Tiene que ser **abrir y usar**: sin buscar repos ni instalar piezas. Para canales, vídeos explicativos y redes, muy basado en CapCut, y combinado con Blender y DaVinci.
@@ -21,6 +21,13 @@ Para desarrollar: `npm install`, `node herramientas/puente.mjs`, `npm start`. Ha
 2. Probar el chat con **claves reales** de Claude, OpenAI y Gemini. Las escribe Franky en la app, nunca en un chat ni en un archivo.
 3. Probar **Blender** (aviso de permiso) e importar un FCPXML en **DaVinci**. La app los detecta a los dos.
 4. Probar la voz con una grabación real de Franky: con voz sintética en español acierta todas las palabras.
+
+## Versión 0.9.0 (27 de diciembre, sin publicar)
+- **Selector de IA y modelo** en la caja del chat (`#quien`, `#iap`; `cambiaIA` en `ui/app.js`). `Charla.usar` acepta `{ ia, modelo }`. Al cambiar, `relevo` pasa a la nueva lo hablado que se ha perdido (8.000 letras, dentro de `<clipper>`) y `hilos` guarda la conversación de cada una para retomarla. Pruebas: `prueba/ia.mjs` y `prueba/consolas.mjs`.
+- **Publicar** (`ui/publicar.js`, `nucleo/publicar.js`, `nucleo/youtube.js`, `PUBLICAR` en `main.js`). Un vídeo al día; `rueda` reparte los temas por prioridad. «Hacer» abre un proyecto por día y se lo encarga a la IA del chat; al acabar queda «Para revisar». Al aprobar se exporta y se sube en privado con fecha, así YouTube lo publica con el PC apagado. **Ninguna IA puede aprobar ni publicar**: la herramienta `publicacion` solo guarda título, descripción y etiquetas. No cambiarlo.
+- El acceso de Google no va en el repositorio: `docs/youtube.md` explica cómo crearlo. **Falta probarlo con YouTube de verdad**; hasta ahora solo con un Google de mentira (`prueba/publicar.mjs` y `prueba/calendario.mjs`).
+- **TikTok e Instagram** quedan para después: necesitan un servidor pequeño (TikTok prohíbe meter su clave en código abierto) y que revisen Clipper. TikTok obliga a que la persona elija quién ve cada vídeo, sin valor puesto, y no acepta herramientas solo para cuentas propias.
+- **Clic derecho** en cualquier caja de texto: menú del sistema (`context-menu` en `main.js`).
 
 ## Versiones 0.3 y 0.4 (26 de diciembre)
 - **Siempre se entrega un `.exe`** (`npm run instalador`) que funcione en un ordenador recién puesto, con todo dentro. Se instala por usuario en `%LOCALAPPDATA%\Programs\Clipper`. No lleva firma. Lo único que se baja después son los modelos de voz: el de entender (490 MB) y las voces (129 MB la rápida, 963 MB la de estudio).

@@ -1,8 +1,11 @@
-**Descarga `Clipper-Instalar-0.8.0.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.8.0.exe` and open it.** 64-bit Windows 10 or 11.
+**Descarga `Clipper-Instalar-0.9.0.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.9.0.exe` and open it.** 64-bit Windows 10 or 11.
 
 Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información* y *Ejecutar de todas formas*. Con el *Control inteligente de aplicaciones* activado no se puede abrir. / Clipper is not signed yet: if Windows warns you, choose *More info*, then *Run anyway*. It will not open with *Smart App Control* turned on.
 
 ### Novedades
+- **Publicar por temas**: eliges de qué van tus vídeos y con qué prioridad. Clipper hace uno para cada día, tú lo revisas y YouTube lo publica a su hora, aunque tengas el ordenador apagado.
+- **Cambiar de IA sin perder la conversación**: el selector está en la caja de escribir, con todas tus IA y sus modelos.
+- **Menú del clic derecho** para cortar, copiar, pegar y eliminar texto.
 - **Vídeos desde cero con cualquier IA**, también las pequeñas y gratuitas: diez tipos de escena ya diseñados y animados (cifras, comparaciones, barras, viajes, fechas…) y una guía completa que la IA recibe al empezar.
 - **Escenas en 3D con Blender sin escribir código**: la IA las describe, las prueba en una imagen y entran solas en la línea de tiempo. Luz real, montañas, fondo del mar, interiores, vapor, y objetos cortados por la mitad para ver cómo son por dentro. También planos muy de cerca, con letras y circuitos impresos, pantallas encendidas, cajas que se vuelven transparentes y una cámara que viaja sin cortes. Y puedes usar tus propios modelos 3D. Tú eliges entre rapidez y calidad con un deslizador junto al chat. Hay astronautas que caminan y dejan huellas, polvo al aterrizar y naves que maniobran.
 - **Una frase y sale el vídeo entero**: escribe de qué va y Clipper pone solo la voz, los subtítulos, la música, los sonidos y un estilo que pega con el tema. Cada escena dura lo que dura su frase.
@@ -27,6 +30,9 @@ Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información*
 - Estas consolas solo pueden editar en Clipper: no usan la terminal ni cambian tus archivos.
 
 ### What's new
+- **Publish by topic**: choose what your videos are about and how important each topic is. Clipper makes one for each day, you review it and YouTube publishes it on time, even with your computer off.
+- **Switch AI without losing the conversation**: the picker is in the message box, with all your AIs and their models.
+- **Right-click menu** to cut, copy, paste and delete text.
 - **Videos from scratch with any AI**, small and free ones included: ten designed, animated scene types (figures, comparisons, bars, journeys, dates…) and a full guide the AI gets when it starts.
 - **3D scenes with Blender, no code needed**: the AI describes them, tests them as a still and they land on the timeline by themselves. Real light, mountains, sea floor, interiors, vapor, and objects cut in half to show the inside. Also extreme close-ups with printed lettering and circuits, lit screens, cases that turn see-through and a camera that travels without cuts. And you can use your own 3D models. You choose between speed and quality with a slider next to the chat. There are astronauts who walk and leave footprints, landing dust and ships that manoeuvre.
 - **One sentence, one finished video**: say what it is about and Clipper adds the voice, captions, music, sounds and a style that suits the topic. Each scene lasts as long as its line.
