@@ -5,6 +5,11 @@ Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información*
 ### Novedades
 - **Vídeos desde cero con cualquier IA**, también las pequeñas y gratuitas: diez tipos de escena ya diseñados y animados (cifras, comparaciones, barras, viajes, fechas…) y una guía completa que la IA recibe al empezar.
 - **Escenas en 3D con Blender sin escribir código**: la IA las describe, las prueba en una imagen y entran solas en la línea de tiempo. Luz real, montañas, fondo del mar, interiores, vapor, y objetos cortados por la mitad para ver cómo son por dentro. También planos muy de cerca, con letras y circuitos impresos, pantallas encendidas, cajas que se vuelven transparentes y una cámara que viaja sin cortes. Y puedes usar tus propios modelos 3D. Tú eliges entre rapidez y calidad con un deslizador junto al chat. Hay astronautas que caminan y dejan huellas, polvo al aterrizar y naves que maniobran.
+- **Voz para tus vídeos, gratis y sin internet**: diez voces naturales leen el guion en español, inglés y otros idiomas, cada frase con su escena y con subtítulos. La primera vez se bajan (129 MB).
+- **Más sonidos**: 25 efectos nuevos incluidos y un buscador de sonidos reales con licencia libre.
+- **Más de 230 efectos de píxeles**: fuego, monedas, rayos, confeti, cortinillas…
+- **Más de cien planos y transiciones** explicados para que la IA no repita siempre lo mismo.
+- **Estilo de impacto**: palabras enormes, objetos que giran y cifras gigantes.
 - **Primero entiende, luego dibuja**: antes del guion, la IA investiga cómo funciona cada paso y con qué máquina exacta.
 - **Dos guías propias** para que el vídeo enganche: comienzos, planos, ritmo, luz y repaso.
 - **Ya no hace falta arrastrar los archivos**: la IA busca en Vídeos, Descargas, Escritorio, Imágenes y Música, y sabe en todo momento qué hay en tu proyecto.
@@ -18,6 +23,11 @@ Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información*
 ### What's new
 - **Videos from scratch with any AI**, small and free ones included: ten designed, animated scene types (figures, comparisons, bars, journeys, dates…) and a full guide the AI gets when it starts.
 - **3D scenes with Blender, no code needed**: the AI describes them, tests them as a still and they land on the timeline by themselves. Real light, mountains, sea floor, interiors, vapor, and objects cut in half to show the inside. Also extreme close-ups with printed lettering and circuits, lit screens, cases that turn see-through and a camera that travels without cuts. And you can use your own 3D models. You choose between speed and quality with a slider next to the chat. There are astronauts who walk and leave footprints, landing dust and ships that manoeuvre.
+- **Voice for your videos, free and offline**: ten natural voices read the script in English, Spanish and more, each line with its scene and with captions. They download the first time (129 MB).
+- **More sounds**: 25 new built-in effects and a search for real, openly licensed sounds.
+- **Over 230 pixel effects**: fire, coins, lightning, confetti, wipes…
+- **Over a hundred shots and transitions** explained, so the AI does not repeat itself.
+- **Impact style**: huge words, spinning objects and giant figures.
 - **It understands before it draws**: before the script, the AI researches how each step works and with which exact machine.
 - **Two guides of our own** to keep people watching: openings, shots, pace, light and review.
 - **No more dragging files in**: the AI looks in Videos, Downloads, Desktop, Pictures and Music, and always knows what is in your project.

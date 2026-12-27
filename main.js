@@ -13,7 +13,10 @@ import { leerCube, LOOKS, medir, PERFILES } from './nucleo/color.js'
 import { avance, duracion, fin } from './nucleo/tiempo.js'
 import { servir } from './nucleo/servidor.js'
 import { blender, buscar, fcpxml } from './nucleo/programas.js'
-import { limpiar, lineas, transcribir } from './nucleo/voz.js'
+import { hablar, limpiar, lineas, transcribir } from './nucleo/voz.js'
+import { VOCES } from './nucleo/voces.js'
+import { grafico as pixelado, lista as pixeles_ } from './nucleo/pixel.js'
+import { busca as buscaSonido, trae as traeSonido } from './nucleo/sonidos.js'
 import { cortes, frases, palabras, pausas, usado } from './nucleo/texto.js'
 import { Charla } from './nucleo/charla.js'
 import { cerrarTodas } from './nucleo/consolas.js'
@@ -77,6 +80,7 @@ const lienzo = (p, t, W, H) => (turno = turno.catch(() => {}).then(async () => {
 const hecho = new Map(), recuerda = (k, f) => { if (!hecho.has(k)) { if (hecho.size > 4000) hecho.clear(); const x = f(); hecho.set(k, x); x.catch(() => hecho.delete(k)) } return hecho.get(k) }
 const enFila = async (L, n, f) => { const r = []; let i = 0; await Promise.all([...Array(n)].map(async () => { while (i < L.length) { const k = i++; r[k] = await f(L[k]) } })); return r }
 const existe = m => !!m && fs.existsSync(m.ruta), ligero = p => ({ ...p, medios: Object.fromEntries(Object.entries(p.medios).map(([k, m]) => { const f = copias?.lista(m); return [k, f ? { ...m, ruta: f, matriz: 'bt709' } : m] })), clips: p.clips.filter(c => !c.medio || existe(p.medios[c.medio])) })
+const MODELOS = quien => ({ dir: path.join(app.getPath('userData'), 'modelos'), aviso: x => emitir('aviso', x), obrero: path.join(AQUI, 'nucleo', quien + '-obrero.cjs').replace('app.asar' + path.sep, 'app.asar.unpacked' + path.sep) })
 const oir = (m, a, b) => transcribir(m, { desde: a, hasta: b, dir: path.join(app.getPath('userData'), 'modelos'), aviso: x => emitir('aviso', x), obrero: path.join(AQUI, 'nucleo', 'voz-obrero.cjs').replace('app.asar' + path.sep, 'app.asar.unpacked' + path.sep) })
 /** Palabras de un archivo, guardadas para no escucharlo dos veces. Los largos, solo el trozo que se usa. */
 const oyendo = new Map(); async function dicho(m, [a, b], escuchar) {
@@ -209,6 +213,26 @@ const T = {
     const r = T.editar({ operaciones: ops, nota: `${L.length} ${L.length > 1 ? 'escenas animadas' : 'escena animada'}` }, quien), rep = L.some((e, i) => i && e.tipo === L[i - 1].tipo), H = ed.p.clips.filter(c => c.pista === g && c.inicio >= t0 - 1e-3 && c.inicio < t).sort((a, b) => a.inicio - b.inicio)
     return { ok: true, escenas: H.map((c, i) => ({ id: c.id, tipo: L[i]?.tipo, inicio: +c.inicio.toFixed(2), dur: +c.dur.toFixed(2) })), duracion: r.duracion, ...(rep && { aviso: 'Hay dos escenas seguidas del mismo tipo: queda mejor si varian' }), ahora: 'Mira como queda con "ver" y corrige con "cambiar"' }
   },
+  /** Voz en off hecha en el ordenador: una grabacion por frase, colocada y con sus subtitulos. */
+  async voz({ frases, voz = 'lucia', idioma, velocidad, inicio, pausa = .25, subtitulos = true, volumen = 0 }, quien) {
+    if (typeof frases === 'string') frases = [frases]; const G = frases ?? (ed.p.guion ?? []).map(e => e.voz), L = (Array.isArray(G) ? G : []).map(f => typeof f === 'string' ? { texto: f } : { ...f }).map(f => ({ ...f, texto: String(f?.texto ?? '').replace(/\s+/g, ' ').trim() })).filter(f => f.texto); if (!L.length) falla('Falta "frases": ["...", {"texto":"...","clip":"g2"}]. Sin frases se lee el guion, y no hay guion'); if (L.length > 60) falla('Como mucho 60 frases por llamada'); for (const f of L) { if (f.texto.length > 600) falla('Cada frase, de 600 letras como mucho: partela'); if (f.clip) f.inicio = (ed.p.clips.find(c => c.id === f.clip) ?? falla(`No existe el clip ${f.clip}`)).inicio }
+    const proy = ed.p.nombre + ed.ruta, dir = path.join(app.getPath('videos'), 'Clipper', 'voces', nombreArchivo()); fs.mkdirSync(dir, { recursive: true }); for (const f of L) f.archivo = libre(path.join(dir, f.texto.normalize('NFD').replace(/[^\w ]+/g, '').trim().replace(/ +/g, '_').slice(0, 32) || 'voz'), '.wav'), fs.writeFileSync(f.archivo, '')
+    try { await hablar(L.map(({ texto, archivo }) => ({ texto, archivo })), { ...MODELOS('habla'), voz, lengua: idioma ?? cual(), velocidad }) } catch (e) { for (const f of L) fs.rmSync(f.archivo, { force: true }); throw e } if (ed.p.nombre + ed.ruta !== proy) falla(`El usuario ha cambiado de proyecto. La voz esta guardada en ${dir}`)
+    const { medios: M } = await T.importar({ rutas: L.map(f => f.archivo) }, quien), F = ed.p.fps, q = x => Math.round(x * F) / F, ops = [], S = []; let t = q(inicio ?? 0), pisa = null
+    for (const [i, f] of L.entries()) { const m = ed.p.medios[M[i].id], d = Math.max(1 / F, Math.floor(m.dur * F) / F); if (f.inicio != null) { if (i && q(f.inicio) < t - pausa - 1e-3) pisa ??= f.texto.slice(0, 40); else t = q(f.inicio) } Object.assign(f, { medio: M[i].id, t, d }); const W = f.texto.split(' '), pesa = w => w.length + 1.5 + (/[.!?…]$/.test(w) ? 5 : /[,;:]$/.test(w) ? 3 : 0), K = W.reduce((a, w) => a + pesa(w), 0), util = Math.max(.1, d - .16); let a = t + .04; for (const w of W) { const l = pesa(w) / K * util; S.push([w, a, a + l]); a += l } t = q(t + d + pausa) }
+    const fin_ = L.at(-1).t + L.at(-1).d, t0 = L[0].t, libre_ = tipo => ed.p.pistas.find(k => k.tipo === tipo && !ed.p.clips.some(c => c.pista === k.id && c.inicio < fin_ - 1e-3 && fin(c) > t0 + 1e-3))?.id, otra = (tipo, x) => { let n = 1; while (ed.p.pistas.some(k => k.id === x + n)) n++; ops.push({ op: 'pista', id: x + n, tipo }); return x + n }, a = libre_('audio') ?? otra('audio', 'A')
+    for (const f of L) ops.push({ op: 'poner', pista: a, medio: f.medio, inicio: f.t, desde: 0, dur: f.d, voz: true, volumen }); if (subtitulos) ops.push({ op: 'poner', pista: otra('grafico', 'G'), tipo: 'subtitulos', inicio: t0, dur: q(fin_ - t0), modo: 'caja', lineas: L.flatMap((f, i) => { const n = L.slice(0, i).reduce((s, x) => s + x.texto.split(' ').length, 0); return lineas(S.slice(n, n + f.texto.split(' ').length), { t0 }) }).filter(l => l[0] < fin_ - t0).map(l => [l[0], Math.min(l[1], fin_ - t0), l[2], l[3]]) })
+    const r = T.editar({ operaciones: ops, nota: `Voz: ${L.length} ${L.length > 1 ? 'frases' : 'frase'}` }, quien); return { ok: true, frases: L.map(f => ({ medio: f.medio, inicio: +f.t.toFixed(2), acaba: +(f.t + f.d).toFixed(2), texto: f.texto.slice(0, 60) })), duracion: r.duracion, ...(pisa && { aviso: `"${pisa}" empezaba antes de acabar la anterior: se ha retrasado. Alarga esa escena` }), ahora: 'Ajusta cada escena a lo que dura su frase y comprueba con "revisar". Di al usuario que es una voz artificial' }
+  },
+  async sonidos({ buscar, max_segundos, sin_credito, traer } = {}, quien) {
+    if (!traer) return { sonidos: await buscaSonido({ texto: buscar, max_segundos, sin_credito }), ahora: 'Elige por titulo y duracion y traelo con "traer":"id". Quedan pocas busquedas al dia: no repitas' }
+    const s = await traeSonido(traer, path.join(app.getPath('videos'), 'Clipper', 'sonidos')), r = await T.importar({ rutas: [s.ruta] }, quien); if (!r.medios.length) falla('Ese archivo no se puede leer: elige otro'); return { ...r, ...(s.credito && { credito_obligatorio: s.credito, nota: 'Di al usuario que ponga este credito en la descripcion del video' }), ahora: 'Midelo con "escuchar" antes de colocarlo' }
+  },
+  async pixel({ buscar, efecto, inicio = 0, dur, x, y, tam, color, semilla, voltear }, quien) {
+    if (!efecto) return pixeles_(buscar); const g = await pixelado(efecto, ed.p, { x, y, tam, color, semilla, voltear, dur }), F = ed.p.fps, t0 = Math.round(inicio * F) / F, d = Math.max(1 / F, Math.round(Math.min(60, dur ?? (g.repite ? Math.max(g.dur, 3) : g.dur)) * F) / F)
+    const G = ed.p.pistas.filter(k => k.tipo === 'grafico'), k = G.at(-1), ops = [], choca = !k || ed.p.clips.some(c => c.pista === k.id && c.inicio < t0 + d - 1e-3 && fin(c) > t0 + 1e-3); let id = k?.id; if (choca) { let n = 1; while (ed.p.pistas.some(k => k.id === 'G' + n)) n++; ops.push({ op: 'pista', id: id = 'G' + n, tipo: 'grafico' }) }
+    const r = T.editar({ operaciones: [...ops, { op: 'poner', pista: id, inicio: t0, dur: d, tipo: 'html', html: g.html, css: g.css }], nota: `Efecto de píxeles: ${efecto.split('/')[1]}` }, quien); return { ok: true, clip: r.creados.at(-1), pista: id, inicio: t0, dur: d, dura_una_vuelta: g.dur, se_repite: g.repite, ahora: 'Mira como queda con "ver"' }
+  },
   /** Lo que hay en las carpetas de siempre, lo mas nuevo primero. Solo lee nombres: no abre ni copia nada. */
   buscar_material({ texto, tipo, dias, carpeta } = {}) {
     const CL = { video: /\.(mp4|mov|mkv|webm|avi|m4v|mts|m2ts)$/i, foto: /\.(jpe?g|png|webp|heic|gif)$/i, audio: /\.(mp3|wav|m4a|aac|flac|ogg)$/i }, llano = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), T0 = dias ? Date.now() - dias * 864e5 : 0, tope = Date.now() + 6000, ya = new Set(Object.values(ed.p.medios).map(m => m.ruta)), R = []
@@ -261,7 +285,7 @@ return lanza3d({ script, nombre, fps })
   investigacion(x = {}, quien) { if (Object.keys(x).length) { ed.p.investigacion = investiga(ed.p.investigacion, x); ed.registrar(x.elegido ? `Enfoque elegido: ${ed.p.investigacion.enfoques[ed.p.investigacion.elegido - 1].titulo}` : `Investigado: ${ed.p.investigacion.tema ?? ''}`, quien) } return { ...ed.p.investigacion, ahora: siguiente(ed.p.investigacion) } },
   notas({ hechas } = {}) { if (hechas) { for (const id of hechas) (ed.p.notas.find(n => n.id === id) ?? falla(`No existe la nota ${id}`)).hecha = true; ed.registrar(`Resueltas ${hechas.length} notas`) } return ed.p.notas.filter(n => !n.hecha) },
   mostrar({ tiempo }) { emitir('ir', +tiempo || 0); return { ok: true } },
-  opciones: () => ({ formatos: FORMATOS, destinos: Object.keys(DESTINOS), perfiles: Object.keys(PERFILES), looks: Object.keys(LOOKS), efectos: fs.readdirSync(EFECTOS).map(f => 'efecto:' + path.basename(f, '.wav')) })
+  opciones: () => ({ voces: Object.keys(VOCES), formatos: FORMATOS, destinos: Object.keys(DESTINOS), perfiles: Object.keys(PERFILES), looks: Object.keys(LOOKS), efectos: fs.readdirSync(EFECTOS).filter(f => f.endsWith('.wav')).map(f => 'efecto:' + path.basename(f, '.wav')) })
 }
 let colaX = Promise.resolve()
 function guardarCopia() { const f = new Date(), z = n => String(n).padStart(2, '0'), r = libre(path.join(app.getPath('videos'), 'Clipper', 'versiones', `${nombreArchivo()} ${f.getFullYear()}-${z(f.getMonth() + 1)}-${z(f.getDate())} ${z(f.getHours())}.${z(f.getMinutes())}`), '.clipper'); escribir(r, ed.p); return r }

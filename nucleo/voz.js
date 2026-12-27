@@ -5,16 +5,16 @@ import { pipeline } from 'node:stream/promises'
 import { Readable, Transform } from 'node:stream'
 import { fork, spawn } from 'node:child_process'
 import { ff } from './medios.js'
-const N = 'sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8', URL_ = `https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/${N}.tar.bz2`
-let bajando = null
-async function modelo(dir, aviso) {
-  const d = path.join(dir, N); if (fs.existsSync(path.join(d, 'listo'))) return d
-  await (bajando ??= (async () => {
-    fs.mkdirSync(dir, { recursive: true }); const z = path.join(dir, 'modelo.tar.bz2'), r = await fetch(URL_); if (!r.ok) throw Error('No se pudo bajar el modelo de voz: ' + r.status); const T = +r.headers.get('content-length'); let n = 0, u = -1
+import { VOCES } from './voces.js'
+const OIR = { N: 'sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8', de: 'asr-models', que: 'el modelo de voz' }, HABLAR = { N: 'sherpa-onnx-supertonic-3-tts-int8-2026-05-11', de: 'tts-models', que: 'las voces' }, bajando = {}
+async function modelo(dir, aviso, { N, de, que } = OIR) {
+  const URL_ = `https://github.com/k2-fsa/sherpa-onnx/releases/download/${de}/${N}.tar.bz2`, d = path.join(dir, N); if (fs.existsSync(path.join(d, 'listo'))) return d
+  await (bajando[N] ??= (async () => {
+    fs.mkdirSync(dir, { recursive: true }); const z = path.join(dir, de === OIR.de ? 'modelo.tar.bz2' : de + '.tar.bz2'), r = await fetch(URL_); if (!r.ok) throw Error(`No se pudieron bajar ${que}: ` + r.status); const T = +r.headers.get('content-length'); let n = 0, u = -1
     if (fs.existsSync(z) && fs.statSync(z).size === T) await r.body.cancel() // ya estaba bajado entero
-    else await pipeline(Readable.fromWeb(r.body), new Transform({ transform(c, _, f) { n += c.length; const p = Math.floor(n / T * 20) * 5; if (p !== u) aviso(`Bajando el modelo de voz: ${u = p} % de ${Math.round(T / 1e6)} MB`); f(null, c) } }), fs.createWriteStream(z)); aviso('Preparando el modelo de voz')
-    await new Promise((ok, mal) => { const p = spawn(process.platform === 'win32' ? path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe') : 'tar', /* el de Git no entiende C: */ ['-xjf', z, '-C', dir], { windowsHide: true }); p.on('error', mal); p.on('close', c => c ? mal(Error('No se pudo abrir el modelo de voz')) : ok()) }); fs.writeFileSync(path.join(d, 'listo'), ''); fs.rmSync(z, { force: true })
-  })().finally(() => { bajando = null })); return d
+    else await pipeline(Readable.fromWeb(r.body), new Transform({ transform(c, _, f) { n += c.length; const p = Math.floor(n / T * 20) * 5; if (p !== u) aviso(`Bajando ${que}: ${u = p} % de ${Math.round(T / 1e6)} MB`); f(null, c) } }), fs.createWriteStream(z)); aviso(`Preparando ${que}`)
+    await new Promise((ok, mal) => { const p = spawn(process.platform === 'win32' ? path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe') : 'tar', /* el de Git no entiende C: */ ['-xjf', z, '-C', dir], { windowsHide: true }); p.on('error', mal); p.on('close', c => c ? mal(Error(`No se pudieron abrir ${que}`)) : ok()) }); fs.writeFileSync(path.join(d, 'listo'), ''); fs.rmSync(z, { force: true })
+  })().finally(() => { bajando[N] = null })); return d
 }
 /** El modelo adelanta las palabras que siguen a un silencio y alarga las de antes. Aqui se pegan al sonido de verdad. x: muestras a 16 kHz. */
 export function ajustar(P, x, S = 16000) {
@@ -23,6 +23,11 @@ export function ajustar(P, x, S = 16000) {
   const u = Math.max(.001, bajo + (alto - bajo) * .04), Z = []; for (let i = 0, k = -1; i <= E.length; i++) if (i < E.length && E[i] < u) { if (k < 0) k = i } else { if (k >= 0 && i - k >= 20) Z.push([k / 100, i / 100]); k = -1 }
   const R = P.map(([w, a, b]) => { for (const [s, e] of Z) { if (a >= s - .04 && a < e && e - a <= .6) { a = e; b = Math.max(b, e + .1) } else if (a < s - .04 && b > s) { b = Math.max(s, a + .08); break } } return [w, a, b] })
   R.forEach((r, i) => { r[1] = Math.max(r[1], R[i - 1]?.[1] ?? 0); if (R[i - 1]) R[i - 1][2] = Math.min(R[i - 1][2], r[1]); r[2] = Math.max(r[2], r[1] + .04) }); return R
+}
+/** Lee frases en voz alta, en el propio ordenador. frases: [{ texto, archivo }]. */
+export async function hablar(frases, { dir, aviso, obrero, voz = 'lucia', lengua = 'es', velocidad = 1.05 }) {
+  const sid = VOCES[voz] ?? (() => { throw Error(`No existe la voz ${voz}. Hay: ${Object.keys(VOCES).join(', ')}`) })(), d = await modelo(dir, aviso, HABLAR), orden = path.join(dir, `h${Date.now()}.json`); fs.writeFileSync(orden, JSON.stringify({ frases, sid, lengua, velocidad: Math.min(1.6, Math.max(.7, Number(velocidad) || 1.05)) })); aviso('Grabando la voz')
+  try { await new Promise((ok, mal) => { const p = fork(obrero, [d, orden], { env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }, windowsHide: true }); let r; p.on('message', x => { r = x }); p.on('error', mal); p.on('close', () => r?.listo ? ok() : mal(Error(r?.error ?? 'Ha fallado la voz'))) }) } finally { fs.rmSync(orden, { force: true }) }
 }
 /** Palabras con su segundo de inicio: [[texto, inicio, fin], ...] en segundos del archivo. */
 export async function transcribir(m, { desde = 0, hasta = m.dur, dir, aviso, obrero }) {

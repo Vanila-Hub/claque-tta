@@ -204,6 +204,151 @@
    "titulo": "Crear escenas animadas"
   },
   {
+   "name": "voz",
+   "description": "Lee frases en voz alta con una voz natural hecha en este ordenador (gratis y sin enviar nada) y las coloca con subtitulos. Es la forma normal de dar voz a un video si el usuario no graba la suya. Sin \"frases\" lee las voces del \"guion\". Pon \"clip\" en cada frase para que empiece con su escena. La primera vez baja las voces (129 MB). Escribe como se habla: numeros raros, siglas y nombres extranjeros, tal como suenan. Voces: lucia, sara, elena, marta, nora, hugo, mateo, leo, bruno, dario (las cinco primeras de mujer, las demas de hombre). Es una voz artificial: no la hagas pasar por una persona real.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "frases": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "object",
+         "properties": {
+          "texto": {
+           "type": "string"
+          },
+          "clip": {
+           "type": "string",
+           "description": "id de la escena con la que empieza"
+          },
+          "inicio": {
+           "type": "number"
+          }
+         },
+         "required": [
+          "texto"
+         ],
+         "additionalProperties": false
+        }
+       ]
+      }
+     },
+     "voz": {
+      "type": "string",
+      "enum": [
+       "lucia",
+       "sara",
+       "elena",
+       "marta",
+       "nora",
+       "hugo",
+       "mateo",
+       "leo",
+       "bruno",
+       "dario"
+      ]
+     },
+     "idioma": {
+      "type": "string",
+      "description": "es, en, fr, pt, it, de… Por defecto, el de la app"
+     },
+     "velocidad": {
+      "type": "number",
+      "description": "de 0.7 a 1.6; por defecto 1.05"
+     },
+     "inicio": {
+      "type": "number"
+     },
+     "pausa": {
+      "type": "number",
+      "description": "segundos entre frases; por defecto 0.25"
+     },
+     "subtitulos": {
+      "type": "boolean"
+     },
+     "volumen": {
+      "type": "number"
+     }
+    },
+    "additionalProperties": false
+   },
+   "titulo": "Poner voz"
+  },
+  {
+   "name": "sonidos",
+   "description": "Sonidos reales grabados (puerta, lluvia, ciudad, animal, maquina) en Openverse, solo con licencia para usarlos en videos. \"buscar\": en ingles y concreto (\"wooden door creak\"), nunca datos del usuario. Luego \"traer\" con el id. Sin cuenta hay unas 10 busquedas al dia: primero mira los incluidos en \"importar\" (golpes, aire, tension, clics, avisos). Si devuelve \"credito_obligatorio\", daselo al usuario.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "buscar": {
+      "type": "string"
+     },
+     "max_segundos": {
+      "type": "number"
+     },
+     "sin_credito": {
+      "type": "boolean",
+      "description": "solo los que no obligan a nombrar al autor"
+     },
+     "traer": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   },
+   "titulo": "Buscar sonidos"
+  },
+  {
+   "name": "pixel",
+   "description": "Mas de 230 efectos animados en pixel art, con fondo transparente, que se ponen encima del video: fuego, explosiones, rayos, agua, hielo, magia, monedas, corazones, confeti, animales, clima, golpes y cortinillas a pantalla completa (\"transitions/...\"). Para temas de juegos, retro, dinero, logros o humor; no los mezcles con 3D realista. Primero \"buscar\" (\"fuego\", \"moneda\", \"transicion\"; vacio: todos), luego \"efecto\" con su nombre.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "buscar": {
+      "type": "string"
+     },
+     "efecto": {
+      "type": "string"
+     },
+     "inicio": {
+      "type": "number"
+     },
+     "dur": {
+      "type": "number"
+     },
+     "x": {
+      "type": "number",
+      "description": "centro, de 0 a 1"
+     },
+     "y": {
+      "type": "number",
+      "description": "centro, de 0 (arriba) a 1"
+     },
+     "tam": {
+      "type": "number",
+      "description": "parte del ancho que ocupa; por defecto 0.6"
+     },
+     "color": {
+      "type": "string",
+      "description": "\"#rrggbb\" para tenirlo"
+     },
+     "semilla": {
+      "type": "number"
+     },
+     "voltear": {
+      "type": "boolean"
+     }
+    },
+    "additionalProperties": false
+   },
+   "titulo": "Efectos de píxeles"
+  },
+  {
    "name": "buscar_material",
    "description": "Busca videos, fotos y audios en las carpetas del usuario (Videos, Descargas, Escritorio, Imagenes, Musica), los mas nuevos primero, con su ruta para \"importar\". Usalo tu cuando haga falta material: no pidas que lo arrastren. \"texto\": parte del nombre. \"carpeta\": otra carpeta que haya dicho el usuario.",
    "input_schema": {
@@ -234,7 +379,7 @@
   },
   {
    "name": "importar",
-   "description": "Anade videos, fotos o audio por ruta absoluta de archivo o carpeta. Detecta el log de Sony y otros. No copia ni cambia los originales. Efectos de sonido incluidos: \"efecto:pop\", barrido, barrido-corto, clic, golpe, sello, subida, campana, teclas, muelle, motor (su id queda como efecto_pop).",
+   "description": "Anade videos, fotos o audio por ruta absoluta de archivo o carpeta. Detecta el log de Sony y otros. No copia ni cambia los originales. Efectos de sonido incluidos: \"efecto:pop\", barrido, barrido-corto, clic, golpe, sello, subida, campana, teclas, muelle, motor (su id queda como efecto_pop); de Earshot: toque, burbuja, gota, nudillos, camara, camara-rapida, golpe-seco, golpe-grave, golpe-aire, aire, aire-grave, latigazo, roce, roce-claro, tension y tension-oscura (suben hacia un corte: su punto fuerte, a 1.2 y 0.7 s), platillo (0.5 s), succion (0.33 s), interferencia, error, nota, notas-suben, campanilla, aviso, kalimba. Vienen fuertes: ponlos entre -10 y -20 dB.",
    "input_schema": {
     "type": "object",
     "properties": {
