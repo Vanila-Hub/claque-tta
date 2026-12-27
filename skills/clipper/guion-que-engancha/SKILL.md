@@ -112,3 +112,12 @@ Elige una regla que se vea sin sonido (crecer, encoger, flotar, llover, cambiar 
 4. ¿La llamada pide UNA cosa, y es la continuacion de lo contado?
 
 Fuentes: el molde de la regla y el de no contar lo que ya se ve estan muy usados en los cortos de animacion de 2026 (repositorios mromidev/claude-animated-shorts, MIT, y erikkos-ai/roblox-story-lite). TikTok, "How TikTok recommends videos #ForYou" (newsroom.tiktok.com). Berger y Milkman, "What Makes Online Content Viral?" (2012). Emplifi, datos de Reels (2026). El gancho en tres golpes y el "pero / por eso" los explica la creadora Jenny Hoyos; el "pero / por eso" viene de Parker y Stone, guionistas de South Park.
+
+## Un canal, muchos videos: que no parezcan el mismo
+
+YouTube no castiga usar IA. Deja sin ingresos a los canales con videos en serie, casi iguales y sin nada propio, y lo mira por canal, no por video (norma de "contenido no autentico", aclarada en julio de 2026). Tampoco paga personajes de IA opinando de temas delicados. Si haces un video de un tema del que ya hay otros:
+
+1. **Cambia al menos tres**: la forma (historia, mito, que pasaria si, comparacion, cuenta atras, por dentro), el gancho, el sitio, el protagonista, la camara de apertura o el final. Cambiar solo el dato es repetir.
+2. **Aporta algo tuyo**: una comparacion que no salga en la primera pagina de resultados, dos datos juntos que nadie junta, o una cuenta hecha aqui y ensenada.
+3. **Un dato comprobado por video**, con su fuente en la descripcion. Si no lo encuentras, fuera.
+4. **Prueba rapida**: tapa el titulo. Si el video valdria para otro tema cambiando tres palabras, rehazlo.

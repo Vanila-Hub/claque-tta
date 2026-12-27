@@ -1,6 +1,6 @@
 ---
 name: videos-vivos
-description: Como hacer videos que parecen una pelicula corta y no un PowerPoint. Une idea, guion, planos en 3D, 30 estilos, voz, sonido y repaso. Leela antes de cualquier video desde cero.
+description: Como hacer videos que parecen una pelicula corta y no un PowerPoint. Une idea, guion, planos en 3D, 31 estilos, voz, sonido y repaso. Leela antes de cualquier video desde cero.
 ---
 # Videos vivos: el metodo entero
 
@@ -32,7 +32,7 @@ Una linea por escena, con las palabras exactas de la voz. Si no puedes rellenar 
 | 6-9 | "Pago con una moneda que no valia nada." | datos | Leo senala | monedas, crecen | aparece el culpable |
 
 ## Con que cuentas
-- **Sitios:** pueblo, ciudad, campo, bosque, playa, mar, submarino, montana, desierto, habitacion, oficina, aula, laboratorio, cocina, luna, espacio, datos (dentro de un ordenador) y estudio (fondo limpio, para objetos).
+- **Sitios:** pueblo, ciudad, campo, bosque, playa, mar, submarino, montana, desierto, habitacion, oficina, aula, laboratorio, cocina, luna, espacio, datos (dentro de un ordenador), estadio, ring y estudio (fondo limpio, para objetos).
 - **Luz y tiempo:** dia (alegre), atardecer (final, nostalgia), noche (misterio, peligro), gris (tristeza). Lluvia para la caida, nieve para el silencio, niebla para lo desconocido, chispas para la tension.
 - **Acciones que cuentan:** corre (prisa), asustado, empuja (esfuerzo), trepa (superacion), cae (fracaso), mira-arriba (asombro), celebra, piensa, baila, duerme, flota. "habla" y "explica" son lo ultimo que se elige: no cuentan nada.
 - **Que pase algo:** temblor, explosion, destello, confeti, humo, rayo. De uno a tres por video, justo en la palabra que golpea ("cuando", en segundos dentro de la escena). Si los pones en todas, no golpea ninguno.
@@ -53,12 +53,13 @@ Si la persona lo dice o lo eligio en la ventana Estilos (sale en "estado" como d
 | Historia antigua, leyendas | grabado, ukiyo, vidriera, acuarela, oleo |
 | Nostalgia, anos 80, 90 y 2000 | vhs, retro, pixel, archivo |
 | Noche, musica, futuro | boceto (neon), sombras, termica |
+| Deporte, combates, records, cuerpo humano | atleta |
 | Negocios, marca, explicacion limpia | linea, riso, maqueta |
 
 Cada estilo trae su propio personaje: no cambia solo la pintura, tambien el cuerpo, la cara y como se mueve. Elige por el personaje que pide la historia:
 
 - **goma**: anos 30, brazos de manguera, guantes, ojos de tarta. Humor y musica. **dibujos**: cabezon de ojos grandes. **plastilina**: rechoncho con ojos saltones. **inflado**: globo brillante, tierno.
-- **anime**: ojos enormes y pelo de puas. **comic**: heroe musculoso. **realista, cine**: proporciones humanas.
+- **anime**: ojos enormes y pelo de puas. **comic**: heroe musculoso. **atleta**: cuerpo de deportista con el musculo marcado, contorno oscuro con filo dorado y publico detras; quien boxea sale en calzon y guantes. **realista, cine**: proporciones humanas.
 - **papel, riso, vidriera, sombras**: figuras planas articuladas, siempre de cara a la camara. No uses "espalda" ni "orbita".
 - **linea, pizarra, plano**: monigote de palitos. **boceto**: tubos de neon. **holograma**: cuerpo de facetas.
 - **ukiyo**: kimono y mono. **grabado, archivo, oleo**: ropa de epoca. **acuarela**: abrigo y bufanda de cuento.
@@ -107,3 +108,28 @@ La imagen no espera a la voz: lo que pasa cae justo en su palabra o un pelo ante
 6. ¿La ultima imagen responde a la primera?
 7. ¿Se puede entender mal? Mira cada objeto como si no supieras que es: una cuerda sola colgando, una bandera que es de otro pais, un arbusto cortado que parece una bola. Si hay que explicarlo, cambialo o quitalo.
 8. ¿Alguna cabeza, cara o cartel cortado por el borde? ¿Algo tan cerca de la camara que solo es una mancha?
+
+## Deporte y anime
+
+**Combate (boxeo, artes marciales).** Lugar "ring", dos personas con "hace":"boxea" (se colocan solas frente a frente y golpean por turnos) y dibujo "atleta". Molde que engancha: una pregunta que se contesta mirando ("¿de que pais es? mira como se planta"), tres a cinco casos cortos, cada uno con su rasgo y su numero, y el mas raro al final. El dato va en grande en pantalla y cada golpe suena. Cambia de camara en cada caso: general, bajo, orbita. Golpes con impacto, en "pasa", en el segundo justo de la palabra que lo cuenta:
+
+| "que" | Que se ve | Cuando usarlo |
+|---|---|---|
+| golpe | fotograma de dos tintas, estrella, anillo, camara lenta y cabeza hacia atras | uno o dos por escena; en racha (cada 0,3 s) para una cuenta que sube |
+| radiografia | todo eso, y el rival se vuelve azul con el esqueleto y el hueso golpeado en rojo | una vez por video, en el dato que duele ("al higado"); "zona":"cuerpo" o "cabeza"; pide 2 s |
+| cristal | el puno viene hacia la camara y la rompe | gancho o cambio de caso; una sola persona, "hacia":"camara" |
+| ko | cae al suelo despacio | el final; pide 2 s |
+
+"a" es quien lo recibe. Ejemplo: {"lugar":"ring","dibujo":"atleta","quien":[{"quien":"Rayo","hace":"boxea"},{"quien":"Toro","hace":"boxea"}],"pasa":[{"que":"radiografia","cuando":1.2,"a":"Toro","zona":"cuerpo"}],"voz":"..."}. Valen en cualquier estilo y tambien para un balon, una caida o un choque. No mas de tres fogonazos por segundo: molesta y puede hacer dano. Gente inventada: ni nombres, ni caras, ni marcas de boxeadores reales salvo que el usuario los pida.
+
+**Deporte (futbol, NFL, baloncesto).** Usa el lugar "estadio" y las cosas "balon", "balon-americano", "porteria" y "trofeo". Cuenta una jugada, una regla rara o una cuenta (velocidad, distancia, tiempo de reaccion), no un resumen. Nunca escudos, camisetas ni caras de jugadores reales: colores inventados. Orden de una jugada: plano general del campo, primer plano de la cara, balon en "detalle", golpe, y un plano entero para ver el resultado.
+
+**Anime.** Diseno propio, jamas un personaje conocido. La fuerza sale del tiempo, no del dibujo: preparar despacio, golpear en un instante y aguantar la pose. En el golpe, "golpe" (lleva el fotograma de impacto y la camara lenta) y despues medio segundo quieto. Un golpe grande por video: si todo es golpe, nada lo es.
+
+## El sonido se ata al dibujo
+
+- Cada sonido sale del mismo segundo que lo que se ve. Si mueves la escena, mueves su sonido.
+- **Jerarquia**: voz, luego el golpe principal, luego lo que se mueve, y al fondo la musica. Lo pequeno, casi inaudible.
+- Una sola subida larga por video, y acaba justo en el golpe. Antes del golpe, un hueco de silencio.
+- Dos o tres materiales por video (madera y papel, metal y agua) y nada mas. Elige que NO va a sonar.
+- No digas que algo "suena bien": di lo que has medido.

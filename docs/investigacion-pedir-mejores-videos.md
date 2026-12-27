@@ -27,3 +27,16 @@ No se ha copiado código ni textos.
 - Guardar tu estilo o tu marca (colores, letra, ritmo, correcciones) para que cada vídeo lo use.
 - Agua y suelo mojado con reflejos, rayos de luz y chispas a miles en los estilos Realista y Cine.
 - Medir el parpadeo y los arranques de cámara de Clipper con esas cifras.
+
+## Segunda ronda: canales que hacen muchos vídeos
+**Lo importante para el modo Automático.** YouTube aclaró en julio de 2026 que la IA vale, pero que no paga a canales con vídeos en serie, casi iguales y sin aportación propia. Lo mira por canal. Fuentes: [TechCrunch](https://techcrunch.com/2026/07/20/youtube-clarifies-policies-around-ai-slop-and-upsetting-videos/), [Tubefilter](https://www.tubefilter.com/2026/07/13/youtube-inauthentic-content-monetization-policy-update/), [Engadget](https://engadget.com/2226445/youtube-explains-ai-slop-policy-why-some-creators-wont-get-paid/), [vidIQ](https://vidiq.com/blog/post/youtube-ai-monetization/) y la [norma de YouTube](https://support.google.com/youtube/answer/1311392).
+
+Por eso cada encargo del calendario lleva una forma distinta (historia, mito, comparación…), la lista de títulos ya hechos y la orden de aportar algo propio.
+
+| Repositorio | Lo que enseña | En Clipper |
+|---|---|---|
+| `whaleyxbt/claude-motion` | Cada sonido sale del mismo tiempo que el dibujo, con jerarquía de volumen y una sola subida larga | Guía `videos-vivos` |
+| `subhamde25/sound-designer-skill` | Decidir también qué no suena; dos o tres materiales por vídeo; no decir «suena bien» sin medir | Guía `videos-vivos` |
+| `kelano86/style-short` (MIT) | Del estilo de un canal se aprenden las reglas (ritmo, cámara, estructura) y se cambia todo lo demás. Mejora por rondas | Falta: va con «guardar tu estilo» |
+
+De deporte no se ha encontrado nada bueno hecho con código. De ahí salen el lugar «estadio» y los balones. No se ha copiado código ni textos.
