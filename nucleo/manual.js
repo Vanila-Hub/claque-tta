@@ -57,7 +57,7 @@ crear_video {"formato":"9:16","escenas":[
  {"tipo":"viaje","titulo":"Apolo 11","icono":"cohete","datos":[{"nombre":"Tierra","icono":"tierra"},{"nombre":"Luna","icono":"luna"}],"voz":"El Apolo once tardó unos tres días en hacer ese camino."},
  {"tipo":"comparar","titulo":"Y en otros medios…","datos":[{"nombre":"En coche","valor":"5 meses","icono":"🚗"},{"nombre":"En avión","valor":"18 días","icono":"✈️"}],"voz":"En avión serían dieciocho días sin parar ni a repostar."},
  {"tipo":"cierre","titulo":"¿Tú irías?","icono":"cohete","voz":"Y tú, ¿te subirías a ese cohete?"}]}
-De ahi sale el video entero: cada escena dura lo que su frase, con subtitulos, musica, sonidos y un estilo segun el tema. No pongas "dur", "fondo" ni "color" salvo que haga falta. La pantalla no repite lo que dice la voz: pocas palabras o solo el dibujo.
+De ahi sale el video entero: cada escena dura lo que su frase, con subtitulos, musica, sonidos y un estilo segun el tema. No pongas "dur", "estilo", "fondo" ni "color" salvo que el usuario pida un aspecto (o "transparente" para el 3D). La pantalla no repite lo que dice la voz: pocas palabras o solo el dibujo.
 Devuelve el id de cada escena. Para corregir una: crear_video {"cambiar":"g3","escenas":[{...la escena corregida...}]}
 Si el usuario no quiere voz: "sin_voz":true. Si no quiere musica: "musica":false.
 Para meter un 3D: crear_video {"cambiar":"g1","escenas":[{...,"fondo":"transparente"}]} y escena3d con el mismo inicio y dur.

@@ -1,13 +1,13 @@
 // Lo que un video lleva aunque nadie lo pida: aspecto segun el tema, un sonido para cada escena y musica de fondo hecha aqui (sin derechos de nadie).
 import fs from 'node:fs'
 const llano = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), T = [
-  ['documental', /\b(historia|guerra|imperio|roman[oa]s?|antigu[oa]|siglo|rey|reina|faraon|egipto|piramides?|misterio|crimen|asesin|titanic|vikingos?|medieval|biografia|history|war|ancient|empire|mystery|century)/g],
+  ['documental', /\b(historia|guerra|imperio|roman[oa]s?|antigu[oa]|siglo|rey|reina|faraon(es)?|egipto|piramides?|misterios?|crimen|asesin(o|ato)s?|titanic|vikingos?|medieval|biografia|history|war|ancient|empire|mystery|century)\b/g],
   ['neon', /\b(videojuegos?|gaming|hacker|ciberseguridad|cyber|futuro|robots?|inteligencia artificial|\bia\b|\bai\b|cripto|bitcoin|programa(r|cion)|chips?|procesador(es)?|internet|algoritmos?|future|code|coding)\b/g],
   ['papel', /\b(recetas?|cocina|trucos?|consejos?|habitos?|estudiar|ninos?|colegio|manualidades|jardin|viajar|plantas?|recipes?|tips|kids|school|habits?|study)\b/g],
   ['lujo', /\b(lujo|relojes?|joyas?|diamantes?|perfumes?|ferrari|rolex|millonarios?|moda|vino|luxury|jewel|diamonds?|fashion|watches)\b/g],
   ['retro', /\b(musica|disco|vinilo|anos (50|60|70|80|90)|radio|cine|coches? clasicos?|surf|cafe|music|vinyl|cinema|coffee)\b/g],
   ['comic', /\b(superheroes?|comics?|curiosidades|chistes?|humor|animales|perros?|gatos?|futbol|record|funny|jokes?|animals?|dogs?|cats?|football|soccer)\b/g],
-  ['limpio', /\b(matematicas?|ecuaci|formula|funcion(es)?|empresas?|negocios?|ventas?|economia|inflacion|impuestos?|hipoteca|ahorr|dinero|app|productividad|salud|math|business|money|sales|productivity|health)/g]
+  ['limpio', /\b(matematicas?|ecuacion(es)?|formulas?|funcion(es)?|empresas?|negocios?|ventas?|economia|inflacion|impuestos?|hipotecas?|ahorr(o|ar)|dinero|app|productividad|salud|math|business|money|sales|productivity|health)\b/g]
 ]
 /** Estilo que pega con el tema. Si nada destaca, el normal. */
 export const estiloAuto = texto => { const s = llano(texto), P = T.map(([n, r]) => [n, (s.match(r) ?? []).length]).sort((a, b) => b[1] - a[1]); return P[0][1] ? P[0][0] : 'normal' }
