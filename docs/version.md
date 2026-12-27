@@ -4,7 +4,9 @@ Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información*
 
 ### Novedades
 - **Vídeos desde cero con cualquier IA**, también las pequeñas y gratuitas: diez tipos de escena ya diseñados y animados (cifras, comparaciones, barras, viajes, fechas…) y una guía completa que la IA recibe al empezar.
-- **Escenas en 3D con Blender sin escribir código**: la IA las describe y entran solas en la línea de tiempo.
+- **Escenas en 3D con Blender sin escribir código**: la IA las describe, las prueba en una imagen y entran solas en la línea de tiempo. Luz real, montañas, fondo del mar, interiores, vapor, y objetos cortados por la mitad para ver cómo son por dentro.
+- **Primero entiende, luego dibuja**: antes del guion, la IA investiga cómo funciona cada paso y con qué máquina exacta.
+- **Dos guías propias** para que el vídeo enganche: comienzos, planos, ritmo, luz y repaso.
 - **Ya no hace falta arrastrar los archivos**: la IA busca en Vídeos, Descargas, Escritorio, Imágenes y Música, y sabe en todo momento qué hay en tu proyecto.
 - **Investigar un tema**: la IA busca en internet, te propone tres enfoques y escribe el guion con el enlace de cada dato al lado. Con Claude Code u OpenCode.
 - **Modo Fácil más limpio**: empiezas solo con la conversación, y lo demás aparece cuando hace falta.
@@ -15,7 +17,9 @@ Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información*
 
 ### What's new
 - **Videos from scratch with any AI**, small and free ones included: ten designed, animated scene types (figures, comparisons, bars, journeys, dates…) and a full guide the AI gets when it starts.
-- **3D scenes with Blender, no code needed**: the AI describes them and they land on the timeline by themselves.
+- **3D scenes with Blender, no code needed**: the AI describes them, tests them as a still and they land on the timeline by themselves. Real light, mountains, sea floor, interiors, vapor, and objects cut in half to show the inside.
+- **It understands before it draws**: before the script, the AI researches how each step works and with which exact machine.
+- **Two guides of our own** to keep people watching: openings, shots, pace, light and review.
 - **No more dragging files in**: the AI looks in Videos, Downloads, Desktop, Pictures and Music, and always knows what is in your project.
 - **Research a topic**: the AI searches the web, suggests three angles and writes the script with a link next to every fact. With Claude Code or OpenCode.
 - **A cleaner Easy mode**: you start with just the conversation, and the rest appears when you need it.
