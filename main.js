@@ -548,6 +548,31 @@ app.whenReady().then(async () => {
       }[q] ?? falla)(a) }
     } catch (e) { return { error: e.message } }
   }))
+  ipcMain.handle('ias', deVentana(async (q, a) => {
+    try {
+      return { ok: await ({
+        lista: () => ch.estado(),
+        conectar: async ({ ia, clave, url }) => await ch.conectar({ ia, clave, url }),
+        detectar: async () => {
+          const encontradas = []
+          for (const u of ['http://127.0.0.1:11434/v1', 'http://127.0.0.1:1234/v1']) {
+            try {
+              const r = await fetch(u + '/models', { signal: AbortSignal.timeout(3000) })
+              if (r.ok) {
+                const j = await r.json().catch(() => ({}))
+                const L = (j.data ?? []).filter(m => m?.id).map(m => String(m.id).replace(/^models\//, '')).slice(0, 400)
+                if (L.length) {
+                  await ch.conectar({ ia: 'local', clave: null, url: u })
+                  encontradas.push({ url, modelos: L })
+                }
+              }
+            } catch {} // no está en marcha, se ignora
+          }
+          return encontradas
+        }
+      }[q] ?? falla)(a) }
+    } catch (e) { return { error: e.message } }
+  }))
   ipcMain.handle('salidas', deVentana(async (q, a) => { try { return { ok: await (Object.hasOwn(SALIDAS, q) ? SALIDAS[q] : falla)(a) } } catch (e) { return { error: e.message } } }))
   puente = await servir(app.getPath('userData'), (n, a) => n === '_permiso' ? ch.permisoDe(a) : llamar(n, a, 'agente'), { exe: process.env.PORTABLE_EXECUTABLE_FILE ?? process.execPath, args: app.isPackaged ? [] : [AQUI] }, quien => emitir('conectado', quien)); await carga(); skills.primera(); if (PRUEBA) console.log('LISTA'); setTimeout(avisaListos, PRUEBA ? 300 : 6000); setInterval(avisaListos, PRUEBA ? 1000 : 30000)
 })
