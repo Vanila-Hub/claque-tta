@@ -254,4 +254,10 @@ export const ESCENAS = [
     camara: vuela([[32.6, [0, 1.45, 5.0], [0, 1.2, 0], 1.75, .05], [36.7, [0, 1.42, 4.5], [0, 1.2, 0], 1.75, .05]]),
     datos: t => { const g = 6.2832 * (1 - su(32.6, 33.3, t)); return Object.assign(Array(20).fill(0), { 1: g + .1 * Math.sin(t * 1.4), 2: .04 * Math.sin(t * 1.1), 3: su(33.75, 33.95, t), 4: su(33.72, 33.9, t), 5: su(33.8, 34.0, t), 6: su(34.1, 34.4, t), 7: su(34.15, 34.35, t), 11: .6, 12: 0 }) } },
 ]
+/** La escena de estudio, ya con la luz y la limpieza de ruido de la version final. */
+for (const e of ESCENAS) {
+  const r = e.revela
+  e.revela = t => { const v = typeof r === 'function' ? r(t) : r; return { ...v, exposicion: (v?.exposicion ?? 1) * 1.22, grano: .006 } }
+  e.suave ??= 6.5; e.limpia ??= 6
+}
 export const escena = t => ESCENAS.find(e => t < e.hasta) ?? ESCENAS.at(-1)
