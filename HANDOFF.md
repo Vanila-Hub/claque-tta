@@ -1,6 +1,6 @@
 # Clipper: traspaso
 
-27 de diciembre de 2026. Preparada la 0.11.0 (la publicada es la última de GitHub). Escrito por Claude al pasar el proyecto a Claude Code.
+27 de diciembre de 2026. Publicada la 0.11.0 y comprobada: descarga, sello y salto desde la 0.10.0. Escrito por Claude al pasar el proyecto a Claude Code.
 
 ## Qué quiere Franky
 Un editor de vídeo para gente que no sabe editar. Pones vídeos de referencia y tu material, hablas con Claude, acordáis el guion y él monta. Tiene que ser **abrir y usar**: sin buscar repos ni instalar piezas. Para canales, vídeos explicativos y redes, muy basado en CapCut, y combinado con Blender y DaVinci.
