@@ -17,6 +17,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - run: choco install wine -y
       - run: npm ci
       - name: Crear el instalador
         run: npm run instalador
