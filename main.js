@@ -24,7 +24,7 @@ import { grafico as pixelado, lista as pixeles_ } from './nucleo/pixel.js'
 import { busca as buscaSonido, trae as traeSonido } from './nucleo/sonidos.js'
 import { cortes, frases, palabras, pausas, usado } from './nucleo/texto.js'
 import { Charla } from './nucleo/charla.js'
-import { cerrarTodas } from './nucleo/consolas.js'
+import { CONSOLAS, consola, hay, cerrarTodas } from './nucleo/consolas.js'
 import { cual, ponIdioma, tx } from './nucleo/idioma.js'
 import { IAS } from './nucleo/ias.js'
 import { compara, investiga, medir as medirGuion, REPASAR, siguiente } from './nucleo/guionista.js'
@@ -537,6 +537,17 @@ app.whenReady().then(async () => {
   ipcMain.handle('enlace', deVentana(async u => { u = new URL(String(u)); if (!/^https?:$/.test(u.protocol)) return; const r = await dialog.showMessageBox(win, { type: 'question', buttons: [tx('Cancelar'), tx('Abrir')], defaultId: 1, cancelId: 0, noLink: true, message: tx('¿Abrir este enlace en tu navegador?'), detail: u.href.slice(0, 600) }); if (r.response === 1) return shell.openExternal(u.href) }))
   ipcMain.handle('fuera', deVentana(q => { const u = Object.hasOwn(IAS, q) && IAS[q].web; if (u) return shell.openExternal(u) }))
   ipcMain.handle('conexion', deVentana(async (q, a) => { try { return { ok: await ({ apps: () => conexion.apps(), conectar: () => conexion.conectar(a, enlace), abrir: () => conexion.abrir(a, path.join(app.getPath('videos'), 'Clipper')), manual: () => conexion.manual(enlace) }[q] ?? falla)() } } catch (e) { return { error: e.message } } }))
+  ipcMain.handle('consola', deVentana(async (q, a) => {
+    try {
+      const o = { cwd: AQUI, dir: app.getPath('userData'), exe: process.execPath, puente: path.join(AQUI, 'puente/clipper.mjs'), guia: () => '', permiso: () => false }
+      return { ok: await ({
+        apps: () => conexion.apps(),
+        sesiones: async id => { if (!hay(id)) throw Error(`${CONSOLAS[id].nombre} no está en este ordenador`); return await consola(id, o).lista() },
+        nueva: async id => { if (!hay(id)) throw Error(`${CONSOLAS[id].nombre} no está en este ordenador`); const c = consola(id, o); await c.nueva(); return { ok: true, sesion: c.sesion ?? null } },
+        carga: async ({ id, sesion }) => { if (!hay(id)) throw Error(`${CONSOLAS[id].nombre} no está en este ordenador`); const c = consola(id, o); const dicho = await c.carga(sesion); return { dicho } }
+      }[q] ?? falla)(a) }
+    } catch (e) { return { error: e.message } }
+  }))
   ipcMain.handle('salidas', deVentana(async (q, a) => { try { return { ok: await (Object.hasOwn(SALIDAS, q) ? SALIDAS[q] : falla)(a) } } catch (e) { return { error: e.message } } }))
   puente = await servir(app.getPath('userData'), (n, a) => n === '_permiso' ? ch.permisoDe(a) : llamar(n, a, 'agente'), { exe: process.env.PORTABLE_EXECUTABLE_FILE ?? process.execPath, args: app.isPackaged ? [] : [AQUI] }, quien => emitir('conectado', quien)); await carga(); skills.primera(); if (PRUEBA) console.log('LISTA'); setTimeout(avisaListos, PRUEBA ? 300 : 6000); setInterval(avisaListos, PRUEBA ? 1000 : 30000)
 })
