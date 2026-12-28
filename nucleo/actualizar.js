@@ -19,7 +19,8 @@ export class Actualizador {
   async #mira(aMano) {
     if (!aMano && !this.sola) return; if (this.e.estado !== 'lista') this.#pon({ estado: 'mirando', porque: null })
     const v = await this.#ultima(), nueva = String(v.tag_name ?? '').replace(/^v/, ''); if (!/^\d+\.\d+\.\d+$/.test(nueva) || !masNueva(nueva, this.version)) { this.#limpia(); return this.#pon({ estado: 'al-dia', nueva: null }) }
-    const a = (v.assets ?? []).find(x => x.name === `Clipper-Instalar-${nueva}.exe`), sello = /^sha256:([0-9a-f]{64})$/.exec(a?.digest ?? '')?.[1]; if (!a || !sello || !String(a.browser_download_url).startsWith(`${this.origen}/${REPO}/releases/download/`)) throw Error('La versión nueva aún no está completa')
+    // el instalador debería llamarse con la versión de la etiqueta, pero las 0.12.8 y 0.12.9 salieron como 0.12.7: si no está con su nombre, se toma el que haya
+    const a = (v.assets ?? []).find(x => x.name === `Clipper-Instalar-${nueva}.exe`) ?? (v.assets ?? []).find(x => /^Clipper-Instalar-[\d.]+\.exe$/.test(x.name)), sello = /^sha256:([0-9a-f]{64})$/.exec(a?.digest ?? '')?.[1]; if (!a || !sello || !String(a.browser_download_url).startsWith(`${this.origen}/${REPO}/releases/download/`)) throw Error('La versión nueva aún no está completa')
     const f = path.join(this.dir, a.name); if (this.e.estado === 'lista' && this.e.nueva === nueva) return
     this.#limpia(a.name); fs.mkdirSync(this.dir, { recursive: true }); if (!(fs.existsSync(f) && await huella(f) === sello)) await this.#baja(a, f, sello, nueva)
     this.archivo = f; this.sello = sello; this.#pon({ estado: 'lista', nueva, hecho: 100 })
@@ -29,7 +30,9 @@ export class Actualizador {
     const pide = (u, o = {}) => fetch(u, { headers: { 'User-Agent': 'Clipper', ...(u.startsWith(this.api + '/repos/') && { Accept: 'application/vnd.github+json' }) }, signal: AbortSignal.timeout(20000), ...o }).catch(() => { throw Error('No hay conexión con GitHub') })
     const r = await pide(`${this.api}/repos/${REPO}/releases/latest`); if (r.ok) return r.json(); const no = () => Error('GitHub no ha respondido. Prueba en un rato'), W = `${this.origen}/${REPO}/releases`
     const p = await pide(W + '/latest', { redirect: 'manual' }), tag = /\/releases\/tag\/(v\d+\.\d+\.\d+)$/.exec(p.headers.get('location') ?? '')?.[1]; if (!tag) throw no(); if (!masNueva(tag, this.version)) return { tag_name: tag }
-    const name = `Clipper-Instalar-${tag.slice(1)}.exe`, u = `${W}/download/${tag}/`, h = await pide(u + 'SHA256.txt'), sello = h.ok && (await h.text()).split('\n').map(l => l.trim().split(/\s+\*?/)).find(([x, n]) => n === name && /^[0-9a-f]{64}$/i.test(x))?.[0], c = await pide(u + name, { method: 'HEAD' }), size = +c.headers.get('content-length'); if (!sello || !c.ok || !size) throw no()
+    // los nombres de los archivos salen de la página de la versión: el instalador puede no llevar la versión de la etiqueta
+    const u = `${W}/download/${tag}/`, e = await pide(`${W}/releases/expanded_assets/${tag}`).catch(() => null), nombres = e?.ok ? [...new Set((await e.text()).matchAll(/Clipper-Instalar-[\d.]+\.exe/g))].map(x => x[0]) : [], name = nombres.find(x => x === `Clipper-Instalar-${tag.slice(1)}.exe`) ?? nombres[0]; if (!name) throw no()
+    const h = await pide(u + 'SHA256.txt'), sello = h.ok && (await h.text()).split('\n').map(l => l.trim().split(/\s+\*?/)).find(([x, n]) => n === name && /^[0-9a-f]{64}$/i.test(x))?.[0], c = await pide(u + name, { method: 'HEAD' }), size = +c.headers.get('content-length'); if (!sello || !c.ok || !size) throw no()
     return { tag_name: tag, assets: [{ name, size, digest: 'sha256:' + sello.toLowerCase(), browser_download_url: u + name }] }
   }
   async #baja(a, f, sello, nueva) {

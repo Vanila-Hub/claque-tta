@@ -18,6 +18,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Poner la versión de la etiqueta
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: npm version $env:GITHUB_REF_NAME.TrimStart('v') --no-git-tag-version --allow-same-version
       - name: Crear el instalador
         run: npm run instalador
         env:
@@ -26,12 +30,18 @@ jobs:
           CLIPPER_GOOGLE_CLAVE: ${{ secrets.CLIPPER_GOOGLE_CLAVE }}
       - name: Actualizar solo desde la versión publicada
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          $v = (Invoke-WebRequest https://github.com/Vanila-Hub/claque-tta/releases/latest -UseBasicParsing).BaseResponse.RequestMessage.RequestUri.Segments[-1]
           $nueva = (Get-ChildItem dist/Clipper-Instalar-*.exe | Select-Object -First 1).FullName
+          # la versión publicada: su instalador puede llamarse distinto (las 0.12.8 y 0.12.9 salieron como 0.12.7); se busca entre sus archivos
+          $r = Invoke-RestMethod -Headers @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/vnd.github+json' } "https://api.github.com/repos/$env:GITHUB_REPOSITORY/releases/latest"
+          if (-not $r.assets) { Write-Host 'No hay versión previa que probar'; exit 0 }
+          $viejo = $r.assets | Where-Object { $_.name -like 'Clipper-Instalar-*.exe' } | Select-Object -First 1
+          if (-not $viejo) { Write-Host 'La versión previa no lleva instalador'; exit 0 }
           New-Item -ItemType Directory -Force antes | Out-Null
-          $vieja = "antes/Clipper-Instalar-$($v.TrimStart('v')).exe"
-          Invoke-WebRequest "https://github.com/Vanila-Hub/claque-tta/releases/download/$v/$(Split-Path $vieja -Leaf)" -OutFile $vieja
+          $vieja = "antes/$(Split-Path $viejo.browser_download_url -Leaf)"
+          Invoke-WebRequest $viejo.browser_download_url -OutFile $vieja
           node prueba/salto.mjs $vieja $nueva
           if ($LASTEXITCODE) { exit 1 }
       - name: Instalarlo y probarlo como en un PC recién puesto
