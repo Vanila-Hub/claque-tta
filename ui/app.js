@@ -318,8 +318,51 @@ async function inicio(foco) {
   document.body.classList.add('eninicio'); $('inicio').hidden = false; $('inicio').scrollTop = 0; (p && !foco ? $('sigue') : $('ni')).focus()
 }
 $('fi').onsubmit = e => { e.preventDefault(); entra('crear', { nombre: $('ni').value.trim() || tx('Sin título'), formato: $('fi').fo.value }) }; $('abre').onclick = () => C.elegir('abrir').then(r => r[0] && entra('abrir', r[0]))
+// --- asistente de inicio: el usuario solo elige temas, dias y plataformas ---
+let ast = { paso: 1, temas: [], dias: [1, 2, 3, 4, 5, 6, 7], horas: ['18:00'], plataformas: [], idioma: 'es' }
 $('nombre').onclick = () => { const i = $('renombra'); i.value = $('nombre').textContent; i.hidden = false; $('nombre').hidden = true; i.focus(); i.select() }; $('renombra').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); else if (e.key === 'Escape') { e.target.value = ''; e.target.blur() } }; $('renombra').onblur = () => { const v = $('renombra').value.trim(); $('renombra').hidden = true; $('nombre').hidden = false; if (v && v !== $('nombre').textContent) C.inicio('nombrar', v).catch(e => aviso(e.message)) }
 const importar = async (q, ref) => { const r = await C.elegir(q); if (r.length) mete(r, ref) }, mete = async (r, ref) => { const pr = r.find(f => /\.(clipper|claqueta)$/i.test(f)); if (pr) return enInicio() ? entra('abrir', pr) : inicio().then(() => entra('abrir', pr)); if (enInicio() && !await entra('crear', { nombre: $('ni').value.trim() || tx('Sin título'), formato: $('fi').fo.value })) return; const x = await haz('importar', { rutas: r }); if (ref && x) for (const m of x.medios.filter(m => m.tipo === 'video')) await haz('referencia', { medio: m.id }) }
+const SUG_T = [tx('Ciencia'), tx('Espacio'), tx('Historia'), tx('Anime'), tx('Fútbol'), tx('Animales'), tx('Misterios'), tx('Dinero'), tx('Tecnología'), tx('Cine'), tx('Videojuegos'), tx('Cocina'), tx('Baloncesto')]
+const PLAT = { youtube: { n: tx('YouTube'), s: tx('Se sube sola al aprobar') }, tiktok: { n: tx('TikTok'), s: tx('Te aviso y lo subes tu') }, instagram: { n: tx('Instagram'), s: tx('Te aviso y lo subes tu') } }
+function astMostrar() {
+  for (let i = 1; i <= 4; i++) $(`#ast${i}`).hidden = i !== ast.paso
+  $('astatras').hidden = ast.paso === 1
+  $('astsig').hidden = ast.paso === 4
+  $('astfin').hidden = ast.paso !== 4
+  if (ast.paso === 1) {
+    $('asttemas').replaceChildren(...SUG_T.map(n => { const b = el('button', '', n); b.type = 'button'; b.dataset.f = n; b.setAttribute('aria-pressed', ast.temas.includes(n)); b.onclick = () => { ast.temas = ast.temas.includes(n) ? ast.temas.filter(x => x !== n) : [...ast.temas, n]; b.setAttribute('aria-pressed', ast.temas.includes(n)); $('astsig').disabled = !ast.temas.length }; return b }), ...ast.temas.filter(t => !SUG_T.includes(t)).map(n => { const b = el('button', '', n); b.type = 'button'; b.dataset.f = n; b.setAttribute('aria-pressed', true); b.onclick = () => { ast.temas = ast.temas.filter(x => x !== n); b.remove(); $('astsig').disabled = !ast.temas.length }; return b }))
+    $('astsig').disabled = !ast.temas.length
+    $('asttema').value = ''; $('asttemaadd').onclick = async () => { const n = $('asttema').value.trim().slice(0, 80); if (!n || ast.temas.includes(n)) return; ast.temas.push(n); $('asttema').value = ''; astMostrar() }
+  }
+  if (ast.paso === 2) {
+    $('astdias').replaceChildren(...[1, 2, 3, 4, 5, 6, 7].map(n => { const d = new Date(2024, 0, n), b = el('button', '', d.toLocaleDateString(cual(), { weekday: 'narrow' })); b.type = 'button'; b.dataset.f = n; b.setAttribute('aria-pressed', ast.dias.includes(n)); b.onclick = () => { ast.dias = ast.dias.includes(n) ? ast.dias.filter(x => x !== n) : [...ast.dias, n]; b.setAttribute('aria-pressed', ast.dias.includes(n))}; return b }))
+    $('asthora').value = ast.horas[0]
+    $('asthoras').replaceChildren(...ast.horas.map((h, i) => { const c = el('span'), x = el('input'); x.type = 'time'; x.value = h; x.onchange = () => { ast.horas[i] = x.value }; c.append(x); if (ast.horas.length > 1) { const q = el('button', 'quita'); q.type = 'button'; q.innerHTML = '<svg viewBox="0 0 12 12"><path d="M1 3v6M4 1v10M8 3v6M11 5v2"/></svg>'; q.onclick = () => { ast.horas = ast.horas.filter((_, j) => j !== i); astMostrar() }; c.append(q) } return c }))
+    if (ast.horas.length < 3) { const b = el('button', '', tx('Otro al dia')); b.type = 'button'; b.onclick = () => { const h = ['12:00', '20:00', '09:00', '16:00'].find(x => !ast.horas.includes(x)); if (h) { ast.horas.push(h); astMostrar() } }; $('asthoras').append(b) }
+  }
+  if (ast.paso === 3) $('astplat').replaceChildren(...Object.entries(PLAT).map(([k, p]) => { const b = el('button', '', p.n); b.type = 'button'; b.dataset.f = k; b.setAttribute('aria-pressed', ast.plataformas.includes(k)); b.append(el('span', '', p.n), el('small', '', p.s)); b.onclick = () => { ast.plataformas = ast.plataformas.includes(k) ? ast.plataformas.filter(x => x !== k) : [...ast.plataformas, k]; b.setAttribute('aria-pressed', ast.plataformas.includes(k))}; return b }))
+}
+$('astpasos').onclick = e => { const b = e.target.closest('button[data-paso]'); if (b) { ast.paso = +b.dataset.paso; astMostrar() } }
+$('asttema').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); const n = $('asttema').value.trim().slice(0, 80); if (n && !ast.temas.includes(n)) { ast.temas.push(n); astMostrar() } } }
+$('asthora').onchange = () => { ast.horas = [$('asthora').value] }
+$('astsig').onclick = () => { if (ast.paso < 4) { ast.paso++; astMostrar() } }
+$('astatras').onclick = () => { if (ast.paso > 1) { ast.paso--; astMostrar() } }
+$('astsaltar').onclick = async () => { $('asistente').hidden = true; $('progreso').hidden = false; await pubEntrarAuto() }
+$('astfin').onclick = async () => { $('asistente').hidden = true; $('progreso').hidden = false; await pubEntrarAuto() }
+async function pubEntrarAuto() {
+  for (const n of ast.temas) await haz('publicar', { nombre: n })
+  await haz('publicar', { dias: ast.dias, horas: ast.horas, dur: 45 })
+  if (ast.plataformas.includes('youtube')) await haz('publicar', { youtube: 'conectar' })
+  $('progt').textContent = tx('Haciendo tus vídeos')
+  $('progp').textContent = tx('Clipper los prepara uno a uno; tu solo los apruebas.')
+  const pend = await haz('publicar', { pendientes: 3 })
+  pintaProgreso(pend.dias ?? [])
+  setInterval(() => haz('publicar', { ver: dia0 }).then(() => {}), 15000)
+}
+let dia0 = null
+function pintaProgreso(dias) {
+  $('proglista').replaceChildren(...dias.map(d => { const c = el('div', 'progitem'); c.append(el('h4', '', tr(d.nombre ?? d.titulo ?? tx('Vídeo'))), el('p', '', d.hora ?? '')), c.append(el('div', 'bar'), el('div')), c.append(el('span', 'estado', EST[d.estado] ?? tx('Por hacer'))); return c }))
+}
 // --- publicar: el calendario ---
 const pub = publicar({ C, aviso, ia: () => !!ch?.lista, ocupada: () => !!ch?.ocupada, conectaIA: conexion, abre: async f => { if (ch?.ocupada) return aviso(tx('Espera a que termine la IA o pulsa Parar')); if (await entra('abrir', f)) pub.salir() },
   async entra(v) { if (!enBase()) { sal(); modo('facil') } else try { sessionStorage.dentro = 1 } catch {} parar(); elegido = null; dicho.length = 0; t = 0; poner(v); ficha('charla'); await delProyecto() },
