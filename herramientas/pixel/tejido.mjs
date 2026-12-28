@@ -1,5 +1,5 @@
 // La piel por dentro, pixel a pixel: capas, sangre bola a bola, herida que se abre y se cierra. "d" es la profundidad desde la superficie.
-import { azar, celdas, h2, Lienzo, mez, mix, paso, ruido, sat, suave, trama } from './base.mjs'
+import { azar, celdas, h2, Lienzo, mez, mix, paso, ruido, sat, suave, trama } from '../../nucleo/esquema/base.js'
 import { celulas, chorros, pintaCarne, pintaHilos, sube as alza } from './hebras.mjs'
 export const W = 440, CIELO = 270, FONDO = 520, H = CIELO + FONDO, CX = 220, R = 3.3
 export const onda = x => 72 + Math.sin(x * .19) * 6 + Math.sin(x * .19 * 2 + .6) * 1.5
@@ -91,7 +91,7 @@ export function corte(o, t, SAN, bala, HEB) { const D = o.d, viva = t >= TIRO, S
   if (!viva) { bala(o, CX, punta(t) - 117 + CIELO, t); return }
   const dentro = (x, d) => Math.abs(x - CX) < borde(Math.round(d), t, x < CX ? 0 : 1) - 1
   // detras de las pinzas y la bala: la sangre
-  if (S) { const P = BOL[t > 14 ? 1 : 0], vis = 1 - seca; for (let i = 0; i < S.x.length; i++) { if (h2(i, 9) > vis) continue; const g = S.g[i], x = S.x[i], y = S.y[i] + CIELO, gr = g > (t > 7.6 ? .985 : .9), q = P; if (t > 13.4 && S.y[i] < 14) continue; if (gr) o.bola(x, y, 4.9, (u, v, d) => d > .84 ? 0x5c0c12 : d < .34 ? 0x8f1c24 : u + v < -.6 ? 0xffb0a6 : d < .5 ? 0xb52f35 : 0xe05a58); else o.bola(x, y, 2.9, (u, v, d) => d > .86 ? q[0] : u + v < -.75 ? q[3] : u + v < .1 ? q[2] : q[1]) } }
+  if (S) { const P = BOL[t > 14 ? 1 : 0], vis = 1 - seca; for (let i = 0; i < S.x.length; i++) { if (h2(i, 9) > vis) continue; const g = S.g[i], x = S.x[i], y = S.y[i] + CIELO, luz = ruido(x * .028 + t * .5, S.y[i] * .022 - t * 1.1, 51) + .35 * ruido(x * .07 - t * .6, S.y[i] * .06 + t * .4, 52), som = sat(1.02 - luz * 1.05 + (S.y[i] > 0 ? S.y[i] / 900 : 0), 0, .62), gr = g > (t > 7.6 ? .985 : .9), q = P; if (t > 13.4 && S.y[i] < 14) continue; if (gr) o.bola(x, y, 4.9, (u, v, d) => d > .84 ? 0x5c0c12 : d < .34 ? 0x8f1c24 : u + v < -.6 ? 0xffb0a6 : d < .5 ? 0xb52f35 : 0xe05a58); else { const a = mez(q[1], 0x2e0509, som), b = mez(q[2], 0x4a0a10, som), c = som > .45 ? mez(q[2], 0x2e0509, .3) : luz > .92 ? 0xffd0c8 : q[3]; o.bola(x, y, 2.9, (u, v, d) => d > .86 ? q[0] : u + v < -.75 ? c : u + v < .1 ? b : a) } } }
   // trozos de arteria hinchados
   if (t > 5 && t < 14) for (const l of [-1, 1]) for (let k = 0; k < 7; k++) { const d = 146 + k * 5, w = borde(d, t, l < 0 ? 0 : 1); o.bola(CX + l * (w + 2 - (k % 3) * 3), d + CIELO + Math.sin(t * 4 + k), 5, (u, v, q) => q > .84 ? 0x6b1016 : u + v < -.5 ? 0xff9a8e : 0xd5413f) }
   celulas(o, t); pintaCarne(o, HEB, t); if (t < 7.6) chorros(o, t)

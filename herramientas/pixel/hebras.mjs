@@ -1,5 +1,5 @@
 // Todo lo que cuelga y se estira en la herida: cuerdas con peso (cada una, una cadena de puntos que se recuerdan) y chorros que suben y caen.
-import { azar, h2, mez, mix, ruido, sat, suave } from './base.mjs'
+import { azar, h2, mez, mix, ruido, sat, suave } from '../../nucleo/esquema/base.js'
 import { ancho, borde, CIELO, CX, MACRO, macroEn, punta, TIRO } from './tejido.mjs'
 const pared = (d, l) => t => { const w = borde(Math.round(d), Math.min(t, 18), l < 0 ? 0 : 1); return [CX + l * w, d] }
 const abre = d => { for (let t = TIRO; t < 6; t += .01) if (ancho(d, t) > 5) return t; return 6 }
