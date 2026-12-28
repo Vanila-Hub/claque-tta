@@ -1,6 +1,6 @@
 # Clipper: traspaso
 
-27 de diciembre de 2026. Publicada la 0.11.0 y comprobada: descarga, sello y salto desde la 0.10.0. Escrito por Claude al pasar el proyecto a Claude Code.
+28 de diciembre de 2026. Preparada la 0.12.0 (la publicada es la última de GitHub). La 0.11.0 quedó publicada y comprobada: descarga, sello y salto desde la 0.10.0.
 
 ## Qué quiere Franky
 Un editor de vídeo para gente que no sabe editar. Pones vídeos de referencia y tu material, hablas con Claude, acordáis el guion y él monta. Tiene que ser **abrir y usar**: sin buscar repos ni instalar piezas. Para canales, vídeos explicativos y redes, muy basado en CapCut, y combinado con Blender y DaVinci.
@@ -238,7 +238,13 @@ La imagen original sale de un TikTok y es pequeña. Para publicarlo hacen falta 
 - La bala es un programa aparte, fuera del instalador; su estilo sí está dentro, como **«Por dentro»** (ver abajo). El montaje y el sonido sí se hicieron en Clipper.
 - Es una copia de estudio de un vídeo de @howin8bit: no publicarla como propia. Para publicar, mismo dibujante con otro tema y otros planos.
 
-## Estilo «Por dentro» (28-12-2026, sin publicar)
+## Estilo «Por dentro» (28-12-2026, en la 0.12.0)
 - Herramienta `esquema` (`main.js`, `nucleo/esquema/`): la IA da piezas y escenas en JSON y Clipper dibuja cómo funciona algo por dentro, con voz, subtítulos, sonidos y música. `base.js` (dibujo), `materiales.js`, `dibuja.js` (piezas, cámara, golpes, `examen`), `obrero.mjs` (proceso que dibuja un trozo), `crear.js` (reparte y une). Guía: `skills/clipper/por-dentro/SKILL.md`, con dos ejemplos enteros (cafetera y corazón).
 - **Franky quiere siempre el nivel de la bala.** Por eso parada, temblor, hebras, polvo y salpicadura salen solos, y `examen` rechaza un esquema pobre diciendo qué falta (a la cuarta lo acepta con aviso). Si se baja ese listón, los vídeos vuelven a salir planos.
 - Pruebas: `node prueba/esquema.mjs`. La app empaquetada sin firmar no arranca en el PC de Franky (Control inteligente de aplicaciones); el dibujo dentro del instalador se comprueba en GitHub con `prueba/instalado.mjs`.
+
+## Estudio realista y la cápsula de café (28-12-2026, en la 0.12.0)
+- `nucleo/estudio/glsl.js` y `motor.js`: trazador de rayos en WebGL2 (rebotes, cristal, agua, niebla, desenfoque de movimiento y de lente, limpieza de grano y brillo). Cada escena es un archivo con `ESCENAS` y `escena(t)`; el motor solo depende de `t`.
+- `herramientas/estudio/hoja.mjs`: pinta fotogramas sueltos (`salida.png ancho muestras t1 t2…`) o un trozo de vídeo (`salida.mp4 ancho muestras desde hasta fps`). `ancho` es el ancho real y el alto sale a 16:9. Necesita tarjeta gráfica.
+- `herramientas/estudio/capsula.js`: «La cápsula de café por dentro», 40 s, 25 escenas (máquina, apertura, granos, placa, aluminio que revienta, crema, celdas, tueste, cueva, burbujas, cocina, la tapa con el rótulo Clipper). Es una copia de estudio como la bala: no se publica como propia. No está dentro de la app: el estilo «Realista» de la app sigue siendo el 3D de siempre.
+- Arreglado al terminarla: `mesa` y `maq` se usaban antes de declarar `MESA` (rompía al cargar); el alto de `hoja.mjs` era 16:9 al revés (salía en vertical); los granos de café salían negros por un `sun` con `k` negativa y se cortaban con `sre`; el rótulo de la tapa salía cortado (`letra` pasa de 2,3 a 1,72 de ancho).

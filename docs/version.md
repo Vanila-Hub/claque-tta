@@ -1,9 +1,12 @@
-**Descarga `Clipper-Instalar-0.11.0.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.11.0.exe` and open it.** 64-bit Windows 10 or 11.
+**Descarga `Clipper-Instalar-0.12.0.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.12.0.exe` and open it.** 64-bit Windows 10 or 11.
 
 Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información* y *Ejecutar de todas formas*. Con el *Control inteligente de aplicaciones* activado no se puede abrir. / Clipper is not signed yet: if Windows warns you, choose *More info*, then *Run anyway*. It will not open with *Smart App Control* turned on.
 
 ### Novedades
-- **Tres estilos nuevos**: *Cuento de cine*, *Dibujo soleado* y *Muñeco blanco*. Ya son 36, cada uno con sus propios personajes.
+- **Estilo «Por dentro»**: ya son 37. Le cuentas cómo funciona algo por dentro (una cafetera, un corazón) en piezas, cortes y fluidos, y Clipper lo dibuja en píxel art vivo a 60 imágenes por segundo, con voz, subtítulos, efectos y música. Un examen de calidad le hace repetir el esquema si sale plano.
+- **Herramienta `esquema`**: la IA describe las piezas y las escenas en una lista; Clipper reparte el dibujo entre varios procesos y monta el vídeo entero.
+- **Nuevo motor realista en la tarjeta gráfica**: rayos que rebotan, cristal, agua, vapor, luz de ventana y desenfoque de cámara. Su primera escena es una cápsula de café por dentro, plano a plano, de 40 segundos.
+- **Tres estilos nuevos**: *Cuento de cine*, *Dibujo soleado* y *Muñeco blanco*. Cada uno con sus propios personajes.
 - **Publicar sin líos**: apruebas un vídeo y, a su hora, Clipper te avisa, copia el título y la descripción y abre YouTube, TikTok o Instagram. Si conectas YouTube, lo sube él.
 - **Abrir Clipper con Windows**, para que haga los vídeos y te avise sin que tengas que acordarte. Está apagado hasta que lo enciendas.
 - **Mejor sonido**: tres guías nuevas para que la IA elija, coloque y mida los efectos.
@@ -22,7 +25,7 @@ Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información*
 - **Todos los botones reaccionan** al pasar el ratón.
 - **Vídeos con vida, no diapositivas**: personajes que actúan, 20 sitios enteros, cámara que se mueve y corta sola. En 3D propio, **sin instalar Blender** ni nada más.
 - **Movimiento suave**: 60 imágenes por segundo, la cámara viaja de un plano a otro y enlaza unas escenas con otras, con la estela de una cámara de verdad.
-- **36 estilos, cada uno con sus propios personajes**: no cambia solo la pintura, también el cuerpo, la cara, el pelo y la forma de moverse. Nuevos: goma años 30, sombras chinescas, vidriera, estampa japonesa e inflado. Pasa el ratón y se mueven. Vale para todo el vídeo o para una escena, y la IA también los aplica.
+- **37 estilos, cada uno con sus propios personajes**: no cambia solo la pintura, también el cuerpo, la cara, el pelo y la forma de moverse. Nuevos: *Por dentro*, goma años 30, sombras chinescas, vidriera, estampa japonesa, inflado, *Cuento de cine*, *Dibujo soleado* y *Muñeco blanco*. Pasa el ratón y se mueven. Vale para todo el vídeo o para una escena, y la IA también los aplica.
 - **Voz nueva en español, mucho más natural**: Rodrigo lee por defecto y Ximena es la voz de mujer. Hablan en 1 o 2 segundos por frase con la tarjeta gráfica, sin internet. Se bajan solas la primera vez (923 MB). Si tu ordenador no puede, lee Lucía, como hasta ahora.
 - **La idea la pone la IA**: pulsa *Sorpréndeme* y ella elige el tema, lo comprueba y hace el vídeo entero, sin repetir lo que ya tienes.
 - **Sabes dónde está tu vídeo**: al exportar se ve la carpeta, la cambias si quieres, y al acabar hay un botón para abrirla y otro para ver el vídeo.
@@ -55,6 +58,9 @@ Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información*
 - Estas consolas solo pueden editar en Clipper: no usan la terminal ni cambian tus archivos.
 
 ### What's new
+- **"Inside" style**: 37 styles now. Describe how something works on the inside (a coffee maker, a heart) as parts, cuts and fluids, and Clipper draws it in living pixel art at 60 frames per second, with voice, captions, effects and music. A quality check sends a flat diagram back.
+- **`esquema` tool**: the AI lists the parts and scenes; Clipper shares the drawing across processes and builds the whole video.
+- **New realistic engine on the graphics card**: bouncing rays, glass, water, steam, window light and camera blur. Its first scene is a coffee capsule from the inside, shot by shot, 40 seconds long.
 - **A voice with energy**: faster and livelier, so it hooks from the first line. A calm reading is there for tales and sad topics.
 - **No text-only screens**: figures, lists and comparisons now live inside the scene, with characters and objects, until the last second.
 - **See inside things**: layered cutaways, wounds that heal and machines that open piece by piece with labels. Plus a running counter or progress bar.
@@ -67,7 +73,7 @@ Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información*
 - **Resizable timeline**: drag its top edge.
 - **Every button reacts** when you hover over it.
 - **Videos with life, not slides**: characters that act, 20 full places, a camera that moves and cuts by itself. Our own 3D, **no Blender** or anything else to install.
-- **33 styles in a grid, each with its own characters**: anime, comic, clay, bricks, watercolor, neon, 2000s console, blueprint… Hover and they move. Use one for the whole video or for a single scene; the AI can apply them too.
+- **37 styles in a grid, each with its own characters**: anime, comic, clay, bricks, watercolor, neon, 2000s console, blueprint… Hover and they move. Use one for the whole video or for a single scene; the AI can apply them too.
 - **The AI brings the idea**: press *Surprise me* and it picks the topic, checks it and makes the whole video, without repeating what you have.
 - **You know where your video is**: exporting shows the folder, you can change it, and when it is done there is a button to open it and another to watch the video.
 - **It updates itself**: Clipper downloads new versions in the background and shows a green button. It installs when you press it or when you close. From 0.8 you must install it by hand once.
