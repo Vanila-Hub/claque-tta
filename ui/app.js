@@ -315,6 +315,9 @@ async function inicio(foco) {
   parar(); const L = await C.inicio('lista').catch(() => []), [p, ...R] = L; $('ei').textContent = ''; $('ni').value = ''; $('hola').textContent = L.length ? tx('Tus vídeos') : tx('Tu primer vídeo'); $('sigue').hidden = !p; $('crea').classList.toggle('fuerte', !p); $('arriba').classList.toggle('solo', !p)
   if (p) { const s = $('sigue'); foto(s.querySelector('.foto'), p); s.querySelector('b').textContent = tr(p.nombre); s.querySelector('.det').textContent = detalle(p); s.onclick = () => p.abierto ? sal() : entra('abrir', p.ruta) }
   $('hrec').querySelector('h2').hidden = !R.length; $('rec').replaceChildren(...R.map(x => { const b = el('button', 'tarj'), f = el('span', 'foto'); b.type = 'button'; b.title = x.ruta; foto(f, x); b.append(f, el('b', '', tr(x.nombre)), el('small', '', detalle(x))); b.onclick = () => entra('abrir', x.ruta); return b }))
+  // si no hay temas ni proyectos, se muestra el asistente para configurar videos automaticos
+  const V = await C.publicar('ver', null).catch(() => null)
+  if (!p && !R.length && V && !V.temas?.length) { $('asistente').hidden = false; astMostrar() }
   document.body.classList.add('eninicio'); $('inicio').hidden = false; $('inicio').scrollTop = 0; (p && !foco ? $('sigue') : $('ni')).focus()
 }
 $('fi').onsubmit = e => { e.preventDefault(); entra('crear', { nombre: $('ni').value.trim() || tx('Sin título'), formato: $('fi').fo.value }) }; $('abre').onclick = () => C.elegir('abrir').then(r => r[0] && entra('abrir', r[0]))
