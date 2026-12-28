@@ -1,6 +1,6 @@
 ---
 name: videos-vivos
-description: Como hacer videos que parecen una pelicula corta y no un PowerPoint. Une idea, guion, planos en 3D, 36 estilos, voz, sonido y repaso. Leela antes de cualquier video desde cero.
+description: Como hacer videos que parecen una pelicula corta y no un PowerPoint. Une idea, guion, planos en 3D, 37 estilos, voz, sonido y repaso. Leela antes de cualquier video desde cero.
 ---
 # Videos vivos: el metodo entero
 
@@ -95,7 +95,7 @@ Si la persona lo dice o lo eligio en la ventana Estilos (sale en "estado" como d
 | Una vida, una hazana, un heroe pequeno, emocion | ilustrado (cuento de cine) |
 | Como funciona una maquina, pruebas a lo bestia, humor | soleado (dibujo plano a pleno sol) |
 | Anecdotas de trabajo, jefes, inventos, enredos | muneco (cara blanca sobre mundo de verdad) |
-| Ciencia, "como funciona" | plano, holograma, pizarra, poligonos |
+| Ciencia, "como funciona" por dentro | la herramienta "esquema" (skill "por-dentro") |
 | Historia antigua, leyendas | grabado, ukiyo, vidriera, acuarela, oleo |
 | Nostalgia, anos 80, 90 y 2000 | vhs, retro, pixel, archivo |
 | Noche, musica, futuro | boceto (neon), sombras, termica |

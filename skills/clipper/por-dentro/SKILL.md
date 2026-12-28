@@ -1,0 +1,80 @@
+---
+name: por-dentro
+description: Explicar como funciona algo por dentro (maquinas, motores, organos, plantas, volcanes, instalaciones) con la herramienta "esquema", en pixel art que se mueve. Piezas, medidas, escenas y un ejemplo entero para copiar.
+---
+
+# Por dentro
+
+"esquema" dibuja un corte de la cosa y la pone en marcha: liquidos que corren por tubos, fuego, rotores que giran, pistones, capas. Tu dices que piezas hay y donde; Clipper pone la luz, el grano, el peso, la voz, los subtitulos y los sonidos.
+
+## El orden
+1. **investigacion**: reconstruye el camino completo de lo que circula. Entra por aqui, pasa por alli, sale por alla. Si no sabes el siguiente paso, busca; no lo inventes.
+2. **Una frase que lo explica todo** ("cada gota pasa por una turbina antes de empujar"). El video termina ahi.
+3. **El plano entero** en un papel: ancho y alto del mundo, y cada pieza con su centro. Deja aire: 20 o mas entre piezas, 25 hasta el borde.
+4. esquema con "probar":true. MIRA la imagen. Corrige. Otra vez. Dos rondas como minimo.
+5. Sin "probar". Si dice ESPERA, {"seguir":true}. Despues "ver" y "revisar".
+
+## Medidas
+En pixeles gordos. La pantalla vertical entera son 270x480; en horizontal, 480x270. "mundo" es el dibujo completo: [270,480] para algo sencillo, [440,900] para una maquina con muchas piezas. Maximo [1200,1600]. x crece a la derecha, y hacia ABAJO. "x" e "y" son siempre el CENTRO de la pieza (en "tobera", el centro de su borde de arriba).
+
+## Piezas (en orden: lo de atras primero, lo de delante al final)
+Todas llevan "id" corto y "tipo". Con "en_marcha":true ya estan funcionando al empezar; con "oculto":true no se ven hasta que una escena las "muestra".
+
+| tipo | que es | campos |
+|---|---|---|
+| hueco | deposito, camara, organo hueco | x,y,w,h,redondo (o "puntos":[[x,y]...]), pared, material, contiene: liquido, gas o fuego, sustancia, nivel 0-1, entran:[{sustancia,parte}] (solo fuego: lo que llega y arde), sopla: grados (90 abajo, -90 arriba), fuego: normal, azul, violeta, verde, sube:true (burbujas o vapor que suben), escarcha:true (muy frio) |
+| tubo | lo que lleva algo de un sitio a otro | camino:[[x,y]...] en el sentido en que circula, ancho (6 fino, 14 normal, 24 gordo), sustancia, velocidad (90 normal), mezcla:{con,parte}, material, escarcha |
+| rotor | lo que gira alrededor de un eje | clase: bomba, turbina, helice, tornillo; x,y,r,h,aspas,sustancia (lo que mueve),hueco (radio de su caja),tumbado:true (eje horizontal),vueltas |
+| eje | une dos rotores | de:[x,y], a:[x,y], r |
+| piston | sube y baja | x,y,w,h,carrera,vueltas,giro (desfase en grados),biela:[x,y] (centro del cigueñal) |
+| engranaje | rueda con dientes | x,y,r,dientes,sentido,vueltas |
+| tobera | camara de cohete con su llama | x,y,h,camara,garganta,salida (radios),fuego,entran,enfria:{id,sustancia} |
+| capas | suelo, piel, pared | y, capas:[{material,grosor}] |
+| forma | cualquier solido | x,y,w,h,redondo, o x,y,r (bola), o "puntos"; material |
+| cable | cuelga y se mueve | de,a,cuelga,sustancia:"electricidad" si lleva corriente |
+| chorro | sale al aire y cae | x,y,hacia (grados),sustancia,velocidad,cantidad,abre,peso (230 agua, -25 humo),suelo |
+
+Los tubos se dibujan DESPUES de los huecos que unen y su camino entra 5 pixeles dentro de cada uno: asi la pared queda abierta. Las formas que van dentro de un hueco (el cafe, un filtro) van despues de el.
+
+## Escenas
+Una frase, una cosa que pasa. Dura lo que la voz.
+- **marcha**: lo que arranca en esa escena, en el orden en que le llega. {"id":"tubo-1","en":1.5} para decir el segundo. Un tubo se llena poco a poco: pon lo siguiente uno o dos segundos despues.
+- **mira** y **zoom**: 1 es pantalla llena; 1.5, de cerca; sin "mira", todo el dibujo. "hasta":{"mira","zoom"} viaja mientras habla la voz.
+- **notas**: el nombre de la pieza, de 1 a 3 palabras, la primera vez que sale. Dos por escena como mucho. "a": el segundo en que aparece.
+- **golpe**: true en el momento clave (se enciende, explota, encaja). Dos o tres en todo el video.
+- **muestra**/**quita** para comparar: ensena la forma mala, quitala y pon la buena.
+- **mueve**: {"valvula":[0,-12]} la desplaza con rebote.
+
+## Que enganche
+- Empieza con TODO funcionando a la vez, lo mas espectacular, y una frase con intriga. En la segunda escena, "para":["todo"], y se monta desde cero.
+- Sigue lo que circula: la camara va con el. No saltes de pieza en pieza sin que algo las una.
+- Cada paso contesta "¿y para que?". Pregunta y respuesta en la voz.
+- Un color por sustancia y siempre el mismo.
+- Acaba con todo en marcha y la frase que lo explica: enlaza con el principio.
+- De 25 a 60 segundos; de 8 a 13 escenas.
+
+## Ejemplo entero: la cafetera italiana
+esquema {"mundo":[270,480],"fondo":"taller","piezas":[
+ {"id":"llama","tipo":"hueco","x":135,"y":452,"w":104,"h":34,"material":"hierro","contiene":"fuego","fuego":"azul","sopla":-90,"en_marcha":true},
+ {"id":"abajo","tipo":"hueco","x":135,"y":372,"w":136,"h":104,"redondo":18,"contiene":"liquido","sustancia":"agua","nivel":0.7,"en_marcha":true},
+ {"id":"arriba","tipo":"hueco","x":135,"y":196,"w":136,"h":132,"redondo":18,"contiene":"liquido","sustancia":"#7a4420","nivel":0.45,"en_marcha":true},
+ {"id":"cafe","tipo":"forma","x":135,"y":292,"w":104,"h":34,"material":"tierra"},
+ {"id":"tubo","tipo":"tubo","camino":[[135,412],[135,306]],"ancho":16,"sustancia":"agua-caliente","velocidad":60,"bridas":false,"en_marcha":true},
+ {"id":"sale","tipo":"tubo","camino":[[135,280],[135,166]],"ancho":14,"sustancia":"#8a4c22","velocidad":60,"bridas":false,"en_marcha":true},
+ {"id":"fuente","tipo":"chorro","x":135,"y":164,"hacia":-90,"sustancia":"#8a4c22","velocidad":75,"abre":26,"suelo":212,"cantidad":0.7,"en_marcha":true},
+ {"id":"vapor","tipo":"chorro","x":135,"y":126,"hacia":-90,"sustancia":"vapor","velocidad":60,"cantidad":0.5,"en_marcha":true}],
+"escenas":[
+ {"voz":"Esta cafetera no tiene motor, y aun así empuja el agua hacia arriba.","golpe":true},
+ {"voz":"Todo empieza abajo: agua fría, y nada más.","para":["todo"],"marcha":[{"id":"abajo","en":0.6}],"mira":"abajo","notas":[{"texto":"Agua","en":"abajo"}]},
+ {"voz":"El fuego la calienta, y el vapor se queda encerrado encima.","marcha":["llama"],"mira":[135,400],"zoom":1.4,"notas":[{"texto":"Vapor","en":[92,336],"a":1.6}]},
+ {"voz":"El vapor aprieta. ¿Y por dónde escapa el agua? ¡Por el tubo!","marcha":[{"id":"tubo","en":2.2}],"mira":[135,360],"zoom":1.5,"notas":[{"texto":"Tubo","en":"tubo","a":2.4}]},
+ {"voz":"Sube a presión y atraviesa el café molido.","mira":"cafe","zoom":1.8,"golpe":0.8,"marcha":[{"id":"sale","en":1.4}],"notas":[{"texto":"Café molido","en":"cafe"}]},
+ {"voz":"Y arriba, por fin, sale el café.","marcha":[{"id":"fuente","en":0.5},{"id":"arriba","en":0.9},{"id":"vapor","en":1.4}],"mira":"arriba"},
+ {"voz":"Así que no la mueve un motor: la mueve el vapor."}]}
+
+## Fallos tipicos
+- Un tubo que acaba antes de llegar: su ultimo punto tiene que caer DENTRO del deposito.
+- Todo a la vez desde el principio y sin parar: no se entiende que hace cada cosa.
+- Rotulos largos: "Prequemador", no "Aqui se quema una parte del combustible".
+- Demasiado cerca: que se vea de donde viene y a donde va.
+- Poner una maquina cualquiera: busca la disposicion real de ESA maquina.

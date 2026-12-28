@@ -36705,6 +36705,360 @@ var StdioServerTransport = class {
 var VOCES = { lucia: 0, sara: 1, elena: 2, marta: 3, nora: 4, hugo: 5, mateo: 6, leo: 7, bruno: 8, dario: 9, rodrigo: 5, ximena: 0 };
 var ANIMOS = ["tranquila", "animada"];
 
+// nucleo/esquema/base.js
+var sat = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+var mix = (a, b, k) => a + (b - a) * k;
+var suave = (a, b, x) => {
+  x = sat((x - a) / (b - a));
+  return x * x * (3 - 2 * x);
+};
+var h2 = (x, y, s2 = 0) => {
+  let h = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(s2, 1274126177) | 0;
+  h = Math.imul(h ^ h >>> 13, 1274126177);
+  return ((h ^ h >>> 16) >>> 0) / 4294967296;
+};
+var ruido = (x, y, s2 = 0) => {
+  const i = Math.floor(x), j = Math.floor(y), u2 = x - i, v = y - j, a = u2 * u2 * (3 - 2 * u2), b = v * v * (3 - 2 * v);
+  return mix(mix(h2(i, j, s2), h2(i + 1, j, s2), a), mix(h2(i, j + 1, s2), h2(i + 1, j + 1, s2), a), b);
+};
+var V = [0, 0, 0, 0, 0];
+function celdas(x, y, s2 = 0, j = 0.8, vuelta = 0) {
+  const a = Math.floor(x), b = Math.floor(y);
+  let f = 9, g = 9, id = 0, ex = 0, ey = 0;
+  for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) {
+    const cx = a + p, cy = b + q, k = vuelta ? (cx % vuelta + vuelta) % vuelta : cx, dx = cx + 0.5 + (h2(k, cy, s2) - 0.5) * j - x, dy = cy + 0.5 + (h2(k, cy, s2 + 1) - 0.5) * j - y, d = Math.sqrt(dx * dx + dy * dy);
+    if (d < f) {
+      g = f;
+      f = d;
+      id = h2(k, cy, s2 + 2);
+      ex = dx;
+      ey = dy;
+    } else if (d < g) g = d;
+  }
+  V[0] = f;
+  V[1] = g;
+  V[2] = id;
+  V[3] = ex;
+  V[4] = ey;
+  return V;
+}
+var mez = (a, b, k) => {
+  k = sat(k);
+  return Math.round(mix(a >> 16, b >> 16, k)) << 16 | Math.round(mix(a >> 8 & 255, b >> 8 & 255, k)) << 8 | Math.round(mix(a & 255, b & 255, k));
+};
+var paso = (P, k) => P[Math.max(0, Math.min(P.length - 1, Math.floor(k * P.length)))];
+var Lienzo = class {
+  constructor(w, h) {
+    this.w = w;
+    this.h = h;
+    this.d = new Int32Array(w * h);
+  }
+  p(x, y, c) {
+    x = Math.round(x);
+    y = Math.round(y);
+    if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.d[y * this.w + x] = c;
+  }
+  linea(x, y, u2, v, c, g = 1) {
+    const n = Math.max(1, Math.ceil(Math.max(Math.abs(u2 - x), Math.abs(v - y))));
+    for (let i = 0; i <= n; i++) {
+      const a = mix(x, u2, i / n), b = mix(y, v, i / n);
+      for (let q = 0; q < g; q++) for (let p = 0; p < g; p++) this.p(a + p, b + q, c);
+    }
+  }
+  bola(x, y, r, f) {
+    for (let b = Math.floor(y - r); b <= y + r; b++) for (let a = Math.floor(x - r); a <= x + r; a++) {
+      const u2 = (a - x) / r, v = (b - y) / r, d = u2 * u2 + v * v;
+      if (d <= 1) {
+        const c = typeof f === "number" ? f : f(u2, v, Math.sqrt(d));
+        if (c >= 0) this.p(a, b, c);
+      }
+    }
+  }
+  /** Poligono relleno; f(x, y) da el color o -1. */
+  forma(P, f) {
+    let a = 1e9, z2 = -1e9;
+    for (const [, y] of P) {
+      a = Math.min(a, y);
+      z2 = Math.max(z2, y);
+    }
+    for (let y = Math.max(0, Math.floor(a)); y <= Math.min(this.h - 1, z2); y++) {
+      const X = [];
+      for (let i = 0; i < P.length; i++) {
+        const [x0, y0] = P[i], [x1, y1] = P[(i + 1) % P.length];
+        if (y0 <= y + 0.5 !== y1 <= y + 0.5) X.push(x0 + (y + 0.5 - y0) / (y1 - y0) * (x1 - x0));
+      }
+      X.sort((p, q) => p - q);
+      for (let i = 0; i + 1 < X.length; i += 2) for (let x = Math.max(0, Math.round(X[i])); x < Math.min(this.w, X[i + 1]); x++) {
+        const c = typeof f === "number" ? f : f(x, y);
+        if (c >= 0) this.d[y * this.w + x] = c;
+      }
+    }
+  }
+  /** Contorno de lo pintado sobre fondo vacio (-1). */
+  borde(c) {
+    const s2 = this.d.slice(), w = this.w;
+    for (let y = 1; y < this.h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const i = y * w + x;
+      if (s2[i] < 0 && (s2[i - 1] >= 0 || s2[i + 1] >= 0 || s2[i - w] >= 0 || s2[i + w] >= 0)) this.d[i] = c;
+    }
+  }
+  pega(o2, x, y) {
+    x = Math.round(x);
+    y = Math.round(y);
+    for (let b = 0; b < o2.h; b++) for (let a = 0; a < o2.w; a++) {
+      const c = o2.d[b * o2.w + a];
+      if (c >= 0) this.p(x + a, y + b, c);
+    }
+  }
+};
+var L = { A: "01110100011000111111100011000110001", B: "11110100011000111110100011000111110", C: "01111100001000010000100001000001111", D: "11110100011000110001100011000111110", E: "11111100001000011110100001000011111", F: "11111100001000011110100001000010000", G: "01111100001000010011100011000101111", H: "10001100011000111111100011000110001", I: "11111001000010000100001000010011111", L: "10000100001000010000100001000011111", M: "10001110111010110101100011000110001", N: "10001110011010110011100011000110001", O: "01110100011000110001100011000101110", P: "11110100011000111110100001000010000", R: "11110100011000111110101001001010001", S: "01111100001000001110000010000111110", T: "11111001000010000100001000010000100", U: "10001100011000110001100011000101110", V: "10001100011000110001100010101000100", W: "10001100011000110101101011101110001", Y: "10001100010101000100001000010000100", Z: "11111000010001000100010001000011111", K: "10001100101010011000101001001010001", Q: "01110100011000110001101011001001101", J: "00111000100001000010000101001001100", X: "10001100010101000100010101000110001", " ": "0".repeat(35), "0": "01110100011001110101110011000101110", "1": "00100011000010000100001000010001110", "2": "01110100010000100110010001000011111", "3": "11110000010000101110000010000111110", "4": "00010001100101010010111110001000010", "5": "11111100001111000001000011000101110", "6": "01110100001000011110100011000101110", "7": "11111000010001000100010000100001000", "8": "01110100011000101110100011000101110", "9": "01110100011000101111000010000101110", ".": "00000000000000000000000000110001100", ",": "00000000000000000000011000010001000", ":": "00000011000110000000011000110000000", "%": "11001110010001000100010001001110011", "+": "00000001000010011111001000010000000", "-": "00000000000000011111000000000000000", "/": "00001000010001000100010001000010000", "!": "00100001000010000100001000000000100", "?": "01110100010000100110001000000000100", "\xBA": "01100100100110000000000000000000000", "\xB0": "01100100100110000000000000000000000" };
+
+// nucleo/esquema/materiales.js
+var R = { metal: [1581355, 2898246, 4609637, 7044235, 10136504, 14279914], cobre: [3806216, 7023118, 10109714, 12869658, 15242570, 16569754], oro: [4860936, 8409102, 12089880, 14722348, 16174430, 16773812], hierro: [987670, 1909545, 3160127, 4739674, 6976892, 10134954], hueso: [9073746, 11770480, 14074006, 15391670, 16248530, 16776172], plastico: [1323066, 1854808, 2519162, 3578012, 6735040, 12120036], goma: [789776, 1513757, 2369324, 3422270, 4935767, 7370365], vidrio: [1720912, 2777716, 4493472, 7781574, 11854564, 15794175], hielo: [2777224, 4491440, 7123152, 10278120, 13496054, 16777215], hormigon: [3947840, 5592922, 7237747, 8948363, 10790306, 13027006], madera: [3809295, 6042648, 8277028, 10512950, 12749904, 14858368], roca: [2170662, 3617852, 5262162, 7169642, 9406084, 12102818], tierra: [2364429, 3941398, 5715489, 7621422, 9725506, 12159582], arena: [7228712, 9793600, 12227418, 14201978, 15519644, 16509636], cesped: [1192735, 2052656, 3109696, 4691280, 7649128, 11590800], piel: [8010530, 11030575, 13661256, 15243880, 16301968, 16769469], musculo: [3935250, 6690848, 9579056, 12075327, 14183004, 16032908], grasa: [8014360, 11566132, 14066252, 15714419, 16507808, 16774864], organo: [3805232, 6429768, 9384032, 12275064, 14581912, 16367556], nervio: [6965776, 10121240, 13146664, 15516228, 16769148, 16774856], verde: [929572, 1593408, 2389082, 3709556, 7128216, 11857096] };
+var MATERIALES = Object.keys(R);
+var rampa = (c) => typeof c === "number" ? [-0.78, -0.55, -0.28, 0, 0.35, 0.72].map((k) => mez(c, k < 0 ? 329484 : 16777215, Math.abs(k))) : R[c] ?? (/^#[0-9a-f]{6}$/i.test(c ?? "") ? rampa(parseInt(c.slice(1), 16)) : R.metal);
+function material(m, x, y, l, P = rampa(m)) {
+  if (/^(roca|hormigon)$/.test(m)) {
+    const k = celdas(x / 11, y / 8, 3, 0.9), e = k[1] - k[0];
+    l += (k[2] - 0.5) * 0.22 - (e < 0.07 ? 0.3 : 0) + (h2(x >> 1, y >> 1, 4) - 0.5) * 0.12;
+  } else if (/^(tierra|arena|cesped)$/.test(m)) {
+    l += (ruido(x * 0.12, y * 0.16, 5) - 0.5) * 0.3 + (h2(x >> 1, y >> 1, 6) - 0.5) * 0.16;
+    const k = celdas(x / 16, y / 13, 8, 0.9);
+    if (k[2] > 0.72 && k[0] < 0.24) l += 0.22 - k[0] + k[3] * 0.4;
+  } else if (/^(grasa|piel|organo)$/.test(m)) {
+    const g = m === "grasa" ? 10 : 7, k = celdas(x / g, y / g, 11, 0.8), e = k[1] - k[0];
+    l += k[3] * 0.35 + k[4] * 0.35 + (e < 0.1 ? -0.34 : 0);
+    if (m !== "grasa" && k[0] < 0.17) l -= 0.3;
+  } else if (m === "musculo") {
+    const s2 = y + Math.sin(x * 0.05) * 3, f = (s2 / 7 % 1 + 1) % 1;
+    l += Math.sin(f * 3.14) * 0.3 - 0.2 - (f < 0.13 ? 0.22 : 0) + (h2(x >> 2, Math.floor(s2 / 7), 5) - 0.5) * 0.08;
+  } else if (m === "madera") l += Math.sin(y * 0.9 + ruido(x * 0.04, y * 0.1, 7) * 9) * 0.12;
+  else if (m === "hueso") l += h2(x >> 1, y >> 1, 9) > 0.9 ? -0.2 : 0;
+  else if (m === "hielo" || m === "vidrio") {
+    const d = ((x + y) / 26 % 1 + 1) % 1;
+    l += d < 0.12 ? 0.25 : d < 0.18 ? 0.1 : 0;
+  } else l += (ruido(x * 0.5, y * 0.04, 9) - 0.5) * 0.1 + (h2(x, y, 3) - 0.5) * 0.03;
+  return paso(P, sat(l, 0.02, 0.98));
+}
+var S = { oxigeno: 5222642, metano: 14178484, hidrogeno: 12101375, agua: 4168672, "agua-caliente": 14711386, vapor: 14674672, aire: 11130594, sangre: 14173002, "sangre-azul": 5923528, gasolina: 15774268, aceite: 12092970, petroleo: 3945536, lava: 16742946, humo: 6973040, "gas-caliente": 16752698, refrigerante: 4511936, electricidad: 16770140, veneno: 9427004, leche: 16183780, savia: 8831056, aire_sucio: 9209460, luz: 16773280, comida: 13144136, acido: 13951548, plasma: 12611839, sal: 15660280 };
+var SUSTANCIAS = Object.keys(S);
+
+// nucleo/esquema/dibuja.js
+var TAU = 6.28318;
+var Q = [0, 0, 0, 0, 0, 0];
+function cerca(P, x, y, cierra) {
+  let m = 1e9, s2 = 0;
+  const n = cierra ? P.length : P.length - 1;
+  for (let i = 0; i < n; i++) {
+    const a = P[i], b = P[(i + 1) % P.length], ux = b[0] - a[0], uy = b[1] - a[1], L2 = Math.hypot(ux, uy) || 1e-6, k0 = ((x - a[0]) * ux + (y - a[1]) * uy) / (L2 * L2), k = sat(k0), dx = x - a[0] - ux * k, dy = y - a[1] - uy * k, d = Math.hypot(dx, dy);
+    if (d < m) {
+      m = d;
+      Q[0] = d;
+      Q[1] = dx / (d || 1);
+      Q[2] = dy / (d || 1);
+      Q[3] = s2 + k * L2;
+      Q[4] = (ux * dy - uy * dx) / L2;
+      Q[5] = !cierra && (i === 0 && k0 < 0 || i === n - 1 && k0 > 1) ? 1 : 0;
+    }
+    s2 += L2;
+  }
+  return Q;
+}
+var dentro = (P, x, y) => {
+  let c = false;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+    const [a, b] = P[i], [u2, v] = P[j];
+    if (b > y !== v > y && x < (u2 - a) * (y - b) / (v - b) + a) c = !c;
+  }
+  return c;
+};
+var caja = (x, y, w, h, r) => {
+  r = Math.min(r, w / 2, h / 2);
+  const P = [];
+  for (const [cx, cy, a] of [[x + w / 2 - r, y - h / 2 + r, -1.5708], [x + w / 2 - r, y + h / 2 - r, 0], [x - w / 2 + r, y + h / 2 - r, 1.5708], [x - w / 2 + r, y - h / 2 + r, 3.14159]]) for (let i = 0; i <= 6; i++) P.push([cx + Math.cos(a + i / 6 * 1.5708) * r, cy + Math.sin(a + i / 6 * 1.5708) * r]);
+  return P;
+};
+var redondo = (x, y, r) => Array.from({ length: 28 }, (_, i) => [x + Math.cos(i / 28 * TAU) * r, y + Math.sin(i / 28 * TAU) * r]);
+function alisa(P, r = 12) {
+  const R2 = [P[0]];
+  for (let i = 1; i < P.length - 1; i++) {
+    const a = P[i - 1], b = P[i], c = P[i + 1], l = Math.hypot(a[0] - b[0], a[1] - b[1]), m = Math.hypot(c[0] - b[0], c[1] - b[1]), k = Math.min(r, l / 2, m / 2), p = [mix(b[0], a[0], k / l), mix(b[1], a[1], k / l)], q = [mix(b[0], c[0], k / m), mix(b[1], c[1], k / m)];
+    for (let j = 0; j <= 6; j++) {
+      const u2 = j / 6;
+      R2.push([mix(mix(p[0], b[0], u2), mix(b[0], q[0], u2), u2), mix(mix(p[1], b[1], u2), mix(b[1], q[1], u2), u2)]);
+    }
+  }
+  R2.push(P.at(-1));
+  return R2;
+}
+function recorrido(P) {
+  const X = [], Y = [], U = [], V2 = [];
+  let resto = 0;
+  for (let i = 1; i < P.length; i++) {
+    const [a, b] = P[i - 1], [c, d] = P[i], L2 = Math.hypot(c - a, d - b);
+    if (L2 < 1e-6) continue;
+    const u2 = (c - a) / L2, v = (d - b) / L2;
+    let s2 = resto;
+    for (; s2 < L2; s2++) {
+      X.push(a + u2 * s2);
+      Y.push(b + v * s2);
+      U.push(-v);
+      V2.push(u2);
+    }
+    resto = s2 - L2;
+  }
+  return { X, Y, U, V: V2, L: X.length };
+}
+var Capa = class extends Lienzo {
+  constructor(x0, y0, x1, y1) {
+    super(Math.max(1, Math.ceil(x1) - Math.floor(x0) + 1), Math.max(1, Math.ceil(y1) - Math.floor(y0) + 1));
+    this.x = Math.floor(x0);
+    this.y = Math.floor(y0);
+    this.d.fill(-1);
+  }
+};
+var limites = (P, m) => {
+  let a = 1e9, b = 1e9, c = -1e9, d = -1e9;
+  for (const [x, y] of P) {
+    a = Math.min(a, x);
+    b = Math.min(b, y);
+    c = Math.max(c, x);
+    d = Math.max(d, y);
+  }
+  return [a - m, b - m, c + m, d + m];
+};
+var HACE = {
+  hueco(p) {
+    const P = p.puntos ?? caja(p.x, p.y, p.w, p.h, p.redondo ?? 10), g = p.pared ?? 5, m = p.material ?? "metal", R2 = rampa(m), L2 = limites(P, g + 1), c = new Capa(...L2), I = [];
+    for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) {
+      const a = x + c.x, b = y + c.y, [d, nx, ny] = cerca(P, a, b, true), en = dentro(P, a, b);
+      if (en) {
+        I.push(a, b, d);
+        c.d[y * c.w + x] = mez(724758, 1778736, sat((d - 2) / 40) * 0.5 + (d < 3 ? 0 : 0.1));
+      } else if (d <= g + 0.3) {
+        const l = d > g - 0.7 ? 0.06 : 0.5 - (nx * 0.55 + ny * 0.7) * 0.32 + (Math.abs(d - g * 0.5) < 0.8 ? 0.24 : 0) - (d < 1 ? 0.2 : 0);
+        c.d[y * c.w + x] = material(m, a, b, l, R2);
+      }
+    }
+    if (p.escarcha) hiela(c, p.id);
+    return { capa: c, I, P, caja: L2 };
+  },
+  tubo(p) {
+    const P = alisa(p.camino, p.curva ?? 14), r = (p.ancho ?? 14) / 2, g = p.pared ?? 3, m = p.material ?? "metal", R2 = rampa(m), T = recorrido(P), L2 = limites(P, r + g + 4), c = new Capa(...L2), I = [];
+    for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) {
+      const a = x + c.x, b = y + c.y, [d, nx, ny, s2, , fin] = cerca(P, a, b);
+      if (d > r + g + 3 || fin) continue;
+      const br = p.bridas !== false && g > 1 && (s2 > 3 && s2 < 8 || s2 > T.L - 8 && s2 < T.L - 3);
+      if (d < r) {
+        I.push(a, b, s2, d);
+        c.d[y * c.w + x] = 790808;
+      } else if (d < r + g || br) {
+        const e = (d - r) / g;
+        c.d[y * c.w + x] = material(m, a, b, e > (br ? 1.7 : 0.72) ? 0.05 : 0.5 + (nx * 0.5 + ny * 0.7) * -0.32 + (e > 0.3 && e < 0.6 ? 0.22 : 0) + (br ? 0.1 : 0), R2);
+      }
+    }
+    if (p.escarcha) hiela(c, p.id);
+    return { capa: c, I, T, r, caja: L2 };
+  },
+  forma(p) {
+    const P = p.puntos ?? (p.r ? redondo(p.x, p.y, p.r) : caja(p.x, p.y, p.w, p.h, p.redondo ?? 3)), m = p.material ?? "metal", R2 = rampa(m), L2 = limites(P, 1), c = new Capa(...L2), an = Math.min(L2[2] - L2[0], L2[3] - L2[1]) / 2;
+    for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) {
+      const a = x + c.x, b = y + c.y;
+      if (!dentro(P, a, b)) continue;
+      const [d, nx, ny] = cerca(P, a, b, true);
+      c.d[y * c.w + x] = d < 1.1 ? R2[0] : material(m, a, b, 0.52 - (nx * 0.55 + ny * 0.75) * -0.42 * Math.exp(-d / (p.r ? an * 0.7 : 4)) * -1 * -1, R2);
+    }
+    return { capa: c, P, caja: L2 };
+  },
+  capas(p, E) {
+    const L2 = [], w = E.mundo[0];
+    let y = p.y ?? 0;
+    const y0 = y, tot = p.capas.reduce((s2, k) => s2 + (k.grosor ?? 40), 0), c = new Capa(0, y - 8, w - 1, Math.min(E.mundo[1] - 1, y + tot));
+    const F = p.capas.map((k, i) => {
+      const a = y;
+      y += k.grosor ?? 40;
+      L2.push([a, y]);
+      return { a, z: y, m: k.material ?? "tierra", R: rampa(k.material ?? "tierra"), i };
+    }), on = (x, i) => i || p.ondas !== false ? Math.sin(x * 0.021 + i * 2) * 3 + (ruido(x * 0.05, i, 4) - 0.5) * 5 : 0;
+    for (let y2 = 0; y2 < c.h; y2++) for (let x = 0; x < c.w; x++) {
+      const b = y2 + c.y;
+      let k = null, d = 0;
+      for (const f of F) {
+        const a = f.a + on(x, f.i);
+        if (b >= a) {
+          k = f;
+          d = b - a;
+        }
+      }
+      if (k) c.d[y2 * c.w + x] = d < 1.2 ? k.R[0] : material(k.m, x, b, 0.5 + (d < 4 ? 0.16 : 0) - (b - y0) / tot * 0.1, k.R);
+    }
+    return { capa: c, caja: [0, y0, w, y0 + tot], L: L2 };
+  },
+  rotor(p) {
+    const R2 = p.r ?? 24, h = p.h ?? 40;
+    return { caja: [p.x - R2, p.y - h / 2, p.x + R2, p.y + h / 2] };
+  },
+  eje(p) {
+    const r = p.r ?? 4;
+    return { caja: [Math.min(p.de[0], p.a[0]) - r, Math.min(p.de[1], p.a[1]) - r, Math.max(p.de[0], p.a[0]) + r, Math.max(p.de[1], p.a[1]) + r] };
+  },
+  engranaje(p) {
+    const r = p.r ?? 24;
+    return { caja: [p.x - r, p.y - r, p.x + r, p.y + r] };
+  },
+  piston(p) {
+    const w = p.w ?? 40, h = p.h ?? 26, k = p.carrera ?? 40;
+    return { caja: [p.x - w / 2, p.y - h / 2 - k / 2, p.x + w / 2, p.y + h / 2 + k / 2] };
+  },
+  cable(p) {
+    const [a, b] = [p.de, p.a], c = p.cuelga ?? 20;
+    return { caja: [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]) + c] };
+  },
+  chorro(p) {
+    const l = p.largo ?? 60, a = (p.hacia ?? 90) / 57.3, x = p.x + Math.cos(a) * l, y = p.y + Math.sin(a) * l;
+    return { caja: [Math.min(p.x, x) - 10, Math.min(p.y, y) - 10, Math.max(p.x, x) + 10, Math.max(p.y, y) + 10] };
+  },
+  tobera(p) {
+    const y0 = p.y, rc = p.camara ?? 34, rg = p.garganta ?? rc * 0.42, rs = p.salida ?? rc * 2.5, hc = p.alto_camara ?? rc * 2, yg = y0 + hc + rc * 1.1, y1 = y0 + (p.h ?? 300), g = p.pared ?? 4, R2 = rampa(p.material ?? "cobre"), radio = (y2) => y2 < y0 + hc ? rc : y2 < yg ? mix(rc, rg, suave(y0 + hc, yg, y2)) : y2 <= y1 ? rg + (rs - rg) * ((y2 - yg) / (y1 - yg)) ** 0.6 : rs, I = [], c = new Capa(p.x - rs - g - 2, y0 - g - 1, p.x + rs + g + 2, y1);
+    for (let y2 = 0; y2 < c.h; y2++) {
+      const b = y2 + c.y, r = radio(b), pen = Math.hypot(1, Math.min(4, Math.abs(radio(b + 1) - radio(b - 1)) / 2)), G = Math.min(g * pen, g * 3);
+      for (let x = 0; x < c.w; x++) {
+        const a = x + c.x, d = Math.abs(a - p.x);
+        if (b >= y0 && d < r) {
+          I.push(a, b);
+          c.d[y2 * c.w + x] = mez(658707, 1844013, sat((r - d) / 40));
+        } else if (d < r + G) {
+          const e = b < y0 ? 0.5 : (d - r) / G;
+          c.d[y2 * c.w + x] = e > 0.8 ? R2[0] : material(p.material ?? "cobre", a, b, 0.5 + (a < p.x ? 0.12 : -0.1) + (e > 0.3 && e < 0.55 ? 0.2 : 0) - (e < 0.15 ? 0.2 : 0), R2);
+        }
+      }
+    }
+    const Y = [], paso_ = 1 / 240;
+    let y = y0;
+    const v = p.velocidad ?? 1;
+    while (y < y1 + 400 && Y.length < 4e3) {
+      Y.push(y);
+      y += paso_ * v * (y < y0 + hc ? 75 : 75 + 520 * suave(y0 + hc, yg + 60, y));
+    }
+    const TAU_ = new Float32Array(Math.ceil(y1 - y0) + 2);
+    {
+      let j = 0;
+      for (let k = 0; k < TAU_.length; k++) {
+        while (j < Y.length - 1 && Y[j] < y0 + k) j++;
+        TAU_[k] = j * paso_;
+      }
+    }
+    return { capa: c, I, radio, tau: (y2) => TAU_[Math.max(0, Math.min(TAU_.length - 1, Math.round(y2 - y0)))], y0, y1, yg, rs, rg, rc, hc, Y, caja: [p.x - rs - g, y0 - g, p.x + rs + g, y1] };
+  }
+};
+function hiela(c, id) {
+  for (let y = 1; y < c.h; y++) for (let x = 0; x < c.w; x++) {
+    const i = y * c.w + x, a = x + c.x, b = y + c.y;
+    if (c.d[i] >= 0 && c.d[i] !== 790808 && ruido(a * 0.11, b * 0.11, 21) + h2(a, b, 22) * 0.5 > 0.82) c.d[i] = h2(a, b, 23) > 0.4 ? 15267583 : 11064556;
+  }
+}
+var TIPOS = Object.keys(HACE);
+
 // nucleo/mundo.js
 var LUGARES = ["pueblo", "ciudad", "campo", "bosque", "playa", "mar", "submarino", "montana", "desierto", "habitacion", "oficina", "aula", "laboratorio", "cocina", "luna", "espacio", "datos", "estudio", "estadio", "ring"];
 var HORAS = ["dia", "atardecer", "noche", "gris"];
@@ -36719,12 +37073,12 @@ var PIEZAS = ["carcasa", "tapa", "engranaje", "muelle", "iman", "bobina", "eje",
 var MOVER = ["gira", "flota", "cae", "crece", "late", "tiembla", "rebota", "pasa", "sube", "se-abre", "quieto"];
 var SUCESOS = ["temblor", "explosion", "destello", "confeti", "humo", "rayo", "golpe", "radiografia", "ko", "cristal"];
 var CAMARAS = ["general", "medio", "primer-plano", "bajo", "orbita", "dron", "cenital", "espalda", "seguir", "zambullida", "revelar", "lateral", "detalle"];
-var DIBUJO = { bloques: "Bloques 3D", realista: "Realista", cine: "Cine", dibujos: "Dibujos animados", anime: "Anime", comic: "C\xF3mic", plastilina: "Plastilina", poligonos: "Pol\xEDgonos", ladrillos: "Ladrillos", pixel: "P\xEDxeles", retro: "Consola 2000", maqueta: "Maqueta", papel: "Papel recortado", acuarela: "Acuarela", oleo: "\xD3leo", pizarra: "Pizarra", linea: "L\xEDnea limpia", boceto: "Ne\xF3n", plano: "Plano t\xE9cnico", holograma: "Holograma", grabado: "Grabado", riso: "Riso", archivo: "Archivo antiguo", vhs: "VHS", termica: "T\xE9rmica", goma: "Goma a\xF1os 30", sombras: "Sombras chinescas", vidriera: "Vidriera", ukiyo: "Estampa japonesa", inflado: "Inflado", atleta: "Atleta", arcade: "P\xEDxel detallado", nocturno: "Noche dorada", ilustrado: "Cuento de cine", soleado: "Dibujo soleado", muneco: "Mu\xF1eco blanco" };
+var DIBUJO = { bloques: "Bloques 3D", realista: "Realista", cine: "Cine", dibujos: "Dibujos animados", anime: "Anime", comic: "C\xF3mic", plastilina: "Plastilina", poligonos: "Pol\xEDgonos", ladrillos: "Ladrillos", pixel: "P\xEDxeles", retro: "Consola 2000", maqueta: "Maqueta", papel: "Papel recortado", acuarela: "Acuarela", oleo: "\xD3leo", pizarra: "Pizarra", linea: "L\xEDnea limpia", boceto: "Ne\xF3n", plano: "Plano t\xE9cnico", holograma: "Holograma", grabado: "Grabado", riso: "Riso", archivo: "Archivo antiguo", vhs: "VHS", termica: "T\xE9rmica", goma: "Goma a\xF1os 30", sombras: "Sombras chinescas", vidriera: "Vidriera", ukiyo: "Estampa japonesa", inflado: "Inflado", atleta: "Atleta", arcade: "P\xEDxel detallado", nocturno: "Noche dorada", ilustrado: "Cuento de cine", soleado: "Dibujo soleado", muneco: "Mu\xF1eco blanco", esquema: "Por dentro" };
 var DIBUJOS = Object.keys(DIBUJO);
 
 // nucleo/escenas.js
 var u = (n) => `calc(var(--u)*${n})`;
-var TIPOS = ["plano", "portada", "impacto", "cifra", "lista", "comparar", "barras", "viaje", "tiempo", "ilustracion", "frase", "funcion", "ecuacion", "circulos", "musica", "cierre"];
+var TIPOS2 = ["plano", "portada", "impacto", "cifra", "lista", "comparar", "barras", "viaje", "tiempo", "ilustracion", "frase", "funcion", "ecuacion", "circulos", "musica", "cierre"];
 var FONDOS = { espacio: ["#05070f", "#141a3a"], noche: ["#0d0b1e", "#2a1248"], cielo: ["#1c6fd1", "#8fd0ff"], bosque: ["#062019", "#0f5a43"], fuego: ["#2a0a08", "#a3301a"], mar: ["#03202f", "#0c7391"], oscuro: ["#0b0d12", "#20252f"], claro: ["#f6f2e9", "#dfe6ee"], transparente: null };
 var DIBUJOS2 = {
   cohete: '<defs><linearGradient id="m" x1="0" x2="1"><stop offset="0" stop-color="#7d8794"/><stop offset=".4" stop-color="#f3f6fa"/><stop offset="1" stop-color="#6b7480"/></linearGradient></defs><g class="llama"><path d="M42 82Q50 104 58 82z" fill="#ff8a2a"/><path d="M46 82Q50 95 54 82z" fill="#ffe27a"/></g><path d="M50 4C60 14 62 26 62 38V80H38V38C38 26 40 14 50 4z" fill="url(#m)"/><path d="M38 60L26 82H38zM62 60L74 82H62zM39 24L31 36H38.500zM61 24L69 36H61.500z" fill="#59626e"/><circle cx="50" cy="34" r="5" fill="#1b2a4a" stroke="#cfd6df" stroke-width="1.500"/>',
@@ -36755,20 +37109,20 @@ var ESTILOS = {
 
 // nucleo/herramientas.js
 var GUIA = `Clipper es el editor de video de este ordenador. El usuario ve en directo lo que haces y deja notas. Los originales nunca se modifican. Antes de tu primer montaje lee "guia": trae recetas y ejemplos.
-Sin material tambien se hacen videos: "crear_video" (escenas animadas) y "escena3d" (Blender). Si hace falta material, buscalo tu con "buscar_material" e "importar": no pidas al usuario que lo arrastre.
+Sin material tambien se hacen videos: "crear_video" (escenas animadas), "esquema" (como funciona algo por dentro) y "escena3d" (Blender). Si hace falta material, buscalo tu con "buscar_material" e "importar": no pidas al usuario que lo arrastre.
 Orden: estado > proyecto nuevo > importar > mirar (MIRA los clips) > escuchar (silencios, ritmo) > editar > revelar (color) > ver (COMPRUEBA) > revisar (busca fallos). El video es la linea de tiempo: monta siempre ahi. Exportar, solo si lo piden. Tiempos en segundos. Para redes (9:16), estilo CapCut: gancho en los 2 primeros segundos, un cambio visual cada 1-3 s, subtitulos "caja" o "pop" con las palabras de "transcribir", zooms cortos con claves de escala, efectos de sonido en los cortes, y nada importante en el 15 % de arriba ni en el 20 % de abajo. Lee "notas" al empezar cada turno y marcalas hechas al resolverlas.`;
 var LISTA = [];
 var t = (nombre, titulo, descripcion, campos, lee) => LISTA.push({ nombre, titulo, descripcion, campos, lee: !!lee });
-var S = external_exports.string();
+var S2 = external_exports.string();
 var N = external_exports.number();
 var o = (x) => x.optional();
 t("estado", "Ver el proyecto", "Proyecto completo en texto: formato, pistas, clips con sus id, huecos, avisos, notas pendientes y exportaciones.", {}, 1);
 t("opciones", "Ver opciones", "Formatos, destinos de exportacion, perfiles log y looks disponibles.", {}, 1);
-t("proyecto", "Crear, abrir o guardar proyecto", 'accion: nuevo, abrir, guardar, duplicar (copia para adaptarla a otro formato) o copia (guarda una version con fecha en Videos/Clipper/versiones y sigue en el mismo proyecto: usala antes de cambios grandes). El trabajo se autoguarda; "nuevo" y "abrir" sustituyen lo que haya, asi que guarda antes.', { accion: external_exports.enum(["nuevo", "abrir", "guardar", "duplicar", "copia"]), nombre: o(S), formato: o(S.describe("p. ej. 16:9, 9:16, 1:1, 4:5 o 1920x800")), fps: o(N), ruta: o(S.describe("ruta absoluta .clipper")) });
+t("proyecto", "Crear, abrir o guardar proyecto", 'accion: nuevo, abrir, guardar, duplicar (copia para adaptarla a otro formato) o copia (guarda una version con fecha en Videos/Clipper/versiones y sigue en el mismo proyecto: usala antes de cambios grandes). El trabajo se autoguarda; "nuevo" y "abrir" sustituyen lo que haya, asi que guarda antes.', { accion: external_exports.enum(["nuevo", "abrir", "guardar", "duplicar", "copia"]), nombre: o(S2), formato: o(S2.describe("p. ej. 16:9, 9:16, 1:1, 4:5 o 1920x800")), fps: o(N), ruta: o(S2.describe("ruta absoluta .clipper")) });
 t("guia", "Leer la guia", "Recetas paso a paso y ejemplos listos para copiar: video desde cero, con clips propios, alguien hablando, 3D. Leela una vez antes de tu primer montaje si no la tienes ya.", {}, 1);
-var DN = o(S.describe("centro, izquierda, derecha, delante, detras, fondo, fondo-izquierda, fondo-derecha, arriba"));
+var DN = o(S2.describe("centro, izquierda, derecha, delante, detras, fondo, fondo-izquierda, fondo-derecha, arriba"));
 var EN = o(external_exports.array(N).describe("en vez de donde: [x, z, altura?] en metros"));
-var MUNDO = { lugar: o(S.describe(LUGARES.join(", "))), hora: o(S.describe(HORAS.join(", "))), clima: o(S.describe(CLIMAS.join(", "))), dibujo: o(S), rotulo: o(S.describe("de 1 a 4 palabras arriba; opcional")), sello: o(S.describe("sin o con. Para comparar: dos escenas seguidas con el MISMO sitio y persona, primero sello sin (sale gris y quieta) y luego sello con (a todo color)")), bocadillo: o(S.describe("una frase de hasta 12 palabras en un bocadillo; se enciende palabra a palabra. Lo importante entre asteriscos: Empieza con la *accion*")), quien: o(external_exports.array(external_exports.union([S, external_exports.object({ quien: S, hace: o(S.describe(ACCIONES.join(", "))), cara: o(S), donde: DN, en: EN, hacia: o(S.describe("camara, derecha, izquierda, fondo")), lleva: o(S.describe("una cosa en la mano")) })]))), cosas: o(external_exports.array(external_exports.union([S, external_exports.object({ cosa: S.describe(COSAS.join(", ") + " o un emoji"), alto: o(N.describe("solo en columna: de 0 a 1")), donde: DN, en: EN, tam: o(N), mueve: o(S.describe(MOVER.join(", "))), color: o(S), material: o(S.describe("plastico, metal, oro, cristal, madera, luz, mate")), texto: o(S.describe("lo que pone en cartel, pantalla, movil u ordenador; en numero, las cifras")), cuando: o(N.describe("segundo en que aparece")), giro: o(N), etiqueta: o(S.describe("su nombre, de 1 a 3 palabras, con una linea hasta la cosa")), capas: o(external_exports.array(external_exports.union([S, external_exports.object({ capa: S, etiqueta: o(S) })])).describe("solo en corte, de arriba abajo: " + CAPAS.join(", "))), entra: o(S.describe("solo en corte, lo que se clava: " + ENTRAN.join(", "))), fase: o(S.describe("en corte y pierna: " + FASES.join(", ") + " (la herida o el hueco se cierra)")), hasta: o(external_exports.union([S, N]).describe("solo en corte: la capa a la que llega")), piezas: o(external_exports.array(external_exports.union([S, external_exports.object({ pieza: S, etiqueta: o(S), color: o(S) })])).describe("solo en despiece, de arriba abajo: " + PIEZAS.join(", "))), perfil: o(external_exports.array(external_exports.array(N))), puntos: o(external_exports.array(external_exports.array(N))) })]))), pasa: o(external_exports.array(external_exports.union([S, external_exports.object({ que: S.describe(SUCESOS.join(", ") + ". golpe: impacto con camara lenta; radiografia: igual, y se ve el esqueleto; ko: cae al suelo; cristal: el puno rompe la camara"), cuando: o(N), a: o(S.describe("quien recibe el golpe")), zona: o(S.describe("cabeza o cuerpo")) })]))), camara: o(external_exports.array(S).describe("normalmente NO la pongas: Clipper corta y mueve la camara cada 2 s. " + CAMARAS.join(", "))) };
+var MUNDO = { lugar: o(S2.describe(LUGARES.join(", "))), hora: o(S2.describe(HORAS.join(", "))), clima: o(S2.describe(CLIMAS.join(", "))), dibujo: o(S2), rotulo: o(S2.describe("de 1 a 4 palabras arriba; opcional")), sello: o(S2.describe("sin o con. Para comparar: dos escenas seguidas con el MISMO sitio y persona, primero sello sin (sale gris y quieta) y luego sello con (a todo color)")), bocadillo: o(S2.describe("una frase de hasta 12 palabras en un bocadillo; se enciende palabra a palabra. Lo importante entre asteriscos: Empieza con la *accion*")), quien: o(external_exports.array(external_exports.union([S2, external_exports.object({ quien: S2, hace: o(S2.describe(ACCIONES.join(", "))), cara: o(S2), donde: DN, en: EN, hacia: o(S2.describe("camara, derecha, izquierda, fondo")), lleva: o(S2.describe("una cosa en la mano")) })]))), cosas: o(external_exports.array(external_exports.union([S2, external_exports.object({ cosa: S2.describe(COSAS.join(", ") + " o un emoji"), alto: o(N.describe("solo en columna: de 0 a 1")), donde: DN, en: EN, tam: o(N), mueve: o(S2.describe(MOVER.join(", "))), color: o(S2), material: o(S2.describe("plastico, metal, oro, cristal, madera, luz, mate")), texto: o(S2.describe("lo que pone en cartel, pantalla, movil u ordenador; en numero, las cifras")), cuando: o(N.describe("segundo en que aparece")), giro: o(N), etiqueta: o(S2.describe("su nombre, de 1 a 3 palabras, con una linea hasta la cosa")), capas: o(external_exports.array(external_exports.union([S2, external_exports.object({ capa: S2, etiqueta: o(S2) })])).describe("solo en corte, de arriba abajo: " + CAPAS.join(", "))), entra: o(S2.describe("solo en corte, lo que se clava: " + ENTRAN.join(", "))), fase: o(S2.describe("en corte y pierna: " + FASES.join(", ") + " (la herida o el hueco se cierra)")), hasta: o(external_exports.union([S2, N]).describe("solo en corte: la capa a la que llega")), piezas: o(external_exports.array(external_exports.union([S2, external_exports.object({ pieza: S2, etiqueta: o(S2), color: o(S2) })])).describe("solo en despiece, de arriba abajo: " + PIEZAS.join(", "))), perfil: o(external_exports.array(external_exports.array(N))), puntos: o(external_exports.array(external_exports.array(N))) })]))), pasa: o(external_exports.array(external_exports.union([S2, external_exports.object({ que: S2.describe(SUCESOS.join(", ") + ". golpe: impacto con camara lenta; radiografia: igual, y se ve el esqueleto; ko: cae al suelo; cristal: el puno rompe la camara"), cuando: o(N), a: o(S2.describe("quien recibe el golpe")), zona: o(S2.describe("cabeza o cuerpo")) })]))), camara: o(external_exports.array(S2).describe("normalmente NO la pongas: Clipper corta y mueve la camara cada 2 s. " + CAMARAS.join(", "))) };
 t("ideas", "Pensar la idea", 'Usala cuando la persona NO te da un tema ("hazme un video", "sorprendeme", "no se de que") o te da uno muy amplio ("ciencia", "mi tienda"). Te da sus temas, lo que ya ha hecho y el metodo. La idea la pones TU: no le preguntes de que quiere el video.', {}, 1);
 t("crear_video", "Crear escenas animadas", `Crea un video desde cero, sin material y sin Blender: tu cuentas que pasa y Clipper lo rueda en 3D, con personajes que actuan, sitios enteros, luz, camara que se mueve y corta cada 2 segundos. Pone SOLO la voz, los subtitulos, la musica de fondo, los sonidos y un estilo que pega con el tema. No preguntes al usuario por nada de eso: sale puesto. En CADA escena escribe "voz", la frase que se oye mientras se ve; la escena dura lo que la frase. Es la forma normal de hacer cualquier video.
 La escena normal es "plano": alguien haciendo algo en un sitio. {"tipo":"plano","lugar":"mar","hora":"noche","clima":"lluvia","quien":[{"quien":"Leo","hace":"asustado"}],"cosas":[{"cosa":"barco","donde":"fondo"}],"pasa":["rayo"],"voz":"..."}. Usa el mismo nombre para que sea el mismo personaje, cambia de sitio y de accion en cada escena y ensena con cosas lo que dice la voz. TODAS las escenas son planos, de la primera a la ultima: una pantalla de texto o una lista mata el ritmo.
@@ -36777,15 +37131,15 @@ Para explicar como es algo por dentro: "cosas":[{"cosa":"corte","capas":["piel",
 Un dato se ensena DENTRO del plano: una cifra es la cosa "numero"; comparar, dos cosas con "etiqueta"; un grafico, varias "columna" con "alto" de 0 a 1. Si aun asi mandas una tarjeta de estas, Clipper la convierte en plano:
 portada {titulo, texto?, icono?} \xB7 impacto {clave: la palabra o el nombre, ENORME y con marco, titulo?: lo que la presenta ("Se llama"), etiqueta?, objeto?: ${OBJETOS.join(", ")} (macizo, gira en 3D), numero?, unidad?, texto?} \xB7 cifra {numero, unidad?, titulo?, texto?, icono?} \xB7 lista {titulo?, datos:["...", {nombre,texto?,icono?}]} \xB7 comparar {titulo?, datos:[{nombre,valor,icono?},{...}]} \xB7 barras {titulo?, datos:[{nombre,valor}]} \xB7 viaje {titulo?, icono: lo que se mueve, datos:[{nombre,icono} salida, {nombre,icono} llegada]} \xB7 tiempo (fechas) {titulo?, datos:[{nombre:"2027",texto}]} \xB7 ilustracion {icono, titulo?, texto?} \xB7 frase {texto} \xB7 cierre {titulo, texto?, icono?}.
 Para ciencias: funcion {datos:[{formula:"sin(x)", nombre?}...hasta 4], x:[-5,5], y?, punto:true (recorre la curva), area:[a,b]} \xB7 ecuacion {datos:["2x + 3 = 11", {formula:"x = 4", texto:"despejamos"}]} (paso a paso; entiende ^, /, sqrt) \xB7 circulos {objeto: ${OBJETOS.filter((x) => x !== "moneda").join(", ")}} (la figura se dibuja sola con circulos que giran). Para sonido: musica {medio: id de una musica o voz, icono?, forma: "barras" o "circulo"} (barras que se mueven con lo que suena).
-fondo: ${Object.keys(FONDOS).join(", ")} o "#rrggbb" ("transparente" deja ver el video o el 3D que haya debajo). icono: un emoji o ${ICONOS.slice(0, 6).join(", ")}. color: "#rrggbb" para resaltar. "estilo": NO lo pongas; Clipper elige el que pega con el tema. Solo si el usuario pide un aspecto, uno para todo el video: impacto (letras enormes, rejilla oscura; marcas, noticias), documental (cine, historia, misterio), papel (cuaderno a mano; consejos, recetas), neon (tecnologia, juegos), retro (cartel antiguo), comic (humor, curiosidades), lujo (negro y oro), limpio (blanco; negocios, matematicas), normal. Con un estilo no pongas "fondo". dur en segundos (si falta, la justa para leerla). Para cambiar una escena ya puesta: "cambiar" con su id y una sola escena.`, { seguir: o(external_exports.boolean().describe("solo cuando la respuesta anterior lo pida: acaba lo pendiente sin repetir las escenas")), escenas: o(external_exports.array(external_exports.object({ tipo: o(external_exports.enum(TIPOS)), ...MUNDO, titulo: o(S), clave: o(S), etiqueta: o(S), objeto: o(S), estilo: o(external_exports.enum(["normal", "impacto", ...Object.keys(ESTILOS)])), voz: o(S.describe("lo que dice el narrador en esta escena: 6 a 18 palabras, numeros con letra")), medio: o(S), forma: o(external_exports.enum(["barras", "circulo"])), desde: o(N), x: o(external_exports.array(N)), y: o(external_exports.array(N)), area: o(external_exports.array(N)), punto: o(external_exports.boolean()), texto: o(S), numero: o(external_exports.union([S, N])), unidad: o(S), icono: o(S), datos: o(external_exports.array(external_exports.union([S, external_exports.object({ nombre: o(S), valor: o(external_exports.union([S, N])), formula: o(S), texto: o(S), icono: o(S) })]))), contador: o(N), fondo: o(S), color: o(S), dur: o(N) }))), formato: o(S.describe("9:16, 16:9, 1:1\u2026 Solo si el proyecto esta vacio")), estilo: o(external_exports.enum(["normal", "impacto", ...Object.keys(ESTILOS)])), voz: o(external_exports.enum(Object.keys(VOCES)).describe("quien habla; normalmente no lo pongas")), animo: o(external_exports.enum(ANIMOS).describe("como se lee. animada: rapida y con energia (accion, deporte, anime, curiosidades que sorprenden); tranquila: cuentos, algo triste o muy serio. Si no lo pones, sale la animada")), contador: o(external_exports.object({ de: o(N), a: N, unidad: o(S) }).describe('una cifra que corre arriba durante todo el video: metros, segundos, dinero. En cada escena, "contador" fija donde va')), progreso: o(external_exports.boolean().describe("barra de avance arriba; para videos por fases o pasos")), idioma: o(S), sin_voz: o(external_exports.boolean().describe("solo si el usuario no quiere voz o graba la suya")), musica: o(external_exports.boolean().describe("false solo si el usuario no la quiere")), subtitulos: o(external_exports.boolean()), inicio: o(N.describe("segundo; por defecto, al final de lo que haya")), sonido: o(external_exports.boolean()), cambiar: o(S), dibujo: o(S.describe("estilo de todo el video: " + DIBUJOS.join(", "))), reparto: o(external_exports.record(S, external_exports.object({ ser: o(S.describe(SERES.join(", "))), piel: o(S), pelo: o(S), peinado: o(S), ropa: o(S), pantalon: o(S) })).describe('quien sale, por su nombre, con colores "#rrggbb". Si falta, Clipper le da un aspecto fijo')), vivo: o(external_exports.boolean().describe("false: tarjetas planas, sin 3D. Solo si el usuario lo pide")), datos_del_usuario: o(external_exports.boolean().describe("true solo si todas las cifras las ha dado el usuario")) });
-t("voz", "Poner voz", `Lee frases en voz alta con una voz natural hecha en este ordenador (gratis y sin enviar nada) y las coloca con subtitulos. Es la forma normal de dar voz a un video si el usuario no graba la suya. Sin "frases" lee las voces del "guion". Pon "clip" en cada frase para que empiece con su escena. La primera vez baja las voces. Si responde ESPERA, repite solo con "seguir":true. Escribe como se habla: numeros raros, siglas y nombres extranjeros, tal como suenan. Voces: ${Object.keys(VOCES).join(", ")} (rodrigo, la de por defecto en espanol, y ximena son las mas naturales; de mujer: ximena, lucia, sara, elena, marta y nora; las demas, de hombre). Si el usuario no pide otra, no pongas "voz". Es una voz artificial: no la hagas pasar por una persona real.`, { seguir: o(external_exports.boolean().describe("solo cuando la respuesta anterior lo pida")), frases: o(external_exports.array(external_exports.union([S, external_exports.object({ texto: S, clip: o(S.describe("id de la escena con la que empieza")), inicio: o(N) })]))), voz: o(external_exports.enum(Object.keys(VOCES))), idioma: o(S.describe("es, en, fr, pt, it, de\u2026 Por defecto, el de la app")), velocidad: o(N.describe("de 0.7 a 1.6; por defecto 1.05")), animo: o(external_exports.enum(ANIMOS).describe("como se lee. animada: rapida y con energia (accion, deporte, anime, curiosidades que sorprenden); tranquila: cuentos, algo triste o muy serio. Si no lo pones, sale la animada")), inicio: o(N), pausa: o(N.describe("segundos entre frases; por defecto 0.25")), subtitulos: o(external_exports.boolean()), volumen: o(N) });
-t("sonidos", "Buscar sonidos", 'Sonidos reales grabados (puerta, lluvia, ciudad, animal, maquina) en Openverse, solo con licencia para usarlos en videos. "buscar": en ingles y concreto ("wooden door creak"), nunca datos del usuario. Luego "traer" con el id. Sin cuenta hay unas 10 busquedas al dia: primero mira los incluidos en "importar" (golpes, aire, tension, clics, avisos). Si devuelve "credito_obligatorio", daselo al usuario.', { buscar: o(S), max_segundos: o(N), sin_credito: o(external_exports.boolean().describe("solo los que no obligan a nombrar al autor")), traer: o(S) });
-t("pixel", "Efectos de p\xEDxeles", 'Mas de 230 efectos animados en pixel art, con fondo transparente, que se ponen encima del video: fuego, explosiones, rayos, agua, hielo, magia, monedas, corazones, confeti, animales, clima, golpes y cortinillas a pantalla completa ("transitions/..."). Para temas de juegos, retro, dinero, logros o humor; no los mezcles con 3D realista. Primero "buscar" ("fuego", "moneda", "transicion"; vacio: todos), luego "efecto" con su nombre.', { buscar: o(S), efecto: o(S), inicio: o(N), dur: o(N), x: o(N.describe("centro, de 0 a 1")), y: o(N.describe("centro, de 0 (arriba) a 1")), tam: o(N.describe("parte del ancho que ocupa; por defecto 0.6")), color: o(S.describe('"#rrggbb" para tenirlo')), semilla: o(N), voltear: o(external_exports.boolean()) });
-t("buscar_material", "Buscar material en el ordenador", 'Busca videos, fotos y audios en las carpetas del usuario (Videos, Descargas, Escritorio, Imagenes, Musica), los mas nuevos primero, con su ruta para "importar". Usalo tu cuando haga falta material: no pidas que lo arrastren. "texto": parte del nombre. "carpeta": otra carpeta que haya dicho el usuario.', { texto: o(S), tipo: o(external_exports.enum(["video", "foto", "audio"])), dias: o(N.describe("solo lo de los ultimos dias")), carpeta: o(S) }, 1);
-t("importar", "A\xF1adir archivos", 'Anade videos, fotos o audio por ruta absoluta de archivo o carpeta. Detecta el log de Sony y otros. No copia ni cambia los originales. Efectos de sonido incluidos: "efecto:pop", barrido, barrido-corto, clic, golpe, sello, subida, campana, teclas, muelle, motor (su id queda como efecto_pop); GRABADOS DE VERDAD, los primeros que hay que mirar: real-punetazo, real-puno-grave, real-clavada (flecha en su blanco), real-ballesta, real-cristal, real-publico, real-taladro, real-salpica; de juego: juego-sube, juego-premio, juego-moneda, juego-fallo, juego-paso, juego-elige, juego-empieza, juego-logro; de maquina y cine: mecanico-abre, mecanico-encaja, mecanico-suelta, cine-abre, cine-encaja, cine-aviso, gota-suave, union; de Earshot: toque, burbuja, gota, nudillos, camara, camara-rapida, golpe-seco, golpe-grave, golpe-aire, aire, aire-grave, latigazo, roce, roce-claro, tension y tension-oscura (suben hacia un corte: su punto fuerte, a 1.2 y 0.7 s), platillo (0.5 s), succion (0.33 s), interferencia, error, nota, notas-suben, campanilla, aviso, kalimba. Vienen fuertes: ponlos entre -10 y -20 dB.', { rutas: external_exports.array(S) });
-t("medios", "Buscar medios", "Lista los medios importados, con filtro opcional por nombre o ruta.", { filtro: o(S) }, 1);
-t("mirar", "Mirar clips", "Fotogramas del material original. Un medio: hoja con n fotogramas (hasta 24) del tramo desde-hasta. Varios (hasta 12): 3 de cada uno.", { medios: external_exports.array(S), n: o(N), desde: o(N), hasta: o(N) }, 1);
-t("escuchar", "Analizar sonido", 'Silencios, volumen (LUFS) y ritmo (bpm, primer_pulso y pulso en segundos, para cortar a tempo). claridad menor de 2: ritmo poco fiable. En musica da tambien "cortes" (segundos donde cambiar de plano), "partes" (suave, media, fuerte), "subidon" (donde poner lo mejor) y "golpes".', { medio: S, umbral: o(N), minimo: o(N) }, 1);
+fondo: ${Object.keys(FONDOS).join(", ")} o "#rrggbb" ("transparente" deja ver el video o el 3D que haya debajo). icono: un emoji o ${ICONOS.slice(0, 6).join(", ")}. color: "#rrggbb" para resaltar. "estilo": NO lo pongas; Clipper elige el que pega con el tema. Solo si el usuario pide un aspecto, uno para todo el video: impacto (letras enormes, rejilla oscura; marcas, noticias), documental (cine, historia, misterio), papel (cuaderno a mano; consejos, recetas), neon (tecnologia, juegos), retro (cartel antiguo), comic (humor, curiosidades), lujo (negro y oro), limpio (blanco; negocios, matematicas), normal. Con un estilo no pongas "fondo". dur en segundos (si falta, la justa para leerla). Para cambiar una escena ya puesta: "cambiar" con su id y una sola escena.`, { seguir: o(external_exports.boolean().describe("solo cuando la respuesta anterior lo pida: acaba lo pendiente sin repetir las escenas")), escenas: o(external_exports.array(external_exports.object({ tipo: o(external_exports.enum(TIPOS2)), ...MUNDO, titulo: o(S2), clave: o(S2), etiqueta: o(S2), objeto: o(S2), estilo: o(external_exports.enum(["normal", "impacto", ...Object.keys(ESTILOS)])), voz: o(S2.describe("lo que dice el narrador en esta escena: 6 a 18 palabras, numeros con letra")), medio: o(S2), forma: o(external_exports.enum(["barras", "circulo"])), desde: o(N), x: o(external_exports.array(N)), y: o(external_exports.array(N)), area: o(external_exports.array(N)), punto: o(external_exports.boolean()), texto: o(S2), numero: o(external_exports.union([S2, N])), unidad: o(S2), icono: o(S2), datos: o(external_exports.array(external_exports.union([S2, external_exports.object({ nombre: o(S2), valor: o(external_exports.union([S2, N])), formula: o(S2), texto: o(S2), icono: o(S2) })]))), contador: o(N), fondo: o(S2), color: o(S2), dur: o(N) }))), formato: o(S2.describe("9:16, 16:9, 1:1\u2026 Solo si el proyecto esta vacio")), estilo: o(external_exports.enum(["normal", "impacto", ...Object.keys(ESTILOS)])), voz: o(external_exports.enum(Object.keys(VOCES)).describe("quien habla; normalmente no lo pongas")), animo: o(external_exports.enum(ANIMOS).describe("como se lee. animada: rapida y con energia (accion, deporte, anime, curiosidades que sorprenden); tranquila: cuentos, algo triste o muy serio. Si no lo pones, sale la animada")), contador: o(external_exports.object({ de: o(N), a: N, unidad: o(S2) }).describe('una cifra que corre arriba durante todo el video: metros, segundos, dinero. En cada escena, "contador" fija donde va')), progreso: o(external_exports.boolean().describe("barra de avance arriba; para videos por fases o pasos")), idioma: o(S2), sin_voz: o(external_exports.boolean().describe("solo si el usuario no quiere voz o graba la suya")), musica: o(external_exports.boolean().describe("false solo si el usuario no la quiere")), subtitulos: o(external_exports.boolean()), inicio: o(N.describe("segundo; por defecto, al final de lo que haya")), sonido: o(external_exports.boolean()), cambiar: o(S2), dibujo: o(S2.describe("estilo de todo el video: " + DIBUJOS.join(", "))), reparto: o(external_exports.record(S2, external_exports.object({ ser: o(S2.describe(SERES.join(", "))), piel: o(S2), pelo: o(S2), peinado: o(S2), ropa: o(S2), pantalon: o(S2) })).describe('quien sale, por su nombre, con colores "#rrggbb". Si falta, Clipper le da un aspecto fijo')), vivo: o(external_exports.boolean().describe("false: tarjetas planas, sin 3D. Solo si el usuario lo pide")), datos_del_usuario: o(external_exports.boolean().describe("true solo si todas las cifras las ha dado el usuario")) });
+t("voz", "Poner voz", `Lee frases en voz alta con una voz natural hecha en este ordenador (gratis y sin enviar nada) y las coloca con subtitulos. Es la forma normal de dar voz a un video si el usuario no graba la suya. Sin "frases" lee las voces del "guion". Pon "clip" en cada frase para que empiece con su escena. La primera vez baja las voces. Si responde ESPERA, repite solo con "seguir":true. Escribe como se habla: numeros raros, siglas y nombres extranjeros, tal como suenan. Voces: ${Object.keys(VOCES).join(", ")} (rodrigo, la de por defecto en espanol, y ximena son las mas naturales; de mujer: ximena, lucia, sara, elena, marta y nora; las demas, de hombre). Si el usuario no pide otra, no pongas "voz". Es una voz artificial: no la hagas pasar por una persona real.`, { seguir: o(external_exports.boolean().describe("solo cuando la respuesta anterior lo pida")), frases: o(external_exports.array(external_exports.union([S2, external_exports.object({ texto: S2, clip: o(S2.describe("id de la escena con la que empieza")), inicio: o(N) })]))), voz: o(external_exports.enum(Object.keys(VOCES))), idioma: o(S2.describe("es, en, fr, pt, it, de\u2026 Por defecto, el de la app")), velocidad: o(N.describe("de 0.7 a 1.6; por defecto 1.05")), animo: o(external_exports.enum(ANIMOS).describe("como se lee. animada: rapida y con energia (accion, deporte, anime, curiosidades que sorprenden); tranquila: cuentos, algo triste o muy serio. Si no lo pones, sale la animada")), inicio: o(N), pausa: o(N.describe("segundos entre frases; por defecto 0.25")), subtitulos: o(external_exports.boolean()), volumen: o(N) });
+t("sonidos", "Buscar sonidos", 'Sonidos reales grabados (puerta, lluvia, ciudad, animal, maquina) en Openverse, solo con licencia para usarlos en videos. "buscar": en ingles y concreto ("wooden door creak"), nunca datos del usuario. Luego "traer" con el id. Sin cuenta hay unas 10 busquedas al dia: primero mira los incluidos en "importar" (golpes, aire, tension, clics, avisos). Si devuelve "credito_obligatorio", daselo al usuario.', { buscar: o(S2), max_segundos: o(N), sin_credito: o(external_exports.boolean().describe("solo los que no obligan a nombrar al autor")), traer: o(S2) });
+t("pixel", "Efectos de p\xEDxeles", 'Mas de 230 efectos animados en pixel art, con fondo transparente, que se ponen encima del video: fuego, explosiones, rayos, agua, hielo, magia, monedas, corazones, confeti, animales, clima, golpes y cortinillas a pantalla completa ("transitions/..."). Para temas de juegos, retro, dinero, logros o humor; no los mezcles con 3D realista. Primero "buscar" ("fuego", "moneda", "transicion"; vacio: todos), luego "efecto" con su nombre.', { buscar: o(S2), efecto: o(S2), inicio: o(N), dur: o(N), x: o(N.describe("centro, de 0 a 1")), y: o(N.describe("centro, de 0 (arriba) a 1")), tam: o(N.describe("parte del ancho que ocupa; por defecto 0.6")), color: o(S2.describe('"#rrggbb" para tenirlo')), semilla: o(N), voltear: o(external_exports.boolean()) });
+t("buscar_material", "Buscar material en el ordenador", 'Busca videos, fotos y audios en las carpetas del usuario (Videos, Descargas, Escritorio, Imagenes, Musica), los mas nuevos primero, con su ruta para "importar". Usalo tu cuando haga falta material: no pidas que lo arrastren. "texto": parte del nombre. "carpeta": otra carpeta que haya dicho el usuario.', { texto: o(S2), tipo: o(external_exports.enum(["video", "foto", "audio"])), dias: o(N.describe("solo lo de los ultimos dias")), carpeta: o(S2) }, 1);
+t("importar", "A\xF1adir archivos", 'Anade videos, fotos o audio por ruta absoluta de archivo o carpeta. Detecta el log de Sony y otros. No copia ni cambia los originales. Efectos de sonido incluidos: "efecto:pop", barrido, barrido-corto, clic, golpe, sello, subida, campana, teclas, muelle, motor (su id queda como efecto_pop); GRABADOS DE VERDAD, los primeros que hay que mirar: real-punetazo, real-puno-grave, real-clavada (flecha en su blanco), real-ballesta, real-cristal, real-publico, real-taladro, real-salpica; de juego: juego-sube, juego-premio, juego-moneda, juego-fallo, juego-paso, juego-elige, juego-empieza, juego-logro; de maquina y cine: mecanico-abre, mecanico-encaja, mecanico-suelta, cine-abre, cine-encaja, cine-aviso, gota-suave, union; de Earshot: toque, burbuja, gota, nudillos, camara, camara-rapida, golpe-seco, golpe-grave, golpe-aire, aire, aire-grave, latigazo, roce, roce-claro, tension y tension-oscura (suben hacia un corte: su punto fuerte, a 1.2 y 0.7 s), platillo (0.5 s), succion (0.33 s), interferencia, error, nota, notas-suben, campanilla, aviso, kalimba. Vienen fuertes: ponlos entre -10 y -20 dB.', { rutas: external_exports.array(S2) });
+t("medios", "Buscar medios", "Lista los medios importados, con filtro opcional por nombre o ruta.", { filtro: o(S2) }, 1);
+t("mirar", "Mirar clips", "Fotogramas del material original. Un medio: hoja con n fotogramas (hasta 24) del tramo desde-hasta. Varios (hasta 12): 3 de cada uno.", { medios: external_exports.array(S2), n: o(N), desde: o(N), hasta: o(N) }, 1);
+t("escuchar", "Analizar sonido", 'Silencios, volumen (LUFS) y ritmo (bpm, primer_pulso y pulso en segundos, para cortar a tempo). claridad menor de 2: ritmo poco fiable. En musica da tambien "cortes" (segundos donde cambiar de plano), "partes" (suave, media, fuerte), "subidon" (donde poner lo mejor) y "golpes".', { medio: S2, umbral: o(N), minimo: o(N) }, 1);
 t("editar", "Editar el montaje", `Aplica operaciones en orden; si una falla no se aplica ninguna. "nota" es la frase que lee el usuario.
 {op:"secuencia",pista:"V1",inicio?,comun?,clips:[{medio,desde,dur,...}]} coloca seguidos (comun: campos para todos).
 {op:"poner",pista,inicio,dur,...} uno solo. {op:"cambiar",id|ids,...campos} (null borra un campo). {op:"quitar",ids,cerrar?} cerrar junta el hueco. {op:"cortar",id,en}. {op:"desplazar",desde,por,pistas?}. {op:"pista",id,tipo?,volumen?,silenciada?,oculta?}. {op:"formato",formato,fps?,fondo?,dibujo?} (dibujo: estilo de todas las escenas en 3D; de una sola: {op:"cambiar",id,mundo:{dibujo:"anime"}}).
@@ -36797,19 +37151,23 @@ Mas campos de video/foto: entra{tipo:"fundido"|"deslizar"|"izquierda"|"subir"|"b
 Audio: medio, desde, dur, volumen, entra{dur}, sale{dur}, bajar{db:-14} (baja bajo los clips con voz).
 Texto (G1): tipo:"texto", texto, antetitulo?, estilo{fuente:Montserrat|Anton|Playfair Display|Caveat|Bebas Neue|Archivo,tam(96, sobre 1080p),color,peso,alinear,x,y(0-1, centro),ancho,caja,borde,sombra,mayusculas,separacion,interlinea}, animacion{entra,sale:fundido|subir|zoom|barrido|maquina|palabras|ninguna,dur}.
 Subtitulos: tipo:"subtitulos", lineas:[[ini,fin,texto]] relativas al clip, modo:"normal"|"karaoke" (cambia color)|"palabra" (de 3 en 3)|"caja" (recuadro en la palabra, el clasico de CapCut)|"pop" (la palabra salta)|"una" (de una en una, grande), estilo.destacado. Cuarto valor opcional de cada linea: segundos de inicio de cada palabra (lo da "transcribir").
-HTML: tipo:"html", html, css. Lienzo a tamano del proyecto con var(--ancho),--alto,--u,--dur; anima solo con CSS @keyframes; sin script ni red.`, { operaciones: external_exports.array(external_exports.object({ op: S }).passthrough()), nota: o(S) });
-t("revelar", "Aplicar color", 'Pasa el log a color normal, iguala exposicion y blancos de cada clip y aplica un look. Sin "clips": todos. perfil y look tambien aceptan la ruta de una LUT .cube.', { clips: o(external_exports.array(S)), perfil: o(S), look: o(S), noche: o(external_exports.boolean()) });
+HTML: tipo:"html", html, css. Lienzo a tamano del proyecto con var(--ancho),--alto,--u,--dur; anima solo con CSS @keyframes; sin script ni red.`, { operaciones: external_exports.array(external_exports.object({ op: S2 }).passthrough()), nota: o(S2) });
+t("revelar", "Aplicar color", 'Pasa el log a color normal, iguala exposicion y blancos de cada clip y aplica un look. Sin "clips": todos. perfil y look tambien aceptan la ruta de una LUT .cube.', { clips: o(external_exports.array(S2)), perfil: o(S2), look: o(S2), noche: o(external_exports.boolean()) });
 t("ver", "Ver el montaje", "Fotogramas del montaje terminado (color, textos y transiciones), identicos a los exportados. Sin tiempos: 9 repartidos.", { tiempos: o(external_exports.array(N)), ancho: o(N) }, 1);
-t("revisar", "Revisar y arreglar", 'Mide el montaje y busca fallos: huecos en negro, archivos que faltan, planos oscuros, apagados, repetidos o demasiado cortos, voz que no se oye o cambia de volumen, musica que la tapa, silencios largos, textos fuera del cuadro o que no da tiempo a leer, subtitulos rapidos, pisados o cortados. Cada aviso trae id, segundo, clips y "arreglo" (null: no hay arreglo automatico; hazlo tu con "editar"). Usalo antes de exportar. "arreglar": ids que quieres resolver, en un solo paso que se deshace de una vez; cuenta los avisos al usuario y arregla solo lo que acepte o te haya pedido. "dejar": ids que el usuario quiere asi y no deben volver a salir. No revisa ortografia, datos ni si cumple el encargo: eso compruebalo tu con "ver" y "estado".', { arreglar: o(external_exports.array(S)), dejar: o(external_exports.array(S)), olvidar: o(external_exports.boolean().describe("volver a mostrar lo que se dejo asi")) });
+t("revisar", "Revisar y arreglar", 'Mide el montaje y busca fallos: huecos en negro, archivos que faltan, planos oscuros, apagados, repetidos o demasiado cortos, voz que no se oye o cambia de volumen, musica que la tapa, silencios largos, textos fuera del cuadro o que no da tiempo a leer, subtitulos rapidos, pisados o cortados. Cada aviso trae id, segundo, clips y "arreglo" (null: no hay arreglo automatico; hazlo tu con "editar"). Usalo antes de exportar. "arreglar": ids que quieres resolver, en un solo paso que se deshace de una vez; cuenta los avisos al usuario y arregla solo lo que acepte o te haya pedido. "dejar": ids que el usuario quiere asi y no deben volver a salir. No revisa ortografia, datos ni si cumple el encargo: eso compruebalo tu con "ver" y "estado".', { arreglar: o(external_exports.array(S2)), dejar: o(external_exports.array(S2)), olvidar: o(external_exports.boolean().describe("volver a mostrar lo que se dejo asi")) });
 t("mostrar", "Llevar la vista a un punto", "Mueve la ventana del usuario a ese segundo.", { tiempo: N });
-t("exportar", "Exportar video", "SOLO si la persona pide exportar o descargar. Saca una copia de lo que ya esta en la linea de tiempo: no monta nada y no hace falta para terminar. Exporta en segundo plano; nunca sobreescribe. Por defecto en Videos/Clipper.", { destino: external_exports.enum(["youtube", "youtube4k", "tiktok", "reels", "shorts", "instagram", "x", "whatsapp", "borrador", "original", "prores"]), salida: o(S), lufs: o(N), formatos: o(external_exports.array(S).describe('varias versiones de una vez, p. ej. ["9:16","16:9","1:1"]. Recorta por el centro: comprueba antes que nada importante quede fuera')) });
-t("publicacion", "Preparar la publicaci\xF3n", "Guarda el titulo, la descripcion y las etiquetas con las que saldra el video en YouTube, TikTok o Instagram. No publica nada: eso lo aprueba la persona. Usala al acabar un video del calendario o si te piden titulo o descripcion. Sin campos te da lo que hay. titulo: menos de 70 letras, concreto y cierto, con lo que engancha al principio, sin mayusculas gritonas ni promesas que el video no cumple. descripcion: 2 o 3 frases y las fuentes si hay datos. etiquetas: de 5 a 12.", { titulo: o(S), descripcion: o(S), etiquetas: o(external_exports.array(S)) });
-t("exportaciones", "Ver exportaciones", 'Progreso de las exportaciones. "cancelar" detiene una por id.', { cancelar: o(S) });
-t("notas", "Leer notas del usuario", 'Notas que el usuario dejo sobre el video: segundo, punto de la imagen y clips afectados. "hechas" marca como resueltas.', { hechas: o(external_exports.array(S)) });
+t("exportar", "Exportar video", "SOLO si la persona pide exportar o descargar. Saca una copia de lo que ya esta en la linea de tiempo: no monta nada y no hace falta para terminar. Exporta en segundo plano; nunca sobreescribe. Por defecto en Videos/Clipper.", { destino: external_exports.enum(["youtube", "youtube4k", "tiktok", "reels", "shorts", "instagram", "x", "whatsapp", "borrador", "original", "prores"]), salida: o(S2), lufs: o(N), formatos: o(external_exports.array(S2).describe('varias versiones de una vez, p. ej. ["9:16","16:9","1:1"]. Recorta por el centro: comprueba antes que nada importante quede fuera')) });
+t("publicacion", "Preparar la publicaci\xF3n", "Guarda el titulo, la descripcion y las etiquetas con las que saldra el video en YouTube, TikTok o Instagram. No publica nada: eso lo aprueba la persona. Usala al acabar un video del calendario o si te piden titulo o descripcion. Sin campos te da lo que hay. titulo: menos de 70 letras, concreto y cierto, con lo que engancha al principio, sin mayusculas gritonas ni promesas que el video no cumple. descripcion: 2 o 3 frases y las fuentes si hay datos. etiquetas: de 5 a 12.", { titulo: o(S2), descripcion: o(S2), etiquetas: o(external_exports.array(S2)) });
+t("exportaciones", "Ver exportaciones", 'Progreso de las exportaciones. "cancelar" detiene una por id.', { cancelar: o(S2) });
+t("notas", "Leer notas del usuario", 'Notas que el usuario dejo sobre el video: segundo, punto de la imagen y clips afectados. "hechas" marca como resueltas.', { hechas: o(external_exports.array(S2)) });
 t("programas", "Ver programas instalados", "Que programas de video hay en el ordenador: Blender, DaVinci Resolve, After Effects, CapCut.", {}, 1);
-t("transcribir", "Subtitulos automaticos", 'Escucha la voz de un medio (desde-hasta) o de un clip y devuelve cada palabra con su segundo, y "lineas_para_subtitulos" listas para un clip de subtitulos que empiece a la vez que ese clip. En el propio ordenador, 25 idiomas europeos. La primera vez baja un modelo de 490 MB.', { medio: o(S), clip: o(S), desde: o(N), hasta: o(N), palabras_por_linea: o(N) }, 1);
-t("texto", "Editar desde el texto", 'Lee lo que se dice en el montaje, frase a frase, y corta el video quitando palabras: se van la imagen, la voz y sus subtitulos, y lo demas se junta. Usalo cuando pidan quitar una frase, una repeticion o una parte de lo que se dice. Primero llama sin "quitar": da las frases con sus numeros de palabra y un "sello". Despues, "quitar": [[primera, ultima], ...] y ese "sello". Con "detalle" da cada palabra y su segundo, para cortar dentro de una frase. "pausas": acorta silencios; pasa el primer numero de cada par de la lista "pausas". Los numeros cambian tras cada corte: usa los de la ultima respuesta. No cambies el sentido de lo que dijo una persona.', { quitar: o(external_exports.array(external_exports.array(N))), pausas: o(external_exports.array(N)), sello: o(S), detalle: o(external_exports.boolean()) });
-t("limpiar", "Corte limpio de una grabacion", "Para alguien hablando a camara: transcribe, quita pausas largas, muletillas y tomas repetidas, coloca los trozos buenos en la linea de tiempo, alterna un zoom suave para tapar los cortes y pone subtitulos con la palabra marcada. Devuelve lo que ha quitado para que lo revises.", { medio: S, desde: o(N), hasta: o(N), pausa: o(N.describe("segundos; por defecto 0.45")), muletillas: o(external_exports.boolean()), repetidas: o(external_exports.boolean()), zooms: o(external_exports.boolean()), subtitulos: o(external_exports.boolean()), pista: o(S) });
+t("transcribir", "Subtitulos automaticos", 'Escucha la voz de un medio (desde-hasta) o de un clip y devuelve cada palabra con su segundo, y "lineas_para_subtitulos" listas para un clip de subtitulos que empiece a la vez que ese clip. En el propio ordenador, 25 idiomas europeos. La primera vez baja un modelo de 490 MB.', { medio: o(S2), clip: o(S2), desde: o(N), hasta: o(N), palabras_por_linea: o(N) }, 1);
+t("texto", "Editar desde el texto", 'Lee lo que se dice en el montaje, frase a frase, y corta el video quitando palabras: se van la imagen, la voz y sus subtitulos, y lo demas se junta. Usalo cuando pidan quitar una frase, una repeticion o una parte de lo que se dice. Primero llama sin "quitar": da las frases con sus numeros de palabra y un "sello". Despues, "quitar": [[primera, ultima], ...] y ese "sello". Con "detalle" da cada palabra y su segundo, para cortar dentro de una frase. "pausas": acorta silencios; pasa el primer numero de cada par de la lista "pausas". Los numeros cambian tras cada corte: usa los de la ultima respuesta. No cambies el sentido de lo que dijo una persona.', { quitar: o(external_exports.array(external_exports.array(N))), pausas: o(external_exports.array(N)), sello: o(S2), detalle: o(external_exports.boolean()) });
+t("limpiar", "Corte limpio de una grabacion", "Para alguien hablando a camara: transcribe, quita pausas largas, muletillas y tomas repetidas, coloca los trozos buenos en la linea de tiempo, alterna un zoom suave para tapar los cortes y pone subtitulos con la palabra marcada. Devuelve lo que ha quitado para que lo revises.", { medio: S2, desde: o(N), hasta: o(N), pausa: o(N.describe("segundos; por defecto 0.45")), muletillas: o(external_exports.boolean()), repetidas: o(external_exports.boolean()), zooms: o(external_exports.boolean()), subtitulos: o(external_exports.boolean()), pista: o(S2) });
+t("esquema", "Explicar por dentro", `Un video que ensena COMO FUNCIONA algo por dentro, en pixel art vivo a 60 imagenes por segundo: depositos, tubos con lo que circula, fuego, bombas y turbinas que giran, pistones, capas de tierra o de cuerpo, y una camara que va a cada pieza. Es la forma normal de explicar maquinas, organos, plantas, volcanes, instalaciones o circuitos. Pone sola la voz, los subtitulos, la musica y los sonidos.
+Antes: "investigacion" (como funciona de verdad, paso a paso) y skills {"nombre":"por-dentro"} (piezas, medidas y un ejemplo entero). Primero con "probar":true, que devuelve una foto de cada escena; corrige y despues sin "probar". Si contesta ESPERA, llama otra vez con {"seguir":true}.
+piezas: ${TIPOS.join(", ")}. material: ${MATERIALES.join(", ")} o "#rrggbb". sustancia: ${SUSTANCIAS.join(", ")} o "#rrggbb". Medidas en pixeles gordos: la pantalla vertical es 270x480 y "mundo" es el tamano del dibujo entero.
+escena: {voz, mira: id o [x,y], zoom, hasta:{mira,zoom}, marcha:[ids que arrancan], para:[ids], muestra:[ids], quita:[ids], mueve:{id:[dx,dy]}, notas:[{texto, en: id o [x,y]}], rotulo, golpe:true}. "todo" vale por todas las piezas.`, { piezas: o(external_exports.union([external_exports.array(external_exports.object({}).passthrough()), external_exports.record(S2, external_exports.any())])), escenas: o(external_exports.union([external_exports.array(external_exports.object({ voz: o(S2), dur: o(N) }).passthrough()), external_exports.record(S2, external_exports.any())])), mundo: o(external_exports.array(N).describe("[ancho, alto] del dibujo; por defecto [270,480]")), fondo: o(external_exports.enum(["taller", "espacio", "agua", "cuerpo", "cielo", "tierra"])), formato: o(S2), probar: o(external_exports.union([external_exports.boolean(), external_exports.array(N)]).describe("true: una foto de cada escena; [2,5]: solo esas")), cambiar: o(S2.describe("id del clip ya hecho; entonces piezas y escenas llevan solo lo que cambia")), seguir: o(external_exports.boolean()), inicio: o(N), sin_voz: o(external_exports.boolean()), voz: o(external_exports.enum(Object.keys(VOCES))), idioma: o(S2), animo: o(external_exports.enum(ANIMOS)), subtitulos: o(external_exports.boolean()), musica: o(external_exports.boolean()), sonido: o(external_exports.boolean()), datos_del_usuario: o(external_exports.boolean()) });
 t("escena3d", "Crear escena en 3D", `Crea un video 3D realista con el Blender del usuario SIN escribir codigo: describes la escena y al terminar entra sola en la linea de tiempo. Lee antes skills {"nombre":"3d-realista"} (metodo y ejemplos) y, si el video explica algo, {"nombre":"video-explicativo"}.
 Primero SIEMPRE "probar":[1] (uno o varios segundos): devuelve esos fotogramas en unos 15 s, sin crear el video. Miralos, corrige y repite. Cuando este bien, llama igual sin "probar": van en cola, cada segundo de video tarda unos 30 a 60 s en calidad normal, y hasta 6 veces mas en la maxima. Por eso, de 3 a 5 escenas de 3 a 5 s; el resto del video, con crear_video.
 Ejes: x derecha, y hacia el fondo, z arriba. Camara por defecto en [0,-9,2.5] mirando a [0,0,0]: en vertical se ven unos 5 de ancho por 8 de alto; en horizontal, 8 por 4,5.
@@ -36821,17 +37179,17 @@ Fisica de verdad: "fisica" en cualquier objeto suelto (no dentro de un grupo) ha
 material: metal, acero, oro, pintura, plastico, cristal, goma, mate, militar (con planchas), madera, tela, roca, hormigon, cobre, piel, agua, papel. "brillo":n da luz propia.
 escenario: espacio, luna, marte, desierto, montanas, nieve, mar, submarino, cielo, estudio, interior (mesa de madera y habitacion desenfocada; suelo = altura de la mesa), taller (mesa de trabajo con tapete verde, pared de color y sombra de ventana; opciones pared, color_tapete, tapete:[ancho,largo]). hora:"atardecer". nubes: cuantas. suelo: altura del terreno (z). vuelo:true si la camara va alta. niebla: 0-3.
 Que este viva: en cada plano el protagonista hace algo, algo responde (polvo, chorro, pulso) y el fondo se mueve. Si hay personas en la historia, que se vean.
-camara: {en, mira, hasta (donde acaba), mira_hasta, lente, sigue:"nombre", acompana:true (viaja con el), temblor:0-3, desenfoque:0-1 (fondo borroso), ruta:[{t, en, mira, lente}] (un solo plano que viaja por varios sitios sin cortar: es lo que mas engancha)}. aire:{color, fuerza:0.02-0.2}: lo lejano se pierde en ese color.`, { objetos: external_exports.array(external_exports.object({ forma: S }).passthrough()), camara: o(external_exports.object({}).passthrough()), escenario: o(S), hora: o(S), nubes: o(N), nubes_altura: o(N), suelo: o(N), relieve: o(N), vuelo: o(external_exports.boolean()), gravedad: o(N.describe("9.81 por defecto; en la luna y marte, la suya")), niebla: o(N), sol: o(external_exports.array(N).describe("de donde viene la luz [x,y,z]")), fondo: o(S), sin_suelo: o(external_exports.boolean()), calidad: o(external_exports.enum(["rapida", "normal", "alta", "maxima"]).describe("no la pongas: la elige la persona con su deslizador. Solo si te la pide en el chat")), aire: o(external_exports.object({ color: o(S), fuerza: o(N) })), luz_ambiente: o(N.describe("0 a 2: 0.2 deja casi a oscuras")), pared: o(S), color_mesa: o(S), color_tapete: o(S), tapete: o(external_exports.array(N)), exposicion: o(N), probar: o(external_exports.array(N).describe("segundos que quieres ver antes de hacer el video")), dur: o(N.describe("segundos, hasta 20; por defecto 5")), nombre: o(S), inicio: o(N.describe("segundo del montaje donde se coloca; por defecto, al final")), colocar: o(external_exports.boolean()) });
-t("blender", "Crear escena en Blender", 'Solo para lo que "escena3d" no sabe hacer. Ejecuta un script de Python (bpy) en el Blender del usuario, sin ventana, y anade el resultado a los medios. El usuario da permiso una vez por sesion. El script renderiza en la carpeta actual: secuencia en fotogramas/ (se convierte en video a "fps") o una imagen suelta. Escena vacia: bpy.ops.wm.read_factory_settings(use_empty=True). En segundo plano: consulta "tareas". No lo uses para nada que no sea crear la escena.', { script: S, nombre: o(S), fps: o(N) });
-t("tareas", "Ver tareas", 'Estado de las escenas 3D. "esperar": segundos que espera a que acaben (hasta 50). Se hacen de una en una y cada una se coloca sola al acabar, aunque ya te hayas despedido: mira "faltan" y no canceles por impaciencia. "cancelar" detiene una que ya no quieras.', { cancelar: o(S), esperar: o(N) });
-t("davinci", "Llevar a DaVinci", "Guarda la linea de tiempo como FCPXML para abrirla en DaVinci Resolve (tambien la version gratuita), con los textos en un video con transparencia.", { salida: o(S) });
+camara: {en, mira, hasta (donde acaba), mira_hasta, lente, sigue:"nombre", acompana:true (viaja con el), temblor:0-3, desenfoque:0-1 (fondo borroso), ruta:[{t, en, mira, lente}] (un solo plano que viaja por varios sitios sin cortar: es lo que mas engancha)}. aire:{color, fuerza:0.02-0.2}: lo lejano se pierde en ese color.`, { objetos: external_exports.array(external_exports.object({ forma: S2 }).passthrough()), camara: o(external_exports.object({}).passthrough()), escenario: o(S2), hora: o(S2), nubes: o(N), nubes_altura: o(N), suelo: o(N), relieve: o(N), vuelo: o(external_exports.boolean()), gravedad: o(N.describe("9.81 por defecto; en la luna y marte, la suya")), niebla: o(N), sol: o(external_exports.array(N).describe("de donde viene la luz [x,y,z]")), fondo: o(S2), sin_suelo: o(external_exports.boolean()), calidad: o(external_exports.enum(["rapida", "normal", "alta", "maxima"]).describe("no la pongas: la elige la persona con su deslizador. Solo si te la pide en el chat")), aire: o(external_exports.object({ color: o(S2), fuerza: o(N) })), luz_ambiente: o(N.describe("0 a 2: 0.2 deja casi a oscuras")), pared: o(S2), color_mesa: o(S2), color_tapete: o(S2), tapete: o(external_exports.array(N)), exposicion: o(N), probar: o(external_exports.array(N).describe("segundos que quieres ver antes de hacer el video")), dur: o(N.describe("segundos, hasta 20; por defecto 5")), nombre: o(S2), inicio: o(N.describe("segundo del montaje donde se coloca; por defecto, al final")), colocar: o(external_exports.boolean()) });
+t("blender", "Crear escena en Blender", 'Solo para lo que "escena3d" no sabe hacer. Ejecuta un script de Python (bpy) en el Blender del usuario, sin ventana, y anade el resultado a los medios. El usuario da permiso una vez por sesion. El script renderiza en la carpeta actual: secuencia en fotogramas/ (se convierte en video a "fps") o una imagen suelta. Escena vacia: bpy.ops.wm.read_factory_settings(use_empty=True). En segundo plano: consulta "tareas". No lo uses para nada que no sea crear la escena.', { script: S2, nombre: o(S2), fps: o(N) });
+t("tareas", "Ver tareas", 'Estado de las escenas 3D. "esperar": segundos que espera a que acaben (hasta 50). Se hacen de una en una y cada una se coloca sola al acabar, aunque ya te hayas despedido: mira "faltan" y no canceles por impaciencia. "cancelar" detiene una que ya no quieras.', { cancelar: o(S2), esperar: o(N) });
+t("davinci", "Llevar a DaVinci", "Guarda la linea de tiempo como FCPXML para abrirla en DaVinci Resolve (tambien la version gratuita), con los textos en un video con transparencia.", { salida: o(S2) });
 t("deshacer", "Deshacer", "Deshace el ultimo cambio.", {});
 t("rehacer", "Rehacer", "Rehace el ultimo cambio deshecho.", {});
-t("skills", "Leer skills", 'Guias de movimiento, transiciones, 3D y diseno que el usuario tiene en Clipper. Sin nada: la lista. "nombre": lee una. "archivo": otro archivo de esa skill. Miralas antes de hacer graficos animados, transiciones o escenas en 3D, o cuando el usuario nombre una; para cortes y arreglos sencillos no hacen falta.', { nombre: o(S), archivo: o(S) }, 1);
-t("referencia", "Analizar video de referencia", "Estudia un video que el usuario quiere tomar como modelo: formato, cortes y su segundo, ritmo, sonido y fotogramas. Usalo para imitar ritmo y estructura; no copies textos, marcas ni imagenes ajenas.", { medio: S, voz: o(external_exports.boolean().describe("transcribir tambien lo que se dice")) });
-t("ritmo", "Copiar el ritmo de una referencia", 'Monta el material propio con el mismo numero de planos y las mismas duraciones que un video de referencia. No usa la imagen ni el sonido de la referencia. Sin "medios": todo el material propio, por turnos. Despues mira el resultado y elige mejor que se ve en cada plano.', { referencia: S, medios: o(external_exports.array(S)), inicio: o(N), pista: o(S) });
-t("guion", "Escribir el guion", 'Guarda el guion que el usuario ve y edita en la app. Sin "escenas" lo lee (el usuario puede haberlo cambiado). Al guardar devuelve "medida": lo que dura hablado y avisos que debes corregir. Escribelo y acuerdalo ANTES de montar.', { escenas: o(external_exports.array(external_exports.object({ voz: o(S.describe("lo que se dice")), plano: o(S.describe("lo que se ve")), texto: o(S.describe("texto en pantalla")), dur: o(N), fuentes: o(external_exports.array(S).describe('id de los datos de "investigacion" en que se apoya')) }))) });
-t("investigacion", "Investigar el tema", "Para videos que explican algo, dan datos u opinan: se usa ANTES del guion. Sin nada: devuelve lo guardado y las instrucciones del paso que toca (investigar, elegir enfoque o escribir). Con campos: los guarda y el usuario los ve con sus enlaces. No hace falta para montar un recuerdo, un baile o clips sueltos.", { tema: o(S), duracion: o(N.describe("segundos que durara el video")), red: o(S), publico: o(S), resumen: o(S.describe("lo mas importante que has descubierto, en 2 o 3 frases")), datos: o(external_exports.array(external_exports.object({ id: o(S.describe("d1, d2\u2026")), dato: S, fuente: S.describe("quien lo dice"), url: S, fecha: o(S), comprobado: o(external_exports.boolean()) }))), como_funciona: o(external_exports.array(external_exports.object({ paso: S.describe("que pasa"), donde: o(S), quien: o(S.describe("que maquina, version o persona exacta")), se_ve: o(S.describe("como es: forma, color, tamano, piezas que la distinguen")) })).describe("el proceso real, en orden y con su version exacta")), dudas: o(external_exports.array(S).describe("lo que la gente pregunta o cree mal")), visto: o(external_exports.array(external_exports.object({ titulo: S, url: o(S), falta: S.describe("lo que no cuenta") }))), enfoques: o(external_exports.array(external_exports.object({ titulo: S, gancho: S, porque: S, datos: o(external_exports.array(S)) }))), elegido: o(N.describe("numero del enfoque que ha elegido el usuario, desde 1")) });
+t("skills", "Leer skills", 'Guias de movimiento, transiciones, 3D y diseno que el usuario tiene en Clipper. Sin nada: la lista. "nombre": lee una. "archivo": otro archivo de esa skill. Miralas antes de hacer graficos animados, transiciones o escenas en 3D, o cuando el usuario nombre una; para cortes y arreglos sencillos no hacen falta.', { nombre: o(S2), archivo: o(S2) }, 1);
+t("referencia", "Analizar video de referencia", "Estudia un video que el usuario quiere tomar como modelo: formato, cortes y su segundo, ritmo, sonido y fotogramas. Usalo para imitar ritmo y estructura; no copies textos, marcas ni imagenes ajenas.", { medio: S2, voz: o(external_exports.boolean().describe("transcribir tambien lo que se dice")) });
+t("ritmo", "Copiar el ritmo de una referencia", 'Monta el material propio con el mismo numero de planos y las mismas duraciones que un video de referencia. No usa la imagen ni el sonido de la referencia. Sin "medios": todo el material propio, por turnos. Despues mira el resultado y elige mejor que se ve en cada plano.', { referencia: S2, medios: o(external_exports.array(S2)), inicio: o(N), pista: o(S2) });
+t("guion", "Escribir el guion", 'Guarda el guion que el usuario ve y edita en la app. Sin "escenas" lo lee (el usuario puede haberlo cambiado). Al guardar devuelve "medida": lo que dura hablado y avisos que debes corregir. Escribelo y acuerdalo ANTES de montar.', { escenas: o(external_exports.array(external_exports.object({ voz: o(S2.describe("lo que se dice")), plano: o(S2.describe("lo que se ve")), texto: o(S2.describe("texto en pantalla")), dur: o(N), fuentes: o(external_exports.array(S2).describe('id de los datos de "investigacion" en que se apoya')) }))) });
+t("investigacion", "Investigar el tema", "Para videos que explican algo, dan datos u opinan: se usa ANTES del guion. Sin nada: devuelve lo guardado y las instrucciones del paso que toca (investigar, elegir enfoque o escribir). Con campos: los guarda y el usuario los ve con sus enlaces. No hace falta para montar un recuerdo, un baile o clips sueltos.", { tema: o(S2), duracion: o(N.describe("segundos que durara el video")), red: o(S2), publico: o(S2), resumen: o(S2.describe("lo mas importante que has descubierto, en 2 o 3 frases")), datos: o(external_exports.array(external_exports.object({ id: o(S2.describe("d1, d2\u2026")), dato: S2, fuente: S2.describe("quien lo dice"), url: S2, fecha: o(S2), comprobado: o(external_exports.boolean()) }))), como_funciona: o(external_exports.array(external_exports.object({ paso: S2.describe("que pasa"), donde: o(S2), quien: o(S2.describe("que maquina, version o persona exacta")), se_ve: o(S2.describe("como es: forma, color, tamano, piezas que la distinguen")) })).describe("el proceso real, en orden y con su version exacta")), dudas: o(external_exports.array(S2).describe("lo que la gente pregunta o cree mal")), visto: o(external_exports.array(external_exports.object({ titulo: S2, url: o(S2), falta: S2.describe("lo que no cuenta") }))), enfoques: o(external_exports.array(external_exports.object({ titulo: S2, gancho: S2, porque: S2, datos: o(external_exports.array(S2)) }))), elegido: o(N.describe("numero del enfoque que ha elegido el usuario, desde 1")) });
 
 // puente/mcp.js
 import fs from "node:fs";

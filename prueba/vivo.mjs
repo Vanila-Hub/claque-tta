@@ -7,7 +7,7 @@ import electron from 'electron'
 import { ACCIONES, anima, COSAS, DIBUJOS, LUGARES, lugarAuto, mundo, repartoDe, ruidos } from '../nucleo/mundo.js'
 import { escena } from '../nucleo/escenas.js'
 // palabras
-assert.equal(LUGARES.length, 20); assert.equal(DIBUJOS.length, 36); assert.equal(lugarAuto('por qué el mar es salado'), 'mar'); assert.equal(lugarAuto('nada', 'aula'), 'aula')
+assert.equal(LUGARES.length, 20); assert.equal(DIBUJOS.length, 37); assert.equal(lugarAuto('por qué el mar es salado'), 'mar'); assert.equal(lugarAuto('nada', 'aula'), 'aula')
 { const m = mundo({ lugar: 'calle', hora: 'tarde', dibujo: 'lego', quien: ['Ana', { quien: 'Leo', hace: 'corriendo' }], cosas: ['🍕', { cosa: 'muro', en: 'fondo' }], pasa: ['rayo'] }, 2, {}, { dur: 4 }); assert.deepEqual([m.lugar, m.hora, m.dibujo, m.quien[1].hace, m.cosas[1].en[1]], ['ciudad', 'atardecer', 'ladrillos', 'corre', -5]); assert.equal(ruidos(m)[0][0], 'latigazo'); const r = repartoDe([{ mundo: m }]); assert.equal(mundo({ quien: ['Ana'] }, 0, r).quien[0].ropa, m.quien[0].ropa) }
 for (const [e, r] of [[{ lugar: 'narnia' }, /Hay: pueblo/], [{ lugar: 'mar', quien: [{ quien: 'A', hace: 'teletransporta' }] }, /Hay: quieto/], [{ cosas: ['torno'] }, /perfil/]]) assert.throws(() => mundo(e, 0), r)
 { const c = [], m = mundo({ lugar: 'selva', clima: 'claro', quien: [{ quien: 'cocodrilo', hace: 'nada' }, { quien: 'Ana', hace: 'patina', lleva: 'pizza' }], cosas: ['cocodrilo', 'zanahoria'], camara: ['rara', 'dron'] }, 1, {}, { cambio: x => c.push(x) }); assert.deepEqual([m.lugar, m.quien.length, m.quien[0].hace, m.quien[0].lleva, m.cosas[0].cosa, m.cosas[1].texto, m.camara], ['bosque', 1, 'explica', '🍕', '🐊', 'zanahoria', ['dron']]); assert(c.length >= 4) }

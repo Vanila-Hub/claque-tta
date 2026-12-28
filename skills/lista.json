@@ -1,5 +1,5 @@
 [
-  {"id": "clipper", "nombre": "Vídeos que enganchan", "de": "Clipper", "repo": "Vanila-Hub/claque-tta", "version": "0.11.0", "que": "Guiones que se ven enteros, vídeos vivos en 3D con 36 estilos y 3D que parece de verdad"},
+  {"id": "clipper", "nombre": "Vídeos que enganchan", "de": "Clipper", "repo": "Vanila-Hub/claque-tta", "version": "0.11.0", "que": "Guiones que se ven enteros, vídeos vivos en 3D, cómo funcionan las cosas por dentro, y 3D que parece de verdad"},
   {"id": "planos", "nombre": "Planos de cine", "de": "Video Shotcraft", "repo": "Vincentwei1021/video-shotcraft", "version": "ab34074c46f78e9bce3ea8455203d5c684f136eb", "que": "Más de cien planos y transiciones explicados paso a paso"},
   {"id": "movimiento", "nombre": "Movimiento", "de": "LottieFiles", "repo": "LottieFiles/motion-design-skill", "version": "d77a9fc8cb371cab1ba5420df5bfd232cd14c9bb", "que": "Ritmo, curvas y entradas para que nada se mueva a lo tonto"},
   {"id": "hyperframes", "nombre": "HyperFrames", "de": "HeyGen", "repo": "heygen-com/hyperframes", "version": "9beec91433ad28faa251f626143b296b6ded16c1", "que": "Transiciones que enlazan una escena con otra y subtítulos"},
