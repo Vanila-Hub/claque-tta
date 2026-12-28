@@ -231,3 +231,9 @@ La imagen original sale de un TikTok y es pequeña. Para publicarlo hacen falta 
 - La subida automática a YouTube **sigue sin probarse con Google de verdad**. Las páginas de Google se contradicen sobre si los vídeos de una app sin auditar quedan bloqueados en privado: probar con uno antes de prometerlo.
 - `prueba/salto.mjs` (solo en GitHub) instala la versión publicada, la deja actualizarse a la nueva pulsando el botón y mira que se abre y conserva los temas.
 - Skills `earshot` (con `real-sound`) y `real-sfx`: textos de sus repositorios, MIT. Sus programas piden Python y no van con Clipper. La guía propia es `skills/clipper/sonido-que-se-siente`.
+
+## Copia de «How in 8-Bit» (28-12-2026)
+
+- `herramientas/pixel/` dibuja por código, sin IA ni 3D, un vídeo de 30 s en píxel art: qué pasa cuando entra una bala. `base.mjs` (ruido, celdas, letras, cámara, bala en 3D), `tejido.mjs` (capas, sangre bola a bola, curación) y `bala.mjs` (escenas, cámara y tiempos). `node herramientas/pixel/bala.mjs salida.mp4` u `hoja.png 3.5 8.8` para ver fotogramas sueltos. Tarda unos 30 s en cuatro trozos.
+- Es un programa aparte: **no está dentro de `crear_video`** ni en el instalador. El montaje y el sonido sí se hicieron en Clipper.
+- Es una copia de estudio de un vídeo de @howin8bit: no publicarla como propia. Para publicar, mismo dibujante con otro tema y otros planos.
