@@ -1,8 +1,9 @@
-**Descarga `Clipper-Instalar-0.12.7.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.12.7.exe` and open it.** 64-bit Windows 10 or 11.
+**Descarga `Clipper-Instalar-0.12.10.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.12.10.exe` and open it.** 64-bit Windows 10 or 11.
 
 Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información* y *Ejecutar de todas formas*. Con el *Control inteligente de aplicaciones* activado no se puede abrir. / Clipper is not signed yet: if Windows warns you, choose *More info*, then *Run anyway*. It will not open with *Smart App Control* turned on.
 
 ### Novedades
+- **Cambiar de narrador, sin repetir el vídeo**: dices «cambia la voz» y Clipper sustituye la voz vieja y sus subtítulos por los nuevos, con el mismo ritmo. La línea de tiempo se puede tocar una y otra vez.
 - **Estilo «Por dentro»**: ya son 37. Le cuentas cómo funciona algo por dentro (una cafetera, un corazón) en piezas, cortes y fluidos, y Clipper lo dibuja en píxel art vivo a 60 imágenes por segundo, con voz, subtítulos, efectos y música. Un examen de calidad le hace repetir el esquema si sale plano.
 - **Herramienta `esquema`**: la IA describe las piezas y las escenas en una lista; Clipper reparte el dibujo entre varios procesos y monta el vídeo entero.
 - **Nuevo motor realista en la tarjeta gráfica**: rayos que rebotan, cristal, agua, vapor, luz de ventana y desenfoque de cámara. Su primera escena es una cápsula de café por dentro, plano a plano, de 40 segundos.

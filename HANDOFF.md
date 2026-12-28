@@ -1,6 +1,6 @@
 # Clipper: traspaso
 
-28 de diciembre de 2026. Preparada la 0.12.7 (la publicada es la última de GitHub). La 0.11.0 quedó publicada y comprobada: descarga, sello y salto desde la 0.10.0. La 0.12.0 no llegó a publicarse: la prueba del instalado leía la guía como JSON y el workflow no necesita Wine.
+29 de diciembre de 2026. Preparada la 0.12.10: arreglado el cambio de narrador (`voz` sustituye la voz y los subtítulos que ocupaban el trozo, y conserva el ritmo si las frases son las de antes). **Ojo**: las etiquetas v0.12.8 y v0.12.9 se subieron sin subir la versión en `package.json`, así que sus instaladores se llamaron 0.12.7 y la actualización automática desde la 0.12.7 puede no encontrarlos. Desde la 0.12.10 la versión se sube siempre en `package.json`, `package-lock.json` y `docs/version.md` antes de la etiqueta. La 0.11.0 quedó publicada y comprobada: descarga, sello y salto desde la 0.10.0. La 0.12.0 no llegó a publicarse: la prueba del instalado leía la guía como JSON y el workflow no necesita Wine.
 
 ## Qué quiere Franky
 Un editor de vídeo para gente que no sabe editar. Pones vídeos de referencia y tu material, hablas con Claude, acordáis el guion y él monta. Tiene que ser **abrir y usar**: sin buscar repos ni instalar piezas. Para canales, vídeos explicativos y redes, muy basado en CapCut, y combinado con Blender y DaVinci.
