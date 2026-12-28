@@ -6,3 +6,4 @@ modelos/
 nucleo/google.json
 client_secret*.json
 *.log
+nul  
