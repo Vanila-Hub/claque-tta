@@ -234,6 +234,6 @@ La imagen original sale de un TikTok y es pequeña. Para publicarlo hacen falta 
 
 ## Copia de «How in 8-Bit» (28-12-2026)
 
-- `herramientas/pixel/` dibuja por código, sin IA ni 3D, un vídeo de 30 s en píxel art: qué pasa cuando entra una bala. `base.mjs` (ruido, celdas, letras, cámara, bala en 3D), `tejido.mjs` (capas, sangre bola a bola, curación) y `bala.mjs` (escenas, cámara y tiempos). `node herramientas/pixel/bala.mjs salida.mp4` u `hoja.png 3.5 8.8` para ver fotogramas sueltos. Tarda unos 30 s en cuatro trozos.
+- `herramientas/pixel/` dibuja por código, sin IA ni 3D, un vídeo de 30 s en píxel art: qué pasa cuando entra una bala. `base.mjs` (ruido, celdas, letras, cámara, bala en 3D), `tejido.mjs` (capas, sangre bola a bola, curación) y `bala.mjs` (escenas, cámara y tiempos). `node herramientas/pixel/bala.mjs salida.mp4` u `hoja.png 3.5 8.8` para ver fotogramas sueltos. A 60 imágenes por segundo tarda 1 min en seis trozos. `hebras.mjs` son las cuerdas con peso (carne que se desgarra, hilos de la bala, fibrina) y los chorros.
 - Es un programa aparte: **no está dentro de `crear_video`** ni en el instalador. El montaje y el sonido sí se hicieron en Clipper.
 - Es una copia de estudio de un vídeo de @howin8bit: no publicarla como propia. Para publicar, mismo dibujante con otro tema y otros planos.

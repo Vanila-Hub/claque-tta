@@ -11,6 +11,8 @@ export const paso = (P, k) => P[Math.max(0, Math.min(P.length - 1, Math.floor(k 
 const BA = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; export const trama = (x, y, k) => (BA[(y & 3) * 4 + (x & 3)] + .5) / 16 < k
 /** Valor en un tiempo entre claves [[t, v...]...], suave. */
 export function clave(K, t, suaviza = true) { if (t <= K[0][0]) return K[0].slice(1); for (let i = 1; i < K.length; i++) if (t < K[i][0]) { let k = (t - K[i - 1][0]) / (K[i][0] - K[i - 1][0]); if (suaviza) k = k * k * (3 - 2 * k); return K[i].slice(1).map((v, n) => mix(K[i - 1][n + 1], v, k)) } return K.at(-1).slice(1) }
+/** Como "clave", pero sin frenar en cada punto: solo se para donde cambia de sentido, y nunca se pasa. */
+export function curva(K, t) { if (t <= K[0][0]) return K[0].slice(1); if (t >= K.at(-1)[0]) return K.at(-1).slice(1); let i = 1; while (t >= K[i][0]) i++; const pen = (a, n) => (K[a + 1][n] - K[a][n]) / (K[a + 1][0] - K[a][0]), tan = (a, n) => { if (a === 0 || a === K.length - 1) return 0; const p = pen(a - 1, n), q = pen(a, n); return p * q <= 0 ? 0 : 2 * p * q / (p + q) }, h = K[i][0] - K[i - 1][0], u = (t - K[i - 1][0]) / h, u2 = u * u, u3 = u2 * u; return K[i].slice(1).map((v, k) => (2 * u3 - 3 * u2 + 1) * K[i - 1][k + 1] + (u3 - 2 * u2 + u) * h * tan(i - 1, k + 1) + (3 * u2 - 2 * u3) * v + (u3 - u2) * h * tan(i, k + 1)) }
 export class Lienzo {
   constructor(w, h) { this.w = w; this.h = h; this.d = new Int32Array(w * h) }
   p(x, y, c) { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < this.w && y < this.h) this.d[y * this.w + x] = c }
