@@ -1,4 +1,4 @@
-**Descarga `Clipper-Instalar-0.12.0.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.12.0.exe` and open it.** 64-bit Windows 10 or 11.
+**Descarga `Clipper-Instalar-0.12.1.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.12.1.exe` and open it.** 64-bit Windows 10 or 11.
 
 Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información* y *Ejecutar de todas formas*. Con el *Control inteligente de aplicaciones* activado no se puede abrir. / Clipper is not signed yet: if Windows warns you, choose *More info*, then *Run anyway*. It will not open with *Smart App Control* turned on.
 
