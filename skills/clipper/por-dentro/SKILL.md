@@ -14,6 +14,11 @@ description: Explicar como funciona algo por dentro (maquinas, motores, organos,
 4. esquema con "probar":true. MIRA la imagen. Corrige. Otra vez. Dos rondas como minimo.
 5. Sin "probar". Si dice ESPERA, {"seguir":true}. Despues "ver" y "revisar".
 
+## El nivel
+Clipper examina el esquema y no lo hace si se queda corto. Pide: 8 piezas o mas (lo normal, de 12 a 30), 6 escenas o mas, materiales distintos, empezar con todo en marcha, al menos un "golpe", nombres en las piezas, tubos que llegan a su sitio, y que en cada escena se vea lleno y se mueva algo. Lo que falte te lo dice "probar".
+Sale solo, no lo pidas: la parada y el temblor de gelatina en cada golpe, lo que salta, las hebras de la carne, el polvo del aire, las sombras y la camara continua.
+Para un tema del cuerpo: materiales epidermis, dermis, grasa, musculo, organo y hueso; piezas celulas, red y capas con "circula":"sangre".
+
 ## Medidas
 En pixeles gordos. La pantalla vertical entera son 270x480; en horizontal, 480x270. "mundo" es el dibujo completo: [270,480] para algo sencillo, [440,900] para una maquina con muchas piezas. Maximo [1200,1600]. x crece a la derecha, y hacia ABAJO. "x" e "y" son siempre el CENTRO de la pieza (en "tobera", el centro de su borde de arriba).
 
@@ -22,14 +27,16 @@ Todas llevan "id" corto y "tipo". Con "en_marcha":true ya estan funcionando al e
 
 | tipo | que es | campos |
 |---|---|---|
-| hueco | deposito, camara, organo hueco | x,y,w,h,redondo (o "puntos":[[x,y]...]), pared, material, contiene: liquido, gas o fuego, sustancia, nivel 0-1, entran:[{sustancia,parte}] (solo fuego: lo que llega y arde), sopla: grados (90 abajo, -90 arriba), fuego: normal, azul, violeta, verde, sube:true (burbujas o vapor que suben), escarcha:true (muy frio) |
-| tubo | lo que lleva algo de un sitio a otro | camino:[[x,y]...] en el sentido en que circula, ancho (6 fino, 14 normal, 24 gordo), sustancia, velocidad (90 normal), mezcla:{con,parte}, material, escarcha |
+| hueco | deposito, camara, organo hueco | x,y,w,h,redondo (o "puntos":[[x,y]...]), pared, material, contiene: liquido, gas o fuego, sustancia, nivel 0-1, entran:[{sustancia,parte}] (solo fuego: lo que llega y arde), sopla: grados (90 abajo, -90 arriba), fuego: normal, azul, violeta, verde, sube:true (burbujas o vapor que suben), escarcha:true (muy frio), late: latidos por minuto (se encoge y se suelta: corazon 70, pulmon 15), desfase 0-1 (el ventriculo late despues de la auricula: 0.7) |
+| tubo | lo que lleva algo de un sitio a otro | camino:[[x,y]...] en el sentido en que circula, ancho (6 fino, 14 normal, 24 gordo), sustancia, velocidad (90 normal), mezcla:{con,parte}, material, escarcha, late (la corriente va a golpes, como la sangre) |
 | rotor | lo que gira alrededor de un eje | clase: bomba, turbina, helice, tornillo; x,y,r,h,aspas,sustancia (lo que mueve),hueco (radio de su caja),tumbado:true (eje horizontal),vueltas |
 | eje | une dos rotores | de:[x,y], a:[x,y], r |
 | piston | sube y baja | x,y,w,h,carrera,vueltas,giro (desfase en grados),biela:[x,y] (centro del cigueñal) |
 | engranaje | rueda con dientes | x,y,r,dientes,sentido,vueltas |
 | tobera | camara de cohete con su llama | x,y,h,camara,garganta,salida (radios),fuego,entran,enfria:{id,sustancia} |
-| capas | suelo, piel, pared | y, capas:[{material,grosor}] |
+| capas | suelo, piel, pared | y, capas:[{material,grosor,circula: sustancia que corre por esa capa}] |
+| celulas | bichos vivos que se pasean | x,y,w,h (por donde andan), clase: globulo, blanca, macrofago, plaqueta, bacteria; cuantas,r |
+| red | hilos que se lanzan de lado a lado y quedan colgando (coagulo, telarana, fibras) | x,y,w,h,cuantas,material |
 | forma | cualquier solido | x,y,w,h,redondo, o x,y,r (bola), o "puntos"; material |
 | cable | cuelga y se mueve | de,a,cuelga,sustancia:"electricidad" si lleva corriente |
 | chorro | sale al aire y cae | x,y,hacia (grados),sustancia,velocidad,cantidad,abre,peso (230 agua, -25 humo),suelo |
@@ -73,8 +80,35 @@ esquema {"mundo":[270,480],"fondo":"taller","piezas":[
  {"voz":"Así que no la mueve un motor: la mueve el vapor."}]}
 
 ## Fallos tipicos
+- Un organo hecho de cajas rectas: dale "puntos" con su forma, material musculo u organo (ya trae hebras que cuelgan), "fondo":"cuerpo" y "late".
 - Un tubo que acaba antes de llegar: su ultimo punto tiene que caer DENTRO del deposito.
 - Todo a la vez desde el principio y sin parar: no se entiende que hace cada cosa.
 - Rotulos largos: "Prequemador", no "Aqui se quema una parte del combustible".
 - Demasiado cerca: que se vea de donde viene y a donde va.
 - Poner una maquina cualquiera: busca la disposicion real de ESA maquina.
+
+## Ejemplo del cuerpo: el corazon
+Fijate en las formas con "puntos", el musculo detras, las paredes de organo y todo latiendo.
+```json
+{"mundo":[270,480],"fondo":"cuerpo","piezas":[
+{"id":"carne","tipo":"forma","puntos":[[62,150],[100,128],[135,140],[172,128],[214,152],[232,210],[222,280],[190,345],[150,392],[128,392],[84,340],[48,275],[42,205]],"material":"musculo"},
+{"id":"AD","tipo":"hueco","puntos":[[66,166],[96,154],[122,166],[124,206],[98,220],[66,208]],"material":"organo","pared":6,"contiene":"liquido","sustancia":"sangre-azul","late":70,"en_marcha":true},
+{"id":"AI","tipo":"hueco","puntos":[[150,166],[180,154],[210,168],[212,206],[180,220],[150,208]],"material":"organo","pared":6,"contiene":"liquido","sustancia":"sangre","late":70,"en_marcha":true},
+{"id":"VD","tipo":"hueco","puntos":[[62,244],[122,240],[126,310],[118,352],[84,318]],"material":"organo","pared":7,"contiene":"liquido","sustancia":"sangre-azul","late":70,"desfase":0.7,"en_marcha":true},
+{"id":"VI","tipo":"hueco","puntos":[[150,240],[214,244],[204,300],[170,346],[146,356]],"material":"organo","pared":7,"contiene":"liquido","sustancia":"sangre","late":70,"desfase":0.7,"en_marcha":true},
+{"id":"cava","tipo":"tubo","camino":[[60,-8],[60,130],[88,176]],"ancho":18,"material":"organo","sustancia":"sangre-azul","late":70,"en_marcha":true},
+{"id":"tricuspide","tipo":"tubo","camino":[[96,204],[96,256]],"ancho":18,"pared":3,"material":"grasa","sustancia":"sangre-azul","late":70,"en_marcha":true},
+{"id":"pulmonar","tipo":"tubo","camino":[[112,262],[134,200],[134,110],[40,70],[-8,70]],"ancho":15,"material":"organo","sustancia":"sangre-azul","late":70,"en_marcha":true},
+{"id":"vuelve","tipo":"tubo","camino":[[278,130],[226,130],[190,178]],"ancho":15,"material":"organo","sustancia":"sangre","late":70,"en_marcha":true},
+{"id":"mitral","tipo":"tubo","camino":[[182,204],[182,256]],"ancho":18,"pared":3,"material":"grasa","sustancia":"sangre","late":70,"en_marcha":true},
+{"id":"aorta","tipo":"tubo","camino":[[162,262],[160,90],[196,46],[240,60],[278,60]],"ancho":20,"material":"organo","sustancia":"sangre","velocidad":130,"late":70,"en_marcha":true},
+{"id":"nervio","tipo":"cable","de":[104,150],"a":[136,300],"cuelga":10,"material":"nervio","sustancia":"electricidad","en_marcha":true}],
+"escenas":[
+{"golpe":true,"voz":"Tu corazón no es una bomba. ¡Son dos!"},
+{"rotulo":"sin oxígeno","para":["todo"],"marcha":["cava","AD"],"mira":[95,150],"zoom":1.4,"notas":[{"texto":"Aurícula","en":"AD"}],"voz":"La sangre sin oxígeno llega por arriba y cae en esta aurícula."},
+{"rotulo":"sin oxígeno","marcha":["tricuspide","VD"],"mira":[96,250],"zoom":1.6,"notas":[{"texto":"Ventrículo","en":"VD"}],"voz":"Se abre una puerta, y pasa al ventrículo."},
+{"golpe":0.6,"rotulo":"a los pulmones","marcha":["pulmonar"],"mira":[96,150],"zoom":1.2,"voz":"¡Pum! El músculo aprieta y la manda a los pulmones."},
+{"rotulo":"con oxígeno","marcha":["vuelve","AI","mitral","VI"],"mira":[190,200],"zoom":1.4,"notas":[{"texto":"Vuelve roja","en":[230,132]}],"voz":"Allí coge oxígeno, y vuelve roja por el otro lado."},
+{"golpe":0.5,"rotulo":"a todo el cuerpo","marcha":["aorta","nervio"],"mira":"VI","zoom":1.3,"notas":[{"texto":"Aorta","en":[160,150]}],"voz":"Y este es el golpe fuerte: sale disparada a todo el cuerpo."},
+{"marcha":["todo"],"voz":"Y así cien mil veces al día, sin que tú hagas nada."}]}
+```
