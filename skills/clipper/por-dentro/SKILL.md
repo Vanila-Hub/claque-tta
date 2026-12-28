@@ -35,6 +35,7 @@ Todas llevan "id" corto y "tipo". Con "en_marcha":true ya estan funcionando al e
 | engranaje | rueda con dientes | x,y,r,dientes,sentido,vueltas |
 | tobera | camara de cohete con su llama | x,y,h,camara,garganta,salida (radios),fuego,entran,enfria:{id,sustancia} |
 | capas | suelo, piel, pared | y, capas:[{material,grosor,circula: sustancia que corre por esa capa}] |
+| serpentin | tubo que va y viene: radiador, nevera, caldera, resistencia, intestino | x,y,w,h (lo que ocupa), ancho, vueltas, de_pie:true (de arriba abajo), entra:[[x,y]] y sale:[[x,y]] (puntos de antes y despues, para unirlo a otras piezas); lo demas como tubo |
 | celulas | bichos vivos que se pasean | x,y,w,h (por donde andan), clase: globulo, blanca, macrofago, plaqueta, bacteria; cuantas,r |
 | red | hilos que se lanzan de lado a lado y quedan colgando (coagulo, telarana, fibras) | x,y,w,h,cuantas,material |
 | forma | cualquier solido | x,y,w,h,redondo, o x,y,r (bola), o "puntos"; material |
@@ -80,6 +81,9 @@ esquema {"mundo":[270,480],"fondo":"taller","piezas":[
  {"voz":"Así que no la mueve un motor: la mueve el vapor."}]}
 
 ## Fallos tipicos
+- Un ciclo cerrado (nevera, aire acondicionado, caldera): las piezas en CORRO, no en fila, y los tubos por fuera uniendo una con la siguiente, sin cruzarse. El radiador y el evaporador son serpentines, y la bomba o el compresor va dentro de su hueco.
+- "color":"#e0443a" en cualquier pieza tine su material y conserva la textura: un tomate rojo, una nevera azul.
+- Una caja vacia con un nombre no explica nada: ensena lo que lleva dentro.
 - Un organo hecho de cajas rectas: dale "puntos" con su forma, material musculo u organo (ya trae hebras que cuelgan), "fondo":"cuerpo" y "late".
 - Un tubo que acaba antes de llegar: su ultimo punto tiene que caer DENTRO del deposito.
 - Todo a la vez desde el principio y sin parar: no se entiende que hace cada cosa.

@@ -234,6 +234,11 @@ La imagen original sale de un TikTok y es pequeña. Para publicarlo hacen falta 
 
 ## Copia de «How in 8-Bit» (28-12-2026)
 
-- `herramientas/pixel/` dibuja por código, sin IA ni 3D, un vídeo de 30 s en píxel art: qué pasa cuando entra una bala. `base.mjs` (ruido, celdas, letras, cámara, bala en 3D), `tejido.mjs` (capas, sangre bola a bola, curación) y `bala.mjs` (escenas, cámara y tiempos). `node herramientas/pixel/bala.mjs salida.mp4` u `hoja.png 3.5 8.8` para ver fotogramas sueltos. A 60 imágenes por segundo tarda 1 min en seis trozos. `hebras.mjs` son las cuerdas con peso (carne que se desgarra, hilos de la bala, fibrina) y los chorros.
-- Es un programa aparte: **no está dentro de `crear_video`** ni en el instalador. El montaje y el sonido sí se hicieron en Clipper.
+- `herramientas/pixel/` dibuja por código, sin IA ni 3D, un vídeo de 30 s en píxel art: qué pasa cuando entra una bala. `../../nucleo/esquema/base.js` (ruido, celdas, letras, cámara, bala en 3D), `tejido.mjs` (capas, sangre bola a bola, curación) y `bala.mjs` (escenas, cámara y tiempos). `node herramientas/pixel/bala.mjs salida.mp4` u `hoja.png 3.5 8.8` para ver fotogramas sueltos. A 60 imágenes por segundo tarda 1 min en seis trozos. `hebras.mjs` son las cuerdas con peso (carne que se desgarra, hilos de la bala, fibrina) y los chorros.
+- La bala es un programa aparte, fuera del instalador; su estilo sí está dentro, como **«Por dentro»** (ver abajo). El montaje y el sonido sí se hicieron en Clipper.
 - Es una copia de estudio de un vídeo de @howin8bit: no publicarla como propia. Para publicar, mismo dibujante con otro tema y otros planos.
+
+## Estilo «Por dentro» (28-12-2026, sin publicar)
+- Herramienta `esquema` (`main.js`, `nucleo/esquema/`): la IA da piezas y escenas en JSON y Clipper dibuja cómo funciona algo por dentro, con voz, subtítulos, sonidos y música. `base.js` (dibujo), `materiales.js`, `dibuja.js` (piezas, cámara, golpes, `examen`), `obrero.mjs` (proceso que dibuja un trozo), `crear.js` (reparte y une). Guía: `skills/clipper/por-dentro/SKILL.md`, con dos ejemplos enteros (cafetera y corazón).
+- **Franky quiere siempre el nivel de la bala.** Por eso parada, temblor, hebras, polvo y salpicadura salen solos, y `examen` rechaza un esquema pobre diciendo qué falta (a la cuarta lo acepta con aviso). Si se baja ese listón, los vídeos vuelven a salir planos.
+- Pruebas: `node prueba/esquema.mjs`. La app empaquetada sin firmar no arranca en el PC de Franky (Control inteligente de aplicaciones); el dibujo dentro del instalador se comprueba en GitHub con `prueba/instalado.mjs`.

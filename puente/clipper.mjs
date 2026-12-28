@@ -36938,7 +36938,7 @@ var limites = (P, m) => {
 };
 var HACE = {
   hueco(p) {
-    const P = lisa(p) ?? caja(p.x, p.y, p.w, p.h, p.redondo ?? 10), g = p.pared ?? (ORGANICO.has(p.material) ? 10 : 5), m = p.material ?? "metal", R2 = rampa(m), L2 = limites(P, g + 1), c = new Capa(...L2), I = [];
+    const P = lisa(p) ?? caja(p.x, p.y, p.w, p.h, p.redondo ?? 10), g = p.pared ?? (ORGANICO.has(p.material) ? 10 : 5), m = p.material ?? "metal", R2 = rampa(p.color ?? m), L2 = limites(P, g + 1), c = new Capa(...L2), I = [];
     for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) {
       const a = x + c.x, b = y + c.y, [d, nx, ny] = cerca(P, a, b, true), en = dentro(P, a, b);
       if (en) {
@@ -36953,7 +36953,7 @@ var HACE = {
     return { capa: c, I, P, caja: L2, ...ORGANICO.has(m) && p.contiene !== "fuego" && p.hebras !== false && { pelos: pelosDe(P, R2, p.id) } };
   },
   tubo(p) {
-    const P = alisa(p.camino, p.curva ?? 14), r = (p.ancho ?? 14) / 2, g = p.pared ?? (ORGANICO.has(p.material) ? 4 : 3), m = p.material ?? "metal", R2 = rampa(m), T = recorrido(P), L2 = limites(P, r + g + 4), c = new Capa(...L2), I = [];
+    const P = alisa(p.camino, p.curva ?? 14), r = (p.ancho ?? 14) / 2, g = p.pared ?? (ORGANICO.has(p.material) ? 4 : 3), m = p.material ?? "metal", R2 = rampa(p.color ?? m), T = recorrido(P), L2 = limites(P, r + g + 4), c = new Capa(...L2), I = [];
     for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) {
       const a = x + c.x, b = y + c.y, [d, nx, ny, s2, , fin] = cerca(P, a, b);
       if (d > r + g + 3 || fin) continue;
@@ -36970,7 +36970,7 @@ var HACE = {
     return { capa: c, I, T, r, caja: L2 };
   },
   forma(p) {
-    const P = lisa(p) ?? (p.r ? redondo(p.x, p.y, p.r) : caja(p.x, p.y, p.w, p.h, p.redondo ?? 3)), m = p.material ?? "metal", R2 = rampa(m), L2 = limites(P, 1), c = new Capa(...L2), an = Math.min(L2[2] - L2[0], L2[3] - L2[1]) / 2;
+    const P = lisa(p) ?? (p.r ? redondo(p.x, p.y, p.r) : caja(p.x, p.y, p.w, p.h, p.redondo ?? 3)), m = p.material ?? "metal", R2 = rampa(p.color ?? m), L2 = limites(P, 1), c = new Capa(...L2), an = Math.min(L2[2] - L2[0], L2[3] - L2[1]) / 2;
     for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) {
       const a = x + c.x, b = y + c.y;
       if (!dentro(P, a, b)) continue;
@@ -37106,7 +37106,7 @@ function pelosDe(P, R2, id) {
   }
   return L2;
 }
-var TIPOS = Object.keys(HACE);
+var TIPOS = [...Object.keys(HACE), "serpentin"];
 
 // nucleo/mundo.js
 var LUGARES = ["pueblo", "ciudad", "campo", "bosque", "playa", "mar", "submarino", "montana", "desierto", "habitacion", "oficina", "aula", "laboratorio", "cocina", "luna", "espacio", "datos", "estudio", "estadio", "ring"];
