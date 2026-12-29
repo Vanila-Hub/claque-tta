@@ -3,7 +3,7 @@ import * as T from 'three'
 import { mat, bloque, azar } from './util.js'
 const S = Math.sin, C = Math.cos, PI = Math.PI
 /** Que cuerpo lleva cada estilo. Los que no estan (bloques, pixel) usan el muneco de bloques de gente.js. */
-export const FAMILIA = { ladrillos: 'piezas', plastilina: 'barro', dibujos: 'toon', goma: 'goma', comic: 'heroe', anime: 'anime', poligonos: 'facetas', maqueta: 'peon', papel: 'recorte', riso: 'recorte', vidriera: 'recorte', sombras: 'sombra', ukiyo: 'kimono', acuarela: 'cuento', oleo: 'gola', grabado: 'chistera', archivo: 'abrigo', realista: 'humano', cine: 'humano', vhs: 'humano', termica: 'humano', holograma: 'malla', retro: 'consola', pizarra: 'palo', linea: 'palo', plano: 'palo', boceto: 'tubo', inflado: 'globo', atleta: 'atleta', arcade: 'humano', nocturno: 'humano', ilustrado: 'lamina', soleado: 'vecino', muneco: 'alambre' }
+export const FAMILIA = { ladrillos: 'piezas', plastilina: 'barro', dibujos: 'toon', goma: 'goma', comic: 'heroe', anime: 'anime', poligonos: 'facetas', maqueta: 'peon', papel: 'recorte', riso: 'recorte', vidriera: 'recorte', sombras: 'sombra', ukiyo: 'kimono', acuarela: 'cuento', oleo: 'gola', grabado: 'chistera', archivo: 'abrigo', realista: 'humano', cine: 'humano', vhs: 'humano', termica: 'humano', holograma: 'malla', retro: 'consola', pizarra: 'palo', linea: 'palo', plano: 'palo', boceto: 'tubo', inflado: 'globo', atleta: 'atleta', arcade: 'humano', nocturno: 'humano', ilustrado: 'lamina', soleado: 'vecino', muneco: 'alambre', manga: 'humano' }
 /** Color de los guantes de quien boxea: siempre el mismo para la misma persona. */
 export const guantes = q => { const h = new T.Color(q.ropa).getHSL({}).h; return h < .12 || h > .9 ? '#1f56c4' : '#d3222a' }
 

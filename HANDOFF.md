@@ -273,3 +273,8 @@ La imagen original sale de un TikTok y es pequeña. Para publicarlo hacen falta 
 - `herramientas/estudio/hoja.mjs`: pinta fotogramas sueltos (`salida.png ancho muestras t1 t2…`) o un trozo de vídeo (`salida.mp4 ancho muestras desde hasta fps`). `ancho` es el ancho real y el alto sale a 16:9. Necesita tarjeta gráfica.
 - `herramientas/estudio/capsula.js`: «La cápsula de café por dentro», 40 s, 25 escenas (máquina, apertura, granos, placa, aluminio que revienta, crema, celdas, tueste, cueva, burbujas, cocina, la tapa con el rótulo Clipper). Es una copia de estudio como la bala: no se publica como propia. No está dentro de la app: el estilo «Realista» de la app sigue siendo el 3D de siempre.
 - Arreglado al terminarla: `mesa` y `maq` se usaban antes de declarar `MESA` (rompía al cargar); el alto de `hoja.mjs` era 16:9 al revés (salía en vertical); los granos de café salían negros por un `sun` con `k` negativa y se cortaban con `sre`; el rótulo de la tapa salía cortado (`letra` pasa de 2,3 a 1,72 de ancho).
+
+## 0.13.0 (29-12-2026)
+- **Completa** está apagada a petición de Franky (botón `disabled` en `#vistas`; `modo()` no la deja abrir). Las pruebas que la usan la encienden ellas. La UI de montaje queda por pensar.
+- **Tres estilos nuevos**: `cubos` (Batalla de cubos, con ejército detrás), `manga` (Manga de acción) y `macro` (Producto por dentro), modos 36 a 38. Salen de tres TikTok de Franky: se copia el oficio, no sus personajes, texturas ni marcas. Son una primera aproximación: los originales tienen bastante más detalle.
+- La semana: una fila por plataforma (cada vídeo va a las tres salvo que se quite) y los temas se arrastran a un día.
