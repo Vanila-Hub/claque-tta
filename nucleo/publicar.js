@@ -38,13 +38,14 @@ export class Agenda {
     const n = deDia(d).getDay() || 7, D = this.ajustes.dias, H = this.ajustes.horas.length, r = rueda(this.temas); if (t < this.ahora()) return { dia: d, fecha, hora, estado: 'pasado', pasado: true }; if (!D.includes(n) || !r.length || turno(d) >= H) return { dia: d, fecha, hora, estado: 'libre' }
     const semana = Math.round((deDia(lunes(d)) - new Date(2024, 0, 1)) / 6048e5), k = this.temas.find(x => x.id === r[((semana * D.length + D.indexOf(n)) * H + turno(d)) % r.length]); return { dia: d, fecha, hora, estado: 'idea', tema: k.id, nombre: k.nombre, color: k.color }
   }
-  semana(d) { d = lunes(esDia(d) ? d : dia(new Date(this.ahora()))); return Array.from({ length: 7 }, (_, i) => this.#delDia(suma(d, i))).flat() }
+  /** Siete dias desde el que se pida; sin pedir, desde hoy, y por delante lo de dias pasados que aun quede por aprobar o subir. */
+  semana(d) { const hoy = dia(new Date(this.ahora())), de = esDia(d) ? d : hoy, antes = esDia(d) ? [] : Array.from({ length: 7 }, (_, i) => this.#delDia(suma(hoy, i - 7))).flat().filter(x => ['revisar', 'listo'].includes(x.estado)); return [...antes, ...Array.from({ length: 7 }, (_, i) => this.#delDia(suma(de, i))).flat()] }
   /** Los turnos de un dia, por hora: los que tocan y los que ya tienen video aunque luego se quitara esa hora. */
   #delDia(d) { return Array.from({ length: MAX_DIA }, (_, i) => clave(d, i)).filter((k, i) => i < this.ajustes.horas.length || this.videos[k]).map(k => this.del(k)).sort((a, b) => a.hora.localeCompare(b.hora)) }
   /** Lo que falta por hacer de aqui a unos dias: es lo que se hace solo. */
   pendientes(n = 3) { const h = dia(new Date(this.ahora())); return Array.from({ length: n }, (_, i) => this.#delDia(suma(h, i))).flat().filter(v => v.estado === 'idea').map(v => v.dia) }
   /** Como se cuenta y como se dibuja el siguiente video: cada vez de una forma, para que el canal no se repita. */
-  receta(v) { const t = this.temas.find(t => t.id === v.tema), hechas = Object.values(this.videos).filter(x => x.tema === v.tema && x.forma).map(x => x.forma), n = k => hechas.filter(x => x === k).length, F = Object.keys(FORMAS), i = Math.max(0, this.temas.findIndex(x => x.id === v.tema)), forma = v.forma ?? F.map((_, j) => F[(j + i * 3) % F.length]).reduce((a, b) => n(b) < n(a) ? b : a); return { forma, dibujo: t?.dibujo || this.ajustes.dibujo, nota: t?.nota ?? '', dur: this.ajustes.dur } }
+  receta(v) { const t = this.temas.find(t => t.id === v.tema), hechas = Object.values(this.videos).filter(x => x.tema === v.tema && x.forma).map(x => x.forma), n = k => hechas.filter(x => x === k).length, F = Object.keys(FORMAS), i = Math.max(0, this.temas.findIndex(x => x.id === v.tema)), forma = v.forma ?? F.map((_, j) => F[(j + i * 3) % F.length]).reduce((a, b) => n(b) < n(a) ? b : a); return { forma, dibujo: v.dibujo || t?.dibujo || this.ajustes.dibujo, nota: t?.nota ?? '', dur: this.ajustes.dur } }
   /** Se empieza un video: el dia se queda con ese tema aunque luego cambien las prioridades. */
   empieza(d, proyecto) { const v = this.del(esClave(d) ? d : falla('Ese día no existe')); if (!['idea', 'cortado', 'revisar'].includes(v.estado)) falla('Ese día no tiene vídeo por hacer'); this.videos[d] = { ...this.videos[d], tema: v.tema, nombre: v.nombre, color: v.color, proyecto, forma: this.receta(v).forma, estado: 'haciendo', error: null }; this.guarda(); return v }
   /** Titulos ya hechos de ese tema, para no repetirse. */
@@ -60,6 +61,12 @@ export class Agenda {
   /** Subido por la persona, o de vuelta a revisar. */
   aMano(d, si) { const v = this.videos[d] ?? falla('Ese día no tiene vídeo'); if (v.estado !== 'listo') falla('Ese vídeo todavía no está listo'); this.cambia(d, { estado: si ? 'publicado' : 'revisar', avisado: false }) }
   quita(d) { const v = this.videos[d]; if (v?.estado === 'subiendo') falla('Se está subiendo. Páralo antes'); if (v && this.del(d).estado === 'programado') falla('Ya está en YouTube. Quítalo desde YouTube Studio'); delete this.videos[d]; this.guarda() }
+  /** El tema y el estilo de un solo dia, mientras ese video no este hecho. Los demas dias no cambian. */
+  ponDia(d, { nombre, dibujo } = {}) {
+    if (!esClave(d)) falla('Ese día no existe'); const v = this.del(d); if (!v.tema || !['idea', 'cortado'].includes(v.estado)) falla('Ese vídeo ya no se puede cambiar aquí')
+    const n = String(nombre ?? v.nombre).replace(/\s+/g, ' ').trim().slice(0, 80) || falla('Escribe un tema'); if (dibujo && !DIBUJOS.includes(dibujo)) falla('Ese estilo no existe')
+    this.videos[d] = { ...this.videos[d], tema: v.tema, nombre: n, color: v.color, estado: v.estado, ...(dibujo !== undefined && { dibujo: dibujo || undefined }) }; this.guarda()
+  }
   /** Red social elegida para ese dia. Si aun no tiene video, deja apuntado el tema que le toca. */
   ponSitio(d, sitio) {
     if (!esClave(d)) falla('Ese día no existe'); if (!Object.hasOwn(SITIOS, sitio ?? '')) falla('No conozco ese sitio')

@@ -25,20 +25,19 @@ export function publicar(o) {
       c.append(h, el('small', 't2', n === 1 ? tx('1 vídeo esta semana') : tx`${n} vídeos esta semana`), s, e, no); return c
     }))
     const [a, b] = [V.dias[0].fecha, V.dias.at(-1).fecha]; $('pubr').textContent = `${fecha(a, { day: 'numeric', month: 'short' })} – ${fecha(b, { day: 'numeric', month: 'short' })}`
-    $('pubd').replaceChildren(...[...new Set(V.dias.map(d => d.fecha))].map(f => {
-      const T = V.dias.filter(d => d.fecha === f), c = el('div', 'dia n' + T.length), h = el('div', 'cual' + (f === clave(new Date()) ? ' hoy' : '')); h.append(el('b', '', fecha(f, { weekday: 'short' })), el('small', '', fecha(f, { day: 'numeric' }))); c.append(h)
-      for (const d of T) {
-        const k = el(d.tema ? 'button' : 'div', 'cart e-' + d.estado); if (d.tema) { k.type = 'button'; k.dataset.f = 'k' + d.dia; k.style.setProperty('--c', `var(--${d.color})`); k.onclick = () => ficha(d.dia); k.ariaLabel = `${fecha(d.dia, { weekday: 'long', day: 'numeric' })}, ${d.hora}. ${d.titulo ?? d.nombre}. ${EST[d.estado]}` }
-        if (d.cartel) { const g = new Image(); g.alt = ''; g.onerror = () => g.remove(); g.src = `/cartel/${d.dia}/${d.cartel}`; k.append(g) } if (d.tema) k.append(el('span', 'dice', d.titulo ?? d.nombre)); const avance = d.grabando ?? (d.estado === 'subiendo' ? d.progreso : undefined); if (avance != null) { const p = el('progress'); p.max = 1; p.value = avance; k.append(p) }
-        c.append(k, el('small', 'est e-' + d.estado, d.error ? tx('Mira qué ha pasado') : dice(d)), el('small', 't2', d.tema ? d.hora : ''))
-        // Selectores de plataforma debajo de cada día
-        if (d.tema) {
-          const pl = el('div', 'plataformas'); const sitios = [['youtube', 'YouTube'], ['tiktok', 'TikTok'], ['instagram', 'Instagram']];
-          sitios.forEach(([s, n]) => { const bs = el('button', '', n); bs.type = 'button'; bs.title = tx`Publicar en ${n}`; bs.className = d.sitio === s ? 'seleccionada' : ''; bs.setAttribute('aria-pressed', d.sitio === s); bs.dataset.f = 'p' + s + d.dia; bs.onclick = () => que('editar', { dia: d.dia, sitio: s }); pl.append(bs) });
-          c.append(pl)
-        }
-      } return c
-    }))
+    // la rejilla: un dia por fila, desde hoy, y una columna por plataforma
+    const SITIOS = [['youtube', 'YouTube'], ['tiktok', 'TikTok'], ['instagram', 'Instagram']], tit = el('div', 'fila titulos'); tit.append(el('span'), el('span'), ...SITIOS.map(([, n]) => el('b', '', n)))
+    $('pubd').replaceChildren(tit, ...[...new Set(V.dias.map(d => d.fecha))].flatMap(f => V.dias.filter(d => d.fecha === f).map((d, i) => {
+      const c = el('div', 'fila dia'), h = el('div', 'cual' + (f === clave(new Date()) ? ' hoy' : '')); if (!i) h.append(el('b', '', fecha(f, { weekday: 'short' })), el('small', '', fecha(f, { day: 'numeric' })))
+      const k = el(d.tema ? 'button' : 'div', 'cart e-' + d.estado); if (d.tema) { k.type = 'button'; k.dataset.f = 'k' + d.dia; k.style.setProperty('--c', `var(--${d.color})`); k.onclick = () => ficha(d.dia); k.ariaLabel = `${fecha(d.dia, { weekday: 'long', day: 'numeric' })}, ${d.hora}. ${d.titulo ?? d.nombre}. ${EST[d.estado]}` }
+      if (d.cartel) { const g = new Image(); g.alt = ''; g.onerror = () => g.remove(); g.src = `/cartel/${d.dia}/${d.cartel}`; k.append(g) } if (d.tema) k.append(el('span', 'dice', d.titulo ?? d.nombre)); k.append(el('small', 'est e-' + d.estado, d.error ? tx('Mira qué ha pasado') : dice(d)), el('small', 't2', d.tema ? d.hora : '')); const avance = d.grabando ?? (d.estado === 'subiendo' ? d.progreso : undefined); if (avance != null) { const p = el('progress'); p.max = 1; p.value = avance; k.append(p) }
+      const pl = el('div', 'plataformas'); pl.append(...SITIOS.map(([s, n]) => { if (!d.tema) return el('span', 'nada'); const bs = el('button', d.sitio === s ? 'seleccionada' : '', d.sitio === s ? '✓' : ''); bs.type = 'button'; bs.title = bs.ariaLabel = tx`Publicar en ${n}`; bs.setAttribute('aria-pressed', d.sitio === s); bs.dataset.f = 'p' + s + d.dia; bs.onclick = () => que('editar', { dia: d.dia, sitio: s }); return bs }))
+      // el tema con su estilo de fondo y, si aun no esta hecho, el lapiz para cambiarlo
+      const celda = el('div', 'celdia'); celda.append(k)
+      if (d.tema) { const dib = d.dibujo || V.temas.find(t => t.id === d.tema)?.dibujo || V.ajustes.dibujo || 'bloques'; if (!d.cartel) k.style.backgroundImage = `linear-gradient(90deg, #0b0d10e6 20%, #0b0d1059), url(estilos/${dib}.jpg)` }
+      if (d.tema && ['idea', 'cortado'].includes(d.estado)) { const l = el('button', 'lapizdia'); l.type = 'button'; l.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13l.800-3.200 7.400-7.400 2.400 2.400-7.400 7.400L3 13zM10 3.600l2.400 2.400"/></svg>'; l.title = l.ariaLabel = tx`Cambiar el tema del ${fecha(d.dia, { weekday: 'long', day: 'numeric' })}`; l.dataset.f = 'l' + d.dia; l.onclick = () => cambiaDia(d); celda.append(l) }
+      c.append(h, celda, pl); return c
+    })))
     // un solo boton con acento: lo que toca ahora
     const ideas = [...lista('idea'), ...lista('cortado')], rev = lista('revisar'), toca = lista('listo').filter(d => d.pasado), g = $('pubgo'), pon = (x, f, no) => { g.hidden = !x; g.textContent = x || ''; g.onclick = f; g.disabled = !!no }
     if (haciendo) pon(tx('Parar'), () => { haciendo.fuera = true; C.charla('parar') }); else if (toca.length) pon(toca.length === 1 ? tx('Subir 1 vídeo') : tx`Subir ${toca.length} vídeos`, () => ficha(toca[0].dia)); else if (rev.length) pon(rev.length === 1 ? tx('Aprobar 1 vídeo') : tx`Aprobar ${rev.length} vídeos`, () => confirma(rev)); else if (ideas.length) pon(ideas.length === 1 ? tx('Hacer 1 vídeo') : tx`Hacer ${ideas.length} vídeos`, () => hazlos(ideas.map(d => d.dia))); else pon('')
@@ -49,6 +48,12 @@ export function publicar(o) {
     // la cuenta
     $('yte').textContent = conectando ? tx('Acaba en tu navegador') : yt.conectada ? yt.canal ?? tx('Conectada') : yt.lista ? tx('Sin conectar') : tx('Lo subes tú, con aviso'); $('ytb').textContent = conectando ? tx('Cancelar') : yt.conectada ? tx('Desconectar') : yt.lista ? tx('Conectar') : tx('Elegir archivo'); $('ytp').hidden = yt.lista; $('yt').classList.toggle('si', yt.conectada)
     if (foco) sobre.querySelector(`[data-f="${CSS.escape(foco)}"]`)?.focus(); if (abierto && $('dv').open) estadoFicha()
+  }
+  /** La ventanita del lapiz: tema y estilo de ese dia. */
+  function cambiaDia(d) {
+    $('tdn').value = d.nombre; $('tdm').textContent = ''; $('tdl').replaceChildren(...[...new Set([...V.temas.map(t => t.nombre), ...SUG])].map(n => new Option(n)))
+    $('tde').replaceChildren(new Option(tx('El de siempre'), ''), ...GALERIA.map(k => new Option(nombreEstilo(k), k))); $('tde').value = d.dibujo ?? ''
+    $('tdno').onclick = () => $('dtd').close(); $('ftd').onsubmit = async e => { e.preventDefault(); if (await que('editar', { dia: d.dia, nombre: $('tdn').value, dibujo: $('tde').value })) $('dtd').close(); else $('tdm').textContent = $('pubm').textContent }; $('dtd').showModal(); $('tdn').select()
   }
   /** Los tres pasos: de que, cuando y con que estilo. */
   function pasos() {
