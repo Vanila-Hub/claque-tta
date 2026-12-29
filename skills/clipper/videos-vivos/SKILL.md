@@ -1,6 +1,6 @@
 ---
 name: videos-vivos
-description: Como hacer videos que parecen una pelicula corta y no un PowerPoint. Une idea, guion, planos en 3D, 37 estilos, voz, sonido y repaso. Leela antes de cualquier video desde cero.
+description: Como hacer videos que parecen una pelicula corta y no un PowerPoint. Une idea, guion, planos en 3D, 20 estilos, voz, sonido y repaso. Leela antes de cualquier video desde cero.
 ---
 # Videos vivos: el metodo entero
 
@@ -88,10 +88,10 @@ Si la persona lo dice o lo eligio en la ventana Estilos (sale en "estado" como d
 | Para | Estilo |
 |---|---|
 | Historias, curiosidades, humor | dibujos, goma, plastilina, inflado, bloques |
-| Drama, dinero, crimen real, tecnologia | cine, realista |
-| Accion, retos, deporte | comic, anime |
+| Drama, dinero, crimen real, tecnologia | cine, nocturno |
+| Accion, retos, deporte | comic, atleta |
 | Por dentro, maquinas, cuerpo, piel, heridas | esquema (herramienta "esquema", guia "por-dentro") |
-| Datos curiosos con personajes | arcade (pixel detallado) |
+| Datos curiosos con personajes | pixel |
 | Internet, espacio, dinero, viajes de algo pequeno | nocturno (azul noche y dorado) |
 | Una vida, una hazana, un heroe pequeno, emocion | ilustrado (cuento de cine) |
 | Como funciona una maquina, pruebas a lo bestia, humor | soleado (dibujo plano a pleno sol) |
@@ -106,11 +106,11 @@ Si la persona lo dice o lo eligio en la ventana Estilos (sale en "estado" como d
 Cada estilo trae su propio personaje: no cambia solo la pintura, tambien el cuerpo, la cara y como se mueve. Elige por el personaje que pide la historia:
 
 - **goma**: anos 30, brazos de manguera, guantes, ojos de tarta. Humor y musica. **dibujos**: cabezon de ojos grandes. **plastilina**: rechoncho con ojos saltones. **inflado**: globo brillante, tierno.
-- **anime**: ojos enormes y pelo de puas. **comic**: heroe musculoso. **atleta**: cuerpo de deportista con el musculo marcado, contorno oscuro con filo dorado y publico detras; quien boxea sale en calzon y guantes. **realista, cine**: proporciones humanas.
+- **comic**: heroe musculoso. **atleta**: cuerpo de deportista con el musculo marcado, contorno oscuro con filo dorado y publico detras; quien boxea sale en calzon y guantes. **cine**: proporciones humanas.
 - **papel, riso, vidriera, sombras**: figuras planas articuladas, siempre de cara a la camara. No uses "espalda" ni "orbita".
 - **linea, pizarra, plano**: monigote de palitos. **boceto**: tubos de neon. **holograma**: cuerpo de facetas.
 - **ukiyo**: kimono y mono. **grabado, archivo, oleo**: ropa de epoca. **acuarela**: abrigo y bufanda de cuento.
-- **arcade**: pixel fino con contorno, gente de proporciones humanas; queda muy bien con "corte" y "despiece". **nocturno**: todo azul noche y lo importante dorado: pon la cosa que se sigue en amarillo o con "material":"luz"; de noche salvo que pongas "hora".
+- **nocturno**: todo azul noche y lo importante dorado: pon la cosa que se sigue en amarillo o con "material":"luz"; de noche salvo que pongas "hora".
 - **ilustrado**: cabezon de piernas cortas, mofletes y cinturon, atardecer calido, vineta y motas de luz. Pon algo enorme delante o al lado ("tam" 3 o 4) para que se vea pequeno, y acaba en el mismo sitio donde empezo. **soleado**: vecino de nariz gorda, contorno negro y colores lisos; sigue el mismo objeto todo el video y abrelo con "corte" o "despiece". **muneco**: cabeza blanca enorme, brazos y piernas de alambre y peto; el mundo lleva luz de verdad. Dale a cada uno un gorro o una ropa distinta y que reaccionen: susto, enfado, celebracion.
 - **ladrillos**: figura de piezas, rigida. **maqueta**: peon de juego que va a saltitos. **retro**: heroe anguloso.
 
@@ -127,7 +127,7 @@ Esas palabras no dicen que cambiar, y si las repites sale lo mismo con mas cosas
 
 | Dicen | Cambia, en este orden |
 |---|---|
-| "Mas realista" | "dibujo" cine o realista > "hora":"atardecer" o "noche" > "clima":"niebla" (lo lejano se pierde) > menos cosas y mas grandes > el protagonista, en "escena3d" si hay Blender |
+| "Mas realista" | "dibujo" cine > "hora":"atardecer" o "noche" > "clima":"niebla" (lo lejano se pierde) > menos cosas y mas grandes > el protagonista, en "escena3d" si hay Blender |
 | "Mas de cine" | un plano general y luego un primer plano > luz de lado ("atardecer") > "clima":"chispas" > algo delante de la camara ("donde":"delante") |
 | "Mas vivo" | otro verbo en "hace" > algo que responda en "pasa" > "mueve" en las cosas > "clima":"viento" |
 | "Parece barato" | quita tarjetas > un solo estilo > menos cosas por plano > menos sucesos |
@@ -140,7 +140,7 @@ La imagen no espera a la voz: lo que pasa cae justo en su palabra o un pelo ante
 - **La voz tiene que sonar a lo que se cuenta.** La de siempre es "animada": rapida y con subidas. Solo para un cuento, algo triste o muy serio, "animo":"tranquila". Una voz apagada sobre una pelea hace que la gente se vaya.
 - Con voz animada escribe para ella: frases de 4 a 12 palabras, exclamaciones donde pega el golpe, y una frase muy corta despues de una larga ("Y cae."). Que no haya dos frases seguidas igual de largas.
 - La voz sale sola. Escribe como se habla: frases cortas, numeros con letra si suenan raro, una coma donde quieras una pausa.
-- Los efectos salen solos segun lo que pasa (tambien en cortes y despieces). No anadas mas de uno por escena. Con estilo arcade o pixel, los "efecto:juego-..."; con maquinas, "efecto:mecanico-...".
+- Los efectos salen solos segun lo que pasa (tambien en cortes y despieces). No anadas mas de uno por escena. Con estilo pixel, los "efecto:juego-..."; con maquinas, "efecto:mecanico-...".
 - Un efecto se coloca por donde EMPIEZA A OIRSE, en el fotograma del golpe, y cuenta de que esta hecha la cosa: metal, madera, tela, agua. Si ninguno pega, silencio. Para una grabacion de verdad, "sonidos". El repaso entero del sonido: skills {"nombre":"sonido-que-se-siente"}.
 - La musica entra sola y baja con la voz. En una caida o revelacion, medio segundo sin nada pesa mas que un golpe.
 
