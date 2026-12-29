@@ -2,7 +2,8 @@ import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
-const D = process.env.D, dorme = s => new Promise(r => setTimeout(r, s * 1000)), api = spawn('node', ['prueba/api.mjs'], { stdio: 'inherit' }); await dorme(1)
+const D = process.env.D; if (!D) { console.log("Falta D: la carpeta de datos de una Clipper de prueba"); process.exit(1) }
+const dorme = s => new Promise(r => setTimeout(r, s * 1000)), api = spawn('node', ['prueba/api.mjs'], { stdio: 'inherit' }); await dorme(1)
 const pg = (await (await fetch(`http://127.0.0.1:${process.env.PUERTO ?? 9333}/json`)).json()).find(p => p.url.includes('index.html')), ws = new WebSocket(pg.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r); let n = 0; const esp = new Map(); ws.onmessage = m => { const j = JSON.parse(m.data); if (j.id) esp.get(j.id)(j.result ?? j); else if (j.method === 'Runtime.exceptionThrown') console.log('EXCEPCION', j.params.exceptionDetails.exception?.description) }
 const cdp = (m, p = {}) => new Promise(r => { esp.set(++n, r); ws.send(JSON.stringify({ id: n, method: m, params: p })) }), js = async e => { const r = await cdp('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true }); return r.exceptionDetails ? 'EXC ' + r.exceptionDetails.exception?.description : r.result?.value }; await cdp('Runtime.enable')
 console.log('clave mala:', await js(`clipper.charla('clave','mala').catch(e=>e.message)`)); console.log('clave buena:', JSON.stringify(await js(`clipper.charla('clave','clave-de-prueba').then(x=>x.lista)`)), 'guardada en claro:', fs.readFileSync(D + '/claude.json', 'utf8').includes('clave-de-prueba'))
