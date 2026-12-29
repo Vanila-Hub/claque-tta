@@ -8,7 +8,7 @@
     "puente": "node herramientas/puente.mjs",
     "componentes": "node herramientas/componentes.mjs",
     "mundo": "node herramientas/mundo.mjs",
-    "prueba": "node prueba/gestos.mjs && node prueba/motor.mjs && node prueba/texto-motor.mjs && node prueba/texto.mjs && node prueba/ia.mjs && node prueba/revisar.mjs && node prueba/deslizadores.mjs && node prueba/chat.mjs && node prueba/consolas.mjs && node prueba/consolas.mjs varias && node prueba/skills.mjs && node prueba/golpes.mjs && node prueba/idiomas.mjs && node prueba/material.mjs && node prueba/inicio.mjs && node prueba/proyectos.mjs",
+    "prueba": "node prueba/gestos.mjs && node prueba/motor.mjs && node prueba/texto-motor.mjs && node prueba/texto.mjs && node prueba/ia.mjs && node prueba/revisar.mjs && node prueba/deslizadores.mjs && node prueba/chat.mjs && node prueba/consolas.mjs && node prueba/skills.mjs && node prueba/golpes.mjs && node prueba/idiomas.mjs && node prueba/material.mjs && node prueba/inicio.mjs && node prueba/proyectos.mjs",
     "empaquetar": "node herramientas/empaquetar.mjs",
     "instalador": "node herramientas/instalador.mjs"
   },
