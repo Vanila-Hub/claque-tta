@@ -31,13 +31,19 @@ export function publicar(o) {
         const k = el(d.tema ? 'button' : 'div', 'cart e-' + d.estado); if (d.tema) { k.type = 'button'; k.dataset.f = 'k' + d.dia; k.style.setProperty('--c', `var(--${d.color})`); k.onclick = () => ficha(d.dia); k.ariaLabel = `${fecha(d.dia, { weekday: 'long', day: 'numeric' })}, ${d.hora}. ${d.titulo ?? d.nombre}. ${EST[d.estado]}` }
         if (d.cartel) { const g = new Image(); g.alt = ''; g.onerror = () => g.remove(); g.src = `/cartel/${d.dia}/${d.cartel}`; k.append(g) } if (d.tema) k.append(el('span', 'dice', d.titulo ?? d.nombre)); if (d.estado === 'subiendo') { const p = el('progress'); p.value = d.progreso ?? 0; k.append(p) }
         c.append(k, el('small', 'est e-' + d.estado, d.error ? tx('Mira qué ha pasado') : dice(d)), el('small', 't2', d.tema ? d.hora : ''))
+        // Selectores de plataforma debajo de cada día
+        if (d.tema) {
+          const pl = el('div', 'plataformas'); const sitios = ['youtube', 'tiktok', 'instagram'];
+          sitios.forEach(s => { const bs = el('button', '', s); bs.type = 'button'; bs.title = tx`Publicar en ${s}`; bs.className = d.sitio === s ? 'seleccionada' : ''; bs.onclick = async () => { if (await que('editar', { dia: d.dia, sitio: s })) pinta(); }; pl.append(bs) });
+          c.append(pl)
+        }
       } return c
     }))
     // un solo boton con acento: lo que toca ahora
     const ideas = [...lista('idea'), ...lista('cortado')], rev = lista('revisar'), toca = lista('listo').filter(d => d.pasado), g = $('pubgo'), pon = (x, f, no) => { g.hidden = !x; g.textContent = x || ''; g.onclick = f; g.disabled = !!no }
     if (haciendo) pon(tx('Parar'), () => { haciendo.fuera = true; C.charla('parar') }); else if (toca.length) pon(toca.length === 1 ? tx('Subir 1 vídeo') : tx`Subir ${toca.length} vídeos`, () => ficha(toca[0].dia)); else if (rev.length) pon(rev.length === 1 ? tx('Aprobar 1 vídeo') : tx`Aprobar ${rev.length} vídeos`, () => confirma(rev)); else if (ideas.length) pon(ideas.length === 1 ? tx('Hacer 1 vídeo') : tx`Hacer ${ideas.length} vídeos`, () => hazlos(ideas.map(d => d.dia))); else pon('')
     $('pubg2').hidden = haciendo || !(rev.length || toca.length) || !ideas.length; $('pubg2').textContent = ideas.length === 1 ? tx('Hacer 1 vídeo') : tx`Hacer ${ideas.length} vídeos`; $('pubg2').onclick = () => hazlos(ideas.map(d => d.dia))
-    $('pubya').hidden = !haciendo; if (haciendo) { $('pubya').children[1].textContent = haciendo.que ?? ''; $('pubya').children[2].textContent = hace || tx('Pensando') }
+    $('pubya').hidden = !haciendo; if (haciendo) { const v = V.dias.find(x => x.dia === haciendo.dia); const p = v?.grabando ?? (v?.estado === 'subiendo' ? v.progreso : undefined), barra = $('pubya').querySelector('.pbar'); barra.classList.toggle('va', p == null); barra.firstElementChild.style.width = p == null ? '' : Math.round(p * 100) + '%'; const pv = v?.sitio; const sp = $('pubya').querySelector('.platforms'); if (pv) { sp?.querySelector('[data.sitio="'+pv+'"]')?.classList.add('selected') } else { sp?.querySelectorAll('.platform button')?.forEach(b => b.classList.remove('selected')) }; $('pubya').children[1].textContent = haciendo.que ?? ''; $('pubya').children[2].textContent = hace || tx('Pensando') }
     $('pubs').textContent = !V.temas.length ? tx('Elige de qué quieres vídeos. Clipper los reparte por la semana y los hace.') : haciendo ? tx`Haciendo el vídeo ${haciendo.n} de ${haciendo.de}` : yt.conectada ? tx('Clipper hace los vídeos, tú los apruebas y salen a su hora.') : tx('Clipper hace los vídeos, tú los apruebas y te avisa cuando toca subirlos.')
     // la cuenta
     $('yte').textContent = conectando ? tx('Acaba en tu navegador') : yt.conectada ? yt.canal ?? tx('Conectada') : yt.lista ? tx('Sin conectar') : tx('Lo subes tú, con aviso'); $('ytb').textContent = conectando ? tx('Cancelar') : yt.conectada ? tx('Desconectar') : yt.lista ? tx('Conectar') : tx('Elegir archivo'); $('ytp').hidden = yt.lista; $('yt').classList.toggle('si', yt.conectada)
