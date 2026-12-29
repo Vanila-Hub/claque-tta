@@ -278,3 +278,12 @@ La imagen original sale de un TikTok y es pequeña. Para publicarlo hacen falta 
 - **Completa** está apagada a petición de Franky (botón `disabled` en `#vistas`; `modo()` no la deja abrir). Las pruebas que la usan la encienden ellas. La UI de montaje queda por pensar.
 - **Tres estilos nuevos**: `cubos` (Batalla de cubos, con ejército detrás), `manga` (Manga de acción) y `macro` (Producto por dentro), modos 36 a 38. Salen de tres TikTok de Franky: se copia el oficio, no sus personajes, texturas ni marcas. Son una primera aproximación: los originales tienen bastante más detalle.
 - La semana: una fila por plataforma (cada vídeo va a las tres salvo que se quite) y los temas se arrastran a un día.
+
+## Copias de estudio en vertical (29-12-2026)
+
+- `herramientas/copia/`: tres vídeos de Franky recreados plano a plano con código, guion propio, sin marcas ni sus personajes. **No publicarlos como propios.** Salen en `prueba/sal` (fuera de git).
+  - `pelea.js` (66 s, dibujo 2D), `pc.js` + `pc-piezas.js` (83 s, 3D) y `capsula.js` + `capsula-piezas.js` (37 s, 3D).
+  - `pasadas.js`: el motor de calidad. Suma 12-14 fotos por fotograma moviendo cámara, sol y techo: de ahí salen desenfoque, movimiento y sombras de contacto. `pc.js` lleva su propia versión, anterior. Sustituye a `herramientas/estudio/capsula-vertical.js`, que tardaba mucho más y salía con grano.
+  - Voz: `voz.mjs`. Sonido: `sonidos.js` y `junta.mjs`. Vídeo entero: `bash herramientas/copia/entero.sh <pelea|pc|capsula> <segundos> 2` y luego `node herramientas/copia/junta.mjs <NOMBRE> prueba/sal/<nombre>-mudo.mp4 prueba/sal/<nombre>.mp4`.
+  - Para comparar, `pinta.mjs video.js hoja.jpg segundos…` saca una hoja; ponerla debajo de los mismos segundos del original.
+- Falta: llevar `pasadas.js` a los estilos de la app (hoy los estilos `cubos`, `manga` y `macro` son bastante más simples) y rehacer el instalador de la 0.13.0, que es anterior a esos tres estilos.
