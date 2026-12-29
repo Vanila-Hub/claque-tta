@@ -9,10 +9,10 @@ import path from 'node:path'
 import { spawn, spawnSync } from 'node:child_process'
 import { programaDe } from './conectar.js'
 const W = process.platform === 'win32'
-export const CONSOLAS = { 'claude-code': { nombre: 'Claude Code' }, opencode: { nombre: 'OpenCode' }, antigravity: { nombre: 'Antigravity' }, gemini: { nombre: 'Gemini CLI' } }
+export const CONSOLAS = { 'claude-code': { nombre: 'Claude Code' }, opencode: { nombre: 'OpenCode' }, antigravity: { nombre: 'Antigravity' }, 'gemini-cli': { nombre: 'Gemini CLI' } }
 const AGY = process.env.CLIPPER_PRUEBA && process.env.CLIPPER_AGY // en las pruebas, un programa de Node que hace de Antigravity
 /** Los .cmd de Windows necesitan cmd.exe. Nunca se le pasa asi texto de la persona: va por la entrada. */
-export const hay = id => { if (AGY && id === 'antigravity') return 'node.exe'; const f = programaDe(id); return f && (id !== 'antigravity' || !W || /\.exe$/i.test(f)) ? f : null }
+export const hay = id => { if (AGY && id === 'antigravity') return 'node.exe'; const f = programaDe(id === 'gemini-cli' ? 'gemini' : id); return f && (id !== 'antigravity' || !W || /\.exe$/i.test(f)) ? f : null }
 const vivos = new Set()
 function arranca(f, args, o) {
   if (AGY && f === 'node.exe') args = [AGY, ...args]
@@ -140,21 +140,25 @@ class Gemini {
   constructor(o) { this.o = o; this.sesion = null; this.f = path.join(o.dir, 'consolas', 'gemini.json') }
   #lee() { try { return JSON.parse(fs.readFileSync(this.f, 'utf8')) } catch { return [] } }
   #apunta(id, nuevos) { const L = this.#lee(), ya = L.find(s => s.id === id), s = ya ?? { id, cwd: this.o.cwd, titulo: corto(nuevos[0].x), dicho: [] }; s.fecha = Date.now(); s.dicho = [...s.dicho, ...nuevos].slice(-200); fs.mkdirSync(path.dirname(this.f), { recursive: true }); fs.writeFileSync(this.f, JSON.stringify([s, ...L.filter(x => x !== ya)].slice(0, 100)), { mode: 0o600 }) }
-  async modelos() { const p = arranca(hay('gemini') ?? '', ['models'], { cwd: this.o.cwd }); let s = ''; p.stdout.on('data', d => { s += d }); p.stdin.end(); const t = setTimeout(() => mata(p), 30000), c = await fin(p); clearTimeout(t); const L = s.split('\n').map(l => l.trim()).filter(Boolean).filter(l => !l.toLowerCase().includes('model')); if (c || !L.length) throw sinSesion('Gemini'); return { modelos: { '': 'El de siempre', ...Object.fromEntries(L.map(n => [n.trim(), n.trim()])) }, modelo: '' } }
+  async modelos() { return { modelos: { '': 'El de siempre', pro: 'Pro', flash: 'Flash', 'flash-lite': 'Flash Lite' }, modelo: '' } }
   async lista() { return this.#lee().filter(s => mismo(s.cwd, this.o.cwd)).map(({ id, titulo, fecha }) => ({ id, titulo, fecha })) }
   async carga(id) { const s = this.#lee().find(s => s.id === id); if (!s) throw Error('Esa conversación ya no está'); this.sesion = id; return s.dicho }
+/** Ajustes solo para esta llamada: las herramientas de Clipper sin preguntar, y ni terminal ni cambiar archivos. */
+  #ajustes() { const f = path.join(this.o.dir, 'consolas', 'gemini-ajustes.json'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify({ mcpServers: { clipper: { command: this.o.exe, args: [this.o.puente], env: { ELECTRON_RUN_AS_NODE: '1', CLIPPER_DATOS: this.o.dir }, trust: true } }, tools: { exclude: ['run_shell_command', 'write_file', 'replace'] } }), { mode: 0o600 }); return f }
   async enviar(x, extra, { modelo, signal, emitir }) {
-    const antes = this.sesion ? '' : this.o.guia() + '\n\n', p = arranca(hay('gemini') ?? '', ['--print', antes + junta(x, extra), '--output-format', 'stream-json', ...(this.sesion ? ['--conversation', this.sesion] : []), ...(modelo ? ['--model', modelo] : [])], { cwd: this.o.cwd, env: { CLIPPER_DATOS: this.o.dir } }), para = () => mata(p); signal.addEventListener('abort', para)
-    let r = null, dice = ''; const abiertas = new Set(); p.stdin.end()
+    // el texto va por la entrada: el programa es un .cmd y no se le puede pasar como argumento
+    const antes = this.sesion ? '' : this.o.guia() + '\n\n', p = arranca(hay('gemini-cli') ?? '', ['--output-format', 'stream-json', ...(this.sesion ? ['--resume', this.sesion] : []), ...(modelo ? ['--model', modelo] : [])], { cwd: this.o.cwd, env: { GEMINI_CLI_SYSTEM_SETTINGS_PATH: this.#ajustes(), GEMINI_CLI_TRUST_WORKSPACE: 'true' } }), para = () => mata(p); signal.addEventListener('abort', para)
+    let r = null, dice = ''; p.stdin.end(antes + junta(x, extra))
     lineas(p, j => {
-      if (j.event === 'init') this.sesion = j.conversation_id ?? this.sesion; else if (j.event === 'result') r = j.result ?? {}
-      else if (typeof j === 'string' || (j && typeof j.text === 'string')) { const t = typeof j === 'string' ? j : j.text; dice += t; emitir({ tipo: 'texto', texto: t }) }
+      if (j.type === 'init') this.sesion = j.session_id ?? this.sesion; else if (j.type === 'result') r = j
+      else if (j.type === 'message' && j.role === 'assistant' && j.content) { dice += j.content; emitir({ tipo: 'texto', texto: j.content }) }
+      else if (j.type === 'tool_use') { const n = String(j.tool_name ?? '').replace(/^(mcp_)?clipper_+/, 'mcp__clipper__'); emitir({ tipo: 'hace', id: j.tool_id, nombre: suya(n) ? pelado(n) : null, titulo: queHace(n) }) } else if (j.type === 'tool_result') emitir({ tipo: 'hecho', id: j.tool_id, error: j.status === 'error' ? 'no' : null })
     })
     const c = await fin(p); signal.removeEventListener('abort', para); if (this.sesion) this.#apunta(this.sesion, [{ yo: true, x }, ...(dice ? [{ x: dice }] : [])]); if (signal.aborted) return
-    if (c || (r && r.status !== 'SUCCESS')) { if (/sign|log ?in|auth/i.test(p.fallo)) throw sinSesion('Gemini'); throw Error('Gemini: ' + (p.fallo.trim().slice(-400) || r?.status || 'se ha cerrado sin responder')) }
+    if (c || r?.status !== 'success') { const m = r?.error?.message || p.fallo.trim(); if (/sign|log ?in|auth/i.test(m)) throw sinSesion('Gemini CLI'); throw Error('Gemini CLI: ' + (m.slice(-400) || 'se ha cerrado sin responder')) }
   }
   nueva() { this.sesion = null }
   cerrar() {}
 }
 /** o: cwd (carpeta de Clipper), dir (sus datos), exe, puente, guia() y permiso({ titulo, detalle }) -> si o no */
-export const consola = (id, o) => new { 'claude-code': ClaudeCode, opencode: OpenCode, antigravity: Antigravity, gemini: Gemini }[id](o)
+export const consola = (id, o) => new { 'claude-code': ClaudeCode, opencode: OpenCode, antigravity: Antigravity, 'gemini-cli': Gemini }[id](o)

@@ -23,8 +23,8 @@ import { cambia as cambiaEsquema, cuanto, pinta as pintaEsquema, prueba as prueb
 import { grafico as pixelado, lista as pixeles_ } from './nucleo/pixel.js'
 import { busca as buscaSonido, trae as traeSonido } from './nucleo/sonidos.js'
 import { cortes, frases, palabras, pausas, usado } from './nucleo/texto.js'
-import { Charla } from './nucleo/charla.js'
-import { CONSOLAS, consola, hay, cerrarTodas } from './nucleo/consolas.js'
+import { Sesiones } from './nucleo/sesiones.js'
+import { cerrarTodas } from './nucleo/consolas.js'
 import { cual, ponIdioma, tx } from './nucleo/idioma.js'
 import { IAS } from './nucleo/ias.js'
 import { compara, investiga, medir as medirGuion, REPASAR, siguiente } from './nucleo/guionista.js'
@@ -537,8 +537,8 @@ app.whenReady().then(async () => {
   ipcMain.handle('elegir', deVentana(async q => { const r = q === 'abrir' ? await dialog.showOpenDialog(win, { filters: [{ name: tx('Proyecto'), extensions: ['clipper', 'claqueta'] }], properties: ['openFile'] }) : await dialog.showOpenDialog(win, { properties: [q === 'carpeta' ? 'openDirectory' : 'openFile', 'multiSelections'] }); return r.canceled ? [] : r.filePaths }))
   const enlace = { exe: process.execPath, guia: path.join(AQUI, 'habilidad', 'SKILL.md'), puente: path.join(AQUI, 'puente', 'clipper.mjs').replace('app.asar' + path.sep, 'app.asar.unpacked' + path.sep) }
   const suCarpeta = PRUEBA ? path.resolve(PRUEBA) : process.env.PORTABLE_EXECUTABLE_DIR ?? (app.isPackaged ? path.dirname(process.execPath) : AQUI) // donde esta instalado: de ahi son las conversaciones de las consolas
-  const cifra = safeStorage.isEncryptionAvailable(); ch = new Charla({ contexto, repaso, proyecto: claveP, enlace: { ...enlace, conectar: async id => { if (!conexion.apps().find(a => a.id === id)?.conectada) await conexion.conectar(id, enlace) } }, cwd: suCarpeta, dir: app.getPath('userData'), cifrar: x => { if (!cifra) return null; return safeStorage.encryptString(x).toString('base64') }, descifrar: x => safeStorage.decryptString(Buffer.from(x, 'base64')), llamar: (n, a) => llamar(n, a, 'agente'), emitir: x => emitir('charla', x), defs: JSON.parse(fs.readFileSync(path.join(AQUI, 'nucleo', 'herramientas.json'), 'utf8')) })
-  ipcMain.handle('charla', deVentana(async (q, a, b) => { try { return { ok: await ({ estado: () => ch.estado(), conectar: () => ch.conectar(a), usar: () => ch.usar(a), olvidar: () => ch.olvidar(a), modelo: () => ch.poner(a), enviar: () => ch.enviar(a, b), investigar: () => ch.enviar(a, b, true), sesiones: () => ch.sesiones(), sesion: () => ch.sesion(a), permiso: () => ch.responder(a), parar: () => ch.parar(), nueva: () => ch.nueva(), otra: () => ch.otra(), proyecto: () => ch.delProyecto() }[q] ?? falla)() } } catch (e) { return { error: e.message } } }))
+  const cifra = safeStorage.isEncryptionAvailable(); ch = new Sesiones({ contexto, repaso, proyecto: claveP, enlace: { ...enlace, conectar: async id => { if (!conexion.apps().find(a => a.id === id)?.conectada) await conexion.conectar(id, enlace) } }, cwd: suCarpeta, dir: app.getPath('userData'), cifrar: x => { if (!cifra) return null; return safeStorage.encryptString(x).toString('base64') }, descifrar: x => safeStorage.decryptString(Buffer.from(x, 'base64')), llamar: (n, a) => llamar(n, a, 'agente'), emitir: x => emitir('charla', x), defs: JSON.parse(fs.readFileSync(path.join(AQUI, 'nucleo', 'herramientas.json'), 'utf8')) })
+  ipcMain.handle('charla', deVentana(async (q, a, b) => { try { return { ok: await ({ estado: () => ch.estado(), conectar: () => ch.conectar(a), usar: () => ch.usar(a), olvidar: () => ch.olvidar(a), modelo: () => ch.poner(a), enviar: () => ch.enviar(a, b), investigar: () => ch.enviar(a, b, true), crear: () => ch.crear(a), abrir: () => ch.abrir(a), renombrar: () => ch.renombrar(a), archivar: () => ch.archivar(a), borrar: () => ch.borrar(a), antiguas: () => ch.antiguas(), vincular: () => ch.vincular(a), permiso: () => ch.responder(a), parar: () => ch.parar(a), otra: () => ch.otra(), proyecto: () => ch.delProyecto() }[q] ?? falla)() } } catch (e) { return { error: e.message } } }))
   skills = new Skills({ dir: app.getPath('userData'), base: app.isPackaged ? [path.dirname(process.execPath), process.resourcesPath].map(d => path.join(d, 'skills')).find(d => fs.existsSync(d)) : path.join(AQUI, 'skills'), ...(PRUEBA && { baja: async () => { throw Error() } }) })
   if (ACTUALIZA) { act = new Actualizador({ dir: app.getPath('userData'), version: app.getVersion(), ...(PRUEBA && { api: process.env.CLIPPER_ACT, origen: process.env.CLIPPER_ACT, lanza: (f, a) => { fs.writeFileSync(path.join(PRUEBA, 'lanzado.json'), JSON.stringify([f, a])) } }), avisa: e => emitir('version', e) }); setTimeout(() => act.mira(), PRUEBA ? 500 : 8000); setInterval(() => act.mira(), 4 * 36e5) }
   agenda = new Agenda({ dir: app.getPath('userData') }); yt = new YouTube({ dir: app.getPath('userData'), cifrar: x => cifra ? safeStorage.encryptString(x).toString('base64') : null, descifrar: x => safeStorage.decryptString(Buffer.from(x, 'base64')), abrir: u => PRUEBA ? void fetch(u) : shell.openExternal(u), fabrica: leeJson(path.join(AQUI, 'nucleo', 'google.json')), ...(PRUEBA && process.env.CLIPPER_GOOGLE && { casa: Object.fromEntries(['entrar', 'pase', 'salir', 'subir'].map(k => [k, process.env.CLIPPER_GOOGLE + '/' + k])) }) })
@@ -548,42 +548,6 @@ app.whenReady().then(async () => {
   ipcMain.handle('enlace', deVentana(async u => { u = new URL(String(u)); if (!/^https?:$/.test(u.protocol)) return; const r = await dialog.showMessageBox(win, { type: 'question', buttons: [tx('Cancelar'), tx('Abrir')], defaultId: 1, cancelId: 0, noLink: true, message: tx('¿Abrir este enlace en tu navegador?'), detail: u.href.slice(0, 600) }); if (r.response === 1) return shell.openExternal(u.href) }))
   ipcMain.handle('fuera', deVentana(q => { const u = Object.hasOwn(IAS, q) && IAS[q].web; if (u) return shell.openExternal(u) }))
   ipcMain.handle('conexion', deVentana(async (q, a) => { try { return { ok: await ({ apps: () => conexion.apps(), conectar: () => conexion.conectar(a, enlace), abrir: () => conexion.abrir(a, path.join(app.getPath('videos'), 'Clipper')), manual: () => conexion.manual(enlace) }[q] ?? falla)() } } catch (e) { return { error: e.message } } }))
-  ipcMain.handle('consola', deVentana(async (q, a) => {
-    try {
-      const o = { cwd: AQUI, dir: app.getPath('userData'), exe: process.execPath, puente: path.join(AQUI, 'puente/clipper.mjs'), guia: () => '', permiso: () => false }
-      return { ok: await ({
-        apps: () => conexion.apps(),
-        sesiones: async id => { if (!hay(id)) throw Error(`${CONSOLAS[id].nombre} no está en este ordenador`); return await consola(id, o).lista() },
-        nueva: async id => { if (!hay(id)) throw Error(`${CONSOLAS[id].nombre} no está en este ordenador`); const c = consola(id, o); await c.nueva(); return { ok: true, sesion: c.sesion ?? null } },
-        carga: async ({ id, sesion }) => { if (!hay(id)) throw Error(`${CONSOLAS[id].nombre} no está en este ordenador`); const c = consola(id, o); const dicho = await c.carga(sesion); return { dicho } }
-      }[q] ?? falla)(a) }
-    } catch (e) { return { error: e.message } }
-  }))
-  ipcMain.handle('ias', deVentana(async (q, a) => {
-    try {
-      return { ok: await ({
-        lista: () => ch.estado(),
-        conectar: async ({ ia, clave, url }) => await ch.conectar({ ia, clave, url }),
-        detectar: async () => {
-          const encontradas = []
-          for (const u of ['http://127.0.0.1:11434/v1', 'http://127.0.0.1:1234/v1']) {
-            try {
-              const r = await fetch(u + '/models', { signal: AbortSignal.timeout(3000) })
-              if (r.ok) {
-                const j = await r.json().catch(() => ({}))
-                const L = (j.data ?? []).filter(m => m?.id).map(m => String(m.id).replace(/^models\//, '')).slice(0, 400)
-                if (L.length) {
-                  await ch.conectar({ ia: 'local', clave: null, url: u })
-                  encontradas.push({ url, modelos: L })
-                }
-              }
-            } catch {} // no está en marcha, se ignora
-          }
-          return encontradas
-        }
-      }[q] ?? falla)(a) }
-    } catch (e) { return { error: e.message } }
-  }))
   ipcMain.handle('salidas', deVentana(async (q, a) => { try { return { ok: await (Object.hasOwn(SALIDAS, q) ? SALIDAS[q] : falla)(a) } } catch (e) { return { error: e.message } } }))
   puente = await servir(app.getPath('userData'), (n, a) => n === '_permiso' ? ch.permisoDe(a) : llamar(n, a, 'agente'), { exe: process.env.PORTABLE_EXECUTABLE_FILE ?? process.execPath, args: app.isPackaged ? [] : [AQUI] }, quien => emitir('conectado', quien)); await carga(); skills.primera(); if (PRUEBA) console.log('LISTA'); setTimeout(avisaListos, PRUEBA ? 300 : 6000); setInterval(avisaListos, PRUEBA ? 1000 : 30000)
 })
