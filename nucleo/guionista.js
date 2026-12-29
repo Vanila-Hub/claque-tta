@@ -58,9 +58,9 @@ Corrige tambien los "avisos" de "medida".`
 const palabras = s => String(s ?? '').split(/\s+/).reduce((n, p) => n + (/\d/.test(p) ? 2 + Math.min(3, p.replace(/\D/g, '').length / 2) : /[\p{L}]/u.test(p) ? 1 : 0), 0)
 const MULETILLAS = [/\bsab[ií]as que\b/i, /\ben este v[ií]deo\b/i, /\bimag[ií]na(te)?\b/i, /\bla realidad es que\b/i, /\by aqu[ií] viene\b/i, /\bincre[ií]ble/i, /\bspoiler\b/i, /\bno es solo\b/i, /\bs[ií]gueme\b|\bdale a me gusta\b/i, /\bdid you know\b/i, /\bin this video\b/i, /\bimagine\b/i, /\bhere's the thing\b/i]
 const CIFRA = /\d|\bpor ciento\b|\b(mil|millones|mill[oó]n|billones|percent|million|billion|thousand)\b/i
-/** Lo que se puede medir de un guion. objetivo: segundos que tiene que durar, si se sabe. */
-export function medir(escenas, { objetivo = null, lengua = 'es', hayDatos = false } = {}) {
-  const v = POR_SEGUNDO[lengua] ?? 2.6, A = [], dice = escenas.map(e => +(palabras(e.voz) / v).toFixed(1)), habla = +dice.reduce((a, b) => a + b, 0).toFixed(1), dura = +escenas.reduce((a, e, i) => a + Math.max(e.dur ?? 0, dice[i]), 0).toFixed(1), meta = objetivo ?? null
+/** Lo que se puede medir de un guion. objetivo: segundos que tiene que durar, si se sabe. Los campos pueden faltar o venir vacios (guiones viejos o a mano): nada revienta. */
+export function medir(escenas0, { objetivo = null, lengua = 'es', hayDatos = false } = {}) {
+  const escenas = (escenas0 ?? []).map(e => ({ ...e, voz: String(e?.voz ?? ''), plano: String(e?.plano ?? ''), texto: String(e?.texto ?? '') })), v = POR_SEGUNDO[lengua] ?? 2.6, A = [], dice = escenas.map(e => +(palabras(e.voz) / v).toFixed(1)), habla = +dice.reduce((a, b) => a + b, 0).toFixed(1), dura = +escenas.reduce((a, e, i) => a + Math.max(e.dur ?? 0, dice[i]), 0).toFixed(1), meta = objetivo ?? null
   if (!escenas.some(e => e.voz.trim())) return { segundos_hablados: 0, avisos: [] }
   if (meta && habla > meta * 1.04) A.push(`Sobran unos ${Math.round((habla - meta) * v)} palabras: hablado dura ${habla} s y tiene que durar ${meta}`); else if (meta && habla < meta * .82) A.push(`Queda corto: hablado dura ${habla} s de ${meta}. Hay sitio para unas ${Math.round((meta * .94 - habla) * v)} palabras`)
   if (meta && escenas.length > Math.max(5, meta / 6.4)) A.push(`${escenas.length} escenas son muchas para ${meta} s: junta o quita`); const uno = escenas[0].voz.split(/(?<=[.!?…])\s+/)[0] ?? ''; if (palabras(uno) > 18) A.push('Escena 1: la primera frase es larga para parar a alguien')
