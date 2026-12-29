@@ -70,7 +70,7 @@ De ahi sale el video entero: cada escena dura lo que su frase, con camara, corte
 Frases cortas (de 6 a 14 palabras): una escena, una frase. Para un minuto, entre 12 y 16 escenas.
 Estilo: si el usuario dice uno ("anime", "plastilina", "como Lego", "realista"), ponlo en "dibujo". Si no, no lo pongas: vale el que tenga elegido en Estilos.
 Un objeto de cerca (producto, invento, por dentro): "lugar":"estudio" sin "quien", con "cosas":[{"cosa":"taza","mueve":"gira"}].
-Devuelve el id de cada escena. Para corregir una: crear_video {"cambiar":"g3","escenas":[{...la escena corregida...}]}. Para cambiar el estilo de todo: editar {"operaciones":[{"op":"formato","dibujo":"anime"}]}
+Devuelve el id de cada escena. Para corregir una: crear_video {"cambiar":"g3","escenas":[{...la escena corregida...}]}. Para cambiar el estilo de todo: editar {"operaciones":[{"op":"formato","dibujo":"anime"}]}. Mira "estilo.sin_cambiar" en la respuesta: son las partes ya dibujadas (tarjetas, esquemas, Blender), con la llamada para rehacerlas
 Si el usuario no quiere voz: "sin_voz":true. Si no quiere musica: "musica":false.
 Para meter un 3D de Blender: crear_video {"cambiar":"g1","escenas":[{...,"fondo":"transparente"}]} y escena3d con el mismo inicio y dur.
 Para hacerlo todavia mejor: skills {"nombre":"videos-vivos"}
