@@ -23,7 +23,7 @@ export class Sesiones {
     this.vivas.set(s.id, c); for (const [k, v] of [...this.vivas].slice(0, -DESPIERTAS)) if (k !== s.id && !v.corte && k !== this.trabaja) v.dormir(); return c
   }
   get #c() { return this.#viva(this.#s) }
-  #llega(s, x) { this.o.emitir({ ...x, ...(x.tipo === 'fin' && this.estado()), tipo: x.tipo, s: s.id, sesionDe: s.nombre }); if (['inicio', 'fin', 'permiso', 'respondido', 'error'].includes(x.tipo)) { if (x.tipo === 'error') s.mal = true; this.#avisa() } }
+  #llega(s, x) { this.o.emitir({ ...x, ...(x.tipo === 'fin' && { ...this.estado(), ocupada: false }), tipo: x.tipo, s: s.id, sesionDe: s.nombre }); if (['inicio', 'fin', 'permiso', 'respondido', 'error'].includes(x.tipo)) { if (x.tipo === 'error') s.mal = true; this.#avisa() } }
   #avisa() { this.o.emitir({ tipo: 'sesiones', ...this.#lista() }) }
   #como(s) { const c = this.vivas.get(s.id); return this.cola.includes(s.id) ? 'cola' : c?.corte || this.trabaja === s.id ? c?.permisos.size ? 'permiso' : 'trabaja' : s.mal ? 'error' : s.nuevo ? 'nuevo' : 'lista' }
   #lista() { const m = this.#mio; return { activa: m.activa, sesiones: m.lista.map(s => ({ id: s.id, nombre: s.nombre, ia: s.ia, programa: CONSOLAS[s.ia]?.nombre ?? this.base.nombreDe(s.ia), puesta: !!this.base.c[s.ia]?.lista, modelo: s.modelo, fecha: s.fecha, archivada: !!s.archivada, como: this.#como(s) })) } }

@@ -216,7 +216,7 @@ button:hover:not(:disabled,.fuerte,.envia,.lk,.enlace,.enl,#play,.quita){border-
 /* Tabs de ajustes */
 #da .tabs{display:flex;gap:2px;margin:8px 10px 0;border-bottom:1px solid var(--f3)}#da .tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;padding:7px 12px 6px;color:var(--t2);background:var(--f1)}#da .tabs [aria-pressed=true]{color:var(--t1);border-color:var(--ac)}#da .tabs button:hover{background:var(--h1)}#da .tab-content{padding:10px}
 /* Plataformas debajo de cada día del calendario */
-.plataformas{display:flex;gap:3px;margin-top:2px}.plataformas button{font-size:10px;padding:2px 6px;border-radius:3px;background:var(--f1);border:1px solid var(--f3)}.plataformas button.seleccionada{background:var(--ac);color:var(--sobre);border-color:var(--ac)}.plataformas button:hover{background:var(--h1)}
+.plataformas{display:grid;gap:3px;margin-top:4px;width:100%}.plataformas button{font-size:11px;padding:3px 6px;border-radius:var(--r);background:var(--f1);border:1px solid var(--f3)}.plataformas button.seleccionada{background:var(--ac);color:var(--sobre);border-color:var(--ac)}.plataformas button:hover{background:var(--h1)}
 /* Loader de progreso en Mis vídeos: estilos en la linea de #pubya */
 /* ---- sesiones: la lista de la izquierda ---- */
 #cses{display:flex;flex-direction:column;gap:6px;flex:0 1 auto;max-height:46%;min-height:96px;padding-inline:6px}#cses>header{padding-inline:4px}#sesmas,.sesq{width:26px;height:26px;padding:0;display:grid;place-items:center;flex:none;background:transparent;border-color:transparent}#cses svg,#sesm svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -232,3 +232,8 @@ button:hover:not(:disabled,.fuerte,.envia,.lk,.enlace,.enl,#play,.quita){border-
 [data-modo=facil][data-etapa=vacio] main:is(main,.alto){grid-template:minmax(0,1fr)/216px minmax(0,1fr)!important;grid-template-areas:"b c"!important}[data-modo=facil][data-etapa=vacio] :is(#cmat,#zref){display:none}[data-modo=facil][data-etapa=vacio] #cses{max-height:none}[data-modo=facil][data-etapa=vacio] #charla{width:min(760px,100%);margin-inline:auto}
 /* ventana baja: la lista se queda en una linea, que se desplaza */
 @media (max-height:700px){:is([data-etapa=material],[data-etapa=montaje],[data-modo=pro]) #cses{flex:none;flex-direction:row-reverse;align-items:center;height:34px;min-height:0;gap:2px;padding-block:2px}:is([data-etapa=material],[data-etapa=montaje],[data-modo=pro]) #cses h2,:is([data-etapa=material],[data-etapa=montaje],[data-modo=pro]) .sesf small{display:none}:is([data-etapa=material],[data-etapa=montaje],[data-modo=pro]) #sesl{flex:1;height:100%}.cuad:empty::after{display:none}}
+/* mis videos, al empezar: todos los estilos a la vista, sin fila que arrastrar */
+#publica.sintemas #pest{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));overflow:visible}.con .links{display:flex;flex-wrap:wrap;gap:6px}
+[data-modo=facil][data-etapa=vacio] #lado nav{width:min(760px,100% - 16px);margin-inline:auto}#lado,#charla,#fc,#caja{min-width:0}#plan{flex-wrap:wrap}#caja .fila>button{min-width:0;overflow:hidden;text-overflow:ellipsis}#caja .fila>:is(#enviar,#parar){flex:none}
+/* con temas elegidos manda la semana; los ajustes quedan debajo */
+#publica:not(.sintemas)>div>*{order:2}#publica:not(.sintemas)>div>:is(.cab,#pubm,#pubper,#pubya){order:0}#publica:not(.sintemas)>div>.semana{order:1}
