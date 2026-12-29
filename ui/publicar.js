@@ -27,7 +27,7 @@ export function publicar(o) {
     const [a, b] = [V.dias[0].fecha, V.dias.at(-1).fecha]; $('pubr').textContent = `${fecha(a, { day: 'numeric', month: 'short' })} – ${fecha(b, { day: 'numeric', month: 'short' })}`
     // la rejilla: un dia por columna, desde hoy, y una fila por plataforma
     const SITIOS = [['youtube', 'YouTube'], ['tiktok', 'TikTok'], ['instagram', 'Instagram']], F = [...new Set(V.dias.map(d => d.fecha))], veces = Math.max(...F.map(f => V.dias.filter(d => d.fecha === f).length)), tit = el('div', 'col titulos'); tit.append(el('span', 'cual'), ...Array.from({ length: veces }, () => [el('span', 'hueco'), ...SITIOS.map(([, n]) => el('b', '', n))]).flat())
-    $('pubd').replaceChildren(tit, ...F.map(f => {
+    $('pubd').classList.toggle('varios', veces > 1); $('pubd').replaceChildren(tit, ...F.map(f => {
       const c = el('div', 'col dia'), h = el('div', 'cual' + (f === clave(new Date()) ? ' hoy' : '')); h.append(el('b', '', fecha(f, { weekday: 'short' })), el('small', '', fecha(f, { day: 'numeric' }))); c.append(h)
       for (const d of V.dias.filter(d => d.fecha === f)) {
       const k = el(d.tema ? 'button' : 'div', 'cart e-' + d.estado); if (d.tema) { k.type = 'button'; k.dataset.f = 'k' + d.dia; k.style.setProperty('--c', `var(--${d.color})`); k.onclick = () => ficha(d.dia); k.ariaLabel = `${fecha(d.dia, { weekday: 'long', day: 'numeric' })}, ${d.hora}. ${d.titulo ?? d.nombre}. ${EST[d.estado]}` }
@@ -38,6 +38,8 @@ export function publicar(o) {
       if (d.tema) { const dib = d.dibujo || V.temas.find(t => t.id === d.tema)?.dibujo || V.ajustes.dibujo || 'bloques'; if (!d.cartel) k.style.backgroundImage = `linear-gradient(90deg, #0b0d10e6 20%, #0b0d1059), url(estilos/${dib}.jpg)` }
       if (d.tema && ['idea', 'cortado'].includes(d.estado)) { const l = el('button', 'lapizdia'); l.type = 'button'; l.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13l.800-3.200 7.400-7.400 2.400 2.400-7.400 7.400L3 13zM10 3.600l2.400 2.400"/></svg>'; l.title = l.ariaLabel = tx`Cambiar el tema del ${fecha(d.dia, { weekday: 'long', day: 'numeric' })}`; l.dataset.f = 'l' + d.dia; l.onclick = () => cambiaDia(d); celda.append(l) }
       c.append(celda, pl) }
+      // con varios al dia, el que tiene menos rellena con huecos: todas las casillas miden igual
+      for (let i = V.dias.filter(d => d.fecha === f).length; i < veces; i++) { const hueco = el('div', 'celdia'), pl = el('div', 'plataformas'); hueco.append(el('div', 'cart e-libre')); pl.append(...SITIOS.map(() => el('span', 'nada'))); c.append(hueco, pl) }
       return c
     }))
     // un solo boton con acento: lo que toca ahora
