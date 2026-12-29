@@ -3,7 +3,7 @@ import * as T from 'three'
 import { mat, bloque, azar } from './util.js'
 const S = Math.sin, C = Math.cos, PI = Math.PI
 /** Que cuerpo lleva cada estilo. Los que no estan (bloques, pixel) usan el muneco de bloques de gente.js. */
-export const FAMILIA = { ladrillos: 'piezas', plastilina: 'barro', dibujos: 'toon', goma: 'goma', comic: 'heroe', anime: 'anime', poligonos: 'facetas', maqueta: 'peon', papel: 'recorte', riso: 'recorte', vidriera: 'recorte', sombras: 'sombra', ukiyo: 'kimono', acuarela: 'cuento', oleo: 'gola', grabado: 'chistera', archivo: 'abrigo', realista: 'humano', cine: 'humano', vhs: 'humano', termica: 'humano', holograma: 'malla', retro: 'consola', pizarra: 'palo', linea: 'palo', plano: 'palo', boceto: 'tubo', inflado: 'globo', atleta: 'atleta', arcade: 'humano', nocturno: 'humano', ilustrado: 'lamina', soleado: 'vecino', muneco: 'alambre', manga: 'humano' }
+export const FAMILIA = { ladrillos: 'piezas', plastilina: 'barro', dibujos: 'toon', goma: 'goma', comic: 'heroe', anime: 'anime', poligonos: 'facetas', maqueta: 'peon', papel: 'recorte', riso: 'recorte', vidriera: 'recorte', sombras: 'sombra', ukiyo: 'kimono', acuarela: 'cuento', oleo: 'gola', grabado: 'chistera', archivo: 'abrigo', realista: 'humano', cine: 'humano', vhs: 'humano', termica: 'humano', holograma: 'malla', retro: 'consola', pizarra: 'palo', linea: 'palo', plano: 'palo', boceto: 'tubo', inflado: 'globo', atleta: 'atleta', arcade: 'humano', nocturno: 'humano', ilustrado: 'lamina', soleado: 'vecino', muneco: 'alambre', manga: 'manga' }
 /** Color de los guantes de quien boxea: siempre el mismo para la misma persona. */
 export const guantes = q => { const h = new T.Color(q.ropa).getHSL({}).h; return h < .12 || h > .9 ? '#1f56c4' : '#d3222a' }
 
@@ -38,6 +38,7 @@ const CUERPOS = {
 }
 /** Lo que cambia con el pelo largo. */
 const ELLA = { heroe: { sb: .275, brazo: [.32, .3, .068, .046], sp: .11, pierna: [.47, .43, .1, .055], menton: undefined, torso: [[0, -.06], [.19, -.05], [.2, .04], [.14, .2], [.21, .42], [.26, .56], [.18, .66], [.07, .72], [0, .73]] }, sombra: { sombrero: null, mono: true, torso: [[0, -.3], [.36, -.3], [.3, -.12], [.13, .12], [.22, .46], [.1, .6], [0, .62]] }, atleta: { sb: .25, brazo: [.3, .28, .056, .036], sp: .11, pierna: [.46, .44, .1, .046], torso: [[0, -.06], [.175, -.05], [.18, .03], [.135, .18], [.18, .38], [.21, .5], [.15, .6], [.07, .67], [0, .69]] }, facetas: { torso: [[0, -.3], [.4, -.3], [.17, .3], [.21, .52], [.09, .66], [0, .67]] } }
+CUERPOS.manga = { ...CUERPOS.heroe, sb: .34, brazo: [.31, .29, .082, .052], pierna: [.47, .43, .1, .056], cinto: false, pelo: 'puas' }; ELLA.manga = ELLA.heroe
 const TORSOS = { geo: [[[0, -.2], [.4, -.2], [.12, .56], [0, .58]], [[0, -.08], [.16, -.08], [.36, .5], [.3, .58], [0, .6]], [[0, -.2], [.26, -.16], [.37, .08], [.33, .34], [.16, .56], [0, .6]]], vario: [[[0, -.14], [.17, -.13], [.2, 0], [.33, .42], [.28, .54], [.1, .6], [0, .61]], [[0, -.18], [.33, -.16], [.38, 0], [.2, .44], [.1, .58], [0, .6]], [[0, -.16], [.24, -.15], [.27, 0], [.27, .4], [.2, .55], [0, .6]]] }
 
 const pon = (g, m, x = 0, y = 0, z = 0, e) => { const o = new T.Mesh(g, m); o.castShadow = o.receiveShadow = true; o.position.set(x, y, z); if (e) o.scale.set(...(Array.isArray(e) ? e : [e, e, e])); o.userData.hecho = true; return o }
