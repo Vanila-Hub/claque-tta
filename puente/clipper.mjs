@@ -37271,6 +37271,14 @@ var pedir = (c, n, a) => new Promise((ok, mal) => {
   q.end(b);
 });
 var caida = (e) => ["ECONNREFUSED", "ECONNRESET"].includes(e.code);
+var vivo = (pid) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+};
 async function llamar(n, a) {
   let c = leer("puente.json");
   if (c) try {
@@ -37286,7 +37294,7 @@ async function llamar(n, a) {
   p.on("error", () => {
   });
   p.unref();
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 180; i++) {
     await new Promise((r) => setTimeout(r, 500));
     const d = leer("puente.json");
     if (d && d.clave !== c?.clave) try {
@@ -37295,7 +37303,7 @@ async function llamar(n, a) {
       if (!caida(e)) throw e;
     }
   }
-  throw Error("Clipper no se abre. Pide al usuario que la abra");
+  throw Error(vivo(leer("puente.json")?.pid ?? q.pid) ? "Clipper est\xE1 abierta pero no responde al puente. Ci\xE9rrala del todo y vuelve a abrirla" : "Clipper no se abre. Pide al usuario que la abra");
 }
 var s = new McpServer({ name: "clipper", version: "0.2.0" }, { instructions: GUIA });
 var salida = (r) => {

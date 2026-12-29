@@ -588,5 +588,5 @@ app.whenReady().then(async () => {
   puente = await servir(app.getPath('userData'), (n, a) => n === '_permiso' ? ch.permisoDe(a) : llamar(n, a, 'agente'), { exe: process.env.PORTABLE_EXECUTABLE_FILE ?? process.execPath, args: app.isPackaged ? [] : [AQUI] }, quien => emitir('conectado', quien)); await carga(); skills.primera(); if (PRUEBA) console.log('LISTA'); setTimeout(avisaListos, PRUEBA ? 300 : 6000); setInterval(avisaListos, PRUEBA ? 1000 : 30000)
 })
 app.setAppUserModelId('es.vanilahub.clipper') // el del acceso directo: sin el, Windows no ensena los avisos
-app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus() } }); app.on('window-all-closed', () => app.quit())
+app.on('second-instance', () => { puente?.renovar?.(); if (win) { if (win.isMinimized()) win.restore(); win.focus() } }); app.on('window-all-closed', () => app.quit())
 app.on('before-quit', () => { try { act?.alCerrar()?.catch(() => {}) } catch {} clearTimeout(tGuardar); if (copias) guardarAuto(); puente?.cerrar(); cerrarTodas(); matarTodo(); lz && !lz.isDestroyed() && lz.destroy() })

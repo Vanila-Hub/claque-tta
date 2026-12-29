@@ -95,8 +95,11 @@
 <ul id="apps"></ul><p id="ea" role="status"></p>
 <details id="dm"><summary>Otra aplicación</summary><p class="t2">Sirve cualquiera que admita servidores MCP locales. Pega esto en su configuración:</p><pre id="manual"></pre><button type="button" id="copiar">Copiar</button></details></div></div>
 <menu><button type="button" id="kcerrar">Cerrar</button></menu></dialog>
-<dialog id="da"><h2>Ajustes</h2><div class="celda" id="cidi"><label for="idioma">Idioma</label><select id="idioma" aria-label="Idioma"></select></div><div class="celda"><h3>Skills</h3><p class="t2">Guías que la IA lee cuando le hacen falta. Sirven con cualquier IA que uses en Clipper.</p><ul id="sks"></ul></div>
-<div class="celda" id="cact"><h3>Versión</h3><p id="actv" class="t2" role="status"></p><div class="junto"><label><input type="checkbox" role="switch" id="acts">Actualizar Clipper solo</label><button type="button" id="actb">Buscar ahora</button></div></div>
-<form class="celda" id="fs"><h3>Añadir una skill</h3><label for="su2">Dirección de GitHub</label><div class="junto"><input id="su2" autocomplete="off" spellcheck="false" placeholder="LottieFiles/motion-design-skill"><button id="ssi" class="fuerte">Añadir</button></div><p class="t2">La IA seguirá lo que ponga en ella: añade solo las de gente de la que te fíes.</p><p id="es" role="status"></p></form>
+<dialog id="da"><h2>Ajustes</h2>
+<div class="tabs"><button data-tab="idioma">Idioma</button><button data-tab="skills">Skills</button><button data-tab="version">Versión</button></div>
+<div id="tab-idioma" class="tab-content"><div class="celda"><label for="idioma">Idioma</label><select id="idioma" aria-label="Idioma"></select></div></div>
+<div id="tab-skills" class="tab-content" hidden><div class="celda"><h3>Skills</h3><p class="t2">Guías que la IA lee cuando le hacen falta. Sirven con cualquier IA que uses en Clipper.</p><ul id="sks"></ul></div></div>
+<div id="tab-version" class="tab-content" hidden><div class="celda" id="cact"><h3>Versión</h3><p id="actv" class="t2" role="status"></p><div class="junto"><label><input type="checkbox" role="switch" id="acts">Actualizar Clipper solo</label><button type="button" id="actb">Buscar ahora</button></div></div></div>
+<div id="tab-addskill" class="tab-content" hidden><form class="celda" id="fs"><h3>Añadir una skill</h3><label for="su2">Dirección de GitHub</label><div class="junto"><input id="su2" autocomplete="off" spellcheck="false" placeholder="LottieFiles/motion-design-skill"><button id="ssi" class="fuerte">Añadir</button></div><p class="t2">La IA seguirá lo que ponga en ella: añade solo las de gente de la que te fíes.</p><p id="es" role="status"></p></form></div>
 <menu><button type="button" id="scar">Añadir desde una carpeta</button><i></i><button type="button" id="acerrar">Cerrar</button></menu></dialog>
 <script type="module" src="app.js"></script></body></html>
