@@ -3,7 +3,7 @@ import { app, BrowserWindow, net, protocol } from 'electron'
 import { spawn } from 'node:child_process'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-const R = path.resolve(import.meta.dirname, '../..'), [video, sale, an, mu, ...T] = process.argv.slice(process.argv.findIndex(a => a.endsWith('hoja.mjs')) + 1), W = +an, H = Math.round(W * 9 / 16 / 2) * 2, F = '../Clipper/resources/ff/ffmpeg.exe', mp4 = sale.endsWith('.mp4')
+const R = path.resolve(import.meta.dirname, '../..'), [video, sale, an, mu, ...T] = process.argv.slice(process.argv.findIndex(a => a.endsWith('hoja.mjs')) + 1), W = +an, H = process.env.ALTO ? +process.env.ALTO : Math.round(W * 9 / 16 / 2) * 2, F = '../Clipper/resources/ff/ffmpeg.exe', mp4 = sale.endsWith('.mp4')
 app.setPath('userData', path.join(app.getPath('temp'), 'estudio-' + process.pid)); app.commandLine.appendSwitch('use-angle', process.env.ANGLE ?? 'gl'); app.commandLine.appendSwitch('disable-gpu-watchdog'); app.commandLine.appendSwitch('force_high_performance_gpu'); protocol.registerSchemesAsPrivileged([{ scheme: 'estudio', privileges: { standard: true, secure: true, supportFetchAPI: true } }])
 app.whenReady().then(async () => { try {
   protocol.handle('estudio', r => { const u = new URL(r.url).pathname; return u === '/' ? new Response('<body>', { headers: { 'content-type': 'text/html' } }) : net.fetch(pathToFileURL(R + u)) })
