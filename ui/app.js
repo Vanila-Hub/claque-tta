@@ -54,11 +54,20 @@ function curvas(c) { const K = ['x', 'y', 'escala', 'acercar'].filter(k => Array
 function bucle(ahora) { requestAnimationFrame(bucle); if (!E) return; if (anda) { t += Math.min(.1, (ahora - prev) / 1000); if (t >= E.dur) { t = Math.max(0, E.dur - 1 / E.p.fps); parar() } const r = $('rollo'), x = t * pps; if (x > r.scrollLeft + r.clientWidth - 40 || x < r.scrollLeft) r.scrollLeft = x - 60 } prev = ahora; pintar(); sigueVoz() }
 const parar = () => { anda = false; $('play').firstChild.innerHTML = '<path d="M5 3l12 7-12 7z"/>'; $('play').ariaLabel = tx('Reproducir') }, andar = () => { if (!E.dur) return; if (t >= E.dur - .05) t = 0; anda = true; $('play').firstChild.innerHTML = '<path d="M4 3h4v14H4zM12 3h4v14h-4z"/>'; $('play').ariaLabel = tx('Pausar') }, ir = x => { t = Math.min(Math.max(0, x), Math.max(0, E.dur - 1 / E.p.fps)) }
 /** Facil va ensenando las cosas segun hacen falta: nada, con material y con montaje. Pro lo ensena todo. */
-// recien creado, un proyecto pregunta que tipo de usuario eres; despues ya sale el chat
-const claseDe = () => 'clase:' + (E?.ruta ?? '')
-function pregunta() { const si = !!E && facil() && !enBase() && !E.p.clips.length && !Object.keys(E.p.medios).length && !dicho.length && !localStorage.getItem(claseDe()); $('elige').hidden = !si; $('lado').toggleAttribute('data-elige', si) }
-for (const b of document.querySelectorAll('#clases button')) b.onclick = () => { for (const x of document.querySelectorAll('#clases button')) x.setAttribute('aria-pressed', x === b); $('ca').hidden = b.dataset.clase !== 'auto'; $('cc').hidden = b.dataset.clase !== 'crear' }
-$('ea').onclick = () => ponNivel('base'); $('ec').onclick = () => { localStorage.setItem(claseDe(), 'crear'); pregunta(); $('tc').focus() }
+// un proyecto recien creado tiene dos pestanas, segun quien seas: automatizar videos o crear uno. La caja para hablar con la IA solo en crear
+let pestana = 'auto', calendarioAqui = false
+function pregunta() {
+  const si = !!E && facil() && !enBase() && !enInicio() && !E.p.clips.length && !Object.keys(E.p.medios).length && !dicho.length
+  $('elige').hidden = !si; if (si) $('lado').dataset.elige = pestana; else delete $('lado').dataset.elige
+  for (const b of document.querySelectorAll('#clases button')) b.setAttribute('aria-pressed', b.dataset.clase === pestana)
+  calendarioDentro(si && pestana === 'auto')
+}
+/** El calendario del canal, metido en la pestana en vez de ocupar la ventana. */
+function calendarioDentro(si) {
+  if (si === calendarioAqui) return; calendarioAqui = si; const p = $('publica'); p.classList.toggle('enlado', si)
+  if (si) { $('elige').after(p); pub.entrar().then(() => { if (calendarioAqui) document.body.classList.remove('enpublica'); else if (!enBase()) pub.salir() }) } else { document.body.append(p); if (!enBase()) pub.salir() }
+}
+for (const b of document.querySelectorAll('#clases button')) b.onclick = () => { pestana = b.dataset.clase; pregunta(); if (pestana === 'crear') $('tc').focus() }
 function etapa() { const p = E.p, q = p.clips.length ? 'montaje' : Object.keys(p.medios).length ? 'material' : 'vacio'; document.documentElement.dataset.etapa = q; pregunta(); if (facil() && q !== 'montaje' && (!$('voz').hidden || !$('revision').hidden)) ficha('charla') }
 /** El alto que la persona ha dado a la linea de tiempo, si cabe. */
 const MIN_LINEA = 104, altoMio = M => { const x = +localStorage.altoLinea; return x && $('linea').offsetHeight ? Math.round(Math.max(MIN_LINEA, Math.min(x, M.clientHeight - 8 - 230))) : 0 }
@@ -302,7 +311,7 @@ function acerca(v) { zoom = Math.max(0, Math.min(100, v)); deslizador($('zoom'),
 const FORM = [['1080x1920', 'Vertical 9:16'], ['1920x1080', 'Horizontal 16:9'], ['1080x1080', tx('Cuadrado 1:1')], ['1080x1350', tx('Retrato 4:5')], ['1920x804', tx('Cine')]]; function formato() { const v = `${E.p.ancho}x${E.p.alto}`, s = $('formato'); s.replaceChildren(...FORM.map(([k, n]) => new Option(n, k)), ...(FORM.some(f => f[0] === v) ? [] : [new Option(v.replace('x', '×'), v)])); s.value = v; s.title = `${v.replace('x', '×')}, ${E.p.fps} fps` } $('formato').onchange = e => edita([{ op: 'formato', formato: e.target.value }], tx('Formato ') + e.target.selectedOptions[0].text)
 const enBase = () => document.documentElement.dataset.nivel === 'base'
 /** Mis vídeos (nivel base): temas, estilo y cuando. Editar (nivel pro): el editor, con dos vistas. */
-async function ponNivel(q) { document.documentElement.dataset.nivel = q; document.querySelectorAll('#niveles button').forEach(b => b.setAttribute('aria-pressed', b.dataset.nivel === q)); try { localStorage.nivel = q } catch {} if (q === 'base') { parar(); $('inicio').hidden = true; document.body.classList.remove('eninicio'); await pub.entrar() } else { pub.salir(); if (!sessionStorage.dentro) await inicio(); else if (E) encajar() } }
+async function ponNivel(q) { document.documentElement.dataset.nivel = q; if (q === 'base') calendarioDentro(false); document.querySelectorAll('#niveles button').forEach(b => b.setAttribute('aria-pressed', b.dataset.nivel === q)); try { localStorage.nivel = q } catch {} if (q === 'base') { parar(); $('inicio').hidden = true; document.body.classList.remove('eninicio'); await pub.entrar() } else { pub.salir(); if (!sessionStorage.dentro) await inicio(); else if (E) encajar() } }
 document.querySelectorAll('#niveles button').forEach(b => { b.onclick = () => { if (b.dataset.nivel !== document.documentElement.dataset.nivel) ponNivel(b.dataset.nivel) } })
 const modo = q => { document.documentElement.dataset.modo = q; document.querySelectorAll('#vistas button').forEach(b => b.setAttribute('aria-pressed', b.dataset.modo === q)); try { localStorage.modo = q } catch {} acerca(q === 'facil' ? 0 : zoom); if (E) { etapa(); hechos.clear(); encajar(); panel() } }; /** Primera vez que un montaje pasa de Facil a Pro: se elige como, y siempre queda una copia. */
 const pasados = new Set(), clavePro = () => E.p.creado ?? E.ruta ?? E.p.nombre; document.querySelectorAll('#vistas button').forEach(b => b.onclick = () => { if (b.dataset.modo === 'pro' && facil() && E?.p.clips.length && !pasados.has(clavePro())) { $('ep').textContent = tx('En los dos casos guardo antes una copia de tu proyecto.'); $('dp').showModal() } else modo(b.dataset.modo) })
@@ -314,10 +323,10 @@ let rev = 0; function poner(e) {
 // --- inicio: seguir, abrir o empezar ---
 const hace = f => { const d = new Date(f), dias = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(f).setHours(0, 0, 0, 0)) / 864e5); return dias < 7 ? new Intl.RelativeTimeFormat(cual(), { numeric: 'auto' }).format(-dias, 'day') : d.toLocaleDateString(cual(), { day: 'numeric', month: 'long', ...(d.getFullYear() !== new Date().getFullYear() && { year: 'numeric' }) }) }
 const enInicio = () => !$('inicio').hidden, foto = (s, x) => { s.replaceChildren(); s.classList.toggle('alta', x.vertical); if (!x.portada) return; const g = new Image(); g.alt = ''; g.onerror = () => g.remove(); g.src = `/portada/${x.portada}/${Math.round(x.fecha)}`; s.append(g) }, detalle = x => [hace(x.fecha), x.dur ? reloj(x.dur) : tx('Sin montar')].join(' · ')
-function sal() { listaProy(); if (enBase()) nivelPro(); $('inicio').hidden = true; document.body.classList.remove('eninicio'); try { sessionStorage.dentro = 1 } catch {} encajar() }
+function sal() { listaProy(); if (enBase()) nivelPro(); $('inicio').hidden = true; document.body.classList.remove('eninicio'); try { sessionStorage.dentro = 1 } catch {} pregunta(); encajar() }
 const nivelPro = () => { try { sessionStorage.dentro = 1 } catch {} ponNivel('pro') }
 /** Cambia de proyecto con la charla vacia: lo hablado era del otro. */
-async function entra(q, a) { if (ch?.ocupada) { const m = tx('Espera a que termine la IA o pulsa Parar'); $('ei').textContent = m; if (!enInicio()) aviso(m); return } document.querySelectorAll('#inicio button').forEach(b => { b.disabled = true }); try { parar(); elegido = null; const v = await C.inicio(q, a); dicho.length = 0; t = 0; poner(v); ficha('charla'); sal(); delProyecto(); return true } catch (e) { $('ei').textContent = tr(e.message) } finally { document.querySelectorAll('#inicio button').forEach(b => { b.disabled = false }) } }
+async function entra(q, a) { if (ch?.ocupada) { const m = tx('Espera a que termine la IA o pulsa Parar'); $('ei').textContent = m; if (!enInicio()) aviso(m); return } document.querySelectorAll('#inicio button').forEach(b => { b.disabled = true }); try { parar(); elegido = null; pestana = 'auto'; const v = await C.inicio(q, a); dicho.length = 0; t = 0; poner(v); ficha('charla'); sal(); delProyecto(); return true } catch (e) { $('ei').textContent = tr(e.message) } finally { document.querySelectorAll('#inicio button').forEach(b => { b.disabled = false }) } }
 /** El lapiz y la papelera de cada proyecto. */
 function acciones(c, p) {
   c.querySelectorAll(':scope>.acc,:scope>.lapiz').forEach(x => x.remove()); c.mira?.disconnect(); const g = el('span', 'acc'), bo = (n, d, f) => { const b = el('button'); b.type = 'button'; b.title = b.ariaLabel = n; b.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true">${d}</svg>`; b.onclick = f; return b }
@@ -338,7 +347,7 @@ function iaInicio() {
   z.replaceChildren(el('h2', '', tx('Elige tu IA')), el('p', 't2', tx('Es quien monta tus vídeos.')), l)
 }
 async function inicio(foco) {
-  pub.salir()
+  calendarioDentro(false); pub.salir()
   parar(); const L = await C.inicio('lista').catch(() => []), [p, ...R] = L; $('ei').textContent = ''; $('ni').value = ''; $('hola').textContent = L.length ? tx('Tus vídeos') : tx('Tu primer vídeo'); $('sigue').hidden = !p; $('crea').classList.toggle('fuerte', !p); $('arriba').classList.toggle('solo', !p)
   if (p) { const s = $('sigue'); foto(s.querySelector('.foto'), p); s.querySelector('b').textContent = tr(p.nombre); s.querySelector('.det').textContent = detalle(p); s.onclick = () => p.abierto ? sal() : entra('abrir', p.ruta); acciones($('csigue'), p) }
   $('csigue').hidden = !p

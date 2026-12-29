@@ -253,6 +253,7 @@ button:hover:not(:disabled,.fuerte,.envia,.lk,.enlace,.enl,#play,.quita){border-
 #sesl .sesb{padding-block:7px}
 /* ---- al empezar: elegir que tipo de usuario eres ---- */
 [data-modo=facil]:not([data-etapa=montaje]) #vistas{display:none}
-#lado[data-elige]>:not(#elige){display:none!important}#elige{width:min(560px,100% - 40px);margin:auto;display:flex;flex-direction:column;gap:12px}#elige h1{font-size:28px;font-weight:600;margin:0 0 6px}
-#clases{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--f2);border-radius:12px}#clases button{background:transparent;border-color:transparent;color:var(--t2);padding:10px;font-size:14px;border-radius:9px}#clases button[aria-pressed=true]{background:var(--f3);border-color:var(--h3);color:var(--t1)}
-.clase{background:var(--f2);border:1px solid var(--b);border-radius:16px;padding:22px 24px}.clase[hidden]{display:none}.clase h2{font-size:18px;margin:0 0 6px}.clase p{color:var(--t2);font-size:14px;line-height:1.5;margin:0 0 18px}.clase button{padding:11px 22px;font-size:14px}
+#lado[data-elige]>nav,#lado[data-elige=auto] :is(#feed,#hace){display:none!important}#elige{display:flex;justify-content:center;padding:12px 0 4px;flex:none}#elige[hidden]{display:none}
+#clases{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--f2);border-radius:12px;width:min(520px,100% - 32px)}#clases button{background:transparent;border-color:transparent;color:var(--t2);padding:10px;font-size:14px;border-radius:9px}#clases button[aria-pressed=true]{background:var(--f3);border-color:var(--h3);color:var(--t1)}
+#publica.enlado{position:static;inset:auto;z-index:auto;flex:1 1 0;min-height:0;background:transparent}#publica.enlado>div{padding:12px 0}#publica.enlado #pubx{display:none}#lado[data-elige=auto] #charla{display:none!important}
+#publica.enlado #sug{display:flex!important}#publica.enlado #pubt{display:none}

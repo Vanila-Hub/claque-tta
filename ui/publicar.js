@@ -10,7 +10,7 @@ const local = s => { const [a, m, d] = s.slice(0, 10).split('-').map(Number); re
 /** o: C (puente), aviso, entra(vista) -> proyecto y conversacion listos, pide(texto) -> espera a la IA, abre(ruta), ia() -> si hay una conectada, conectaIA, parado() */
 const dice = d => d.grabando != null ? tx`Preparando el vídeo: ${Math.round(d.grabando * 100)} %` : d.estado === 'subiendo' && d.mano ? tx('Preparando') : d.estado === 'listo' && d.pasado ? tx('Toca subirlo') : EST[d.estado]
 export function publicar(o) {
-  const { C, aviso } = o; let V = null, dia0 = null, abierto = null, haciendo = null, conectando = false, hace = '', frenado = 0; const base = () => document.documentElement.dataset.nivel === 'base'
+  const { C, aviso } = o; let V = null, dia0 = null, abierto = null, haciendo = null, conectando = false, hace = '', frenado = 0; const base = () => document.documentElement.dataset.nivel === 'base' || $('publica').classList.contains('enlado') // metido en la pestana se ve igual
   const sobre = $('publica'), dentro = () => !sobre.hidden, que = async (q, a) => { try { V = await C.publicar(q, ...(q === 'ver' ? [dia0] : [a, dia0])); pinta(); return true } catch (e) { $('pubm').textContent = tr(e.message); return false } }
   const lista = q => V.dias.filter(d => d.estado === q), fecha = (d, x) => local(d).toLocaleDateString(cual(), x)
   /** Si a esta semana ya no le queda ningun dia, se ensena la que viene. */
