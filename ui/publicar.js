@@ -10,7 +10,7 @@ const local = s => { const [a, m, d] = s.slice(0, 10).split('-').map(Number); re
 /** o: C (puente), aviso, entra(vista) -> proyecto y conversacion listos, pide(texto) -> espera a la IA, abre(ruta), ia() -> si hay una conectada, conectaIA, parado() */
 const dice = d => d.grabando != null ? tx`Preparando el vídeo: ${Math.round(d.grabando * 100)} %` : d.estado === 'subiendo' && d.mano ? tx('Preparando') : d.estado === 'listo' && d.pasado ? tx('Toca subirlo') : EST[d.estado]
 export function publicar(o) {
-  const { C, aviso } = o; let V = null, dia0 = null, abierto = null, haciendo = null, conectando = false, hace = '', frenado = 0; const base = () => document.documentElement.dataset.nivel === 'base' || $('publica').classList.contains('enlado') // metido en la pestana se ve igual
+  const TEMA = 'text/x-tema', { C, aviso } = o; let V = null, dia0 = null, abierto = null, haciendo = null, conectando = false, hace = '', frenado = 0; const base = () => document.documentElement.dataset.nivel === 'base' || $('publica').classList.contains('enlado') // metido en la pestana se ve igual
   const sobre = $('publica'), dentro = () => !sobre.hidden, que = async (q, a) => { try { V = await C.publicar(q, ...(q === 'ver' ? [dia0] : [a, dia0])); pinta(); return true } catch (e) { $('pubm').textContent = tr(e.message); return false } }
   const lista = q => V.dias.filter(d => d.estado === q), fecha = (d, x) => local(d).toLocaleDateString(cual(), x)
   /** Si a esta semana ya no le queda ningun dia, se ensena la que viene. */
@@ -31,7 +31,7 @@ export function publicar(o) {
     const boton = (cls, svg, nombre, f, haz) => { const b = el('button', cls); b.type = 'button'; b.innerHTML = svg; b.title = b.ariaLabel = nombre; b.dataset.f = f; b.onclick = haz; return b }
     /** El video de un dia en la fila de una plataforma: su tema sobre el estilo, o el hueco para ponerlo. */
     const casilla = (d, s, n) => {
-      const c = el('div', 'celdia'); if (!d?.tema) { c.append(el('div', 'cart e-libre')); return c }
+      const c = recibe(el('div', 'celdia'), d); if (!d?.tema) { c.append(el('div', 'cart e-libre')); return c }
       const va = d.sitios.includes(s), largo = fecha(d.dia, { weekday: 'long', day: 'numeric' }), pon = () => que('editar', { dia: d.dia, sitio: s })
       if (!va) { const b = boton('cart fuera', MAS, tx`Publicar en ${n}: ${largo}`, 'p' + s + d.dia, pon); b.setAttribute('aria-pressed', false); b.style.setProperty('--c', `var(--${d.color})`); c.append(b); return c }
       const k = el('button', 'cart e-' + d.estado); k.type = 'button'; k.dataset.f = 'k' + d.dia; k.dataset.s = s; k.style.setProperty('--c', `var(--${d.color})`); k.onclick = () => ficha(d.dia); k.ariaLabel = `${n}, ${largo}, ${d.hora}. ${d.titulo ?? d.nombre}. ${EST[d.estado]}`
@@ -62,9 +62,16 @@ export function publicar(o) {
     $('tde').replaceChildren(new Option(tx('El de siempre'), ''), ...GALERIA.map(k => new Option(nombreEstilo(k), k))); $('tde').value = d.dibujo ?? ''
     $('tdno').onclick = () => $('dtd').close(); $('ftd').onsubmit = async e => { e.preventDefault(); if (await que('editar', { dia: d.dia, nombre: $('tdn').value, dibujo: $('tde').value })) $('dtd').close(); else $('tdm').textContent = $('pubm').textContent }; $('dtd').showModal(); $('tdn').select()
   }
+  /** Un tema de «De que» se puede arrastrar a un dia. */
+  function arrastrable(b, n) { b.draggable = true; b.title = tx('Arrástralo a un día'); b.ondragstart = e => { e.dataTransfer.setData(TEMA, n); e.dataTransfer.effectAllowed = 'copy'; $('pubd').classList.add('soltando') }; b.ondragend = () => $('pubd').classList.remove('soltando') }
+  function recibe(c, d) {
+    if (!d || !['idea', 'cortado', 'libre'].includes(d.estado)) return c
+    c.classList.add('admite'); c.ondragover = e => { if (!e.dataTransfer.types.includes(TEMA)) return; e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'copy'; c.classList.add('cae') }; c.ondragleave = e => { if (!c.contains(e.relatedTarget)) c.classList.remove('cae') }
+    c.ondrop = e => { const n = e.dataTransfer.getData(TEMA); if (!n) return; e.preventDefault(); e.stopPropagation(); $('pubd').classList.remove('soltando'); que('editar', { dia: d.dia, nombre: n }) }; return c
+  }
   /** Los tres pasos: de que, cuando y con que estilo. */
   function pasos() {
-    const A = V.ajustes, T = V.temas, hay = n => T.find(t => t.nombre.toLowerCase() === n.toLowerCase()), chip = n => { const t = hay(n), b = el('button', '', n); b.type = 'button'; b.dataset.f = 's' + n; b.setAttribute('aria-pressed', !!t); b.onclick = async () => { $('pubm').textContent = ''; if (await (t ? que('quitarTema', t.id) : que('tema', { nombre: n }))) adelanta() }; return b }
+    const A = V.ajustes, T = V.temas, hay = n => T.find(t => t.nombre.toLowerCase() === n.toLowerCase()), chip = n => { const t = hay(n), b = el('button', '', n); b.type = 'button'; b.dataset.f = 's' + n; b.setAttribute('aria-pressed', !!t); arrastrable(b, n); b.onclick = async () => { $('pubm').textContent = ''; if (await (t ? que('quitarTema', t.id) : que('tema', { nombre: n }))) adelanta() }; return b }
     $('sug').replaceChildren(...SUG.map(chip), ...T.filter(t => !SUG.some(n => n.toLowerCase() === t.nombre.toLowerCase())).map(t => chip(t.nombre)))
     $('pdias').replaceChildren(...[1, 2, 3, 4, 5, 6, 7].map(n => { const d = new Date(2024, 0, n), b = el('button', '', d.toLocaleDateString(cual(), { weekday: 'narrow' })), va = A.dias.includes(n); b.type = 'button'; b.dataset.f = 'd' + n; b.title = b.ariaLabel = d.toLocaleDateString(cual(), { weekday: 'long' }); b.setAttribute('aria-pressed', va); b.onclick = () => que('ajustes', { dias: va ? A.dias.filter(x => x !== n) : [...A.dias, n] }); return b }))
     $('phoras').replaceChildren(...A.horas.map((h, i) => { const c = el('span', 'hora'), x = el('input'); x.type = 'time'; x.value = h; x.dataset.f = 'h' + i; x.ariaLabel = tx`Hora del vídeo ${i + 1}`; x.onchange = () => x.value ? que('ajustes', { horas: A.horas.map((y, j) => j === i ? x.value : y) }) : pinta(); c.append(x); if (A.horas.length > 1) { const q = el('button', 'quita'); q.type = 'button'; q.innerHTML = FUERA; q.title = q.ariaLabel = tx`Quitar la hora ${h}`; q.onclick = () => que('ajustes', { horas: A.horas.filter((_, j) => j !== i) }); c.append(q) } return c }))

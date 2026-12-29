@@ -64,9 +64,11 @@ export class Agenda {
   quita(d) { const v = this.videos[d]; if (v?.estado === 'subiendo') falla('Se está subiendo. Páralo antes'); if (v && this.del(d).estado === 'programado') falla('Ya está en YouTube. Quítalo desde YouTube Studio'); delete this.videos[d]; this.guarda() }
   /** El tema y el estilo de un solo dia, mientras ese video no este hecho. Los demas dias no cambian. */
   ponDia(d, { nombre, dibujo } = {}) {
-    if (!esClave(d)) falla('Ese día no existe'); const v = this.del(d); if (!v.tema || !['idea', 'cortado'].includes(v.estado)) falla('Ese vídeo ya no se puede cambiar aquí')
-    const n = String(nombre ?? v.nombre).replace(/\s+/g, ' ').trim().slice(0, 80) || falla('Escribe un tema'); if (dibujo && !DIBUJOS.includes(dibujo)) falla('Ese estilo no existe')
-    this.videos[d] = { ...this.videos[d], tema: v.tema, nombre: n, color: v.color, estado: v.estado, ...(dibujo !== undefined && { dibujo: dibujo || undefined }) }; this.guarda()
+    if (!esClave(d)) falla('Ese día no existe'); const v = this.del(d); if (!['idea', 'cortado', 'libre'].includes(v.estado)) falla('Ese vídeo ya no se puede cambiar aquí')
+    const n = String(nombre ?? v.nombre ?? '').replace(/\s+/g, ' ').trim().slice(0, 80) || falla('Escribe un tema'); if (dibujo && !DIBUJOS.includes(dibujo)) falla('Ese estilo no existe')
+    // si es uno de los temas del canal, el dia pasa a ser suyo; un dia libre tambien se puede llenar
+    const t = this.temas.find(t => t.nombre.toLowerCase() === n.toLowerCase())
+    this.videos[d] = { ...this.videos[d], tema: t?.id ?? v.tema ?? 'suelto', nombre: n, color: t?.color ?? v.color ?? COLORES[0], estado: v.estado === 'libre' ? 'idea' : v.estado, ...(dibujo !== undefined && { dibujo: dibujo || undefined }) }; this.guarda()
   }
   /** A que redes va un video: a las tres mientras no se quite ninguna. */
   sitios(v) { return v?.sitios ?? (v?.sitio ? [v.sitio] : Object.keys(SITIOS)) }

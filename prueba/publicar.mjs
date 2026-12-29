@@ -26,7 +26,7 @@ A.cambia('2027-02-02', { estado: 'subiendo' }); assert.throws(() => A.quita('202
 { const T3 = fs.mkdtempSync(path.join(os.tmpdir(), 'clipper-pub3-')), hoy = new Date(2027, 1, 1, 8).getTime(), B = new Agenda({ dir: T3, ahora: () => hoy }); B.ponTema({ nombre: 'Cocina' }); const k = '2027-02-01', tema = B.del(k).tema
   B.ponSitio(k, 'tiktok'); assert.deepEqual(B.del(k).sitios, ['youtube', 'instagram']); assert.equal(B.del(k).tema, tema); assert.equal(B.del(k).estado, 'idea'); assert.ok(B.videos[k])
   B.empieza(k, 'x.clipper'); B.cambia(k, { estado: 'revisar', titulo: 'Sopa' }); B.ponSitio(k, 'youtube'); assert.deepEqual([B.del(k).sitios, B.del(k).titulo, B.del(k).estado], [['instagram'], 'Sopa', 'revisar']); assert.throws(() => B.ponSitio(k, 'instagram'), /al menos/)
-  assert.throws(() => B.ponSitio(k, 'twitch'), /sitio/); assert.throws(() => B.ponSitio('2027-01-31', 'tiktok'), /tema/); assert.throws(() => B.ponSitio('2027-13-01', 'tiktok'), /existe/)
+  { const libre = '2027-02-06', { id, nombre } = B.temas[0]; B.ponDia(libre, { nombre: nombre.toUpperCase() }); assert.deepEqual([B.del(libre).estado, B.del(libre).tema], ['idea', id]); assert.throws(() => B.ponDia('2027-01-31', { nombre: 'Fútbol' }), /ya no/) } assert.throws(() => B.ponSitio(k, 'twitch'), /sitio/); assert.throws(() => B.ponSitio('2027-01-31', 'tiktok'), /tema/); assert.throws(() => B.ponSitio('2027-13-01', 'tiktok'), /existe/)
   const C = new Agenda({ dir: T3, ahora: () => hoy }); assert.deepEqual(C.del(k).sitios, ['instagram']); fs.rmSync(T3, { recursive: true, force: true }) }
 console.log('calendario: bien')
 // ---- Google de mentira ----
