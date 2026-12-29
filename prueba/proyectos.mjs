@@ -21,5 +21,12 @@ try {
   await js(`prueba.entra('crear',{nombre:'Nuevo',formato:'9:16'}).then(()=>1)`); await z(1.5); assert.ok(await ve('#publica.enlado') && await js(`document.querySelector('#pubt1').textContent==='Tu canal'&&document.querySelectorAll('#publica .idea, #publica button').length>10`) && !await ve('#tc') && !await ve('#vistas') && !await ve('#pubx') && !await ve('#feed'), 'pestana de automatizar'); assert.ok(await ve('#sug button'), 'faltan los temas para elegir'); await foto('42-auto')
   await js(`document.querySelector('[data-clase=crear]').click()`); await z(.5); assert.ok(await ve('#feed') && await ve('#tc') && !await ve('#publica') && await ve('#clases'), 'pestana de crear'); await foto('42b-crear')
   await js(`document.querySelector('[data-clase=auto]').click()`); await z(.8); assert.ok(await ve('#publica.enlado'), 'no vuelve'); await js('prueba.inicio()'); await z(.5); assert.ok(await ve('#inicio') && !await ve('#publica'), 'el calendario se queda encima')
+  // nada se sale por abajo, ni en pantalla grande ni en portatil: el canal en su pestana y la pagina de proyectos
+  await js(`prueba.entra('crear',{nombre:'Alto',formato:'9:16'}).then(()=>1)`); await z(1.5)
+  for (const h of [900, 728]) {
+    await cdp('Emulation.setDeviceMetricsOverride', { width: h === 900 ? 1440 : 1366, height: h, deviceScaleFactor: 1, mobile: false }); await z(.8)
+    assert.ok(await js(`Math.max(...[...document.querySelectorAll('#publica.enlado .celda')].map(e=>e.getBoundingClientRect().bottom))<=innerHeight`), 'el canal no cabe a ' + h)
+    await js('prueba.inicio()'); await z(.8); assert.ok(await js(`document.getElementById('crec').getBoundingClientRect().bottom<=innerHeight`), 'los proyectos no caben a ' + h); await js(`prueba.entra('crear',{nombre:'Alto${h}',formato:'9:16'}).then(()=>1)`); await z(1.5)
+  }
   assert.deepEqual(malos, []); console.log('proyectos: bien')
 } catch (e) { console.log('FALLO', e.message.slice(0, 900)); process.exitCode = 1 } finally { app.kill(); setTimeout(() => process.exit(), 400) }

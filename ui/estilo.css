@@ -257,3 +257,26 @@ button:hover:not(:disabled,.fuerte,.envia,.lk,.enlace,.enl,#play,.quita){border-
 #clases{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--f2);border-radius:12px;width:min(520px,100% - 32px)}#clases button{background:transparent;border-color:transparent;color:var(--t2);padding:10px;font-size:14px;border-radius:9px}#clases button[aria-pressed=true]{background:var(--f3);border-color:var(--h3);color:var(--t1)}
 #publica.enlado{position:static;inset:auto;z-index:auto;flex:1 1 0;min-height:0;background:transparent}#publica.enlado>div{padding:12px 0}#publica.enlado #pubx{display:none}#lado[data-elige=auto] #charla{display:none!important}
 #publica.enlado #sug{display:flex!important}#publica.enlado #pubt{display:none}
+/* ---- todo a la vista, sin barra vertical ---- */
+/* el canal dentro de su pestana: lo que sobra de alto se lo quedan la semana o los estilos */
+#publica.enlado{overflow:hidden}#publica.enlado>div{box-sizing:border-box;height:100%;display:flex;flex-direction:column;gap:8px;padding:6px 0 10px}#publica.enlado .cab>div,#publica.enlado #pubm:empty{display:none}#publica.enlado .cab{margin:0;justify-content:flex-end}#publica.enlado>div>*{flex:none}
+#publica.enlado .celda{padding:12px 14px}#publica.enlado #pasos{gap:8px}#publica.enlado :is(#sug button){padding:5px 11px}#publica.enlado #pnota{display:none}
+#publica.enlado.sintemas #pasos{flex:1;min-height:0;grid-template-rows:auto minmax(0,1fr)}#publica.enlado #paest{display:flex;flex-direction:column;min-height:0;min-width:0}
+#publica.enlado.sintemas #pest{flex:1;min-height:0;overflow:hidden;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:minmax(0,1fr)}
+#publica.enlado #pest .estilo{display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden}#publica.enlado.sintemas #pest .estilo img{flex:1;height:0;min-height:0;object-fit:cover;aspect-ratio:auto}
+#publica.enlado:not(.sintemas) #pest{grid-auto-columns:104px;padding-bottom:4px}
+#publica.enlado:not(.sintemas)>div>.semana{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}#publica.enlado:not(.sintemas) .semana>:not(header){flex:1;min-height:0}#publica.enlado .dia{min-height:0;overflow:hidden}#publica.enlado .dia .cart{aspect-ratio:auto;flex:1;min-height:0}
+/* la pagina de proyectos: los recientes van en una fila que se pasa de lado */
+#inicio{overflow:hidden}#inicio>div{box-sizing:border-box;max-height:100%;overflow:hidden}#arriba:not(.solo) #sigue .foto{height:clamp(110px,24vh,220px);flex-basis:auto}
+#rec{display:flex;overflow-x:auto;overflow-y:hidden;gap:12px;padding-bottom:4px}#rec>.proy{flex:0 0 230px}#rec .tarj .foto{height:clamp(70px,13vh,146px)}
+/* con temas elegidos: semana arriba y, debajo, de que, cuando y estilo en una sola fila */
+#lado[data-elige]{position:relative}#publica.enlado .cab{position:absolute;right:14px;top:14px}#publica.enlado .cab button{padding-inline:12px}
+#publica.enlado:not(.sintemas) #pasos{grid-template-columns:minmax(0,1.25fr) minmax(250px,1fr) minmax(0,1fr)}#publica.enlado:not(.sintemas) #paest{grid-column:auto}
+#publica.enlado:not(.sintemas)>div>.semana>:not(header){grid-template-rows:minmax(0,1fr);padding-bottom:8px}#publica.enlado .dia{display:flex;flex-direction:column;height:100%}#publica.enlado .dia .cart{flex:1 1 0;height:auto}
+#publica.enlado .cuentas .t2{margin-block:4px 0;font-size:11.5px}
+#publica.enlado:not(.sintemas) #paest{min-height:0}#publica.enlado:not(.sintemas) #pest{flex:1 1 0;min-height:0;grid-template-rows:repeat(2,minmax(0,1fr));overflow-y:hidden}#publica.enlado:not(.sintemas) #pest .estilo img{flex:1;height:0;min-height:0;object-fit:cover;aspect-ratio:auto}#publica.enlado:not(.sintemas) #pest .estilo :not(img){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* pantallas bajas (portatiles): todo mas junto */
+@media (max-height:820px){#publica.enlado>div{gap:6px;padding:0 0 6px}#publica.enlado .celda{padding:8px 12px}#publica.enlado .celda h2{margin:0 0 5px!important}#publica.enlado #sug{gap:4px}#publica.enlado #sug button{padding:2px 9px;font-size:12px}#publica.enlado #sug+form{margin-top:5px}#publica.enlado #pdias{margin-bottom:4px}#publica.enlado #pdias button{padding:3px 0}#publica.enlado #phoras{margin-bottom:3px}#publica.enlado .lin{min-height:24px}#publica.enlado .plataformas{display:none}#publica.enlado .semana>header{padding-top:6px}#publica.enlado .dia small{min-height:0}#publica.enlado .cuentas .t2{display:none}#elige{padding:6px 0 2px}#clases button{padding:6px}}
+@media (max-height:820px){#publica.enlado .cuentas .t2:has(a,button){display:block;font-size:11px}
+#inicio>div{padding:10px 0}#inicio h1{font-size:24px;margin-bottom:8px}#iaini{display:flex;align-items:center;gap:14px;margin-bottom:8px;padding:8px 16px}#iaini p{display:none}#iaini h2{margin:0}#iaini button{padding:6px 12px}#arriba:not(.solo) #sigue .foto{height:clamp(80px,16vh,150px)}.pie2{padding:8px 16px}#fi{padding:12px 18px;gap:3px}#formai label{padding-block:5px}#ni{padding:7px 12px}#crea{padding:8px}#crec{margin-top:8px;padding:8px 14px}#hrec{margin-bottom:6px}#rec .tarj .foto{height:clamp(56px,10vh,100px);margin-bottom:5px}.tarj{padding-bottom:7px}}
+@media (min-height:821px){#arriba:not(.solo) #sigue .foto{height:clamp(110px,22vh,210px)}#rec .tarj .foto{height:clamp(70px,12vh,130px)}}
