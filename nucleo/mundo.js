@@ -69,8 +69,8 @@ export const lugarAuto = (t, si_no = 'ciudad') => { const s = llano(t).replace(/
 const FONDO = { espacio: 'espacio', noche: 'ciudad', cielo: 'campo', bosque: 'bosque', mar: 'mar', fuego: 'desierto' }, GESTOS = ['explica', 'senala', 'habla', 'saluda', 'piensa', 'explica', 'celebra']
 /** Una tarjeta sin sitio (cifra, lista, portada...) se pone en el sitio que pega, con alguien que la cuenta. */
 const VUELTA = ['ciudad', 'habitacion', 'campo', 'oficina', 'playa', 'pueblo', 'montana']
-/** Sin pistas del tema, cada escena cambia de sitio: repetir fondo es lo que parece una presentacion. */
-export const otroLugar = (i, general) => general ?? VUELTA[i % VUELTA.length]
+/** Sin pistas del tema, se cambia de sitio cada tres escenas: con uno nuevo en cada frase no se sigue la historia. */
+export const otroLugar = (i, general) => general ?? VUELTA[Math.floor(i / 3) % VUELTA.length]
 export function anima(e, i, general, quien = 'Presentador') { const suyo = [e.voz, e.titulo, e.clave, e.texto].join(' '); return { ...e, lugar: e.lugar ?? FONDO[e.fondo] ?? lugarAuto(suyo, otroLugar(i, general)), ...(e.fondo === 'noche' && !e.hora && { hora: 'noche' }), quien: e.quien ?? [{ quien, hace: /\?\s*$/.test(e.voz ?? '') ? 'piensa' : e.tipo === 'cierre' ? 'saluda' : GESTOS[i % GESTOS.length] }] } }
 /** El reparto que ya sale en el video, para que nadie cambie de cara. */
 export const repartoDe = clips => Object.fromEntries(clips.flatMap(c => c.mundo?.quien ?? []).map(({ nombre, hace, cara, en, hacia, lleva, ...r }) => [nombre, r]))

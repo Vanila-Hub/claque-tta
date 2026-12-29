@@ -2,6 +2,13 @@
 name: guion-que-engancha
 description: Estructura de guion para videos cortos que se ven enteros - gancho, enganche, bloques con un nuevo gancho entre ellos, cierre y llamada con un regalo a juego. Incluye como hacerlo para TikTok, Reels y Shorts. Leela antes de escribir cualquier guion.
 ---
+# Antes de nada: que se entienda
+La herramienta "guion" sin campos da el metodo entero, siete moldes y un ejemplo; al guardar, lo examina y sin aprobarlo no se graba la voz. Lo de abajo es para afinar. Si algo choca, manda "guion".
+1. Una pregunta y su respuesta, en una frase cada una. Todo lo que no lleve de una a otra, fuera.
+2. Hilo: cada frase contesta la duda que deja la anterior, o repite su cosa principal ("La hoja es el plano. El plano no sirve sin la mezcla.").
+3. Ritmo: la imagen cambia cada segundo y medio; la cosa de la que se habla, nunca. Tres o cuatro sitios y se vuelve a ellos.
+4. La ultima frase contesta el gancho y vuelve a nombrar lo mismo.
+
 # El esqueleto de un guion que se ve entero
 
 La estructura (hook, lock-in zone, body blocks, rehooks, closing, CTA) la popularizo Kallaway (@kallawaymarketing). Aqui esta explicada para Clipper, con nuestras reglas de verdad: cada dato sale de "investigacion".
@@ -16,7 +23,7 @@ La estructura (hook, lock-in zone, body blocks, rehooks, closing, CTA) la popula
 | 6. Nuevo gancho 2 | Ultimo empujon | - | 40-43 s |
 | 7. Bloque 3 (opcional) | Solo si aporta algo que falta | - | 43-52 s |
 | 8. Cierre (opcional) | Contesta el gancho en una frase | 25-28 s | 52-56 s |
-| 9. Llamada | Que haga una cosa | 28-30 s | 56-60 s |
+| 9. Llamada (opcional, nunca un "sigueme") | Que haga una cosa | 28-30 s | 56-60 s |
 
 Los tiempos son una guia: la gente se va en las uniones, y por eso ahi va siempre algo que abre una duda.
 

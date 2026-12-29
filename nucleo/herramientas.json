@@ -665,6 +665,10 @@
       "type": "boolean",
       "description": "solo cuando la respuesta anterior lo pida"
      },
+     "guion_del_usuario": {
+      "type": "boolean",
+      "description": "solo si el texto de la voz lo ha escrito la persona palabra por palabra: entonces no se examina"
+     },
      "frases": {
       "type": "array",
       "items": {
@@ -1388,6 +1392,10 @@
      "sonido": {
       "type": "boolean"
      },
+     "guion_del_usuario": {
+      "type": "boolean",
+      "description": "solo si el texto de la voz lo ha escrito la persona palabra por palabra: entonces no se examina"
+     },
      "datos_del_usuario": {
       "type": "boolean"
      }
@@ -1530,6 +1538,10 @@
      },
      "sonido": {
       "type": "boolean"
+     },
+     "guion_del_usuario": {
+      "type": "boolean",
+      "description": "solo si el texto de la voz lo ha escrito la persona palabra por palabra: entonces no se examina"
      },
      "datos_del_usuario": {
       "type": "boolean"
@@ -1822,10 +1834,35 @@
   },
   {
    "name": "guion",
-   "description": "Guarda el guion que el usuario ve y edita en la app. Sin \"escenas\" lo lee (el usuario puede haberlo cambiado). Al guardar devuelve \"medida\": lo que dura hablado y avisos que debes corregir. Escribelo y acuerdalo ANTES de montar.",
+   "description": "Escribe el guion de un video con voz. OBLIGATORIO antes de \"crear_video\", \"por_dentro\" o \"esquema\": pasa un examen (gancho, hilo, que se entienda, final) y sin aprobarlo no se graba la voz. Primero llama sin nada: te da el metodo, seis moldes de historia y un ejemplo entero (y si ya hay guion, lo lee; el usuario puede haberlo cambiado). Despues guarda con idea, ganchos y escenas; corrige lo que diga \"arregla\", repasa el \"hilo\" y guarda otra vez.",
    "input_schema": {
     "type": "object",
     "properties": {
+     "idea": {
+      "type": "object",
+      "properties": {
+       "pregunta": {
+        "type": "string",
+        "description": "lo que quien mira quiere saber tras el gancho"
+       },
+       "respuesta": {
+        "type": "string",
+        "description": "lo que descubre, en una frase"
+       }
+      },
+      "required": [
+       "pregunta",
+       "respuesta"
+      ],
+      "additionalProperties": false
+     },
+     "ganchos": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "5 primeras frases distintas; la mejor es la voz de la escena 1"
+     },
      "escenas": {
       "type": "array",
       "items": {
@@ -1833,7 +1870,11 @@
        "properties": {
         "voz": {
          "type": "string",
-         "description": "lo que se dice"
+         "description": "lo que se dice: una frase acabada, de 8 a 20 palabras"
+        },
+        "abre": {
+         "type": "string",
+         "description": "lo que se pregunta quien la acaba de oir; la escena siguiente lo contesta"
         },
         "plano": {
          "type": "string",

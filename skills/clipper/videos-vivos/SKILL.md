@@ -58,7 +58,7 @@ El orden que funciona:
 ## El orden
 1. **Idea.** Si no te la dan, "ideas". Tiene que caber en una frase que sorprenda.
 2. **Datos.** "investigacion", con su fuente. La mejor historia es la que ademas es verdad.
-3. **Guion.** skills {"nombre":"guion-que-engancha"}. Una frase por escena, de 6 a 14 palabras.
+3. **Guion.** skills {"nombre":"guion-que-engancha"}. La herramienta "guion" lo examina: hasta que diga AL NIVEL no se graba la voz. Una frase acabada por escena, de 8 a 20 palabras.
 4. **Lista de planos.** Antes de llamar a "crear_video", escribela entera (abajo).
 5. **crear_video**, todo de una vez.
 6. **ver** todas las escenas y **revisar**. Cambia las dos mas flojas con "cambiar". Siempre hay dos.
@@ -132,14 +132,14 @@ Esas palabras no dicen que cambiar, y si las repites sale lo mismo con mas cosas
 | "Mas de cine" | un plano general y luego un primer plano > luz de lado ("atardecer") > "clima":"chispas" > algo delante de la camara ("donde":"delante") |
 | "Mas vivo" | otro verbo en "hace" > algo que responda en "pasa" > "mueve" en las cosas > "clima":"viento" |
 | "Parece barato" | quita tarjetas > un solo estilo > menos cosas por plano > menos sucesos |
-| "Mas ritmo" | tacha frases > un sitio nuevo en cada escena > el golpe en la palabra que pesa |
+| "Mas ritmo" | tacha frases > otro plano o accion nueva, en el mismo sitio > el golpe en la palabra que pesa |
 | "Mas divertido" | ensena la frase al pie de la letra, exagerada: si "le llueve encima", le llueve dentro de casa |
 
 La imagen no espera a la voz: lo que pasa cae justo en su palabra o un pelo antes, nunca despues.
 
 ## Sonido
 - **La voz tiene que sonar a lo que se cuenta.** La de siempre es "animada": rapida y con subidas. Solo para un cuento, algo triste o muy serio, "animo":"tranquila". Una voz apagada sobre una pelea hace que la gente se vaya.
-- Con voz animada escribe para ella: frases de 4 a 12 palabras, exclamaciones donde pega el golpe, y una frase muy corta despues de una larga ("Y cae."). Que no haya dos frases seguidas igual de largas.
+- Con voz animada escribe para ella: exclamaciones donde pega el golpe, y una frase corta despues de una larga ("Y cae."). Nunca varias cortas sueltas seguidas: suena a telegrama y no se entiende. Que no haya dos frases seguidas igual de largas.
 - La voz sale sola. Escribe como se habla: frases cortas, numeros con letra si suenan raro, una coma donde quieras una pausa.
 - Los efectos salen solos segun lo que pasa (tambien en cortes y despieces). No anadas mas de uno por escena. Con estilo pixel, los "efecto:juego-..."; con maquinas, "efecto:mecanico-...".
 - Un efecto se coloca por donde EMPIEZA A OIRSE, en el fotograma del golpe, y cuenta de que esta hecha la cosa: metal, madera, tela, agua. Si ninguno pega, silencio. Para una grabacion de verdad, "sonidos". El repaso entero del sonido: skills {"nombre":"sonido-que-se-siente"}.

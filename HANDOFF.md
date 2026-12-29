@@ -299,3 +299,10 @@ La imagen original sale de un TikTok y es pequeña. Para publicarlo hacen falta 
 - Mirarlo sin abrir la app: `npx electron herramientas/taller.mjs datos.json salida.jpg` (o `.mp4`). Prueba: `node prueba/por-dentro.mjs` (`--entero`: con voz y exportado). Varias pruebas a la vez: `bash prueba/tanda.sh vivo auto ...`.
 - `prueba/mcp.mjs`, `pantalla`, `completa` y `trans` piden `D`: sin ella tocaban la Clipper abierta de Franky.
 - **Falta**: que una IA pequeña lo use de principio a fin con un tema suyo; solo se ha probado con la cerradura y una lámina de piezas.
+
+## Guiones que cuentan algo (30-12-2026, sin publicar)
+- `nucleo/historia.js`: metodo, moldes, ritmo, ejemplo y `examina` (gancho, hilo, telegrama, poster, despedida, respuesta, vuelta al gancho). Da hilo decir la causa ("pero", "por eso") o repetir la misma cosa de una frase a otra.
+- Puerta: `apruebaGuion` en `main.js`. `crear_video`, `esquema`, `por_dentro` y `voz` no graban hasta que `guion` diga AL NIVEL (examen y un repaso). A la cuarta pasa, con aviso. Lo que escribe la persona no se examina.
+- Ritmo medido en un reel de referencia: un cambio de plano cada 1,4 s, 2,6 palabras por segundo y tres o cuatro sitios. El motor corta cada 1,7 s (antes 2,3) y, si nadie dice el sitio, lo cambia cada tres escenas.
+- Pruebas: `prueba/historia.mjs` y `prueba/guion-paso.mjs` (`--entero` hace el video). En bateria todo tarda unas 3 veces mas.
+- Falta: probarlo con una IA de verdad escribiendo un guion (`prueba/guiones-real.mjs`, gasta cuenta) y mirar con calma los cortes a 1,7 s.

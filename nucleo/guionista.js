@@ -1,5 +1,6 @@
 // Investigar un tema y escribir un guion que se sostenga. El metodo lo lee la IA con la herramienta "investigacion", asi vale para cualquiera.
 // Lo que se puede medir no se le deja a la IA: lo cuenta la app y se lo devuelve para que lo corrija.
+import { METODO } from './historia.js'
 const POR_SEGUNDO = { es: 2.7, en: 2.6 } // palabras por segundo de una voz de redes, sin correr
 export const INVESTIGAR = `COMO INVESTIGAR (de 3 a 5 minutos, entre 8 y 14 busquedas; lanza varias a la vez)
 Objetivo: saber algo que la mayoria de videos sobre este tema no cuentan o cuentan mal, y poder demostrarlo.
@@ -18,39 +19,18 @@ ENFOQUES: propon 3 que sean tres videos distintos, no tres titulos del mismo. Lo
 - "porque": que dato lo sostiene y que se lleva quien lo vea.
 - "datos": los id en que se apoya.
 Pon primero el que tu harias.`
-export const ESCRIBIR = `COMO ESCRIBIR EL GUION
-Un buen guion corto cuenta POCO y lo cuenta entero. Lo que mas estropea estos videos es meter datos de mas.
-1. PLAN, antes de escribir (para ti):
-- La pregunta, como la diria quien mira, y que parte de ella es la rara, la que no cuadra: esa es la que hay que resolver, no solo describir como funciona. Si el tema trae dos preguntas, se contestan las dos. La respuesta, en una frase que le podrias contar a un amigo.
-- Los pasos que llevan de una a otra: en 60 segundos caben 4 o 5; en 30, 3; en 3 minutos, unos 10. Cada paso existe porque el anterior deja una duda. Un paso que solo es "otro dato interesante" se queda fuera, por bueno que sea.
-- Si es algo que ocurre por etapas, los pasos salen de "como_funciona": en su orden y cada uno con su maquina o persona correcta. No te saltes el que lo explica todo.
-- UNA comparacion de la vida diaria para el mecanismo, o UNA prueba que se vea. No varias.
-- UN giro, hacia dos tercios: el dato estrella. Algo que quien mira no espera y que le toca a el, no una excepcion ni un matiz a lo ya dicho. Se prepara antes y no se adelanta en el gancho.
-2. ORDEN
-- El esqueleto: GANCHO > ENGANCHE (el porque quedarse) > BLOQUE 1 > NUEVO GANCHO > BLOQUE 2 > NUEVO GANCHO > (bloque 3 y cierre, solo si caben) > LLAMADA. En 30 s, dos bloques y un nuevo gancho; en 60, dos o tres bloques y dos. Detalle y ejemplos: skills {"nombre":"guion-que-engancha"}.
-- Enganche, justo tras el gancho: una o dos frases que dicen que se juega quien mira o que va a poder entender, y que hacen la pregunta mas grande. No es una presentacion ni un indice.
-- Nuevo gancho entre bloque y bloque: cierra lo que acabas de contar y abre la duda que contesta el siguiente. Media frase o una entera, distinta cada vez; si vale para cualquier video, no sirve.
-- Arranque (0-5 s): el gancho. Que al acabarlo la pregunta del tema este hecha, dicha o evidente. Sin saludos ni presentaciones.
-- La respuesta empieza ya en la segunda o tercera escena, con lo que mas pesa, y la parte rara queda resuelta antes de la mitad, de forma que se pueda ver o contar con los dedos. Las causas secundarias, juntas en una sola escena o fuera.
-- La prueba, con tiempo: una escena entera, sin cifras encima.
-- El giro, y que significa para quien mira.
-- Final: una cosa sencilla y apetecible que pueda hacer, mirar o probar hoy, sin que suene a deberes ni a papeleo, que salga de lo contado, y una ultima frase que cierre el arranque. Que no abra nada nuevo ni contradiga tus propios datos. Si el usuario tiene algo que regalar o ensenar (guia, lista, plantilla, otro video) y es la continuacion natural de lo contado, ofrecelo ahi en una frase; no te inventes regalos que no existen.
-3. ESCENAS: entre 6 y 8 por minuto, de 5 a 11 segundos, cada una con una idea acabada. Dentro del plano puede cambiar la imagen varias veces.
-4. VOZ: para el oido, como se lo contarias a alguien en un bar que no sabe del tema.
-- Mezcla frases medianas, unidas con "y", "pero", "porque", "asi que", con alguna corta para rematar. Todo a golpes de cinco palabras cansa y suena a anuncio.
-- Verbos corrientes, gente haciendo cosas. Espanol del pais del publico, de tu. Un termino tecnico, solo si se usa despues, y explicado en la misma frase.
-- Los ejemplos, cercanos a quien mira: sus ciudades, sus aparatos, sus horarios.
-- Dos o tres cifras en total. Di siempre de que son y conviertelas en algo que se imagine. Nunca dos cifras parecidas que haya que comparar de cabeza, salvo que esa comparacion sea la prueba.
-- Fuera: palabras con dos sentidos, frases de libro o de anuncio, "sabias que", "imagina", "no es X, es Y" como muletilla, listas de tres por costumbre, moralejas.
-5. VERDAD: cada afirmacion discutible lleva en "fuentes" el id de su dato y no dice mas que el. Un estudio pequeno se cuenta como lo que es, con sus condiciones (cuanto, cuando, a cuantos); lo que la gente noto o dijo, igual que en la fuente. Los matices, en dos palabras ("suele", "en parte"), no en una frase aparte.
-6. IMAGEN: cada cosa se ve como dice "se_ve" en "como_funciona": la variante exacta, no una parecida. "plano" dice que se ve y que cambia mientras se habla, con objetos y lugares concretos, algo que se pueda grabar con un movil, encontrar en archivo o animar con formas y texto. Tiene que demostrar lo que se dice o ensenar lo que la voz calla. "texto": de 1 a 6 palabras que fijan la idea o la cifra, sin repetir la frase; puede ir vacio.
-Escribe 5 arranques, quedate con el que haria parar a alguien, escribe el guion entero y guardalo con "guion": es un borrador, y la app te dira que repasar.`
+export const ESCRIBIR = `${METODO}
+CON LO INVESTIGADO:
+- El giro, hacia dos tercios, es el dato ESTRELLA. Se prepara antes y no se adelanta en el gancho.
+- Si es algo que ocurre por etapas, sigue el orden de "como_funciona", cada una con su maquina o persona correcta. No te saltes el paso que lo explica todo. Sobran datos: usa solo los que contestan la pregunta.
+- VERDAD: cada afirmacion discutible lleva en "fuentes" el id de su dato y no dice mas que el. Un estudio pequeno se cuenta como lo que es. Los matices, en dos palabras ("suele", "en parte").
+- IMAGEN: cada cosa se ve como dice "se_ve" en "como_funciona": la variante exacta, no una parecida. "plano" dice que se ve y que cambia mientras se habla; ensena lo que la voz calla. "texto": de 1 a 6 palabras, o vacio.`
 export const REPASAR = `BORRADOR GUARDADO. Falta el repaso. Para ti, sin contarselo al usuario; despues vuelve a guardar el guion ya corregido.
 1. Quita: ¿que escena se podria borrar sin que se note? ¿Donde se va del tema o acumula datos? Borrala y da ese tiempo a la prueba o al giro. No anadas ningun dato nuevo salvo para sustituir a otro peor.
 2. Hilo: lee solo la primera frase de cada escena. ¿Se entiende por que va detras de la anterior? Si no, reescribe la union.
 3. Verdad: en "compara" tienes lo que dices en cada escena y lo que dice su fuente. Ve una por una, tambien el texto en pantalla. Si la frase afirma algo que no esta en la fuente (una causa, un pronostico, un origen, una regla general), quitalo o buscale fuente. No predigas. ¿Dice mas, mas seguro o mas general? Cuidado con "depende sobre todo", "siempre", "nunca", con dar como de todos lo medido en unos pocos o en un modelo, y con el mejor caso contado como el normal: usa el valor corriente. Si mezclas dos causas, que quede claro cual explica que. ¿Dos frases tuyas se contradicen? ¿El consejo final cuadra con las fuentes? Si dudas, abre otra vez la pagina.
 4. Oido: dilo en voz alta entero. Junta las frases que suenan a telegrama, parte las que ahogan, cambia lo ambiguo y lo que no dirias a un amigo.
-5. Esqueleto: ¿hay un nuevo gancho entre cada dos bloques, y el bloque siguiente contesta justo esa duda? ¿El enganche da un motivo para quedarse?
+5. Hilo: ¿cada escena contesta la duda ("abre") de la anterior? Leelo como alguien que no sabe nada del tema y solo lo oye una vez.
 6. Interes: ¿donde diria alguien "¿en serio?"? Si no hay ningun sitio, cambia el giro por el mejor dato que tengas guardado. ¿La parte rara de la pregunta esta resuelta antes de la mitad?
 7. Al corregir no lo vuelvas soso: cambia la frase falsa por otra igual de concreta que si sea verdad (quien, donde, que paso), no por una vaga ni por una con "segun" y tres matices. El arranque sigue siendo una escena que se ve y que deja con la duda; si ha quedado en tramite, escribe otro.
 8. Arranque y final: ¿el arranque hace la pregunta del tema, la misma y no otra parecida, con algo vivido, y se entiende sin pensar? ¿El final la cierra y se entiende solo?
@@ -63,7 +43,7 @@ export function medir(escenas0, { objetivo = null, lengua = 'es', hayDatos = fal
   const escenas = (escenas0 ?? []).map(e => ({ ...e, voz: String(e?.voz ?? ''), plano: String(e?.plano ?? ''), texto: String(e?.texto ?? '') })), v = POR_SEGUNDO[lengua] ?? 2.6, A = [], dice = escenas.map(e => +(palabras(e.voz) / v).toFixed(1)), habla = +dice.reduce((a, b) => a + b, 0).toFixed(1), dura = +escenas.reduce((a, e, i) => a + Math.max(e.dur ?? 0, dice[i]), 0).toFixed(1), meta = objetivo ?? null
   if (!escenas.some(e => e.voz.trim())) return { segundos_hablados: 0, avisos: [] }
   if (meta && habla > meta * 1.04) A.push(`Sobran unos ${Math.round((habla - meta) * v)} palabras: hablado dura ${habla} s y tiene que durar ${meta}`); else if (meta && habla < meta * .82) A.push(`Queda corto: hablado dura ${habla} s de ${meta}. Hay sitio para unas ${Math.round((meta * .94 - habla) * v)} palabras`)
-  if (meta && escenas.length > Math.max(5, meta / 6.4)) A.push(`${escenas.length} escenas son muchas para ${meta} s: junta o quita`); const uno = escenas[0].voz.split(/(?<=[.!?…])\s+/)[0] ?? ''; if (palabras(uno) > 18) A.push('Escena 1: la primera frase es larga para parar a alguien')
+  if (meta && escenas.length > Math.max(6, meta / 3.4)) A.push(`${escenas.length} escenas son muchas para ${meta} s: junta o quita`); const uno = escenas[0].voz.split(/(?<=[.!?…])\s+/)[0] ?? ''; if (palabras(uno) > 18) A.push('Escena 1: la primera frase es larga para parar a alguien')
   escenas.forEach((e, i) => {
     const n = `Escena ${i + 1}: `, larga = e.voz.split(/(?<=[.!?…:;])\s+/).find(f => palabras(f) > 26); if (e.dur && dice[i] > e.dur + .6) A.push(`${n}la voz necesita ${dice[i]} s y tiene ${e.dur}`); if (dice[i] > 13) A.push(n + 'muy larga; partela en dos planos'); if (larga) A.push(n + 'una frase de mas de 26 palabras no se dice de un tiron')
     const m = MULETILLAS.map(r => r.exec(e.voz)?.[0]).find(Boolean); if (m) A.push(`${n}"${m}" suena a plantilla`); if (hayDatos && CIFRA.test(e.voz + ' ' + e.texto) && !e.fuentes?.length) A.push(n + 'lleva una cifra sin fuente')

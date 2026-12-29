@@ -100,6 +100,7 @@ export const encargo = (v, hechos, { forma, dibujo, nota, dur = 45 } = {}) => [`
   'Antes de nada, y aunque creas que ya sabes hacerlo, lee con "skills" estas guías y aplícalas: "videos-vivos", "guion-que-engancha", "video-explicativo", "por-dentro-3d" si explica como funciona o se monta algo ("por-dentro" si es el cuerpo o va en pixel art), "sonido-que-se-siente" y, si están, "video-shotcraft" y "motion-principles". Al acabar, usa "ver", "ritmo" y "revisar" y arregla lo que salga.',
   'Nunca una pantalla de texto ni una lista, tampoco al final: personajes u objetos en marcha hasta el último segundo. Si es de acción, deporte o anime, la voz va animada.',
   nota && `Lo que quiero para este tema: ${nota}`,
+  'Escribe el guion con "guion" antes de montar nada: una sola historia que entienda quien no sabe del tema, con gancho, hilo y un final que lo contesta. Corrige hasta que diga AL NIVEL.',
   'Piensa tú la idea: usa "ideas", apunta diez, y quédate con la que más sorprenda y mejor se vea, con gancho.',
   FORMAS[forma] && `Esta vez cuéntalo como ${FORMAS[forma]}.`,
   hechos.length > 0 && `Que sea distinto de los que ya tengo, también en el gancho, el sitio y el final:\n${hechos.map(t => '- ' + t).join('\n')}`,
