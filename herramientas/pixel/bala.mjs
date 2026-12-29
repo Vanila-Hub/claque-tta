@@ -2,8 +2,8 @@
 // Uso: node herramientas/pixel/bala.mjs salida.mp4 | hoja.png t1 t2 ...   (hace falta ffmpeg)
 import { spawn, spawnSync } from 'node:child_process'
 import { bala, camara, celdas, clave, curva, h2, letras, Lienzo, mez, mix, paso, ruido, sat, suave, trama } from '../../nucleo/esquema/base.js'
-import { hebras } from './hebras.mjs'
-import { brillo, CIELO, corte, CX, H, macroEn, MACRO, punta, sangre, W } from './tejido.mjs'
+import { hebras } from '../../nucleo/esquema/hebras.js'
+import { brillo, CAM, CIELO, corte, CX, H, macroEn, MACRO, punta, sangre, W } from '../../nucleo/esquema/tejido.js'
 const FPS = 60, DUR = 30, P = new Lienzo(1080, 1920), B = new Lienzo(270, 480), M = new Lienzo(W, H)
 
 // ---- la calle y la pierna ----
@@ -41,8 +41,6 @@ function cerca(t, mezcla) { const z = Math.exp((t - .5) * 2.7), cx = 135, cy = 2
 function chispas(o, x, y, t, n, c = 0xffd070) { for (let i = 0; i < n; i++) { const v = t * 3.4 + h2(i, 1, 3), f = Math.floor(v), u = v - f, a = h2(i, f, 3) * 6.283, r = 30 + (.25 * h2(i, f, 4) + u ** 1.6) * 230, l = 5 + u * 24; o.linea(x + Math.cos(a) * r, y + Math.sin(a) * r, x + Math.cos(a) * (r + l), y + Math.sin(a) * (r + l), h2(i, f, 6) > .5 ? c : 0xfff6da) } }
 const ponBala = (o, x, y, t) => { bala(o, x, y, 0, 1, .001, 117, 26, 2); if (t > 3.62 && t < 9.9) for (let i = 0; i < 13; i++) { const a = h2(i, 1, 90) * 42 - 21, b = 8 + h2(i, 2, 90) * 72; o.linea(x + a, y + b, x + a - 1, y + b + 3 + h2(i, 3, 90) * 9, i % 3 ? 0x7c1218 : 0xb02026, 2) } }
 
-// ---- camara del corte: [t, profundidad en el centro, zoom, x] ----
-const CAM = [[2, 105, 1.08, 0], [2.95, 25, 1, 0], [3.35, 28, 1.02, 0], [3.62, 40, 1.12, 0], [4, 165, 1.02, 0], [4.5, 190, .98, 0], [5, 115, 1, 0], [6, 42, 1.12, 0], [7, 82, 1.04, 0], [7.6, 90, 1, 0], [8.1, 95, 1, 0], [8.8, 242, 1.36, 0], [9.05, 240, 1.36, 0], [9.45, 95, 1, 0], [10.1, 42, .98, 0], [11.2, 66, 1.06, 0], [12, 122, 1.2, -8], [13, 152, 1.05, 0], [14, 104, 1, 0], [15, 100, .98, 0], [16.4, 92, 1.36, 22], [17.2, 130, 1.1, 0], [18.1, 185, 1.02, 0], [18.8, 292, 1.16, 0], [20.2, 292, 1.24, 0], [21.2, 196, 1.05, 0], [22.3, 165, 1.06, 0], [23.2, 80, 1.04, 0], [24.2, 48, 1.4, 0], [24.9, 48, 1.36, 0], [25.6, 88, .96, 0], [26.3, 130, .74, 0]]
 const SAN = sangre(FPS, 21), HEB = hebras(FPS, 24.6)
 function verCorte(t, y0, y1) { corte(M, t, SAN, ponBala, HEB); let [d, z, x] = curva(CAM, t); const u = t - 3.5, g = u > 0 && u < 1.6 ? 7 * Math.exp(-u * 3.6) : 0, k = t > 9.05 && t < 9.7 ? 2.2 * Math.sin((t - 9.05) / .65 * 3.1416) : 0; x += Math.sin(u * 47) * g * .6 + Math.sin(t * 38) * k * .5 + Math.sin(t * .83) * 3; d += -Math.sin(u * 39) * g + Math.sin(t * 1.17) * 2; z *= 1 + .008 * Math.sin(t * .7) + (g ? .035 * Math.exp(-u * 5) * Math.sin(u * 16) : 0); camara(P, M, CX + x, d + CIELO, 4 * z, y0, y1); return [d, z, x] }
 const MODOS = [[2.42, 2.97, 'REWIND', -2], [2.97, 4.95, 'SLOW', 1], [4.95, 7.25, 'MINUTES', 2], [7.25, 10.2, 'SURGERY', 1], [10.2, 13.75, 'CLOTTING', 1], [13.75, 14.75, 'HOURS', 2], [14.75, 18.2, 'DAYS', 2], [18.2, 24.95, 'WEEKS', 2], [24.95, 25.95, 'MONTHS', 2], [26.35, 28.05, 'MONTHS LATER', 2]]

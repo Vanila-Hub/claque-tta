@@ -1,6 +1,6 @@
 // La piel por dentro, pixel a pixel: capas, sangre bola a bola, herida que se abre y se cierra. "d" es la profundidad desde la superficie.
-import { azar, celdas, h2, Lienzo, mez, mix, paso, ruido, sat, suave, trama } from '../../nucleo/esquema/base.js'
-import { celulas, chorros, pintaCarne, pintaHilos, sube as alza } from './hebras.mjs'
+import { azar, bala, celdas, curva, h2, Lienzo, mez, mix, paso, ruido, sat, suave, trama } from './base.js'
+import { celulas, chorros, hebras, pintaCarne, pintaHilos, sube as alza } from './hebras.js'
 export const W = 440, CIELO = 270, FONDO = 520, H = CIELO + FONDO, CX = 220, R = 3.3
 export const onda = x => 72 + Math.sin(x * .19) * 6 + Math.sin(x * .19 * 2 + .6) * 1.5
 const ROSA = [0x8d3560, 0xc25f86, 0xe48fae, 0xf6b9cb, 0xffdfe4], MUS = [0x541018, 0x7a1c22, 0x982a2c, 0xb03a38, 0xc24a44, 0xd4635a], GRASA = [0xc98a3a, 0xe6b04c, 0xf4cb69, 0xfde08e, 0xfff0b8]
@@ -24,12 +24,14 @@ export function musculo(x, d) { const w = Math.sin(x * .035 + 1) * 3 + Math.sin(
   if (!nuevo) { const g = Math.floor((x + corr) / m), nx = m * (.25 + h2(f, g, 21) * .5), q = Math.hypot((u - nx) / 5.5, (v - 6) / 2.6); if (h2(f, g, 22) > .35) { if (q < .45 && u < nx) return 0x9fd0b8; if (q < 1) return q < .7 ? 0x1d3b33 : 0x0e1d1b } }
   let l = .72 - Math.abs(v - 4.5) / 13 + (ruido(x * .5, f * 9 + v * .25, 14) - .5) * (nuevo ? .16 : .42); if (v < 3) l += .12; if (v > 10.5) l -= .2; return paso(MUS.slice(1), sat(l)) }
 /** Lo que se ve de fondo, ya dibujado una vez. */
-const TEX = new Lienzo(W, FONDO); for (let d = 0; d < FONDO; d++) for (let x = 0; x < W; x++) TEX.d[d * W + x] = capa(x, d)
+let TEX, RIO /* se pinta al usarlo: este archivo se carga tambien al abrir la app */
+function fondo() { if (RIO) return
+TEX = new Lienzo(W, FONDO); for (let d = 0; d < FONDO; d++) for (let x = 0; x < W; x++) TEX.d[d * W + x] = capa(x, d)
 const nervio = x => 117 + Math.sin(x * .036 + 2.2) * 9; for (let x = 0; x < W; x++) for (let k = -2; k < 3; k++) TEX.p(x, nervio(x) + k, Math.abs(k) === 2 ? 0x7a5410 : k < 0 ? 0xffe27a : 0xd9a52c)
 for (let i = 0; i < 6; i++) { const x = 32 + i * 74; TEX.bola(x, nervio(x), 5.5, (u, v, d) => d > .8 ? 0x7a5410 : d < .4 ? 0xfff6c8 : 0xf2c445) }
 for (const [x, d] of [[42, 97], [322, 100], [404, 95]]) TEX.bola(x, d, 8, (u, v, q) => q > .86 ? 0xa06a52 : q < .3 ? 0xe9b98a : v < 0 ? 0xfff4dc : 0xf3d9b4)
-/** Las bolas que corren por la arteria (se repite cada W). */
-const RIO = new Int32Array(20 * W).fill(-1); { const r = azar(9), c = new Lienzo(W, 20); c.d.fill(-1); for (let i = 0; i < 90; i++) { const x = r() * W, y = 3 + r() * 14, g = 2.4 + r() * 1.2; for (const k of [-W, 0, W]) c.bola(x + k, y, g, (u, v, d) => d > .8 ? 0x6b1016 : u + v < -.55 ? 0xf48a80 : 0xc3343a) } RIO.set(c.d) }
+RIO = new Int32Array(20 * W).fill(-1); { const r = azar(9), c = new Lienzo(W, 20); c.d.fill(-1); for (let i = 0; i < 90; i++) { const x = r() * W, y = 3 + r() * 14, g = 2.4 + r() * 1.2; for (const k of [-W, 0, W]) c.bola(x + k, y, g, (u, v, d) => d > .8 ? 0x6b1016 : u + v < -.55 ? 0xf48a80 : 0xc3343a) } RIO.set(c.d) }
+}
 
 // ---- la herida en el tiempo (segundos del corte) ----
 export const TIRO = 3.5
@@ -72,7 +74,7 @@ const GLOBO = (u, v, d) => d > .82 ? 0x9a5f14 : u + v < -.5 ? 0xfff6c0 : d < .6 
 const BOL = [[0x4d0a0f, 0x961c23, 0xbb3338, 0xee8a82], [0x330609, 0x6b1219, 0x8c232a, 0xb9524f]]
 
 /** Dibuja el corte entero en el segundo t. */
-export function corte(o, t, SAN, bala, HEB) { const D = o.d, viva = t >= TIRO, S = viva && t < 21 ? SAN(t) : null
+export function corte(o, t, SAN, bala, HEB, pinzas = true) { fondo(); const D = o.d, viva = t >= TIRO, S = viva && t < 21 ? SAN(t) : null
   for (let y = 0; y < CIELO; y++) { const k = y / CIELO; for (let x = 0; x < W; x++) D[y * W + x] = trama(x, y, k) ? 0x0c1a1f : 0x070e12 }
   // que tapa la sangre: bolas mas gordas y oscuras por detras
   const cub = new Uint8Array(W * H); if (S) for (let i = 0; i < S.x.length; i++) { const g = t < 5 ? 4.4 : S.y[i] < -4 ? 6.5 : 8.5, cx = S.x[i], cy = S.y[i] + CIELO; if (S.y[i] < -3 && t < 5.1) continue; for (let b = -g; b <= g; b++) { const w = Math.sqrt(g * g - b * b) | 0, yy = Math.round(cy + b); if (yy < 0 || yy >= H) continue; const a = Math.max(0, Math.round(cx - w)), z = Math.min(W - 1, Math.round(cx + w)); cub.fill(1, yy * W + a, yy * W + z + 1) } }
@@ -96,7 +98,7 @@ export function corte(o, t, SAN, bala, HEB) { const D = o.d, viva = t >= TIRO, S
   if (t > 5 && t < 14) for (const l of [-1, 1]) for (let k = 0; k < 7; k++) { const d = 146 + k * 5, w = borde(d, t, l < 0 ? 0 : 1); o.bola(CX + l * (w + 2 - (k % 3) * 3), d + CIELO + Math.sin(t * 4 + k), 5, (u, v, q) => q > .84 ? 0x6b1016 : u + v < -.5 ? 0xff9a8e : 0xd5413f) }
   celulas(o, t); pintaCarne(o, HEB, t); if (t < 7.6) chorros(o, t)
   if (t < 9.8) bala(o, CX, punta(t) - 117 + CIELO, t)
-  if (t > 7.45 && t < 9.9) { const e = t < 9.02 ? mix(-300, punta(9) - 86, suave(7.45, 8.55, t)) : punta(t) - 86, ab = mix(48, 30, suave(8.55, 8.95, t)); for (const l of [-1, 1]) { const T = [0x16232b, 0x35505c, 0x7f98a0, 0xe9f1ee, 0xb9c8ca, 0x5d747d, 0x1c2c35]; for (let y = -CIELO; y <= e; y++) { const k = (e - y) / 330, c = CX + l * (ab + k * 16 + Math.sin(k * 5) * 3), n = e - y < 26; for (let a = 0; a < 13; a++) { let co = T[a >> 1]; if (n && l * (6 - a) > 0 && Math.floor(y / 2.5) % 2) co = 0x22343d; if ((y + a * 2 | 0) % 97 === 0) co = 0xffffff; o.p(c - 6 + a, y + CIELO, co) } } } }
+  if (pinzas && t > 7.45 && t < 9.9) { const e = t < 9.02 ? mix(-300, punta(9) - 86, suave(7.45, 8.55, t)) : punta(t) - 86, ab = mix(48, 30, suave(8.55, 8.95, t)); for (const l of [-1, 1]) { const T = [0x16232b, 0x35505c, 0x7f98a0, 0xe9f1ee, 0xb9c8ca, 0x5d747d, 0x1c2c35]; for (let y = -CIELO; y <= e; y++) { const k = (e - y) / 330, c = CX + l * (ab + k * 16 + Math.sin(k * 5) * 3), n = e - y < 26; for (let a = 0; a < 13; a++) { let co = T[a >> 1]; if (n && l * (6 - a) > 0 && Math.floor(y / 2.5) % 2) co = 0x22343d; if ((y + a * 2 | 0) % 97 === 0) co = 0xffffff; o.p(c - 6 + a, y + CIELO, co) } } } }
   if (t > 7.6 && t < 12.6) for (let i = 0; i < 9; i++) { const f = h2(i, 61), u = ((t - 7.6) * (.12 + f * .1) + h2(i, 63) * 1.7) % 1, d = mix(360, 120, u), w = ancho(d, t) - 10, x = CX + (h2(i, 62) * 2 - 1) * w + Math.sin(t * 2 + i) * 3; if (w > 10) o.bola(x, d + CIELO, 5 + f * 3, GLOBO) }
   // coagulo: plaquetas e hilos
   const vh = 1 - suave(23, 24.2, t); if (t > 11.5 && t < 24.5) { for (const s of ESTRE) { if (t < s.t) continue; const e = suave(s.t, s.t + .5, t), w = borde(Math.round(s.d), Math.min(t, 18), s.x < 0 ? 0 : 1), x = CX + s.x * w + s.sx * 50 * (1 - e), y = s.d + CIELO - s.sy * (1 - e), g = s.g * (t < s.t + .35 ? 1 : 1 + .1 * Math.sin(t * 6 + s.f * 9)); if (h2(s.d * 10, 5) < suave(15.2, 18, t) || t > 18 && !dentro(x, s.d)) continue; if (e < .9) o.bola(x, y, g * .8, GLOBO); else for (let b = -8; b <= 8; b++) for (let a = -8; a <= 8; a++) { const q = Math.hypot(a, b) / (g * (.72 + .34 * Math.cos(Math.atan2(b, a) * 8 + s.f * 6))); if (q < 1) o.p(x + a, y + b, q > .75 ? 0xc27a1c : q < .3 ? 0xfff3b4 : 0xf6bd45) } }
@@ -113,3 +115,26 @@ export function corte(o, t, SAN, bala, HEB) { const D = o.d, viva = t >= TIRO, S
   if (t > 10.05 && t < 12.6) gasa(o, t)
 }
 function gasa(o, t) { const y0 = mix(-190, -20, 1 - (1 - sat((t - 10.05) / .28)) ** 2) - 220 * suave(11.95, 12.5, t), roj = suave(10.35, 11.5, t); for (let x = 24; x < W - 24; x++) { const s = Math.sin(x * .034 + t * 2.4) * 5 * (1 - .5 * suave(10.3, 10.7, t) + suave(11.9, 12.2, t)), g = 34; for (let k = 0; k < g; k++) { const y = y0 + s + k + CIELO, m = 1 - k / g, em = roj * .5 + ruido(x * .22, 5) * .12 * roj, c = k === 0 || k === g - 1 ? 0x6a5f58 : m < em ? (k > g - 5 ? 0x7c1218 : (x + k * 2) % 7 ? 0xb02026 : 0xcf4643) : (x + k) % 6 === 0 ? 0xcfc6ba : k % 11 === 10 ? 0xb3a89c : x % 9 === 0 ? 0xe2dbd0 : 0xf7f3ea; o.p(x, y, c) } } }
+
+// ---- la herida como pieza de un esquema: cada escena cuenta una fase ----
+/** Que trozo de la herida se ve en cada fase (segundos del corte). */
+export const FASES = { sana: [1.4, 2.7], entra: [3, 5.2], sangra: [5.2, 7.4], saca: [7.4, 10], tapa: [10.05, 12.4], coagula: [12.2, 14.7], defiende: [14.7, 18.2], repara: [18.2, 21.2], cierra: [21.2, 24.9], curada: [24.9, 26.3] }, OBJETOS = ['bala', 'clavo', 'aguja', 'cuchillo', 'astilla']
+/** Camara del corte: [t, profundidad en el centro, zoom, x]. */
+export const CAM = [[2, 105, 1.08, 0], [2.95, 25, 1, 0], [3.35, 28, 1.02, 0], [3.62, 40, 1.12, 0], [4, 165, 1.02, 0], [4.5, 190, .98, 0], [5, 115, 1, 0], [6, 42, 1.12, 0], [7, 82, 1.04, 0], [7.6, 90, 1, 0], [8.1, 95, 1, 0], [8.8, 242, 1.36, 0], [9.05, 240, 1.36, 0], [9.45, 95, 1, 0], [10.1, 42, .98, 0], [11.2, 66, 1.06, 0], [12, 122, 1.2, -8], [13, 152, 1.05, 0], [14, 104, 1, 0], [15, 100, .98, 0], [16.4, 92, 1.36, 22], [17.2, 130, 1.1, 0], [18.1, 185, 1.02, 0], [18.8, 292, 1.16, 0], [20.2, 292, 1.24, 0], [21.2, 196, 1.05, 0], [22.3, 165, 1.06, 0], [23.2, 80, 1.04, 0], [24.2, 48, 1.4, 0], [24.9, 48, 1.36, 0], [25.6, 88, .96, 0], [26.3, 130, .74, 0]]
+/** Cuando da el golpe la escena en la que entra algo: segundos desde que empieza. */
+export const impacto = e => e.fase === 'entra' && e.golpe == null ? (TIRO + .03 - FASES.entra[0]) / (FASES.entra[1] - FASES.entra[0]) * e.dur : e.golpe
+/** Del segundo del video al del corte. Una escena sin fase sigue despacio donde se quedo la anterior. */
+export function reloj(escenas) { let u = FASES.sana[0]; const T = escenas.map(e => { const [a, z] = FASES[e.fase] ?? [u, Math.min(FASES.curada[1], u + .35)]; u = z; return { t: e.t, dur: e.dur, a, z } }); return t => { const e = T.findLast(e => e.t <= t + 1e-6) ?? T[0]; return mix(e.a, e.z, sat((t - e.t) / e.dur)) } }
+/** Sitios con nombre, para que las notas los senalen. */
+export const SITIOS = { piel: () => [CX - 80, 5], epidermis: () => [CX - 84, 42], dermis: () => [CX - 84, 104], arteria: () => [CX - 86, 162], nervio: () => [CX + 84, 117], grasa: () => [CX + 84, 218], musculo: () => [CX - 84, 300], herida: t => [CX, t > 21 ? Math.max(20, CURA.sube(t)) : 110], objeto: t => [CX + 9, punta(t) - 38], sangre: t => [CX - 14, t < 7.4 ? -20 : 90], plaquetas: () => [CX - 60, 150], fibrina: () => [CX - 12, 142], defensas: t => macroEn(MACRO[1], t).slice(0, 2) }
+/** Lo que entra. "y" es donde empieza una bala de 117 de largo: la punta de todos cae en y + 117. */
+function objeto(o, con, x, y, t) { const p = y + 117, barra = (g, C, arriba, punta) => { for (let v = arriba; v <= p; v++) { const w = g * Math.min(1, ((p - v) / punta) ** .8); for (let u = -w; u <= w; u++) o.p(x + u, v, Math.abs(u) > w - 1 ? C[0] : paso(C.slice(1), sat(.72 - Math.abs(u / g + .3) * .6))) } }, ACERO = [0x141c22, 0x35454f, 0x5c7079, 0x8fa4ac, 0xc3d1d4, 0xf4fbfa]
+  if (con === 'bala') bala(o, x, y, 0, 1, .001, 117, 26, 2)
+  else if (con === 'clavo') { barra(15, ACERO, p - 420, 42); for (let k = 0; k < 5; k++) for (let u = -14; u <= 14; u++) o.p(x + u, p - 330 + k * 9, 0x35454f); for (let v = 0; v < 15; v++) for (let u = -36; u <= 36; u++) o.p(x + u, p - 432 + v, v < 1 || v > 13 || Math.abs(u) > 34 ? ACERO[0] : paso(ACERO.slice(1), sat(.95 - v / 15 - Math.abs(u + 12) / 90))) }
+  else if (con === 'aguja') { barra(8, ACERO, -9, 30); for (let v = p - 26; v < p - 6; v++) o.linea(x - 2, v, x + 2, v, 0x141c22) }
+  else if (con === 'cuchillo') { for (let v = p - 330; v <= p; v++) { const s = sat((p - v) / 90) ** .7, a = -24 * s, z = 20 * s; for (let u = a; u <= z; u++) { const k = (u - a) / (z - a || 1); o.p(x + u, v, u > z - 1.2 || u < a + 1.2 ? 0x141c22 : k < .2 ? 0xf4fbfa : k < .38 ? 0xc3d1d4 : k < .44 ? 0x5c7079 : paso(ACERO.slice(2, 5), sat(.75 - (k - .44) + (ruido(u * .2, v * .02, 3) - .5) * .3))) } } for (let v = p - 460; v < p - 326; v++) for (let u = -19; u <= 19; u++) o.p(x + u, v, Math.abs(u) > 17 || v > p - 330 ? 0x0c0d10 : Math.hypot(u, (v - p + 455) % 42 - 20) < 4 ? 0xc3d1d4 : u < -9 ? 0x4b5057 : 0x24272c) }
+  else for (let v = p - 250; v <= p; v++) { const s = Math.min(1, ((p - v) / 80) ** .8), a = -16 * s - (ruido(v * .1, 1, 6) - .5) * 7 * s, z = 13 * s + (ruido(v * .13, 2, 6) - .5) * 9 * s; for (let u = a; u <= z; u++) o.p(x + u, v, u < a + 1.2 || u > z - 1.2 ? 0x3a2210 : paso([0x6b4220, 0x8a5a2c, 0xad7a40, 0xcc9c5c, 0xe6c088], sat(.62 - u / 60 + Math.sin(u * .9 + ruido(u * .3, v * .02, 7) * 8) * .25))) }
+  if (t > 3.62 && t < 9.9) for (let i = 0; i < 13; i++) { const g = con === 'aguja' ? 5 : con === 'clavo' ? 11 : 20, a = (h2(i, 1, 90) * 2 - 1) * g, b = 8 + h2(i, 2, 90) * 72; o.linea(x + a, y + b, x + a - 1, y + b + 3 + h2(i, 3, 90) * 9, i % 3 ? 0x7c1218 : 0xb02026, 2) } }
+/** Dibujante de la pieza. La sangre se calcula una vez, solo hasta donde llega el video. */
+export function herida(p, escenas) { const tau = reloj(escenas), con = p.con ?? 'bala', L = new Lienzo(W, H), tope = Math.max(...escenas.map(e => tau(e.t + e.dur - .001))); let S, B; return { tau, pinta(o, t) { const u = tau(t); if (u >= TIRO && !S) { S = sangre(120, Math.min(21, Math.max(3.6, tope + .05))); B = hebras(120, Math.min(24.6, Math.max(3.6, tope + .05))) } corte(L, u, S, (o, x, y, t) => objeto(o, con, x, y, t), B, con === 'bala' || con === 'astilla'); o.pega(L, 0, 0) } } }
+export const mirada = u => { const [d, z, x] = curva(CAM, u); return [CX + x, CIELO + d, z] }

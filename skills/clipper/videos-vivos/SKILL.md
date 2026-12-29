@@ -90,7 +90,8 @@ Si la persona lo dice o lo eligio en la ventana Estilos (sale en "estado" como d
 | Historias, curiosidades, humor | dibujos, goma, plastilina, inflado, bloques |
 | Drama, dinero, crimen real, tecnologia | cine, realista |
 | Accion, retos, deporte | comic, anime |
-| Por dentro, maquinas, cuerpo, datos curiosos | arcade (pixel detallado) |
+| Por dentro, maquinas, cuerpo, piel, heridas | esquema (herramienta "esquema", guia "por-dentro") |
+| Datos curiosos con personajes | arcade (pixel detallado) |
 | Internet, espacio, dinero, viajes de algo pequeno | nocturno (azul noche y dorado) |
 | Una vida, una hazana, un heroe pequeno, emocion | ilustrado (cuento de cine) |
 | Como funciona una maquina, pruebas a lo bestia, humor | soleado (dibujo plano a pleno sol) |

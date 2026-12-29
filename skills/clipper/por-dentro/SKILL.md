@@ -38,6 +38,7 @@ Todas llevan "id" corto y "tipo". Con "en_marcha":true ya estan funcionando al e
 | serpentin | tubo que va y viene: radiador, nevera, caldera, resistencia, intestino | x,y,w,h (lo que ocupa), ancho, vueltas, de_pie:true (de arriba abajo), entra:[[x,y]] y sale:[[x,y]] (puntos de antes y despues, para unirlo a otras piezas); lo demas como tubo |
 | celulas | bichos vivos que se pasean | x,y,w,h (por donde andan), clase: globulo, blanca, macrofago, plaqueta, bacteria; cuantas,r |
 | red | hilos que se lanzan de lado a lado y quedan colgando (coagulo, telarana, fibras) | x,y,w,h,cuantas,material |
+| tejido | piel, grasa, musculo y venas de verdad: algo entra, sangra, coagula y se cura | con: bala, clavo, aguja, cuchillo o astilla. Ella pone la camara y el dibujo entero; mira "La herida" |
 | forma | cualquier solido | x,y,w,h,redondo, o x,y,r (bola), o "puntos"; material |
 | cable | cuelga y se mueve | de,a,cuelga,sustancia:"electricidad" si lleva corriente |
 | chorro | sale al aire y cae | x,y,hacia (grados),sustancia,velocidad,cantidad,abre,peso (230 agua, -25 humo),suelo |
@@ -90,6 +91,23 @@ esquema {"mundo":[270,480],"fondo":"taller","piezas":[
 - Rotulos largos: "Prequemador", no "Aqui se quema una parte del combustible".
 - Demasiado cerca: que se vea de donde viene y a donde va.
 - Poner una maquina cualquiera: busca la disposicion real de ESA maquina.
+
+## La herida: piel, sangre y curacion
+Para cortes, pinchazos, golpes, vacunas, cicatrices o "que hace tu cuerpo cuando...", NO dibujes la piel con capas y formas: usa la pieza "tejido". Trae epidermis celula a celula, arteria con globulos, nervio, grasa y musculo, y la sangre bola a bola con su peso. Va sola: no hacen falta mas piezas ni "mundo".
+En cada escena, "fase" (en este orden, puedes saltar alguna): sana, entra, sangra, saca, tapa, coagula, defiende, repara, cierra, curada. Sin "mira", la camara ya sabe adonde ir; "zoom":1.2 la acerca.
+Las notas senalan con "en" uno de: piel, epidermis, dermis, arteria, nervio, grasa, musculo, herida, objeto, sangre, plaquetas, fibrina, defensas. El golpe de "entra" cae solo.
+Minimo 5 escenas y 4 fases, de 3 a 6 segundos cada una. Explica lo que hace el cuerpo; sin recrearse en el dolor y sin ensenar a hacer dano.
+```json
+{"piezas":[{"id":"piel","tipo":"tejido","con":"clavo"}],"escenas":[
+{"fase":"entra","voz":"Pisas un clavo, y en un segundo empieza una guerra.","notas":[{"texto":"Clavo","en":"objeto","a":1.6}]},
+{"fase":"sangra","voz":"Se rompe una arteria, y millones de glóbulos rojos salen disparados.","notas":[{"texto":"Glóbulos rojos","en":"sangre"}]},
+{"fase":"saca","voz":"Al sacarlo queda un túnel abierto. ¿Quién lo tapa?"},
+{"fase":"coagula","voz":"Las plaquetas se pegan y lanzan hilos de lado a lado, como una red.","notas":[{"texto":"Plaquetas","en":"plaquetas"},{"texto":"Fibrina","en":"fibrina"}]},
+{"fase":"defiende","voz":"Entonces llegan los macrófagos: se comen todo lo que no es tuyo.","notas":[{"texto":"Macrófagos","en":"defensas"}]},
+{"fase":"repara","voz":"Abajo, el músculo se vuelve a tejer.","notas":[{"texto":"Músculo","en":"musculo"}]},
+{"fase":"cierra","voz":"Y la piel nueva sube hasta cerrar la puerta.","notas":[{"texto":"Piel nueva","en":"herida"}]},
+{"fase":"curada","voz":"Solo queda una línea: la cicatriz."}]}
+```
 
 ## Ejemplo del cuerpo: el corazon
 Fijate en las formas con "puntos", el musculo detras, las paredes de organo y todo latiendo.
