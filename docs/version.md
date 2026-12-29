@@ -1,12 +1,14 @@
-**Descarga `Clipper-Instalar-0.12.14.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.12.14.exe` and open it.** 64-bit Windows 10 or 11.
+**Descarga `Clipper-Instalar-0.12.15.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.12.15.exe` and open it.** 64-bit Windows 10 or 11.
 
 Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información* y *Ejecutar de todas formas*. Con el *Control inteligente de aplicaciones* activado no se puede abrir. / Clipper is not signed yet: if Windows warns you, choose *More info*, then *Run anyway*. It will not open with *Smart App Control* turned on.
 
 ### Novedades
-- **Selectores de plataforma por día** - debajo de cada día del calendario aparecen botones YouTube/TikTok/Instagram para elegir dónde se publica cada vídeo.
-- **Loader de progreso real** - en «Mis vídeos» la barra muestra el porcentaje real del renderizado (antes mostraba solo el paso del chat).
-- **CRUD de proyectos** - Create/Read/Update/Delete funcionan en el calendario (empezar, ficha, edita, quitar).
-- **Saber cómo van los vídeos sin abrir el editor**: en «Mis vídeos» hay un cargador con el paso actual («Haciendo el vídeo 2 de 8: …» y el paso del chat, p. ej. «Grabando la voz: 2 de 5»…) y barra de progreso. El panel de inicio se repinta solo y desde ahí se empiezan a hacer con un botón. El asistente guarda de verdad los temas y el horario (antes llamaba a acciones que no existían y no hacía nada).
+- **La app vuelve a abrir**: arreglado el error de arranque de la 0.12.14 en el calendario (el módulo que reparte temas y días no cargaba).
+- **Selectores de plataforma por día**: debajo de cada día del calendario aparecen botones YouTube/TikTok/Instagram para elegir dónde se publica cada vídeo; se guarda aunque el día aún sea una idea.
+- **Barra de progreso real**: en «Mis vídeos» la barra muestra el porcentaje real del renderizado del vídeo (y también en la tarjeta del día) en vez de solo el paso del chat.
+- **Asistente de inicio funcional**: guarda de verdad los temas y el horario elegidos, entra en «Mis vídeos» y empieza a preparar los vídeos pendientes.
+- **CRUD de proyectos en el calendario**: crear, ver, editar y quitar funcionan (empezar, ficha, edita, quitar), con pruebas nuevas.
+- **Saber cómo van los vídeos sin abrir el editor**: en «Mis vídeos» hay un cargador con el paso actual y la barra real de renderizado.
 - **Auto-update desde Ajustes**: al pulsar «Buscar ahora» en Ajustes > Versión, la ventana se queda abierta y muestra el resultado de la comprobación (versión nueva disponible o ya está actualizada). Anteriormente, al hacer esto la ventana se cerraba y hacía falta volverla a abrir para aplicar la actualización. Ahora el proceso es más fluido: se comprueba la versión, se informa al usuario y el botón «Actualizar» permanece activo para cuando se reinicie Clipper.
 - **Sabes cómo van los vídeos sin abrir el editor**: en «Mis vídeos» hay un cargador con el paso actual («Haciendo el vídeo 2 de 8: …» y la barra, que avanza al grabar la voz y al exportar). El panel de inicio se repinta solo y desde ahí se empiezan a hacer con un botón. El asistente guarda de verdad los temas y el horario (antes llamaba a acciones que no existían y no hacía nada).
 - **Clipper ya no dice «no se abre» estando abierta**: si el enlace con la IA quedaba obsoleto, la app lo revive sola (al relanzarla y cada 30 segundos) y la IA la encuentra siempre.

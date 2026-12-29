@@ -350,21 +350,14 @@ $('asttema').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); con
 $('asthora').onchange = () => { ast.horas = [$('asthora').value] }
 $('astsig').onclick = () => { if (ast.paso < 4) { ast.paso++; astMostrar() } }
 $('astatras').onclick = () => { if (ast.paso > 1) { ast.paso--; astMostrar() } }
-$('astsaltar').onclick = async () => { $('asistente').hidden = true; $('progreso').hidden = false; await pubEntrarAuto() }
-$('astfin').onclick = async () => { $('asistente').hidden = true; $('progreso').hidden = false; await pubEntrarAuto() }
+$('astsaltar').onclick = async () => { $('asistente').hidden = true; await ponNivel('base') }
+$('astfin').onclick = async () => { $('asistente').hidden = true; await pubEntrarAuto() }
 async function pubEntrarAuto() {
-  for (const n of ast.temas) await haz('publicar', { nombre: n })
-  await haz('publicar', { dias: ast.dias, horas: ast.horas, dur: 45 })
-  if (ast.plataformas.includes('youtube')) await haz('publicar', { youtube: 'conectar' })
-  $('progt').textContent = tx('Haciendo tus vídeos')
-  $('progp').textContent = tx('Clipper los prepara uno a uno; tu solo los apruebas.')
-  const pend = await haz('publicar', { pendientes: 3 })
-  pintaProgreso(pend.dias ?? [])
-  setInterval(() => haz('publicar', { ver: dia0 }).then(() => {}), 15000)
-}
-let dia0 = null
-function pintaProgreso(dias) {
-  $('proglista').replaceChildren(...dias.map(d => { const c = el('div', 'progitem'); c.append(el('h4', '', tr(d.nombre ?? d.titulo ?? tx('Vídeo'))), el('p', '', d.hora ?? '')), c.append(el('div', 'bar'), el('div')), c.append(el('span', 'estado', EST[d.estado] ?? tx('Por hacer'))); return c }))
+  for (const n of ast.temas) await C.publicar('tema', { nombre: n }).catch(e => aviso(e.message))
+  await C.publicar('ajustes', { dias: ast.dias, horas: ast.horas, dur: 45, solo: true }).catch(e => aviso(e.message))
+  if (ast.plataformas.includes('youtube')) await C.publicar('conectar').catch(e => aviso(e.message))
+  await ponNivel('base')
+  pub.empezar()
 }
 // --- publicar: el calendario ---
 const pub = publicar({ C, aviso, ia: () => !!ch?.lista, ocupada: () => !!ch?.ocupada, conectaIA: conexion, abre: async f => { if (ch?.ocupada) return aviso(tx('Espera a que termine la IA o pulsa Parar')); if (await entra('abrir', f)) pub.salir() },
