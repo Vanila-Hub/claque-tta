@@ -1,8 +1,15 @@
-**Descarga `Clipper-Instalar-0.12.15.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.12.15.exe` and open it.** 64-bit Windows 10 or 11.
+**Descarga `Clipper-Instalar-0.13.0.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.13.0.exe` and open it.** 64-bit Windows 10 or 11.
 
 Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información* y *Ejecutar de todas formas*. Con el *Control inteligente de aplicaciones* activado no se puede abrir. / Clipper is not signed yet: if Windows warns you, choose *More info*, then *Run anyway*. It will not open with *Smart App Control* turned on.
 
 ### Novedades
+- **Estilo nuevo «Por dentro», en 3D realista**: dile «cómo funciona una cerradura» o «cómo se monta un ordenador» y Clipper construye la cosa pieza a pieza, la abre, la desmonta y la pone en marcha, con metal, madera, cristal y reflejos, cámara de cine, voz, nombres, sonidos y música. Tres ambientes: taller, estudio y cocina.
+- **Las piezas ya no se atraviesan**: antes de dibujar, Clipper mide todo el vídeo y le dice a la IA qué dos piezas chocan, dónde y cuánto, y si algo queda tapado o flotando. Hasta que no está bien, no lo hace.
+- **Dos estilos más**: *Batalla de cubos* y *Manga de acción*. Y la galería, más corta: se quedan los mejores.
+- **Una pantalla de inicio nueva**: tus proyectos a la izquierda, cada uno con su conversación. Al crear uno, eliges: automatizar vídeos o hacer uno.
+- **La semana, de un vistazo**: cada plataforma es una fila y cada día una columna. Arrastra un tema a un día y listo.
+- **Cambiar el estilo de un vídeo ya montado** dice qué partes no cambian y cómo rehacerlas.
+- La vista Completa del editor está apagada de momento, mientras se rehace.
 - **La app vuelve a abrir**: arreglado el error de arranque de la 0.12.14 en el calendario (el módulo que reparte temas y días no cargaba).
 - **Selectores de plataforma por día**: debajo de cada día del calendario aparecen botones YouTube/TikTok/Instagram para elegir dónde se publica cada vídeo; se guarda aunque el día aún sea una idea.
 - **Barra de progreso real**: en «Mis vídeos» la barra muestra el porcentaje real del renderizado del vídeo (y también en la tarjeta del día) en vez de solo el paso del chat.
@@ -70,6 +77,13 @@ Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información*
 - Estas consolas solo pueden editar en Clipper: no usan la terminal ni cambian tus archivos.
 
 ### What's new
+- **New "Cutaway" style, realistic 3D**: ask "how does a lock work" or "how do you build a PC" and Clipper builds the thing part by part, opens it, takes it apart and runs it, with metal, wood, glass and reflections, a cinema camera, voice, labels, sounds and music. Three settings: workshop, studio and kitchen.
+- **Parts no longer pass through each other**: before drawing, Clipper measures the whole video and tells the AI which parts collide, where and by how much, and whether anything is hidden or floating. It will not draw it until that is fixed.
+- **Two more styles**: *Block battle* and *Action manga*. The gallery is shorter too: only the best ones stay.
+- **A new start screen**: your projects on the left, each with its own conversation. A new one asks first: automate videos or make one.
+- **The week at a glance**: one row per platform, one column per day. Drag a topic onto a day.
+- **Changing the style of a finished video** tells you which parts do not change and how to redo them.
+- The editor's Full view is off for now while it is being rebuilt.
 - **"Inside" style**: 37 styles now. Describe how something works on the inside (a coffee maker, a heart) as parts, cuts and fluids, and Clipper draws it in living pixel art at 60 frames per second, with voice, captions, effects and music. A quality check sends a flat diagram back.
 - **`esquema` tool**: the AI lists the parts and scenes; Clipper shares the drawing across processes and builds the whole video.
 - **New realistic engine on the graphics card**: bouncing rays, glass, water, steam, window light and camera blur. Its first scene is a coffee capsule from the inside, shot by shot, 40 seconds long.
