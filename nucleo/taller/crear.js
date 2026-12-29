@@ -35,7 +35,7 @@ export async function pinta(E, archivo, alHacer, fps = 30) {
       try { for (let i = a; i < z; i++) { const b = bytes(await pide(`X.cuadro(${i / fps}, ${N}).toDataURL('image/jpeg', .95)`)); if (p.exitCode !== null) break; if (!p.stdin.write(b)) await Promise.race([new Promise(r => p.stdin.once('drain', r)), fin]); H[k] = i - a + 1; if (i % 10 === 0) alHacer?.(H.reduce((x, y) => x + y, 0) / n) } } catch (x) { p.kill(); throw x } p.stdin.end(); await fin })
     try { await Promise.all(esp) } finally { await Promise.allSettled(esp) }
     fs.writeFileSync(d + '/l.txt', V.map((_, k) => `file 'p${k}.mp4'`).join('\n')); await ff(['-y', '-f', 'concat', '-safe', '0', '-i', d + '/l.txt', '-c', 'copy', '-movflags', '+faststart', archivo]); fs.writeFileSync(archivo.replace(/\.mp4$/, '.json'), JSON.stringify(E)); return archivo
-  } finally { for (const v of V) if (!v.w.isDestroyed()) v.w.destroy(); fs.rmSync(d, { recursive: true, force: true }) }
+  } finally { for (const v of V) if (!v.w.isDestroyed()) v.w.destroy(); await fs.promises.rm(d, { recursive: true, force: true, maxRetries: 8, retryDelay: 150 }).catch(() => {}) }
 }
 /** Que suena en cada momento: [segundo, efecto, dB]. */
 export function suena(E0) {
