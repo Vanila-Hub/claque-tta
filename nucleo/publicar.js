@@ -33,7 +33,8 @@ export class Agenda {
   hora(k) { return this.videos[k]?.hora ?? this.ajustes.horas[turno(k)] ?? this.ajustes.horas.at(-1) }
   cuando(d) { const [h, m] = this.hora(d).split(':').map(Number), x = deDia(d); x.setHours(h, m); return x }
   /** Que toca un dia: lo que ya tiene o, si esta libre, el tema que le corresponde. */
-  del(d) {
+  del(d) { const x = this.toca(d); return x.tema ? { ...x, sitios: this.sitios(x) } : x }
+  toca(d) {
     const v = this.videos[d], t = this.cuando(d).getTime(), hora = this.hora(d), fecha = d.slice(0, 10); if (v) return { ...v, dia: d, fecha, hora, titulo: v.titulo || v.nombre, ...(v.estado === 'programado' && t < this.ahora() && { estado: 'publicado' }), pasado: t < this.ahora() }
     const n = deDia(d).getDay() || 7, D = this.ajustes.dias, H = this.ajustes.horas.length, r = rueda(this.temas); if (t < this.ahora()) return { dia: d, fecha, hora, estado: 'pasado', pasado: true }; if (!D.includes(n) || !r.length || turno(d) >= H) return { dia: d, fecha, hora, estado: 'libre' }
     const semana = Math.round((deDia(lunes(d)) - new Date(2024, 0, 1)) / 6048e5), k = this.temas.find(x => x.id === r[((semana * D.length + D.indexOf(n)) * H + turno(d)) % r.length]); return { dia: d, fecha, hora, estado: 'idea', tema: k.id, nombre: k.nombre, color: k.color }
@@ -67,11 +68,14 @@ export class Agenda {
     const n = String(nombre ?? v.nombre).replace(/\s+/g, ' ').trim().slice(0, 80) || falla('Escribe un tema'); if (dibujo && !DIBUJOS.includes(dibujo)) falla('Ese estilo no existe')
     this.videos[d] = { ...this.videos[d], tema: v.tema, nombre: n, color: v.color, estado: v.estado, ...(dibujo !== undefined && { dibujo: dibujo || undefined }) }; this.guarda()
   }
-  /** Red social elegida para ese dia. Si aun no tiene video, deja apuntado el tema que le toca. */
+  /** A que redes va un video: a las tres mientras no se quite ninguna. */
+  sitios(v) { return v?.sitios ?? (v?.sitio ? [v.sitio] : Object.keys(SITIOS)) }
+  /** Pone o quita una red. Si el dia aun no tiene video, deja apuntado el tema que le toca. */
   ponSitio(d, sitio) {
     if (!esClave(d)) falla('Ese día no existe'); if (!Object.hasOwn(SITIOS, sitio ?? '')) falla('No conozco ese sitio')
     const v = this.videos[d] ?? this.del(d); if (!v.tema) falla('Ese día no tiene tema')
-    this.videos[d] = { ...this.videos[d], tema: v.tema, nombre: v.nombre, color: v.color, estado: this.videos[d]?.estado ?? 'idea', sitio }; this.guarda()
+    const L = this.sitios(v), sitios = L.includes(sitio) ? L.filter(x => x !== sitio) : Object.keys(SITIOS).filter(x => x === sitio || L.includes(x)); if (!sitios.length) falla('Tiene que ir al menos a un sitio')
+    this.videos[d] = { ...this.videos[d], tema: v.tema, nombre: v.nombre, color: v.color, estado: this.videos[d]?.estado ?? 'idea', sitios, sitio: undefined }; this.guarda()
   }
 }
 /** Donde se sube a mano y lo que se copia para pegarlo alli. */

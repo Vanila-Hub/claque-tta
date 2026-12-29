@@ -32,6 +32,6 @@ try {
   await js(`prueba.entra('crear',{nombre:'Semana',formato:'9:16'}).then(()=>1)`); await z(1.5); await js(`document.querySelector('#sug button').click()`); await z(2); await js(`document.querySelector('#phoras>button').click()`); await z(2)
   assert.ok(await js(`(e=>e.scrollHeight<=e.clientHeight+1)(document.querySelector('#publica.enlado .cuentas'))`), 'se corta el texto legal')
   const medidas = s => js(`[...new Set([...document.querySelectorAll('#pubd ${s}')].map(e=>{const r=e.getBoundingClientRect();return Math.round(r.width)+'x'+Math.round(r.height)}))]`)
-  for (const s of ['.col.dia .celdia', '.col.dia .plataformas>*']) { const m = await medidas(s), n = m.map(x => x.split('x').map(Number)); assert.ok(n.every(([w, h]) => Math.abs(w - n[0][0]) <= 1 && Math.abs(h - n[0][1]) <= 1), s + ' desiguales: ' + m) } await foto('46-iguales')
+  for (const s of ['.casilla', '.casilla .celdia']) { const m = await medidas(s), n = m.map(x => x.split('x').map(Number)); assert.ok(n.every(([w, h]) => Math.abs(w - n[0][0]) <= 1 && Math.abs(h - n[0][1]) <= 1), s + ' desiguales: ' + m) } await foto('46-iguales')
   assert.deepEqual(malos, []); console.log('proyectos: bien')
 } catch (e) { console.log('FALLO', e.message.slice(0, 900)); process.exitCode = 1 } finally { app.kill(); setTimeout(() => process.exit(), 400) }

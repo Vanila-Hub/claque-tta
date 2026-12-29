@@ -24,10 +24,10 @@ A.cambia('2027-02-02', { estado: 'subiendo' }); assert.throws(() => A.quita('202
   assert.throws(() => B.edita(S[0].dia, { a: '2027-02-02' }), /tres/); assert.equal(B.edita(S[0].dia, { a: '2027-02-08' }), '2027-02-08'); assert.equal(B.del('2027-02-08').hora, '08:00'); B.ponAjustes({ horas: ['09:00'] }); assert.equal(B.semana().filter(x => x.fecha === '2027-02-02').length, 3, 'esconde videos hechos'); assert.throws(() => B.ponAjustes({ horas: [] })); assert.throws(() => B.ponAjustes({ horas: ['01:00', '02:00', '03:00', '04:00'] }), /máximo/); assert.throws(() => B.empieza('2027-02-01.9', 'x'), /no existe/); fs.rmSync(T2, { recursive: true, force: true }) }
 // ---- plataforma elegida por dia (se guarda aunque el dia aun sea solo una idea) ----
 { const T3 = fs.mkdtempSync(path.join(os.tmpdir(), 'clipper-pub3-')), hoy = new Date(2027, 1, 1, 8).getTime(), B = new Agenda({ dir: T3, ahora: () => hoy }); B.ponTema({ nombre: 'Cocina' }); const k = '2027-02-01', tema = B.del(k).tema
-  B.ponSitio(k, 'tiktok'); assert.equal(B.del(k).sitio, 'tiktok'); assert.equal(B.del(k).tema, tema); assert.equal(B.del(k).estado, 'idea'); assert.ok(B.videos[k])
-  B.empieza(k, 'x.clipper'); B.cambia(k, { estado: 'revisar', titulo: 'Sopa' }); B.ponSitio(k, 'youtube'); assert.deepEqual([B.del(k).sitio, B.del(k).titulo, B.del(k).estado], ['youtube', 'Sopa', 'revisar'])
+  B.ponSitio(k, 'tiktok'); assert.deepEqual(B.del(k).sitios, ['youtube', 'instagram']); assert.equal(B.del(k).tema, tema); assert.equal(B.del(k).estado, 'idea'); assert.ok(B.videos[k])
+  B.empieza(k, 'x.clipper'); B.cambia(k, { estado: 'revisar', titulo: 'Sopa' }); B.ponSitio(k, 'youtube'); assert.deepEqual([B.del(k).sitios, B.del(k).titulo, B.del(k).estado], [['instagram'], 'Sopa', 'revisar']); assert.throws(() => B.ponSitio(k, 'instagram'), /al menos/)
   assert.throws(() => B.ponSitio(k, 'twitch'), /sitio/); assert.throws(() => B.ponSitio('2027-01-31', 'tiktok'), /tema/); assert.throws(() => B.ponSitio('2027-13-01', 'tiktok'), /existe/)
-  const C = new Agenda({ dir: T3, ahora: () => hoy }); assert.equal(C.del(k).sitio, 'youtube'); fs.rmSync(T3, { recursive: true, force: true }) }
+  const C = new Agenda({ dir: T3, ahora: () => hoy }); assert.deepEqual(C.del(k).sitios, ['instagram']); fs.rmSync(T3, { recursive: true, force: true }) }
 console.log('calendario: bien')
 // ---- Google de mentira ----
 const N = 20 * 1024 * 1024 + 123, V = path.join(T, 'v.mp4'), datos = crypto.randomBytes(N); fs.writeFileSync(V, datos); let retos = {}, cuerpo, llega = Buffer.alloc(0), corta = 0, pases = 0, abiertas = 0, modo = '', retira = null, B

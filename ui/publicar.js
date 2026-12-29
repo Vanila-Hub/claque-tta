@@ -25,23 +25,26 @@ export function publicar(o) {
       c.append(h, el('small', 't2', n === 1 ? tx('1 vídeo esta semana') : tx`${n} vídeos esta semana`), s, e, no); return c
     }))
     const [a, b] = [V.dias[0].fecha, V.dias.at(-1).fecha]; $('pubr').textContent = `${fecha(a, { day: 'numeric', month: 'short' })} – ${fecha(b, { day: 'numeric', month: 'short' })}`
-    // la rejilla: un dia por columna, desde hoy, y una fila por plataforma
-    const SITIOS = [['youtube', 'YouTube'], ['tiktok', 'TikTok'], ['instagram', 'Instagram']], F = [...new Set(V.dias.map(d => d.fecha))], veces = Math.max(...F.map(f => V.dias.filter(d => d.fecha === f).length)), tit = el('div', 'col titulos'); tit.append(el('span', 'cual'), ...Array.from({ length: veces }, () => [el('span', 'hueco'), ...SITIOS.map(([, n]) => el('b', '', n))]).flat())
-    $('pubd').classList.toggle('varios', veces > 1); $('pubd').replaceChildren(tit, ...F.map(f => {
-      const c = el('div', 'col dia'), h = el('div', 'cual' + (f === clave(new Date()) ? ' hoy' : '')); h.append(el('b', '', fecha(f, { weekday: 'short' })), el('small', '', fecha(f, { day: 'numeric' }))); c.append(h)
-      for (const d of V.dias.filter(d => d.fecha === f)) {
-      const k = el(d.tema ? 'button' : 'div', 'cart e-' + d.estado); if (d.tema) { k.type = 'button'; k.dataset.f = 'k' + d.dia; k.style.setProperty('--c', `var(--${d.color})`); k.onclick = () => ficha(d.dia); k.ariaLabel = `${fecha(d.dia, { weekday: 'long', day: 'numeric' })}, ${d.hora}. ${d.titulo ?? d.nombre}. ${EST[d.estado]}` }
-      if (d.cartel) { const g = new Image(); g.alt = ''; g.onerror = () => g.remove(); g.src = `/cartel/${d.dia}/${d.cartel}`; k.append(g) } if (d.tema) k.append(el('span', 'dice', d.titulo ?? d.nombre)); k.append(el('small', 'est e-' + d.estado, d.error ? tx('Mira qué ha pasado') : dice(d)), el('small', 't2', d.tema ? d.hora : '')); const avance = d.grabando ?? (d.estado === 'subiendo' ? d.progreso : undefined); if (avance != null) { const p = el('progress'); p.max = 1; p.value = avance; k.append(p) }
-      const pl = el('div', 'plataformas'); pl.append(...SITIOS.map(([s, n]) => { if (!d.tema) return el('span', 'nada'); const bs = el('button', d.sitio === s ? 'seleccionada' : '', d.sitio === s ? '✓' : ''); bs.type = 'button'; bs.title = bs.ariaLabel = tx`Publicar en ${n}`; bs.setAttribute('aria-pressed', d.sitio === s); bs.dataset.f = 'p' + s + d.dia; bs.onclick = () => que('editar', { dia: d.dia, sitio: s }); return bs }))
-      // el tema con su estilo de fondo y, si aun no esta hecho, el lapiz para cambiarlo
-      const celda = el('div', 'celdia'); celda.append(k)
-      if (d.tema) { const dib = d.dibujo || V.temas.find(t => t.id === d.tema)?.dibujo || V.ajustes.dibujo || 'bloques'; if (!d.cartel) k.style.backgroundImage = `linear-gradient(90deg, #0b0d10e6 20%, #0b0d1059), url(estilos/${dib}.jpg)` }
-      if (d.tema && ['idea', 'cortado'].includes(d.estado)) { const l = el('button', 'lapizdia'); l.type = 'button'; l.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13l.800-3.200 7.400-7.400 2.400 2.400-7.400 7.400L3 13zM10 3.600l2.400 2.400"/></svg>'; l.title = l.ariaLabel = tx`Cambiar el tema del ${fecha(d.dia, { weekday: 'long', day: 'numeric' })}`; l.dataset.f = 'l' + d.dia; l.onclick = () => cambiaDia(d); celda.append(l) }
-      c.append(celda, pl) }
-      // con varios al dia, el que tiene menos rellena con huecos: todas las casillas miden igual
-      for (let i = V.dias.filter(d => d.fecha === f).length; i < veces; i++) { const hueco = el('div', 'celdia'), pl = el('div', 'plataformas'); hueco.append(el('div', 'cart e-libre')); pl.append(...SITIOS.map(() => el('span', 'nada'))); c.append(hueco, pl) }
+    // la rejilla: una fila por plataforma y, en cada fila, los dias desde hoy. Todas las casillas miden igual
+    const SITIOS = [['youtube', 'YouTube'], ['tiktok', 'TikTok'], ['instagram', 'Instagram']], F = [...new Set(V.dias.map(d => d.fecha))], veces = Math.max(...F.map(f => V.dias.filter(d => d.fecha === f).length))
+    const LAPIZ = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13l.800-3.200 7.400-7.400 2.400 2.400-7.400 7.400L3 13zM10 3.600l2.400 2.400"/></svg>', MAS = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>'
+    const boton = (cls, svg, nombre, f, haz) => { const b = el('button', cls); b.type = 'button'; b.innerHTML = svg; b.title = b.ariaLabel = nombre; b.dataset.f = f; b.onclick = haz; return b }
+    /** El video de un dia en la fila de una plataforma: su tema sobre el estilo, o el hueco para ponerlo. */
+    const casilla = (d, s, n) => {
+      const c = el('div', 'celdia'); if (!d?.tema) { c.append(el('div', 'cart e-libre')); return c }
+      const va = d.sitios.includes(s), largo = fecha(d.dia, { weekday: 'long', day: 'numeric' }), pon = () => que('editar', { dia: d.dia, sitio: s })
+      if (!va) { const b = boton('cart fuera', MAS, tx`Publicar en ${n}: ${largo}`, 'p' + s + d.dia, pon); b.setAttribute('aria-pressed', false); b.style.setProperty('--c', `var(--${d.color})`); c.append(b); return c }
+      const k = el('button', 'cart e-' + d.estado); k.type = 'button'; k.dataset.f = 'k' + d.dia; k.dataset.s = s; k.style.setProperty('--c', `var(--${d.color})`); k.onclick = () => ficha(d.dia); k.ariaLabel = `${n}, ${largo}, ${d.hora}. ${d.titulo ?? d.nombre}. ${EST[d.estado]}`
+      if (d.cartel) { const g = new Image(); g.alt = ''; g.onerror = () => g.remove(); g.src = `/cartel/${d.dia}/${d.cartel}`; k.append(g) } else k.style.backgroundImage = `linear-gradient(180deg, #0b0d1014 20%, #0b0d10f0 85%), url(estilos/${d.dibujo || V.temas.find(t => t.id === d.tema)?.dibujo || V.ajustes.dibujo || 'bloques'}.jpg)`
+      const pie = el('span', 'pie3'); if (d.estado !== 'idea' || d.error) pie.append(el('small', 'est e-' + d.estado, d.error ? tx('Mira qué ha pasado') : dice(d))); pie.append(el('small', 'hora3', d.hora)); k.append(el('span', 'dice', d.titulo ?? d.nombre), pie)
+      const avance = d.grabando ?? (d.estado === 'subiendo' ? d.progreso : undefined); if (avance != null) { const p = el('progress'); p.max = 1; p.value = avance; k.append(p) }
+      const q = boton('quitaplat', FUERA, tx`No publicar en ${n}: ${largo}`, 'p' + s + d.dia, pon); q.setAttribute('aria-pressed', true); c.append(k, q)
+      if (['idea', 'cortado'].includes(d.estado)) c.append(boton('lapizdia', LAPIZ, tx`Cambiar el tema del ${largo}`, 'l' + d.dia, () => cambiaDia(d)))
       return c
-    }))
+    }
+    const dias = F.map(f => { const h = el('div', 'cual' + (f === clave(new Date()) ? ' hoy' : '')); h.append(el('b', '', fecha(f, { weekday: 'short' })), el('small', '', fecha(f, { day: 'numeric' }))); return h })
+    $('pubd').style.setProperty('--dias', F.length); $('pubd').classList.toggle('varios', veces > 1)
+    $('pubd').replaceChildren(el('span'), ...dias, ...SITIOS.flatMap(([s, n]) => [el('b', 'plat ' + s, n), ...F.map(f => { const T = V.dias.filter(d => d.fecha === f), c = el('div', 'casilla'); c.dataset.s = s; c.append(...Array.from({ length: veces }, (_, i) => casilla(T[i], s, n))); return c })]))
     // un solo boton con acento: lo que toca ahora
     const ideas = [...lista('idea'), ...lista('cortado')], rev = lista('revisar'), toca = lista('listo').filter(d => d.pasado), g = $('pubgo'), pon = (x, f, no) => { g.hidden = !x; g.textContent = x || ''; g.onclick = f; g.disabled = !!no }
     if (haciendo) pon(tx('Parar'), () => { haciendo.fuera = true; C.charla('parar') }); else if (toca.length) pon(toca.length === 1 ? tx('Subir 1 vídeo') : tx`Subir ${toca.length} vídeos`, () => ficha(toca[0].dia)); else if (rev.length) pon(rev.length === 1 ? tx('Aprobar 1 vídeo') : tx`Aprobar ${rev.length} vídeos`, () => confirma(rev)); else if (ideas.length) pon(ideas.length === 1 ? tx('Hacer 1 vídeo') : tx`Hacer ${ideas.length} vídeos`, () => hazlos(ideas.map(d => d.dia))); else pon('')
