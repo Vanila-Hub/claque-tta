@@ -81,6 +81,18 @@ const INICIO = {
   /** Reinicia en la version nueva. El proyecto se guarda antes; con algo a medias, espera. */
   async actualiza() { if (trabajos.some(t => ['cola', 'en marcha'].includes(t.estado))) falla('Hay una exportación en marcha. Espera a que acabe'); guardarAuto(); try { await act.instala() } catch (e) { shell.openExternal(`https://github.com/${REPO}/releases/latest`); throw e } setTimeout(() => app.quit(), 300); return act.ver() },
   lista: () => proyectos(),
+  /** Desde la pagina de proyectos: cambiar el nombre o mandar a la papelera. Solo vale con los que salen en esa lista. */
+  async renombrar({ ruta, nombre } = {}) {
+    const n = String(nombre ?? '').trim().slice(0, 80); if (!n) return proyectos(); if (!ruta || ruta === ed.ruta) { INICIO.nombrar(n); if (ed.ruta) asegurar(); return proyectos() }
+    if (!proyectos().some(x => x.ruta === ruta)) falla('Ese proyecto ya no está'); const p = leeJson(ruta) ?? falla('No se puede leer ese proyecto'), fecha = fs.statSync(ruta).mtime; p.nombre = n; escribir(ruta, p); fs.utimesSync(ruta, fecha, fecha); escribir(RECIENTES(), (leeJson(RECIENTES()) ?? []).map(x => x.ruta === ruta ? { ...x, nombre: n } : x)); return proyectos()
+  },
+  async borrar({ ruta } = {}) {
+    const x = proyectos().find(x => ruta ? x.ruta === ruta : x.abierto) ?? falla('Ese proyecto ya no está'), abierto = x.abierto
+    if (abierto) { if (ch?.estado().ocupada) falla('Espera a que termine la IA o pulsa Parar'); clearTimeout(tGuardar) }
+    if (x.ruta && fs.existsSync(x.ruta)) { if (PRUEBA) fs.rmSync(x.ruta); else await shell.trashItem(x.ruta); escribir(RECIENTES(), (leeJson(RECIENTES()) ?? []).filter(y => y.ruta !== x.ruta)) }
+    if (abierto) { ed.actividad.length = 0; ed.cargar(nuevo('Sin título', '9:16', 30)) }
+    return proyectos()
+  },
   async crear({ nombre, formato }) { nombre = String(nombre ?? '').trim().slice(0, 80) || 'Sin título'; const p = nuevo(nombre, formato ?? '9:16', 30); asegurar(); const limpio = nombre.replace(/[^\p{L}\d ._-]/gu, '').replace(/[ .]+$/, '').trim() || 'proyecto', f = libre(path.join(carpetaMia(), limpio), '.clipper'); escribir(f, p); ed.actividad.length = 0; ed.cargar(p, f); ed.registrar(`Proyecto nuevo: ${nombre}`, 'usuario'); return vista() },
   async abrir(f) { const antes = ed.actividad.splice(0); try { await T.proyecto({ accion: 'abrir', ruta: f }, 'usuario') } catch (e) { ed.actividad.push(...antes); throw e } return vista() },
   nombrar(n) { n = String(n ?? '').trim().slice(0, 80); if (n && n !== ed.p.nombre) { ed.p.nombre = n; ed.registrar(`Nombre: ${n}`, 'usuario') } return vista() }
