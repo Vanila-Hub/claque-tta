@@ -71,6 +71,8 @@ try {
   ok('revelar', Object.keys(await T('revelar')).length > 0); ok('ver', !!(await T('ver', { tiempos: [1] })).imagen); ok('revisar', Array.isArray((await T('revisar')).avisos)); ok('mostrar', (await T('mostrar', { tiempo: 1 })).ok !== false)
   // --- pixel ---
   const bu = await T('pixel', { buscar: 'fuego' }), lista = bu.efectos ?? bu.sonidos ?? []; ok('pixel buscar', lista.length > 0); const nom = lista[0]?.efecto ?? lista[0]?.nombre ?? lista[0]; ok('pixel efecto', !!(await T('pixel', { efecto: nom, inicio: 0, dur: 2 })).clip, 'nom: ' + JSON.stringify(nom))
+  // --- por_dentro: lo mismo en 3D ---
+  { const sk = await T('skills', { nombre: 'por-dentro-3d' }), m = /^por_dentro (\{"ambiente"[\s\S]+?\n\]\})$/m.exec(String(sk.texto ?? sk)); if (m) { const r = await T('por_dentro', { ...JSON.parse(m[1]), probar: true }); ok('por_dentro prueba', !!r.imagen) } else omite('por_dentro', 'no encontre el ejemplo en la skill por-dentro-3d') }
   // --- esquema: el ejemplo de la skill, en modo probar (una foto por escena, sin montar) ---
   const sk = await T('skills', { nombre: 'por-dentro' }), texto = String(sk.texto ?? sk), m = /^esquema (\{[\s\S]+?\]\})$/m.exec(texto)
   if (m) { const E = JSON.parse(m[1]); const r = await T('esquema', { ...E, probar: true }); ok('esquema prueba', JSON.stringify(r).includes('imagen') || !!r.imagen) } else omite('esquema', 'no encontre el ejemplo en la skill por-dentro')

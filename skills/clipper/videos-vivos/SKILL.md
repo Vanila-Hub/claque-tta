@@ -90,7 +90,8 @@ Si la persona lo dice o lo eligio en la ventana Estilos (sale en "estado" como d
 | Historias, curiosidades, humor | dibujos, goma, plastilina, inflado, bloques |
 | Drama, dinero, crimen real, tecnologia | cine, nocturno |
 | Accion, retos, deporte | comic, atleta |
-| Por dentro, maquinas, cuerpo, piel, heridas | esquema (herramienta "esquema", guia "por-dentro") |
+| Objetos y maquinas por dentro, montar algo | macro (herramienta "por_dentro", guia "por-dentro-3d") |
+| Cuerpo, piel, heridas, volcanes, tuberias | esquema (herramienta "esquema", guia "por-dentro") |
 | Datos curiosos con personajes | pixel |
 | Internet, espacio, dinero, viajes de algo pequeno | nocturno (azul noche y dorado) |
 | Una vida, una hazana, un heroe pequeno, emocion | ilustrado (cuento de cine) |

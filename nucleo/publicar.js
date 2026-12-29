@@ -97,7 +97,7 @@ export const FORMAS = {
 /** Lo que se le pide a la IA para un video del calendario. */
 export const encargo = (v, hechos, { forma, dibujo, nota, dur = 45 } = {}) => [`Haz un vídeo vertical de unos ${dur} segundos, de principio a fin, sobre este tema: ${v.nombre}.`,
   'El proyecto ya está creado y abierto: trabaja en él, no hagas otro. No me preguntes nada: decide tú y termina.',
-  'Antes de nada, y aunque creas que ya sabes hacerlo, lee con "skills" estas guías y aplícalas: "videos-vivos", "guion-que-engancha", "video-explicativo", "por-dentro" si explica como funciona algo, "sonido-que-se-siente" y, si están, "video-shotcraft" y "motion-principles". Al acabar, usa "ver", "ritmo" y "revisar" y arregla lo que salga.',
+  'Antes de nada, y aunque creas que ya sabes hacerlo, lee con "skills" estas guías y aplícalas: "videos-vivos", "guion-que-engancha", "video-explicativo", "por-dentro-3d" si explica como funciona o se monta algo ("por-dentro" si es el cuerpo o va en pixel art), "sonido-que-se-siente" y, si están, "video-shotcraft" y "motion-principles". Al acabar, usa "ver", "ritmo" y "revisar" y arregla lo que salga.',
   'Nunca una pantalla de texto ni una lista, tampoco al final: personajes u objetos en marcha hasta el último segundo. Si es de acción, deporte o anime, la voz va animada.',
   nota && `Lo que quiero para este tema: ${nota}`,
   'Piensa tú la idea: usa "ideas", apunta diez, y quédate con la que más sorprenda y mejor se vea, con gancho.',

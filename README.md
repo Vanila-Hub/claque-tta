@@ -26,7 +26,7 @@ Hace falta Windows 10 u 11 de 64 bits. No hay que instalar nada más.
 
 ## Qué hace
 
-- **Vídeos desde cero.** Personajes, sitios y cámara en 3D, con 37 estilos para elegir, cada uno con su propio diseño de personajes. Sin Blender. Si no tienes idea, la piensa la IA.
+- **Vídeos desde cero.** Personajes, sitios y cámara en 3D, con 23 estilos para elegir, cada uno con su propio diseño de personajes. Sin Blender. Si no tienes idea, la piensa la IA.
 - **Montar hablando.** Cortes, ritmo, color, música, textos y subtítulos.
 - **Editar desde el texto.** Borras una frase de lo que se dice y se corta del vídeo.
 - **Limpiar grabaciones.** Quita silencios, muletillas y tomas repetidas.

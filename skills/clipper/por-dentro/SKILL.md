@@ -5,6 +5,8 @@ description: Explicar como funciona algo por dentro (maquinas, motores, organos,
 
 # Por dentro
 
+Para un objeto o una maquina en 3D realista (cerradura, reloj, motor, ordenador), usa mejor "por_dentro" (skills {"nombre":"por-dentro-3d"}). Esta guia es la del pixel art: cuerpo, heridas, volcanes, instalaciones con tubos.
+
 "esquema" dibuja un corte de la cosa y la pone en marcha: liquidos que corren por tubos, fuego, rotores que giran, pistones, capas. Tu dices que piezas hay y donde; Clipper pone la luz, el grano, el peso, la voz, los subtitulos y los sonidos.
 
 ## El orden

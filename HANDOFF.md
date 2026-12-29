@@ -1,6 +1,6 @@
 # Clipper: traspaso
 
-29 de diciembre de 2026. Preparada la 0.12.15: arreglado el error de sintaxis de `nucleo/publicar.js` que impedía abrir la 0.12.14; completo el soporte de plataforma por día en el calendario (ponSitio + PUBLICAR.editar), la barra de progreso real de renderizado en «Mis vídeos» (tarjeta del día y cargador superior). Probadas las pruebas de calendario, publicar y la app instalada. La 0.12.14 quedó sin publicar por el fallo de arranque.
+29 de diciembre de 2026. Preparada la **0.13.0**: estilo «Por dentro» en 3D con su herramienta `por_dentro` (ver el final), estilos Batalla de cubos y Manga de acción, página de inicio nueva con proyectos y sesiones, y la semana en rejilla. Pasadas las pruebas `vivo auto estilos cambio-estilo todas idiomas publicar calendario inicio crear guiones revisar texto sencillo proyectos esquema skills por-dentro`. La anterior publicada es la 0.12.15.
 
 ## Qué quiere Franky
 Un editor de vídeo para gente que no sabe editar. Pones vídeos de referencia y tu material, hablas con Claude, acordáis el guion y él monta. Tiene que ser **abrir y usar**: sin buscar repos ni instalar piezas. Para canales, vídeos explicativos y redes, muy basado en CapCut, y combinado con Blender y DaVinci.
@@ -276,7 +276,7 @@ La imagen original sale de un TikTok y es pequeña. Para publicarlo hacen falta 
 
 ## 0.13.0 (29-12-2026)
 - **Completa** está apagada a petición de Franky (botón `disabled` en `#vistas`; `modo()` no la deja abrir). Las pruebas que la usan la encienden ellas. La UI de montaje queda por pensar.
-- **Tres estilos nuevos**: `cubos` (Batalla de cubos, con ejército detrás), `manga` (Manga de acción) y `macro` (Producto por dentro), modos 36 a 38. Salen de tres TikTok de Franky: se copia el oficio, no sus personajes, texturas ni marcas. Son una primera aproximación: los originales tienen bastante más detalle.
+- **Tres estilos nuevos**: `cubos` (Batalla de cubos, con ejército detrás), `manga` (Manga de acción) y `macro` (ahora «Por dentro», con herramienta propia), modos 36 a 38. Salen de tres TikTok de Franky: se copia el oficio, no sus personajes, texturas ni marcas. Son una primera aproximación: los originales tienen bastante más detalle.
 - La semana: una fila por plataforma (cada vídeo va a las tres salvo que se quite) y los temas se arrastran a un día.
 
 ## Copias de estudio en vertical (29-12-2026)
@@ -288,4 +288,14 @@ La imagen original sale de un TikTok y es pequeña. Para publicarlo hacen falta 
   - **Piezas que se atraviesan**: `npx electron herramientas/copia/choques.mjs herramientas/copia/<pc|capsula>.js [desde] [hasta] [paso]` dice qué se mete dentro de qué, cuándo y cuánto (`choques.js`). Pasarlo tras mover cualquier pieza. En el PC lo que queda (menos de 0,45) son piezas encajadas en su sitio; en la cápsula, luz y gas cruzando el café. No mira cristales, chapas perforadas ni efectos de luz: eso, a ojo.
   - Las pasadas de un fotograma no cruzan los cortes (si no, se ven dos planos a la vez).
   - Para comparar, `pinta.mjs video.js hoja.jpg segundos…` saca una hoja; ponerla debajo de los mismos segundos del original.
-- Falta: llevar `pasadas.js` a los estilos de la app (hoy los estilos `cubos`, `manga` y `macro` son bastante más simples) y rehacer el instalador de la 0.13.0, que es anterior a esos tres estilos.
+- Hecho para `macro` (sección siguiente). `cubos` y `manga` siguen siendo más simples que sus copias.
+
+## Estilo «Por dentro» en 3D (0.13.0, 29-12-2026)
+- Pedido de Franky: un solo estilo a partir de las copias del PC y de la cápsula, con ambientes. Id `macro`, nombre «Por dentro», herramienta **`por_dentro`**, guía `skills/clipper/por-dentro-3d`. El de píxel (`esquema`) se queda como «Píxel por dentro». La pelea va aparte (`manga`).
+- La IA da datos (piezas y escenas), nunca código. `nucleo/taller/ficha.js`: palabras y repaso (`repasa`; si la frase dura menos que los movimientos, se aceleran todos a la vez). `taller/`: `piezas.js`, `materiales.js`, `ambientes.js` (taller, estudio, cocina), `motor.js` (pasadas), `choques.js`, `escena.js` (tiempos, cámara, notas y `examen`). Se compila a `ui/taller.js` con `node herramientas/mundo.mjs`: hacerlo tras tocar `taller/` o `ficha.js`.
+- `nucleo/taller/crear.js` pinta con ventanas ocultas: mide lo que tarda y elige 12, 8 o 4 pasadas; si va muy lento, a mitad de tamaño. En el PC de Franky, 32 s de vídeo con voz en unos 80 s. Solo con el procesador, muy lento.
+- `porDentro` en `main.js` es el camino común de `esquema` y `por_dentro` (tabla `DENTRO`).
+- El examen avisa de choques (qué piezas, escena y punto), piezas tapadas, cosas que flotan, escenas quietas y falta de detalle.
+- Mirarlo sin abrir la app: `npx electron herramientas/taller.mjs datos.json salida.jpg` (o `.mp4`). Prueba: `node prueba/por-dentro.mjs` (`--entero`: con voz y exportado). Varias pruebas a la vez: `bash prueba/tanda.sh vivo auto ...`.
+- `prueba/mcp.mjs`, `pantalla`, `completa` y `trans` piden `D`: sin ella tocaban la Clipper abierta de Franky.
+- **Falta**: que una IA pequeña lo use de principio a fin con un tema suyo; solo se ha probado con la cerradura y una lámina de piezas.

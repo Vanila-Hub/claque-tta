@@ -1,5 +1,5 @@
 {
- "guia": "Clipper es el editor de video de este ordenador. El usuario ve en directo lo que haces y deja notas. Los originales nunca se modifican. Antes de tu primer montaje lee \"guia\": trae recetas y ejemplos.\nSin material tambien se hacen videos: \"crear_video\" (escenas animadas), \"esquema\" (como funciona algo por dentro) y \"escena3d\" (Blender). Si hace falta material, buscalo tu con \"buscar_material\" e \"importar\": no pidas al usuario que lo arrastre.\nOrden: estado > proyecto nuevo > importar > mirar (MIRA los clips) > escuchar (silencios, ritmo) > editar > revelar (color) > ver (COMPRUEBA) > revisar (busca fallos). El video es la linea de tiempo: monta siempre ahi. Exportar, solo si lo piden. Tiempos en segundos. Para redes (9:16), estilo CapCut: gancho en los 2 primeros segundos, un cambio visual cada 1-3 s, subtitulos \"caja\" o \"pop\" con las palabras de \"transcribir\", zooms cortos con claves de escala, efectos de sonido en los cortes, y nada importante en el 15 % de arriba ni en el 20 % de abajo. Lee \"notas\" al empezar cada turno y marcalas hechas al resolverlas.",
+ "guia": "Clipper es el editor de video de este ordenador. El usuario ve en directo lo que haces y deja notas. Los originales nunca se modifican. Antes de tu primer montaje lee \"guia\": trae recetas y ejemplos.\nSin material tambien se hacen videos: \"crear_video\" (escenas animadas), \"por_dentro\" (como funciona o se monta algo, en 3D), \"esquema\" (lo mismo en pixel art) y \"escena3d\" (Blender). Si hace falta material, buscalo tu con \"buscar_material\" e \"importar\": no pidas al usuario que lo arrastre.\nOrden: estado > proyecto nuevo > importar > mirar (MIRA los clips) > escuchar (silencios, ritmo) > editar > revelar (color) > ver (COMPRUEBA) > revisar (busca fallos). El video es la linea de tiempo: monta siempre ahi. Exportar, solo si lo piden. Tiempos en segundos. Para redes (9:16), estilo CapCut: gancho en los 2 primeros segundos, un cambio visual cada 1-3 s, subtitulos \"caja\" o \"pop\" con las palabras de \"transcribir\", zooms cortos con claves de escala, efectos de sonido en los cortes, y nada importante en el 15 % de arriba ni en el 20 % de abajo. Lee \"notas\" al empezar cada turno y marcalas hechas al resolverlas.",
  "lista": [
   {
    "name": "estado",
@@ -81,7 +81,7 @@
   },
   {
    "name": "crear_video",
-   "description": "Crea un video desde cero, sin material y sin Blender: tu cuentas que pasa y Clipper lo rueda en 3D, con personajes que actuan, sitios enteros, luz, camara que se mueve y corta cada 2 segundos. Pone SOLO la voz, los subtitulos, la musica de fondo, los sonidos y un estilo que pega con el tema. No preguntes al usuario por nada de eso: sale puesto. En CADA escena escribe \"voz\", la frase que se oye mientras se ve; la escena dura lo que la frase. Es la forma normal de hacer cualquier video.\nLa escena normal es \"plano\": alguien haciendo algo en un sitio. {\"tipo\":\"plano\",\"lugar\":\"mar\",\"hora\":\"noche\",\"clima\":\"lluvia\",\"quien\":[{\"quien\":\"Leo\",\"hace\":\"asustado\"}],\"cosas\":[{\"cosa\":\"barco\",\"donde\":\"fondo\"}],\"pasa\":[\"rayo\"],\"voz\":\"...\"}. Usa el mismo nombre para que sea el mismo personaje, cambia de sitio y de accion en cada escena y ensena con cosas lo que dice la voz. TODAS las escenas son planos, de la primera a la ultima: una pantalla de texto o una lista mata el ritmo.\nPara explicar como es algo por dentro: \"cosas\":[{\"cosa\":\"corte\",\"capas\":[\"piel\",\"grasa\",\"musculo\",\"hueso\"],\"entra\":\"flecha\",\"hasta\":\"musculo\"}] (cortado por la mitad) o [{\"cosa\":\"despiece\",\"piezas\":[{\"pieza\":\"carcasa\",\"etiqueta\":\"Carcasa\"},{\"pieza\":\"iman\",\"etiqueta\":\"Iman\"}]}] (se abre, nombra cada pieza y se vuelve a montar). Cualquier cosa admite \"etiqueta\".\n\"dibujo\" (arriba, uno para todo el video): lo que pida el usuario (esquema, cubos, manga, macro, bloques, cine, dibujos, comic, plastilina, poligonos, pixel, maqueta, papel, linea, grabado, vhs, goma, ukiyo, inflado, atleta, nocturno, ilustrado, muneco). Si no pide ninguno, no lo pongas: manda el que haya elegido en la ventana Estilos.\nUn dato se ensena DENTRO del plano: una cifra es la cosa \"numero\"; comparar, dos cosas con \"etiqueta\"; un grafico, varias \"columna\" con \"alto\" de 0 a 1. Si aun asi mandas una tarjeta de estas, Clipper la convierte en plano:\nportada {titulo, texto?, icono?} · impacto {clave: la palabra o el nombre, ENORME y con marco, titulo?: lo que la presenta (\"Se llama\"), etiqueta?, objeto?: estrella, corazon, rayo, play, flecha, bien, moneda, cubo (macizo, gira en 3D), numero?, unidad?, texto?} · cifra {numero, unidad?, titulo?, texto?, icono?} · lista {titulo?, datos:[\"...\", {nombre,texto?,icono?}]} · comparar {titulo?, datos:[{nombre,valor,icono?},{...}]} · barras {titulo?, datos:[{nombre,valor}]} · viaje {titulo?, icono: lo que se mueve, datos:[{nombre,icono} salida, {nombre,icono} llegada]} · tiempo (fechas) {titulo?, datos:[{nombre:\"2027\",texto}]} · ilustracion {icono, titulo?, texto?} · frase {texto} · cierre {titulo, texto?, icono?}.\nPara ciencias: funcion {datos:[{formula:\"sin(x)\", nombre?}...hasta 4], x:[-5,5], y?, punto:true (recorre la curva), area:[a,b]} · ecuacion {datos:[\"2x + 3 = 11\", {formula:\"x = 4\", texto:\"despejamos\"}]} (paso a paso; entiende ^, /, sqrt) · circulos {objeto: estrella, corazon, rayo, play, flecha, bien, cubo} (la figura se dibuja sola con circulos que giran). Para sonido: musica {medio: id de una musica o voz, icono?, forma: \"barras\" o \"circulo\"} (barras que se mueven con lo que suena).\nfondo: espacio, noche, cielo, bosque, fuego, mar, oscuro, claro, transparente o \"#rrggbb\" (\"transparente\" deja ver el video o el 3D que haya debajo). icono: un emoji o cohete, luna, tierra, sol, planeta, ojo. color: \"#rrggbb\" para resaltar. \"estilo\": NO lo pongas; Clipper elige el que pega con el tema. Solo si el usuario pide un aspecto, uno para todo el video: impacto (letras enormes, rejilla oscura; marcas, noticias), documental (cine, historia, misterio), papel (cuaderno a mano; consejos, recetas), neon (tecnologia, juegos), retro (cartel antiguo), comic (humor, curiosidades), lujo (negro y oro), limpio (blanco; negocios, matematicas), normal. Con un estilo no pongas \"fondo\". dur en segundos (si falta, la justa para leerla). Para cambiar una escena ya puesta: \"cambiar\" con su id y una sola escena.",
+   "description": "Crea un video desde cero, sin material y sin Blender: tu cuentas que pasa y Clipper lo rueda en 3D, con personajes que actuan, sitios enteros, luz, camara que se mueve y corta cada 2 segundos. Pone SOLO la voz, los subtitulos, la musica de fondo, los sonidos y un estilo que pega con el tema. No preguntes al usuario por nada de eso: sale puesto. En CADA escena escribe \"voz\", la frase que se oye mientras se ve; la escena dura lo que la frase. Es la forma normal de hacer cualquier video.\nLa escena normal es \"plano\": alguien haciendo algo en un sitio. {\"tipo\":\"plano\",\"lugar\":\"mar\",\"hora\":\"noche\",\"clima\":\"lluvia\",\"quien\":[{\"quien\":\"Leo\",\"hace\":\"asustado\"}],\"cosas\":[{\"cosa\":\"barco\",\"donde\":\"fondo\"}],\"pasa\":[\"rayo\"],\"voz\":\"...\"}. Usa el mismo nombre para que sea el mismo personaje, cambia de sitio y de accion en cada escena y ensena con cosas lo que dice la voz. TODAS las escenas son planos, de la primera a la ultima: una pantalla de texto o una lista mata el ritmo.\nPara explicar como es algo por dentro: \"cosas\":[{\"cosa\":\"corte\",\"capas\":[\"piel\",\"grasa\",\"musculo\",\"hueso\"],\"entra\":\"flecha\",\"hasta\":\"musculo\"}] (cortado por la mitad) o [{\"cosa\":\"despiece\",\"piezas\":[{\"pieza\":\"carcasa\",\"etiqueta\":\"Carcasa\"},{\"pieza\":\"iman\",\"etiqueta\":\"Iman\"}]}] (se abre, nombra cada pieza y se vuelve a montar). Cualquier cosa admite \"etiqueta\".\n\"dibujo\" (arriba, uno para todo el video): lo que pida el usuario (macro, esquema, cubos, manga, bloques, cine, dibujos, comic, plastilina, poligonos, pixel, maqueta, papel, linea, grabado, vhs, goma, ukiyo, inflado, atleta, nocturno, ilustrado, muneco). Si no pide ninguno, no lo pongas: manda el que haya elegido en la ventana Estilos.\nUn dato se ensena DENTRO del plano: una cifra es la cosa \"numero\"; comparar, dos cosas con \"etiqueta\"; un grafico, varias \"columna\" con \"alto\" de 0 a 1. Si aun asi mandas una tarjeta de estas, Clipper la convierte en plano:\nportada {titulo, texto?, icono?} · impacto {clave: la palabra o el nombre, ENORME y con marco, titulo?: lo que la presenta (\"Se llama\"), etiqueta?, objeto?: estrella, corazon, rayo, play, flecha, bien, moneda, cubo (macizo, gira en 3D), numero?, unidad?, texto?} · cifra {numero, unidad?, titulo?, texto?, icono?} · lista {titulo?, datos:[\"...\", {nombre,texto?,icono?}]} · comparar {titulo?, datos:[{nombre,valor,icono?},{...}]} · barras {titulo?, datos:[{nombre,valor}]} · viaje {titulo?, icono: lo que se mueve, datos:[{nombre,icono} salida, {nombre,icono} llegada]} · tiempo (fechas) {titulo?, datos:[{nombre:\"2027\",texto}]} · ilustracion {icono, titulo?, texto?} · frase {texto} · cierre {titulo, texto?, icono?}.\nPara ciencias: funcion {datos:[{formula:\"sin(x)\", nombre?}...hasta 4], x:[-5,5], y?, punto:true (recorre la curva), area:[a,b]} · ecuacion {datos:[\"2x + 3 = 11\", {formula:\"x = 4\", texto:\"despejamos\"}]} (paso a paso; entiende ^, /, sqrt) · circulos {objeto: estrella, corazon, rayo, play, flecha, bien, cubo} (la figura se dibuja sola con circulos que giran). Para sonido: musica {medio: id de una musica o voz, icono?, forma: \"barras\" o \"circulo\"} (barras que se mueven con lo que suena).\nfondo: espacio, noche, cielo, bosque, fuego, mar, oscuro, claro, transparente o \"#rrggbb\" (\"transparente\" deja ver el video o el 3D que haya debajo). icono: un emoji o cohete, luna, tierra, sol, planeta, ojo. color: \"#rrggbb\" para resaltar. \"estilo\": NO lo pongas; Clipper elige el que pega con el tema. Solo si el usuario pide un aspecto, uno para todo el video: impacto (letras enormes, rejilla oscura; marcas, noticias), documental (cine, historia, misterio), papel (cuaderno a mano; consejos, recetas), neon (tecnologia, juegos), retro (cartel antiguo), comic (humor, curiosidades), lujo (negro y oro), limpio (blanco; negocios, matematicas), normal. Con un estilo no pongas \"fondo\". dur en segundos (si falta, la justa para leerla). Para cambiar una escena ya puesta: \"cambiar\" con su id y una sola escena.",
    "input_schema": {
     "type": "object",
     "properties": {
@@ -1259,8 +1259,146 @@
    "titulo": "Corte limpio de una grabacion"
   },
   {
+   "name": "por_dentro",
+   "description": "Un video que ensena COMO FUNCIONA o COMO SE MONTA una cosa, en 3D realista: tu das las piezas (metal, madera, cristal, cafe...) y Clipper las construye, las abre, las desmonta y las mueve con camara de cine, luz de taller o de estudio, voz, subtitulos, musica y sonidos. Es lo primero para objetos y maquinas: una cerradura, un reloj, un motor, un ordenador, una cafetera. Para el cuerpo, volcanes o instalaciones con muchos tubos va mejor \"esquema\".\nAntes: \"investigacion\" (como es de verdad) y skills {\"nombre\":\"por-dentro-3d\"} (piezas, medidas y un ejemplo entero). Primero con \"probar\":true: da una foto de cada escena y dice que piezas se atraviesan o quedan tapadas; corrige y despues sin \"probar\". Si contesta ESPERA, llama otra vez con {\"seguir\":true}.\npiezas {id, tipo, en:[x,y,z], giro, material, color, dentro, corte...}. tipo: caja, cilindro, esfera, torno, perfil, tubo, engranaje, muelle, tornillo, ventilador, placa, letrero, granos, liquido, flujo, grupo. material: acero, aluminio, laton, cobre, oro, hierro, plastico, goma, madera, ceramica, papel, carton, piedra, tierra, cafe, hueso, carne, cristal, humo, cera o \"#rrggbb\". flujos: luz, electricidad, aire, calor, frio, agua, granos. y es hacia arriba y \"en\" es el centro de la pieza; las medidas, en lo que quieras (cm): se encuadra solo.\nescena: {voz, mira:[ids], cerca, lado, alto, hasta:{mira,cerca,lado,alto}, desmonta:{piezas,hacia}, monta:[ids], corta:{id:grados}, transparenta:[ids], muestra:[ids], quita:[ids], mueve:{id:{por,giro,largo,en,dura}}, marcha:[ids], para:[ids], brilla:[ids], notas:[{texto,en:id}], golpe:true, corte_de_plano:true}.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "piezas": {
+      "anyOf": [
+       {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {},
+         "additionalProperties": {}
+        }
+       },
+       {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      ]
+     },
+     "escenas": {
+      "anyOf": [
+       {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "voz": {
+           "type": "string"
+          },
+          "dur": {
+           "type": "number"
+          }
+         },
+         "additionalProperties": {}
+        }
+       },
+       {
+        "type": "object",
+        "propertyNames": {
+         "type": "string"
+        },
+        "additionalProperties": {}
+       }
+      ]
+     },
+     "ambiente": {
+      "type": "string",
+      "enum": [
+       "taller",
+       "estudio",
+       "cocina"
+      ],
+      "description": "taller: mesa y luz de dia, para montar y maquinas; estudio: oscuro y elegante, para tecnologia; cocina: encimera calida, para comida y casa"
+     },
+     "acento": {
+      "type": "string",
+      "description": "\"#rrggbb\" del brillo y las lineas"
+     },
+     "formato": {
+      "type": "string"
+     },
+     "probar": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "array",
+        "items": {
+         "type": "number"
+        }
+       }
+      ],
+      "description": "true: una foto de cada escena; [2,5]: solo esas"
+     },
+     "cambiar": {
+      "type": "string",
+      "description": "id del clip ya hecho; entonces piezas y escenas llevan solo lo que cambia"
+     },
+     "seguir": {
+      "type": "boolean"
+     },
+     "inicio": {
+      "type": "number"
+     },
+     "sin_voz": {
+      "type": "boolean"
+     },
+     "voz": {
+      "type": "string",
+      "enum": [
+       "lucia",
+       "sara",
+       "elena",
+       "marta",
+       "nora",
+       "hugo",
+       "mateo",
+       "leo",
+       "bruno",
+       "dario",
+       "rodrigo",
+       "ximena"
+      ]
+     },
+     "idioma": {
+      "type": "string"
+     },
+     "animo": {
+      "type": "string",
+      "enum": [
+       "tranquila",
+       "animada"
+      ]
+     },
+     "subtitulos": {
+      "type": "boolean"
+     },
+     "musica": {
+      "type": "boolean"
+     },
+     "sonido": {
+      "type": "boolean"
+     },
+     "datos_del_usuario": {
+      "type": "boolean"
+     }
+    },
+    "additionalProperties": false
+   },
+   "titulo": "Por dentro, en 3D"
+  },
+  {
    "name": "esquema",
-   "description": "Un video que ensena COMO FUNCIONA algo por dentro, en pixel art vivo a 60 imagenes por segundo: depositos, tubos con lo que circula, fuego, bombas y turbinas que giran, pistones, capas de tierra o de cuerpo, y una camara que va a cada pieza. Es la forma normal de explicar maquinas, organos, plantas, volcanes, instalaciones o circuitos. Pone sola la voz, los subtitulos, la musica y los sonidos.\nAntes: \"investigacion\" (como funciona de verdad, paso a paso) y skills {\"nombre\":\"por-dentro\"} (piezas, medidas y un ejemplo entero). Primero con \"probar\":true, que devuelve una foto de cada escena; corrige y despues sin \"probar\". Si contesta ESPERA, llama otra vez con {\"seguir\":true}.\npiezas: hueco, tubo, forma, capas, tejido, celulas, red, rotor, eje, engranaje, piston, cable, chorro, tobera, serpentin. material: metal, cobre, oro, hierro, hueso, plastico, goma, vidrio, hielo, hormigon, madera, roca, tierra, arena, cesped, piel, musculo, grasa, organo, nervio, epidermis, dermis, verde o \"#rrggbb\". sustancia: oxigeno, metano, hidrogeno, agua, agua-caliente, vapor, aire, sangre, sangre-azul, gasolina, aceite, petroleo, lava, humo, gas-caliente, refrigerante, electricidad, veneno, leche, savia, aire_sucio, luz, comida, acido, plasma, sal o \"#rrggbb\". Medidas en pixeles gordos: la pantalla vertical es 270x480 y \"mundo\" es el tamano del dibujo entero.\nescena: {voz, mira: id o [x,y], zoom, hasta:{mira,zoom}, marcha:[ids que arrancan], para:[ids], muestra:[ids], quita:[ids], mueve:{id:[dx,dy]}, notas:[{texto, en: id o [x,y]}], rotulo, golpe:true}. Piel, heridas, sangre y curacion: una sola pieza \"tejido\" y \"fase\" en cada escena (guia, \"La herida\"). \"todo\" vale por todas las piezas.",
+   "description": "Un video que ensena COMO FUNCIONA algo por dentro, en pixel art vivo a 60 imagenes por segundo: depositos, tubos con lo que circula, fuego, bombas y turbinas que giran, pistones, capas de tierra o de cuerpo, y una camara que va a cada pieza. Es la forma normal de explicar organos, plantas, volcanes, instalaciones o circuitos de tubos; para objetos y maquinas en 3D, \"por_dentro\". Pone sola la voz, los subtitulos, la musica y los sonidos.\nAntes: \"investigacion\" (como funciona de verdad, paso a paso) y skills {\"nombre\":\"por-dentro\"} (piezas, medidas y un ejemplo entero). Primero con \"probar\":true, que devuelve una foto de cada escena; corrige y despues sin \"probar\". Si contesta ESPERA, llama otra vez con {\"seguir\":true}.\npiezas: hueco, tubo, forma, capas, tejido, celulas, red, rotor, eje, engranaje, piston, cable, chorro, tobera, serpentin. material: metal, cobre, oro, hierro, hueso, plastico, goma, vidrio, hielo, hormigon, madera, roca, tierra, arena, cesped, piel, musculo, grasa, organo, nervio, epidermis, dermis, verde o \"#rrggbb\". sustancia: oxigeno, metano, hidrogeno, agua, agua-caliente, vapor, aire, sangre, sangre-azul, gasolina, aceite, petroleo, lava, humo, gas-caliente, refrigerante, electricidad, veneno, leche, savia, aire_sucio, luz, comida, acido, plasma, sal o \"#rrggbb\". Medidas en pixeles gordos: la pantalla vertical es 270x480 y \"mundo\" es el tamano del dibujo entero.\nescena: {voz, mira: id o [x,y], zoom, hasta:{mira,zoom}, marcha:[ids que arrancan], para:[ids], muestra:[ids], quita:[ids], mueve:{id:[dx,dy]}, notas:[{texto, en: id o [x,y]}], rotulo, golpe:true}. Piel, heridas, sangre y curacion: una sola pieza \"tejido\" y \"fase\" en cada escena (guia, \"La herida\"). \"todo\" vale por todas las piezas.",
    "input_schema": {
     "type": "object",
     "properties": {
