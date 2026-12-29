@@ -1,8 +1,11 @@
-**Descarga `Clipper-Instalar-0.12.13.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.12.13.exe` and open it.** 64-bit Windows 10 or 11.
+**Descarga `Clipper-Instalar-0.12.14.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.12.14.exe` and open it.** 64-bit Windows 10 or 11.
 
 Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información* y *Ejecutar de todas formas*. Con el *Control inteligente de aplicaciones* activado no se puede abrir. / Clipper is not signed yet: if Windows warns you, choose *More info*, then *Run anyway*. It will not open with *Smart App Control* turned on.
 
 ### Novedades
+- **Selectores de plataforma por día** - debajo de cada día del calendario aparecen botones YouTube/TikTok/Instagram para elegir dónde se publica cada vídeo.
+- **Loader de progreso real** - en «Mis vídeos» la barra muestra el porcentaje real del renderizado (antes mostraba solo el paso del chat).
+- **CRUD de proyectos** - Create/Read/Update/Delete funcionan en el calendario (empezar, ficha, edita, quitar).
 - **Saber cómo van los vídeos sin abrir el editor**: en «Mis vídeos» hay un cargador con el paso actual («Haciendo el vídeo 2 de 8: …» y el paso del chat, p. ej. «Grabando la voz: 2 de 5»…) y barra de progreso. El panel de inicio se repinta solo y desde ahí se empiezan a hacer con un botón. El asistente guarda de verdad los temas y el horario (antes llamaba a acciones que no existían y no hacía nada).
 - **Auto-update desde Ajustes**: al pulsar «Buscar ahora» en Ajustes > Versión, la ventana se queda abierta y muestra el resultado de la comprobación (versión nueva disponible o ya está actualizada). Anteriormente, al hacer esto la ventana se cerraba y hacía falta volverla a abrir para aplicar la actualización. Ahora el proceso es más fluido: se comprueba la versión, se informa al usuario y el botón «Actualizar» permanece activo para cuando se reinicie Clipper.
 - **Sabes cómo van los vídeos sin abrir el editor**: en «Mis vídeos» hay un cargador con el paso actual («Haciendo el vídeo 2 de 8: …» y la barra, que avanza al grabar la voz y al exportar). El panel de inicio se repinta solo y desde ahí se empiezan a hacer con un botón. El asistente guarda de verdad los temas y el horario (antes llamaba a acciones que no existían y no hacía nada).
