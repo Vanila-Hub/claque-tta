@@ -9,6 +9,8 @@ Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información*
 - **El secreto que se abre**: otra forma de contar, para misterios. Una cosa imposible, una sola regla y una investigación en la que cada respuesta abre otra duda, con voz y música de intriga.
 - **Gigantes, vuelos y nubes**: personajes de cualquier tamaño y un sitio nuevo encima de las nubes.
 - **«Píxel por dentro», sin narrador**: ahora lo explican el dibujo en marcha, un rótulo corto que se escribe solo en cada escena, los nombres de las piezas, la música y los sonidos. Se entiende con el móvil en silencio.
+- **Al desinstalar, tú decides**: te pregunta si quieres borrar también las conversaciones, los vídeos programados, los ajustes y las claves, para empezar de cero. Tus vídeos no se tocan.
+- **Gemini CLI**: con su versión actual ya puede usar las herramientas de Clipper desde el chat.
 - **Calendario**: hoy también tiene su vídeo, aunque ya haya pasado la hora de publicar: sale a la siguiente en punto. Se puede cambiar y admite arrastrar temas. Y en un hueco vacío puedes pulsar para poner un vídeo.
 - **Clipper comprueba que el guion siga su forma**: que lo cuente alguien que vive ahí, que la regla se rompa y que cada arreglo traiga el fallo siguiente.
 - **Cielos imposibles**: el mar en el cielo, con peces, o el cielo del color que pida la historia.

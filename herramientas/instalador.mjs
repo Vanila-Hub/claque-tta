@@ -10,6 +10,7 @@ if (faltan.length) throw Error('Faltan en el paquete: ' + faltan.join(', '))
 const [f] = await build({ targets: Platform.WINDOWS.createTarget('nsis'), prepackaged: d, publish: 'never', config: {
   appId: 'es.vanilahub.clipper', productName: 'Clipper', electronVersion: JSON.parse(fs.readFileSync('node_modules/electron/package.json')).version, npmRebuild: false, directories: { output: 'dist/instalador' }, artifactName: 'Clipper-Instalar-${version}.${ext}',
   win: { icon: 'icono.ico', signAndEditExecutable: false },
-  nsis: { oneClick: true, perMachine: false, createDesktopShortcut: 'always', createStartMenuShortcut: true, runAfterFinish: true, deleteAppDataOnUninstall: false, installerLanguages: ['es_ES'], language: '3082', differentialPackage: false, uninstallDisplayName: 'Clipper' }
+  nsis: { oneClick: true, perMachine: false, createDesktopShortcut: 'always', createStartMenuShortcut: true, runAfterFinish: true, deleteAppDataOnUninstall: false, include: path.resolve('herramientas/desinstalar.nsh'), // pregunta si se borran tambien los datos
+    installerLanguages: ['es_ES'], language: '3082', differentialPackage: false, uninstallDisplayName: 'Clipper' }
 } })
 const s = path.resolve('dist', path.basename(f)); fs.copyFileSync(f, s); console.log('Instalador:', s, Math.round(fs.statSync(s).size / 1e6) + ' MB')
