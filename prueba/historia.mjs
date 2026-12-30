@@ -1,6 +1,6 @@
 // El examen de guiones: los que salieron mal de verdad suspenden y los que cuentan algo pasan. Uso: node prueba/historia.mjs [-v]
 import assert from 'node:assert/strict'
-import { imagenFalla } from '../nucleo/mundo.js'
+import { cosaAuto, imagenFalla, mundo } from '../nucleo/mundo.js'
 import { EJEMPLO, examina, gancho, numeros } from '../nucleo/historia.js'
 const v = process.argv.includes('-v'), voz = t => t.trim().split('\n').map(x => x.trim()), mira = (n, L, o) => { const r = examina(L, o); if (v) console.log(`\n== ${n}\n` + [...r.fallos.map(x => ' X ' + x), ...r.avisos.map(x => ' - ' + x)].join('\n')); return r }
 const MAL = {
@@ -29,4 +29,8 @@ assert.match(gancho('Los soldados pisaban al mismo ritmo y cada paso empujaba el
   const voces = [...G.slice(0, 5), G[5].replace('cuarenta', '40'), ...G.slice(6)], datos = [{ id: 'd1', dato: 'En 1831, 74 soldados; cayeron 40 hombres' }]; assert.match(f({ voces, datos, fuentes: [] }), /Cifras.*6 \(40\)/); assert.equal(f({ voces, datos, fuentes: G.map(() => ['d1']) }), '') }
 { const e = (lugar, quien, hace, cosa) => ({ lugar, quien: [{ quien, hace }], cosas: [{ cosa }], voz: 'x' }), m = imagenFalla([e('deck', 'marinero', 'reflota', 'solear'), e('balanza', 'agua', 'desplazada', 'texto'), e('close-up', 'capitan', 'explica', 'cubo'), e('mar', 'barco', 'flota', 'barco'), e('mar', 'observador', 'piensa', 'barco'), e('mar', 'buzo', 'piensa', 'barco')]).join('\n'); assert.match(m, /no va a contar/); assert.match(m, /agua, barco/); assert.match(m, /gente distinta/)
   assert.deepEqual(imagenFalla(['mar', 'agua', 'mar', 'cocina'].map(l => e(l, 'Leo', 'suelta', 'bloque de acero'))), []) }
+assert.match(imagenFalla(['mar', 'mar', 'cocina', 'mar', 'campo'].map(lugar => ({ lugar, quien: [{ quien: 'narrador', hace: 'habla' }], voz: 'x' }))).join(), /solo hay alguien hablando/); for (const [t, c] of [['Así los barcos pueden cargar', 'barco'], ['Un bloque se hunde rápidamente', 'cubo'], ['Corre rápidamente', undefined], ['Su mente falla', '🧠'], ['El coche tarda dos horas', 'coche']]) assert.equal(cosaAuto(t)?.cosa, c, t)
+{ const L = ['castillo', 'castillo', 'desierto', 'castillo'].map(lugar => ({ lugar, quien: [{ quien: 'Arturo', hace: 'camina' }], cosas: [{ cosa: 'trono' }], voz: 'Arturo saca la espada' })); assert.match(imagenFalla(L).join(), /Arturo: la voz los nombra/); assert.deepEqual(imagenFalla(L, { Arturo: { armadura: '#8d949b', corona: true } }), []); const q = mundo(L[0], 0, { Arturo: { armadura: 'gris', capa: '#2c6b3f', corona: true, pecho: 'ESTRELLA' } }).quien[0]; assert.deepEqual([q.armadura, q.capa, q.corona, q.pecho], ['#9aa1a8', '#2c6b3f', true, 'estrella']) }
+assert.deepEqual(numeros('escribe dos coma cero cero veinticuatro y mide tres coma catorce'), numeros('2,0024 y 3.14')); assert.deepEqual(numeros('que coma dos peras'), [2])
+{ const c = [], m = mundo({ lugar: 'taller', quien: [{ quien: 'Leo', hace: 'se hunde' }], cosas: [{ cosa: 'barco' }] }, 0, {}, { cambio: (x, f) => f && c.push(x) }); assert.deepEqual([m.lugar, m.quien[0].hace, c.length], ['laboratorio', 'cae', 0]) }
 console.log('historia: bien')

@@ -16,7 +16,7 @@ const VALE = { un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis
 for (const [u, n] of [['uno', 1], ['un', 1], ['dos', 2], ['tres', 3], ['cuatro', 4], ['cinco', 5], ['seis', 6], ['siete', 7], ['ocho', 8], ['nueve', 9]]) { VALE['veinti' + u] = 20 + n; if (![1, 5, 7, 9].includes(n)) VALE[u + 'cientos'] = n * 100 }
 /** Los numeros de una frase, tambien los escritos con letra: "mil novecientos treinta y dos" es 1932. */
 export function numeros(s) {
-  const T = llano(s).replace(/(\d)[.,](?=\d)/g, '$1').replace(/cientas\b/g, 'cientos').match(/[a-z]+|\d+|[^\sa-z\d]/g) ?? [], R = []; let a = 0, b = 0, va = false; const deja = () => { if (va) R.push(a + b); a = b = 0; va = false }
+  const T = llano(s).replace(/\b([a-z]+) (?:coma|punto|point) ((?:(?:cero|zero) )*)([a-z]+(?: y (?:uno?|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve)\b)?)/g, (m, e, z, d) => { const n = d.split(' y ').map(p => VALE[p]); return (VALE[e] || e === 'cero') && n.every(Boolean) ? (VALE[e] ?? 0) + '0'.repeat(z.split(' ').length - 1) + n.reduce((x, y) => x + y, 0) + ' ' : m }).replace(/(\d)[.,](?=\d)/g, '$1').replace(/cientas\b/g, 'cientos').match(/[a-z]+|\d+|[^\sa-z\d]/g) ?? [], R = []; let a = 0, b = 0, va = false; const deja = () => { if (va) R.push(a + b); a = b = 0; va = false }
   T.forEach((p, i) => { if (/^\d+$/.test(p)) { deja(); R.push(+p) } else if (p === 'y' && va && b >= 30 && b % 10 === 0 && VALE[T[i + 1]] < 10) return; else if (p === 'mil') { a = (b || 1) * 1000; b = 0; va = true } else if (VALE[p]) { const n = VALE[p]; if (va && b && (n >= 100 || b % 10 || n >= 10 && b % 100)) deja(); b += n; va = true } else deja() }); deja(); return R
 }
 /** Que le falta a una primera frase para parar a alguien. Vacio: vale. */
@@ -100,5 +100,6 @@ export const REPASO = `BORRADOR. Ahora haz de alguien que no sabe nada del tema 
 2. ¿La frase siguiente contesta de verdad lo que pone en "abre"? Si no, cambia una de las dos.
 3. ¿Que frase se puede borrar sin que se note? Borrala.
 4. ¿Hay alguna palabra mal escrita? La voz la leera tal cual. ¿Has copiado alguna cifra del ejemplo? Fuera.
-5. ¿El gancho es el mejor de los cinco? ¿Que diria al mandarselo a un amigo?
+5. Con el sonido quitado, ¿se reconoceria a cada personaje por su ropa y su sitio? Preparalo ya en "reparto".
+6. ¿El gancho es el mejor de los cinco? ¿Que diria al mandarselo a un amigo?
 Reescribe lo que falle, aunque sea entero, y vuelve a guardar con "guion". Hasta entonces no se graba la voz.`

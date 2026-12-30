@@ -117,7 +117,7 @@
         },
         "lugar": {
          "type": "string",
-         "description": "pueblo, ciudad, campo, bosque, playa, mar, submarino, montana, desierto, habitacion, oficina, aula, laboratorio, cocina, luna, espacio, datos, estudio, estadio, ring"
+         "description": "pueblo, ciudad, campo, bosque, playa, mar, submarino, montana, desierto, habitacion, oficina, aula, laboratorio, cocina, luna, espacio, datos, estudio, estadio, ring, castillo"
         },
         "hora": {
          "type": "string",
@@ -133,6 +133,10 @@
         "rotulo": {
          "type": "string",
          "description": "de 1 a 4 palabras arriba; opcional"
+        },
+        "pantalla": {
+         "type": "string",
+         "description": "lo que pone la pantalla o la pizarra del sitio (laboratorio, oficina, aula)"
         },
         "sello": {
          "type": "string",
@@ -202,7 +206,7 @@
             "properties": {
              "cosa": {
               "type": "string",
-              "description": "capsula, arbol, casa, edificio, coche, barco, avion, cohete, satelite, planeta, sol, luna, moneda, monedas, billetes, caja, cofre, ordenador, movil, libro, libros, bombilla, reloj, taza, maceta, mesa, silla, pantalla, cartel, flecha, engranaje, nube, fuego, volcan, servidor, corazon, estrella, globo, pez, roca, muro, escalera, torre, farola, gota, atomo, iman, pila, cubo, esfera, cilindro, cono, aro, torno, tubo, balon, balon-americano, porteria, trofeo, numero, faro, corte, despiece, columna, pierna o un emoji"
+              "description": "capsula, arbol, casa, edificio, coche, barco, avion, cohete, satelite, planeta, sol, luna, moneda, monedas, billetes, caja, cofre, ordenador, movil, libro, libros, bombilla, reloj, taza, maceta, mesa, silla, pantalla, cartel, flecha, engranaje, nube, fuego, volcan, servidor, corazon, estrella, globo, pez, roca, muro, escalera, torre, farola, gota, atomo, iman, pila, cubo, esfera, cilindro, cono, aro, torno, tubo, balon, balon-americano, porteria, trofeo, numero, faro, corte, despiece, columna, pierna, trono, pizarra, maquina o un emoji"
              },
              "alto": {
               "type": "number",
@@ -635,6 +639,53 @@
          "type": "string"
         },
         "pantalon": {
+         "type": "string"
+        },
+        "barba": {
+         "type": "boolean"
+        },
+        "gafas": {
+         "type": "boolean"
+        },
+        "gorro": {
+         "type": "boolean"
+        },
+        "corona": {
+         "type": "boolean"
+        },
+        "pecho": {
+         "type": "string",
+         "description": "estrella, circulo o franjas"
+        },
+        "pecho_color": {
+         "type": "string"
+        },
+        "armadura": {
+         "type": "string",
+         "description": "color del metal"
+        },
+        "mascara": {
+         "type": "string",
+         "description": "mascara de metal, su color"
+        },
+        "capucha": {
+         "type": "string"
+        },
+        "capa": {
+         "type": "string"
+        },
+        "tunica": {
+         "type": "string",
+         "description": "hasta los pies"
+        },
+        "traje": {
+         "type": "string",
+         "description": "de cuerpo entero"
+        },
+        "bata": {
+         "type": "string"
+        },
+        "escudo": {
          "type": "string"
         }
        },
