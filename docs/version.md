@@ -1,13 +1,16 @@
-**Descarga `Clipper-Instalar-0.16.0.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.16.0.exe` and open it.** 64-bit Windows 10 or 11.
+**Descarga `Clipper-Instalar-0.17.0.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.17.0.exe` and open it.** 64-bit Windows 10 or 11.
 
 Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información* y *Ejecutar de todas formas*. Con el *Control inteligente de aplicaciones* activado no se puede abrir. / Clipper is not signed yet: if Windows warns you, choose *More info*, then *Run anyway*. It will not open with *Smart App Control* turned on.
 
 ### Novedades
+- **Conectar con YouTube**: un botón en Publicar. Entras con tu cuenta de Google en el navegador y Clipper sube a tu canal los vídeos que apruebes. La primera vez, una guía de cinco pasos te ayuda a registrar Clipper en Google. Puedes quitar el permiso cuando quieras.
+- **Los vídeos del calendario, ordenados**: una carpeta por día y, dentro, una por plataforma (YouTube, TikTok, Instagram). Al lado de cada vídeo va un texto con su título, descripción y etiquetas para copiar y pegar. Si cambias el título, el día o las plataformas, las carpetas se corrigen solas.
+- **Arreglado**: un vídeo al que le quitas YouTube ya no se sube allí.
+
+### De versiones anteriores
 - **Dos estilos nuevos para jugar desde casa: «Reto de dedos» y «Reto de pies»**. Las notas caen al compás y quien mira las sigue: toca cada dedo con el pulgar, o pisa en un concierto de bloques con público, trampas y modo turbo. Por niveles, cada vez más difíciles.
 - **Sobre la canción que elijas**: Clipper le encuentra el ritmo, empieza cerca del estribillo y pone las notas donde pega. Si no eliges ninguna, compone la suya.
 - **Sin narrador y hechos de una vez**: dile a la IA «hazme un reto de dedos con esta canción». También se pueden programar en el calendario.
-
-### De versiones anteriores
 - **Estilo nuevo «En este pueblo»**: muñecos de cajas con ropa de tela y pelo a mechones, en un pueblo gastado con luz de película, y vecinos haciendo su vida detrás.
 - **Tres formas nuevas de contar**, con ejemplo entero para la IA: «En este pueblo…» (una regla imposible, contada por la única persona a la que no le pasa), «el don inútil» (el poder más tonto acaba salvando a todos) y «construye, falla, arregla» (un invento pieza a pieza). También el «¿qué pasaría si…?» contado como un plan de obra.
 - **Dos voces, no siempre la de hombre**: cada vídeo lo narra una mujer o un hombre, por turnos, con más ánimo y a un ritmo que se sigue. Un personaje puede decir sus frases con otra voz.
