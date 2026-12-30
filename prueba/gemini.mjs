@@ -1,0 +1,35 @@
+// Una sesion del Gemini CLI DE VERDAD dentro de Clipper, en un ordenador limpio. Lo unico de mentira es Google: contesta un servidor de esta misma prueba,
+// asi no hace falta la cuenta ni la clave de nadie. Uso: node prueba/gemini.mjs [Clipper.exe]   (necesita "gemini" en el PATH; sin ruta, usa el codigo de esta carpeta)
+import assert from 'node:assert/strict'
+import { execFileSync, spawn } from 'node:child_process'
+import fs from 'node:fs'
+import http from 'node:http'
+import path from 'node:path'
+const EXE = process.argv[2] && path.resolve(process.argv[2]), D = path.resolve('prueba/sal/gemini'), CASA = path.join(D, 'casa'), G = path.join(CASA, '.gemini'), PU = 9377, dorme = s => new Promise(r => setTimeout(r, s * 1000))
+const busca = (process.env.PATH ?? process.env.Path).split(path.delimiter).find(d => fs.existsSync(path.join(d, 'gemini.cmd'))); if (!busca) { console.log('FALTA: no hay "gemini" en este ordenador'); process.exit(2) }
+fs.rmSync(D, { recursive: true, force: true }); fs.mkdirSync(G, { recursive: true }); console.log('gemini', execFileSync('cmd.exe', ['/d', '/c', 'gemini', '--version'], { encoding: 'utf8' }).trim())
+// el Google de mentira: primero pide la herramienta "editar" de Clipper y, cuando ya la tiene, contesta
+const visto = [], google = http.createServer((q, r) => { let b = ''; q.on('data', d => { b += d }); q.on('end', () => {
+  let j = {}; try { j = JSON.parse(b) } catch {} const F = (j.tools ?? []).flatMap(t => t.functionDeclarations ?? []).map(f => f.name), C = j.contents ?? [], ult = C.at(-1)?.parts ?? [], ya = ult.find(p => p.functionResponse), nom = F.find(n => /clipper.*editar$/.test(n)); visto.push({ url: q.url, F, ult: JSON.stringify(ult).slice(0, 1500) })
+  if (/countTokens/.test(q.url)) { r.setHeader('content-type', 'application/json'); return r.end('{"totalTokens":100}') }
+  const parte = !F.length ? { text: '{"reasoning":"facil","model_choice":"flash"}' } : ya ? { text: 'Hecho: he puesto el título.' } : nom && /titulo/.test(b) ? { functionCall: { name: nom, args: { operaciones: [{ op: 'poner', pista: 'G1', texto: 'HOLA DESDE GEMINI', inicio: 0, dur: 3 }] } } } : { text: 'Hola, soy Gemini.' }
+  const R = JSON.stringify({ candidates: [{ index: 0, content: { role: 'model', parts: [parte] }, finishReason: 'STOP' }], usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 5, totalTokenCount: 15 } })
+  if (/stream/i.test(q.url)) { r.setHeader('content-type', 'text/event-stream'); r.end(`data: ${R}\n\n`) } else { r.setHeader('content-type', 'application/json'); r.end(R) } }) }); await new Promise(r => google.listen(0, '127.0.0.1', r))
+const S = process.env.SystemRoot, env = { SystemRoot: S, windir: S, ComSpec: path.join(S, 'System32/cmd.exe'), TEMP: process.env.TEMP, TMP: process.env.TEMP, USERPROFILE: CASA, HOME: CASA, APPDATA: process.env.APPDATA, LOCALAPPDATA: path.join(CASA, 'l'), CLIPPER_PRUEBA: D, PATH: [busca, path.dirname(process.execPath), path.join(S, 'System32'), ...(EXE ? [] : [path.resolve('../Clipper/resources/ff')])].join(path.delimiter) }
+const app = EXE ? spawn(EXE, [`--remote-debugging-port=${PU}`], { env, stdio: ['ignore', 'pipe', 'pipe'] }) : spawn((await import('electron')).default, ['.', `--remote-debugging-port=${PU}`], { env, stdio: ['ignore', 'pipe', 'pipe'] }); let log = '', mal = 0; for (const s of [app.stdout, app.stderr]) s.on('data', d => { log += d })
+const cuenta = (t, x) => console.log(process.env.GITHUB_ACTIONS ? `::${t} title=Gemini::${String(x).replace(/%/g, '%25').replace(/\r?\n/g, '%0A').slice(0, 3500)}` : x)
+try {
+  for (let i = 0; i < 120 && !log.includes('LISTA'); i++) await dorme(.25); assert.ok(log.includes('LISTA'), 'no abre: ' + log.slice(-800))
+  const pg = (await (await fetch(`http://127.0.0.1:${PU}/json`)).json()).find(p => p.url.includes('index.html')), ws = new WebSocket(pg.webSocketDebuggerUrl); await new Promise(r => { ws.onopen = r }); let n = 0; const esp = new Map(); ws.onmessage = m => { const j = JSON.parse(m.data); if (j.id) esp.get(j.id)(j.result ?? j) }
+  const cdp = (m, p = {}) => new Promise(r => { esp.set(++n, r); ws.send(JSON.stringify({ id: n, method: m, params: p })) }), js = async e => { const r = await cdp('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description ?? 'js'); return r.result?.value }, foto = async f => fs.writeFileSync(path.join(D, f + '.png'), Buffer.from((await cdp('Page.captureScreenshot')).data, 'base64'))
+  const hasta = async (e, d, s = 10) => { for (let i = 0; i < s * 5; i++) { if (await js(e)) return; await dorme(.2) } assert.fail(d + ' | ' + await js(`document.getElementById('charla').innerText.slice(0,900)`)) }, di = async x => { await js(`document.getElementById('tc').value=${JSON.stringify(x)};document.getElementById('fc').requestSubmit()`); await dorme(.5); await hasta(`document.getElementById('parar').hidden`, 'no termina', 120) }, feed = () => js(`document.getElementById('feed').innerText`)
+  await cdp('Runtime.enable'); while (!await js('!!window.prueba')) await dorme(.1); await js('prueba.sal()')
+  await js('prueba.conexion()'); await dorme(.5); await js(`document.querySelector('#ias [data-ia="gemini-cli"]').click()`); assert.ok(await js(`document.getElementById('ck').hidden`), 'pide clave'); await js(`document.getElementById('fk').requestSubmit()`); await hasta(`!document.getElementById('dc').open`, 'no conecta', 30); cuenta('notice', '1. Clipper encuentra Gemini y abre la sesion')
+  await di('hola'); assert.match(await feed(), /Gemini CLI no tiene la sesión iniciada/); await foto('sin-cuenta'); cuenta('notice', '2. Sin cuenta de Google, lo dice claro')
+  // como si la persona ya hubiera entrado: lo guarda Gemini en su carpeta, no Clipper
+  fs.writeFileSync(path.join(G, 'settings.json'), JSON.stringify({ security: { auth: { selectedType: 'gemini-api-key' } } })); fs.writeFileSync(path.join(G, '.env'), `GEMINI_API_KEY=de-mentira\nGOOGLE_GEMINI_BASE_URL=http://127.0.0.1:${google.address().port}\n`)
+  await di('hola otra vez'); assert.match(await feed(), /Hola, soy Gemini/); cuenta('notice', '3. Gemini contesta en el chat')
+  await di('pon un titulo'); assert.match(await feed(), /he puesto el título/); const p = await js('clipper.vista().then(v=>v.p)'); assert.ok(p.clips.some(c => c.texto === 'HOLA DESDE GEMINI'), 'no ha editado: ' + JSON.stringify(p.clips).slice(0, 300)); await foto('edita')
+  const F = [...new Set(visto.flatMap(v => v.F))]; assert.ok(F.some(x => /clipper/.test(x)), 'sin herramientas'); assert.ok(!F.some(x => /shell|write_file|^replace$/.test(x)), 'tiene terminal o cambia archivos: ' + F.join()); cuenta('notice', `4. Gemini usa Clipper y pone el titulo en el video. Herramientas de Clipper: ${F.filter(x => /clipper/.test(x)).length}; las demas: ${F.filter(x => !/clipper/.test(x)).join(', ')}`); console.log('gemini: bien')
+} catch (e) { mal = 1; cuenta('error', `${e.message}\n--- pedido a Google: ${visto.length} ${JSON.stringify(visto.slice(-3)).slice(0, 1200)}\n--- app: ${log.slice(-900)}`) }
+app.kill(); google.close(); setTimeout(() => process.exit(mal), 500)
