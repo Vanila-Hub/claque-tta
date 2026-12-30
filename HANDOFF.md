@@ -328,3 +328,13 @@ La imagen original sale de un TikTok y es pequeña. Para publicarlo hacen falta 
 - Escena: `cielo` («mar» o un color). Cosas nuevas: `ola`, `charco`, `agujero`. `traje` lleva camisa y corbata en los muñecos de bloques.
 - Mirar escenas sueltas sin abrir la app: `npx electron prueba/hoja.mjs datos.json salida.jpg`.
 - Reddit no se pudo leer (bloqueado): lo que se sabe de cómo se hacen esos vídeos viene de guías y de dos repos MIT (`playlikemen/roblox-reels-skill`, `laSenu/roblox-in-this-town`), leídos, no copiados.
+
+## Retos de ritmo: estilos «Reto de dedos» y «Reto de pies» (0.16.0, 30-12-2026)
+
+De dos reels que mandó Franky (una mano con cuatro carriles; dos pies de bloques en un concierto). El TikTok del desierto lo descartó: ya es «En este pueblo».
+
+- `nucleo/reto/ficha.js`: datos, examen y `partitura` (siempre igual para el mismo título; respeta lo que un cuerpo puede hacer). `musica.js`: compone la canción encima de las notas. `crear.js`: sigue una canción importada (`escucha`), fotos y vídeo con el sonido DENTRO, para que no se descuadre.
+- `reto/`: `mano.js` (la mano se calcula en la tarjeta gráfica, sin modelo), `dedos.js`, `pies.js` (usa el motor de `taller/`). Se compila con `node herramientas/mundo.mjs` a `ui/reto.js`.
+- Herramienta `reto`, guía `skills/clipper/reto-de-ritmo`. Sin narrador ni guion. **Siempre pide canción** (`medio`); `aire` es solo para cuando no hay. Franky no quiere avisos de derechos en este estilo. Clipper no descarga canciones.
+- Medido: con canción importada las notas caen con 2-11 ms de error. Un vídeo de 35-39 s tarda unos 3 minutos en su PC.
+- Pruebas: `prueba/reto.mjs` y el trozo «reto» de `prueba/todas.mjs`. Sin probar: canciones de verdad con cambios de velocidad, y hacerlo en un PC sin tarjeta gráfica (irá lento y más pequeño).

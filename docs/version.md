@@ -1,8 +1,13 @@
-**Descarga `Clipper-Instalar-0.15.0.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.15.0.exe` and open it.** 64-bit Windows 10 or 11.
+**Descarga `Clipper-Instalar-0.16.0.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.16.0.exe` and open it.** 64-bit Windows 10 or 11.
 
 Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información* y *Ejecutar de todas formas*. Con el *Control inteligente de aplicaciones* activado no se puede abrir. / Clipper is not signed yet: if Windows warns you, choose *More info*, then *Run anyway*. It will not open with *Smart App Control* turned on.
 
 ### Novedades
+- **Dos estilos nuevos para jugar desde casa: «Reto de dedos» y «Reto de pies»**. Las notas caen al compás y quien mira las sigue: toca cada dedo con el pulgar, o pisa en un concierto de bloques con público, trampas y modo turbo. Por niveles, cada vez más difíciles.
+- **Sobre la canción que elijas**: Clipper le encuentra el ritmo, empieza cerca del estribillo y pone las notas donde pega. Si no eliges ninguna, compone la suya.
+- **Sin narrador y hechos de una vez**: dile a la IA «hazme un reto de dedos con esta canción». También se pueden programar en el calendario.
+
+### De versiones anteriores
 - **Estilo nuevo «En este pueblo»**: muñecos de cajas con ropa de tela y pelo a mechones, en un pueblo gastado con luz de película, y vecinos haciendo su vida detrás.
 - **Tres formas nuevas de contar**, con ejemplo entero para la IA: «En este pueblo…» (una regla imposible, contada por la única persona a la que no le pasa), «el don inútil» (el poder más tonto acaba salvando a todos) y «construye, falla, arregla» (un invento pieza a pieza). También el «¿qué pasaría si…?» contado como un plan de obra.
 - **Dos voces, no siempre la de hombre**: cada vídeo lo narra una mujer o un hombre, por turnos, con más ánimo y a un ritmo que se sigue. Un personaje puede decir sus frases con otra voz.
@@ -15,8 +20,6 @@ Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información*
 - **Clipper comprueba que el guion siga su forma**: que lo cuente alguien que vive ahí, que la regla se rompa y que cada arreglo traiga el fallo siguiente.
 - **Cielos imposibles**: el mar en el cielo, con peces, o el cielo del color que pida la historia.
 - **Más cosas para las escenas**: una ola gigante, un charco, un agujero, trajes con corbata y pelo revuelto.
-
-### De versiones anteriores
 - **Guiones que cuentan una historia**: antes de grabar la voz, Clipper examina el guion (que enganche en la primera frase, que cada escena conteste a la anterior y que el final cierre) y se lo devuelve a la IA si no llega. Con ocho formas de contar, entre ellas «el porqué por piezas», la de los vídeos que no te dejan irte.
 - **Personajes que se reconocen**: armadura, máscara, capucha, capa, túnica, traje, bata, escudo y corona, en todos los estilos menos los de píxel. Un rey ya no sale con camisa.
 - **Se ve lo que se oye**: si la voz habla de un barco, sale un barco. Clipper devuelve las escenas donde solo hay alguien hablando y no deja ninguna vacía.
