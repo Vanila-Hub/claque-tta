@@ -5,7 +5,7 @@ const PI = Math.PI, VERDE = { campo: '#3f8f35', bosque: '#2c6b3a', pueblo: '#4a8
 const hoja = (l, w) => { const s = new T.Shape(); s.moveTo(0, 0); s.quadraticCurveTo(w, l * .45, 0, l); s.quadraticCurveTo(-w, l * .45, 0, 0); const g = new T.ShapeGeometry(s, 10), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, .35 * p.getY(i) ** 2 / l - Math.abs(p.getX(i)) * .4); g.computeVertexNormals(); return g }
 /** Un grupo que sigue a la camara, o nada si ese sitio no lo pide. */
 export function cerca(m) {
-  if (m.encima || m.gris || m.semilla % 3 === 2) return null
+  if (m.encima || m.gris || m.dibujo === 'barrio' && !['campo', 'bosque'].includes(m.lugar) || m.semilla % 3 === 2) return null
   const r = azar('cerca' + m.lugar + m.semilla), g = new T.Group(), L = [], lado = m.semilla % 2 ? 1 : -1, esquina = (x, y, k = 1) => { const e = new T.Group(); e.userData.en = [x, y, k]; g.add(e); L.push(e); return e }
   if (VERDE[m.lugar]) for (const s of [lado, -lado]) { const e = esquina(s * 1.02, -1.06, s === lado ? 1 : .7), n = 7; for (let i = 0; i < n; i++) { const c = new T.Color(VERDE[m.lugar]).multiplyScalar(.6 + .5 * r()), o = forma(hoja(.5 + .35 * r(), .1 + .05 * r()), mat(c, { dos: true, r: .7 })); o.rotation.set(-.2 + .5 * r(), .6 * (r() - .5), (i / (n - 1) - .5) * 2.1 + s * .25); e.add(o) } }
   else if (ROCA[m.lugar]) for (const s of [lado, -lado]) { const e = esquina(s * 1.05, -1.1, s === lado ? 1 : .6); for (let i = 0; i < 3; i++) { const o = forma(new T.DodecahedronGeometry(.2 + .13 * r(), 0), mat(new T.Color(ROCA[m.lugar]).multiplyScalar(.6 + .3 * r()), { r: 1, plano: true }), (i - 1) * .22, .04 * i, -.1 * i); o.rotation.set(r() * 3, r() * 3, r() * 3); e.add(o) } }

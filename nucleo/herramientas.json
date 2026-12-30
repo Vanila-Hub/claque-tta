@@ -81,7 +81,7 @@
   },
   {
    "name": "crear_video",
-   "description": "Crea un video desde cero, sin material y sin Blender: tu cuentas que pasa y Clipper lo rueda en 3D, con personajes que actuan, sitios enteros, luz, camara que se mueve y corta cada 2 segundos. Pone SOLO la voz, los subtitulos, la musica de fondo, los sonidos y un estilo que pega con el tema. No preguntes al usuario por nada de eso: sale puesto. En CADA escena escribe \"voz\", la frase que se oye mientras se ve; la escena dura lo que la frase. Es la forma normal de hacer cualquier video.\nLa escena normal es \"plano\": alguien haciendo algo en un sitio. {\"tipo\":\"plano\",\"lugar\":\"mar\",\"hora\":\"noche\",\"clima\":\"lluvia\",\"quien\":[{\"quien\":\"Leo\",\"hace\":\"asustado\"}],\"cosas\":[{\"cosa\":\"barco\",\"donde\":\"fondo\"}],\"pasa\":[\"rayo\"],\"voz\":\"...\"}. Usa el mismo nombre para que sea el mismo personaje, cambia de sitio y de accion en cada escena y ensena con cosas lo que dice la voz. TODAS las escenas son planos, de la primera a la ultima: una pantalla de texto o una lista mata el ritmo.\nPara explicar como es algo por dentro: \"cosas\":[{\"cosa\":\"corte\",\"capas\":[\"piel\",\"grasa\",\"musculo\",\"hueso\"],\"entra\":\"flecha\",\"hasta\":\"musculo\"}] (cortado por la mitad) o [{\"cosa\":\"despiece\",\"piezas\":[{\"pieza\":\"carcasa\",\"etiqueta\":\"Carcasa\"},{\"pieza\":\"iman\",\"etiqueta\":\"Iman\"}]}] (se abre, nombra cada pieza y se vuelve a montar). Cualquier cosa admite \"etiqueta\".\n\"dibujo\" (arriba, uno para todo el video): lo que pida el usuario (macro, esquema, cubos, manga, bloques, cine, dibujos, comic, plastilina, poligonos, pixel, maqueta, papel, linea, grabado, vhs, goma, ukiyo, inflado, atleta, nocturno, ilustrado, muneco). Si no pide ninguno, no lo pongas: manda el que haya elegido en la ventana Estilos.\nUn dato se ensena DENTRO del plano: una cifra es la cosa \"numero\"; comparar, dos cosas con \"etiqueta\"; un grafico, varias \"columna\" con \"alto\" de 0 a 1. Si aun asi mandas una tarjeta de estas, Clipper la convierte en plano:\nportada {titulo, texto?, icono?} · impacto {clave: la palabra o el nombre, ENORME y con marco, titulo?: lo que la presenta (\"Se llama\"), etiqueta?, objeto?: estrella, corazon, rayo, play, flecha, bien, moneda, cubo (macizo, gira en 3D), numero?, unidad?, texto?} · cifra {numero, unidad?, titulo?, texto?, icono?} · lista {titulo?, datos:[\"...\", {nombre,texto?,icono?}]} · comparar {titulo?, datos:[{nombre,valor,icono?},{...}]} · barras {titulo?, datos:[{nombre,valor}]} · viaje {titulo?, icono: lo que se mueve, datos:[{nombre,icono} salida, {nombre,icono} llegada]} · tiempo (fechas) {titulo?, datos:[{nombre:\"2027\",texto}]} · ilustracion {icono, titulo?, texto?} · frase {texto} · cierre {titulo, texto?, icono?}.\nPara ciencias: funcion {datos:[{formula:\"sin(x)\", nombre?}...hasta 4], x:[-5,5], y?, punto:true (recorre la curva), area:[a,b]} · ecuacion {datos:[\"2x + 3 = 11\", {formula:\"x = 4\", texto:\"despejamos\"}]} (paso a paso; entiende ^, /, sqrt) · circulos {objeto: estrella, corazon, rayo, play, flecha, bien, cubo} (la figura se dibuja sola con circulos que giran). Para sonido: musica {medio: id de una musica o voz, icono?, forma: \"barras\" o \"circulo\"} (barras que se mueven con lo que suena).\nfondo: espacio, noche, cielo, bosque, fuego, mar, oscuro, claro, transparente o \"#rrggbb\" (\"transparente\" deja ver el video o el 3D que haya debajo). icono: un emoji o cohete, luna, tierra, sol, planeta, ojo. color: \"#rrggbb\" para resaltar. \"estilo\": NO lo pongas; Clipper elige el que pega con el tema. Solo si el usuario pide un aspecto, uno para todo el video: impacto (letras enormes, rejilla oscura; marcas, noticias), documental (cine, historia, misterio), papel (cuaderno a mano; consejos, recetas), neon (tecnologia, juegos), retro (cartel antiguo), comic (humor, curiosidades), lujo (negro y oro), limpio (blanco; negocios, matematicas), normal. Con un estilo no pongas \"fondo\". dur en segundos (si falta, la justa para leerla). Para cambiar una escena ya puesta: \"cambiar\" con su id y una sola escena.",
+   "description": "Crea un video desde cero, sin material y sin Blender: tu cuentas que pasa y Clipper lo rueda en 3D, con personajes que actuan, sitios enteros, luz, camara que se mueve y corta cada 2 segundos. Pone SOLO la voz, los subtitulos, la musica de fondo, los sonidos y un estilo que pega con el tema. No preguntes al usuario por nada de eso: sale puesto. En CADA escena escribe \"voz\", la frase que se oye mientras se ve; la escena dura lo que la frase. Es la forma normal de hacer cualquier video.\nLa escena normal es \"plano\": alguien haciendo algo en un sitio. {\"tipo\":\"plano\",\"lugar\":\"mar\",\"hora\":\"noche\",\"clima\":\"lluvia\",\"quien\":[{\"quien\":\"Leo\",\"hace\":\"asustado\"}],\"cosas\":[{\"cosa\":\"barco\",\"donde\":\"fondo\"}],\"pasa\":[\"rayo\"],\"voz\":\"...\"}. Usa el mismo nombre para que sea el mismo personaje, cambia de sitio y de accion en cada escena y ensena con cosas lo que dice la voz. TODAS las escenas son planos, de la primera a la ultima: una pantalla de texto o una lista mata el ritmo.\nPara explicar como es algo por dentro: \"cosas\":[{\"cosa\":\"corte\",\"capas\":[\"piel\",\"grasa\",\"musculo\",\"hueso\"],\"entra\":\"flecha\",\"hasta\":\"musculo\"}] (cortado por la mitad) o [{\"cosa\":\"despiece\",\"piezas\":[{\"pieza\":\"carcasa\",\"etiqueta\":\"Carcasa\"},{\"pieza\":\"iman\",\"etiqueta\":\"Iman\"}]}] (se abre, nombra cada pieza y se vuelve a montar). Cualquier cosa admite \"etiqueta\".\n\"dibujo\" (arriba, uno para todo el video): lo que pida el usuario (macro, esquema, barrio, cubos, manga, bloques, cine, dibujos, comic, plastilina, poligonos, pixel, maqueta, papel, linea, grabado, vhs, goma, ukiyo, inflado, atleta, nocturno, ilustrado, muneco). Si no pide ninguno, no lo pongas: manda el que haya elegido en la ventana Estilos.\nUn dato se ensena DENTRO del plano: una cifra es la cosa \"numero\"; comparar, dos cosas con \"etiqueta\"; un grafico, varias \"columna\" con \"alto\" de 0 a 1. Si aun asi mandas una tarjeta de estas, Clipper la convierte en plano:\nportada {titulo, texto?, icono?} · impacto {clave: la palabra o el nombre, ENORME y con marco, titulo?: lo que la presenta (\"Se llama\"), etiqueta?, objeto?: estrella, corazon, rayo, play, flecha, bien, moneda, cubo (macizo, gira en 3D), numero?, unidad?, texto?} · cifra {numero, unidad?, titulo?, texto?, icono?} · lista {titulo?, datos:[\"...\", {nombre,texto?,icono?}]} · comparar {titulo?, datos:[{nombre,valor,icono?},{...}]} · barras {titulo?, datos:[{nombre,valor}]} · viaje {titulo?, icono: lo que se mueve, datos:[{nombre,icono} salida, {nombre,icono} llegada]} · tiempo (fechas) {titulo?, datos:[{nombre:\"2027\",texto}]} · ilustracion {icono, titulo?, texto?} · frase {texto} · cierre {titulo, texto?, icono?}.\nPara ciencias: funcion {datos:[{formula:\"sin(x)\", nombre?}...hasta 4], x:[-5,5], y?, punto:true (recorre la curva), area:[a,b]} · ecuacion {datos:[\"2x + 3 = 11\", {formula:\"x = 4\", texto:\"despejamos\"}]} (paso a paso; entiende ^, /, sqrt) · circulos {objeto: estrella, corazon, rayo, play, flecha, bien, cubo} (la figura se dibuja sola con circulos que giran). Para sonido: musica {medio: id de una musica o voz, icono?, forma: \"barras\" o \"circulo\"} (barras que se mueven con lo que suena).\nfondo: espacio, noche, cielo, bosque, fuego, mar, oscuro, claro, transparente o \"#rrggbb\" (\"transparente\" deja ver el video o el 3D que haya debajo). icono: un emoji o cohete, luna, tierra, sol, planeta, ojo. color: \"#rrggbb\" para resaltar. \"estilo\": NO lo pongas; Clipper elige el que pega con el tema. Solo si el usuario pide un aspecto, uno para todo el video: impacto (letras enormes, rejilla oscura; marcas, noticias), documental (cine, historia, misterio), papel (cuaderno a mano; consejos, recetas), neon (tecnologia, juegos), retro (cartel antiguo), comic (humor, curiosidades), lujo (negro y oro), limpio (blanco; negocios, matematicas), normal. Con un estilo no pongas \"fondo\". dur en segundos (si falta, la justa para leerla). Para cambiar una escena ya puesta: \"cambiar\" con su id y una sola escena.",
    "input_schema": {
     "type": "object",
     "properties": {
@@ -122,6 +122,21 @@
         "hora": {
          "type": "string",
          "description": "dia, atardecer, noche, gris"
+        },
+        "cielo": {
+         "type": "string",
+         "description": "\"mar\": el oceano esta en el cielo, con peces; o un color #rrggbb"
+        },
+        "vecinos": {
+         "type": "number",
+         "description": "0 a 8: gente del sitio, detras, a lo suyo (pueblo, ciudad, campo, playa). En el estilo barrio salen 4 solos"
+        },
+        "vecinos_hacen": {
+         "type": "string",
+         "description": "todos la misma accion: quieto, mira-arriba, corre..."
+        },
+        "vecinos_cara": {
+         "type": "string"
         },
         "clima": {
          "type": "string",
@@ -206,7 +221,7 @@
             "properties": {
              "cosa": {
               "type": "string",
-              "description": "capsula, arbol, casa, edificio, coche, barco, avion, cohete, satelite, planeta, sol, luna, moneda, monedas, billetes, caja, cofre, ordenador, movil, libro, libros, bombilla, reloj, taza, maceta, mesa, silla, pantalla, cartel, flecha, engranaje, nube, fuego, volcan, servidor, corazon, estrella, globo, pez, roca, muro, escalera, torre, farola, gota, atomo, iman, pila, cubo, esfera, cilindro, cono, aro, torno, tubo, balon, balon-americano, porteria, trofeo, numero, faro, corte, despiece, columna, pierna, trono, pizarra, maquina o un emoji"
+              "description": "capsula, arbol, casa, edificio, coche, barco, avion, cohete, satelite, planeta, sol, luna, moneda, monedas, billetes, caja, cofre, ordenador, movil, libro, libros, bombilla, reloj, taza, maceta, mesa, silla, pantalla, cartel, flecha, engranaje, nube, fuego, volcan, servidor, corazon, estrella, globo, pez, roca, muro, escalera, torre, farola, gota, atomo, iman, pila, cubo, esfera, cilindro, cono, aro, torno, tubo, balon, balon-americano, porteria, trofeo, numero, faro, corte, despiece, columna, pierna, trono, pizarra, maquina, ola, charco, agujero o un emoji"
              },
              "alto": {
               "type": "number",
@@ -635,7 +650,7 @@
      },
      "dibujo": {
       "type": "string",
-      "description": "estilo de todo el video: bloques, realista, cine, dibujos, anime, comic, plastilina, poligonos, ladrillos, pixel, retro, maqueta, papel, acuarela, oleo, pizarra, linea, boceto, plano, holograma, grabado, riso, archivo, vhs, termica, goma, sombras, vidriera, ukiyo, inflado, atleta, arcade, nocturno, ilustrado, soleado, muneco, esquema, cubos, manga, macro"
+      "description": "estilo de todo el video: bloques, realista, cine, dibujos, anime, comic, plastilina, poligonos, ladrillos, pixel, retro, maqueta, papel, acuarela, oleo, pizarra, linea, boceto, plano, holograma, grabado, riso, archivo, vhs, termica, goma, sombras, vidriera, ukiyo, inflado, atleta, arcade, nocturno, ilustrado, soleado, muneco, esquema, cubos, manga, macro, barrio"
      },
      "reparto": {
       "type": "object",
@@ -656,7 +671,8 @@
          "type": "string"
         },
         "peinado": {
-         "type": "string"
+         "type": "string",
+         "description": "corto, largo, revuelto, rizado, cresta, mono, calvo"
         },
         "ropa": {
          "type": "string"

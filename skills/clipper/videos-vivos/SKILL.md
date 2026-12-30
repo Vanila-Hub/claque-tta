@@ -93,6 +93,7 @@ Si la persona lo dice o lo eligio en la ventana Estilos (sale en "estado" como d
 | Objetos y maquinas por dentro, montar algo | macro (herramienta "por_dentro", guia "por-dentro-3d") |
 | Cuerpo, piel, heridas, volcanes, tuberias | esquema (herramienta "esquema", guia "por-dentro") |
 | Datos curiosos con personajes | pixel |
+| "En este pueblo...", cuentos inquietantes, superpoderes, inventos por piezas | barrio (munecos de sudadera, luz de pelicula, vecinos) |
 | Internet, espacio, dinero, viajes de algo pequeno | nocturno (azul noche y dorado) |
 | Una vida, una hazana, un heroe pequeno, emocion | ilustrado (cuento de cine) |
 | Como funciona una maquina, pruebas a lo bestia, humor | soleado (dibujo plano a pleno sol) |
@@ -106,6 +107,7 @@ Si la persona lo dice o lo eligio en la ventana Estilos (sale en "estado" como d
 
 Cada estilo trae su propio personaje: no cambia solo la pintura, tambien el cuerpo, la cara y como se mueve. Elige por el personaje que pide la historia:
 
+- **barrio** ("En este pueblo"): munecos cabezones de sudadera con luz de pelicula. Un color fuerte por personaje ("ropa") y siempre el mismo; "peinado":"revuelto" para el protagonista. En la calle salen 4 vecinos solos: cambialos con "vecinos" (0 a 8), "vecinos_hacen" ("quieto", "mira-arriba", "corre") y "vecinos_cara"; todos quietos a la vez da mucho miedo. "cielo":"mar" pone el oceano arriba, con peces; "cielo":"#6b3a1c" tine el cielo y la luz: guardalo para el momento en que todo cambia. Quien manda, grande antes de segundo y medio; 3 o 4 sitios y se vuelve a ellos; caras de susto, dos en todo el video. Una luz por sitio: noche azul fuera, naranja dentro. Las cosas de mano, pequenas ("tam" 0.3 a 0.6): un reloj o una taza de "tam" 1 mide como una persona.
 - **goma**: anos 30, brazos de manguera, guantes, ojos de tarta. Humor y musica. **dibujos**: cabezon de ojos grandes. **plastilina**: rechoncho con ojos saltones. **inflado**: globo brillante, tierno.
 - **comic**: heroe musculoso. **atleta**: cuerpo de deportista con el musculo marcado, contorno oscuro con filo dorado y publico detras; quien boxea sale en calzon y guantes. **cine**: proporciones humanas.
 - **papel, riso, vidriera, sombras**: figuras planas articuladas, siempre de cara a la camara. No uses "espalda" ni "orbita".

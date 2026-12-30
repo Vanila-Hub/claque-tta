@@ -3,7 +3,7 @@ name: guion-que-engancha
 description: Estructura de guion para videos cortos que se ven enteros - gancho, enganche, bloques con un nuevo gancho entre ellos, cierre y llamada con un regalo a juego. Incluye como hacerlo para TikTok, Reels y Shorts. Leela antes de escribir cualquier guion.
 ---
 # Antes de nada: que se entienda
-La herramienta "guion" sin campos da el metodo entero, siete moldes y un ejemplo; al guardar, lo examina y sin aprobarlo no se graba la voz. Lo de abajo es para afinar. Si algo choca, manda "guion".
+La herramienta "guion" sin campos da el metodo entero, doce moldes y un ejemplo; al guardar, lo examina y sin aprobarlo no se graba la voz. Lo de abajo es para afinar. Si algo choca, manda "guion".
 1. Una pregunta y su respuesta, en una frase cada una. Todo lo que no lleve de una a otra, fuera.
 2. Hilo: cada frase contesta la duda que deja la anterior, o repite su cosa principal ("La hoja es el plano. El plano no sirve sin la mezcla.").
 3. Ritmo: la imagen cambia cada segundo y medio; la cosa de la que se habla, nunca. Tres o cuatro sitios y se vuelve a ellos.
@@ -128,3 +128,21 @@ YouTube no castiga usar IA. Deja sin ingresos a los canales con videos en serie,
 2. **Aporta algo tuyo**: una comparacion que no salga en la primera pagina de resultados, dos datos juntos que nadie junta, o una cuenta hecha aqui y ensenada.
 3. **Un dato comprobado por video**, con su fuente en la descripcion. Si no lo encuentras, fuera.
 4. **Prueba rapida**: tapa el titulo. Si el video valdria para otro tema cambiando tres palabras, rehazlo.
+
+# Tres narraciones de moda, con un ejemplo entero
+Son los moldes J, K y L de "guion". Los ejemplos ensenan la forma: no copies la regla, el poder ni el invento.
+
+**J. En este pueblo.** Una regla imposible contada como si nada, por alguien que vive ahi.
+> En este pueblo, cuando el reloj da las doce, todos nos quedamos quietos. / Si no te quedas quieto, por la mañana ya no estás, y nadie pregunta por ti. / Yo llevaba veinte años quedándome quieto, y hasta me parecía cómodo. / Pero hace una semana, el reloj se atrasó un minuto. / El alcalde dijo que el reloj estaba perfecto, pero a él le temblaba la llave en la mano. / Así que anoche corrí a la torre. / Dentro no había ningún reloj, solo una foto del pueblo, y en la foto todos teníamos una llave en la espalda. / Esa llave es para darnos cuerda. / Alguien de fuera nos da cuerda cada noche, y hace una semana que llega tarde. / Hoy el reloj marca las doce y cinco, y en este pueblo no ha venido nadie.
+
+La llave sale en la mano del alcalde antes de que nadie sepa que significa: eso es plantar la prueba.
+
+**K. Construye, falla, arregla.** Cada "pero" es un fallo y cada "asi que" una pieza nueva que se ve.
+> Si haces un agujero en el desierto, en teoría ya tienes una nevera. / Pero el sol entra por arriba. / Así que le pones una cúpula de barro. / Pero el aire caliente se queda dentro. / Por eso le abres un agujero en la punta. / Pero no hay hielo que meter. / Así que haces un charco fino y esperas a la noche. / Se llama yajchal, y en Persia los usaban hace más de dos mil años. / Un agujero, una cúpula, un muro y una noche fría: así tenías una nevera en el desierto.
+
+Las piezas ya puestas siguen en pantalla en las escenas siguientes. Hechos con fuente, como siempre.
+
+**L. El don inutil.** Lo ridiculo del principio es, mirado al reves, lo que salva a todos.
+> Todos nacen con un poder, y el mío es llegar tarde. / Mi vecina para camiones con un dedo. / Yo pierdo el autobús, siempre por un minuto exacto. / "Vas a llegar tarde hasta a tu propio funeral", dijo Bruno. / La ola venía hacia mí, pero siempre le faltaba un minuto. / Entonces lo entendí: yo no llego tarde a las cosas, las cosas malas llegan tarde a mí. / La foto del periódico era de Bruno, y yo salía detrás, borroso.
+
+Falla cuando se explica el chiste, cuando la regla cambia a mitad porque conviene, o cuando el final cuenta lo que ya se ha entendido.

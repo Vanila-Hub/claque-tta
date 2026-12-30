@@ -314,3 +314,11 @@ La imagen original sale de un TikTok y es pequeña. Para publicarlo hacen falta 
 - `numeros` entiende decimales hablados ("dos coma cero cero veinticuatro").
 - Las lecciones van en `nucleo/manual.js` ("Que se RECONOZCA..." y "Fallos que ya han pasado"): es lo que lee cualquier IA al empezar. Cada fallo nuevo se apunta ahi y, si se puede, se comprueba en codigo.
 - 0.14.0: la ultima prueba con Nemotron hizo 40 s completos en menos de 6 min, con guion limpio y el barco en pantalla. Antes `medir` decia "hay sitio para N palabras" y el modelo inflaba las frases: ahora pide escenas nuevas y `examina` rechaza el relleno. Repetir con otro tema: `node prueba/crear-real.mjs opencode <modelo> <carpeta> "<encargo>"`.
+
+## Narraciones de moda y estilo «En este pueblo» (0.15.0, 30-12-2026)
+- Pedido de Franky a partir de tres TikTok (solo la forma: ni su historia, ni sus personajes, ni la marca Roblox). Todo queda en la app para cualquier IA.
+- `nucleo/historia.js`: moldes I (el plan imposible), J (en este pueblo), K (construye, falla, arregla) y L (el don inútil). `examina` los reconoce por la primera frase (`REGLA`, `DON`, `OBRA`) y exige: primera persona y un día en que cambia (J y L), y varias vueltas de «pero / así que» (K). Ejemplos enteros en `skills/clipper/guion-que-engancha`.
+- Estilo `barrio` (modo 39): cuerpo de bloques de `mundo/gente.js` con cabeza grande, sudadera, `mechones` y `caraBarrio`. Vecinos solos en pueblo, ciudad, campo y playa (`vecinos`, `vecinos_hacen`, `vecinos_cara`); no cuentan para la cámara.
+- Escena: `cielo` («mar» o un color). Cosas nuevas: `ola`, `charco`, `agujero`. `traje` lleva camisa y corbata en los muñecos de bloques.
+- Mirar escenas sueltas sin abrir la app: `npx electron prueba/hoja.mjs datos.json salida.jpg`.
+- Reddit no se pudo leer (bloqueado): lo que se sabe de cómo se hacen esos vídeos viene de guías y de dos repos MIT (`playlikemen/roblox-reels-skill`, `laSenu/roblox-in-this-town`), leídos, no copiados.

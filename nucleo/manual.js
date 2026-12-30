@@ -48,6 +48,10 @@ El fallo que mas se ha quejado la gente: la voz habla de un emperador y en panta
 - Presentar una teoria de fans como si fuera un hecho: di "los fans creen" o "¿y si...?".
 - Alargar las frases con relleno para llegar a la duracion ("se hunde sin ayuda alguna ya"). Si queda corto, anade una escena con algo nuevo; si no hay nada nuevo, dejalo corto.
 - Contar un "¿que pasaria si?" como una lista de datos. Es un plan de obra (molde I): cada paso arregla el problema que deja el anterior, cada uno con su cifra corriendo ("contador" en la escena), y a dos tercios "¿Y tu?".
+- "En este pueblo..." contado desde fuera, como un documental. Lo cuenta quien vive ahi, y la regla se rompe a mitad (molde J). Si el cielo es lo raro, ponlo: "cielo":"mar" en la escena.
+- Calles vacias, gente diminuta y un sitio distinto por frase. Quien manda se ve grande antes de segundo y medio, hay vecinos a lo suyo ("vecinos") y se vuelve a los mismos 3 o 4 sitios.
+- Un guion de moda contado con el molde que no toca: "En este pueblo" es J, "si haces X ya tienes Y" es K, "todos nacen con un poder" es L. Los tres, con ejemplo entero, en skills {"nombre":"guion-que-engancha"}. El estilo que les va es "barrio".
+- Caras de susto todo el rato. Dos en todo el video: si todo es un susto, nada lo es.
 - Copiar frases o cifras de estos ejemplos.
 - Cambiar de protagonista en cada escena.
 
