@@ -343,7 +343,7 @@ function iaInicio() {
   const l = el('div', 'links'), bo = (n, f) => { const b = el('button', '', n); b.type = 'button'; b.onclick = f; return b }
   // siempre las mismas: las de programa que falte llevan a su descarga
   const pon = (k, n, web) => ch.ias[k] ? bo(n, async () => { try { ch = await C.charla('conectar', { ia: k }); estadoCharla(); iaInicio(); $('ni').focus() } catch (e) { aviso(tr(e.message)) } }) : bo(tx`Instalar ${n}`, () => C.enlace(web))
-  l.append(pon('claude-code', 'Claude Code', 'https://claude.ai/code'), pon('opencode', 'OpenCode', 'https://opencode.ai'), pon('antigravity', 'Antigravity', 'https://antigravity.google'), bo('OpenRouter', () => conexion('openrouter')), bo(tx('Conectar otra IA'), () => conexion()))
+  l.append(pon('claude-code', 'Claude Code', 'https://claude.ai/code'), pon('opencode', 'OpenCode', 'https://opencode.ai'), pon('antigravity', 'Antigravity', 'https://antigravity.google'), pon('codex', 'Codex', 'https://developers.openai.com/codex/cli'), bo('OpenRouter', () => conexion('openrouter')), bo(tx('Conectar otra IA'), () => conexion()))
   z.replaceChildren(el('h2', '', tx('Elige tu IA')), el('p', 't2', tx('Es quien monta tus vídeos.')), l)
 }
 async function inicio(foco) {

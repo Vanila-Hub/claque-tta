@@ -8,6 +8,8 @@
 - **0.17.0 publicada y probada en GitHub** (ejecución `52774232625`). Lleva las carpetas por día y plataforma y el botón «Conectar con YouTube».
 - **0.17.1** (etiqueta `v0.17.1`, ejecución `52777127279`; al irse Franky del PC viejo seguía probándose): en el calendario, los estilos de «Con qué estilo» se arrastran a un vídeo y cambian solo ese (pulsarlos sigue cambiando los de todo el canal). Solo en vídeos por hacer o a medias; los ya hechos no lo admiten. Los temas se siguen arrastrando igual.
 
+**Sin publicar (30-12-2026, tras la 0.17.1)**: **Codex dentro del chat** (cuenta de ChatGPT, `codex exec --json`, en `nucleo/consolas.js`) y el chat con clave de OpenAI dice por qué falla en vez de «ha fallado». Codex probado suelto con el de la extensión de VS Code (0.180): responde, usa herramientas y sigue la conversación, contra un Clipper de mentira. El 0.130 de npm falla con «model is not supported» y Clipper toma ese antes que el de la extensión. **Sin probar en la app**: en este PC Electron de desarrollo se cierra al arrancar (hasta `--version`), así que `prueba/consolas.mjs` no se ha pasado.
+
 **Lo primero**
 1. Mira si salió la 0.17.1: `bash herramientas/mira-run.sh 52777127279`, y dale a Franky el enlace de [la última versión](https://github.com/Vanila-Hub/claque-tta/releases/latest). Si falló, lee el motivo en la ejecución. Después pregúntale qué tal.
 2. **YouTube de verdad**: solo está probado con un Google de mentira. Franky tiene que registrar Clipper en Google (guía dentro de la app y en `docs/youtube.md`) y elegir él el archivo en Clipper; ese archivo no va ni al chat ni al repositorio. Se le recomendó que el primer vídeo sea Privado.

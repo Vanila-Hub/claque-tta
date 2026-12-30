@@ -105,7 +105,7 @@ export class Charla {
   async #hablaConsola(texto, visto, C, relevo) {
     if (this.vuelve) { const id = this.vuelve; this.vuelve = null; await this.#con.carga(id).catch(() => { this.#con.nueva() }) }
     const v = typeof visto === 'string' && texto.startsWith(visto) ? visto : texto
-    await this.#con.enviar(v, [relevo, texto.slice(v.length).trim(), this.#ahora()].filter(Boolean).join('\n\n'), { modelo: this.modelo, signal: C.signal, emitir: x => { if (!C.signal.aborted) this.emitir(x.nombre ? { ...x, titulo: this.defs.lista.find(d => d.name === x.nombre)?.titulo ?? x.titulo } : x) } })
+    await this.#con.enviar(v, [relevo, texto.slice(v.length).trim(), this.#ahora()].filter(Boolean).join('\n\n'), { modelo: this.modelo, web: this.web, signal: C.signal, emitir: x => { if (!C.signal.aborted) this.emitir(x.nombre ? { ...x, titulo: this.defs.lista.find(d => d.name === x.nombre)?.titulo ?? x.titulo } : x) } })
   }
   /** Cada IA guarda sus turnos a su manera. Al cambiar, lo hablado sigue: la que llega recibe lo que se ha perdido, y la que ya estuvo reabre lo suyo. */
   #cambia(ia, con = null) {

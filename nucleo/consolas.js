@@ -2,6 +2,7 @@
 // Clipper arranca el programa oficial tal cual: no ve, no guarda ni pide contrasenas. Solo se ven las conversaciones de su carpeta.
 //   Claude Code: claude -p, una linea JSON por suceso. Los permisos llegan por puente/permiso.mjs.
 //   OpenCode: opencode acp (Agent Client Protocol), un proceso que se queda abierto.
+//   Codex: codex exec --json, con la cuenta de ChatGPT.
 //   Antigravity: agy --print. No dice de que carpeta es cada conversacion, asi que la lista la lleva Clipper.
 import fs from 'node:fs'
 import os from 'node:os'
@@ -9,7 +10,7 @@ import path from 'node:path'
 import { spawn, spawnSync } from 'node:child_process'
 import { conNode, programaDe } from './conectar.js'
 const W = process.platform === 'win32'
-export const CONSOLAS = { 'claude-code': { nombre: 'Claude Code' }, opencode: { nombre: 'OpenCode' }, antigravity: { nombre: 'Antigravity' }, 'gemini-cli': { nombre: 'Gemini CLI' } }
+export const CONSOLAS = { 'claude-code': { nombre: 'Claude Code' }, opencode: { nombre: 'OpenCode' }, antigravity: { nombre: 'Antigravity' }, 'gemini-cli': { nombre: 'Gemini CLI' }, codex: { nombre: 'Codex' } }
 const AGY = process.env.CLIPPER_PRUEBA && process.env.CLIPPER_AGY // en las pruebas, un programa de Node que hace de Antigravity
 /** Los .cmd de Windows necesitan cmd.exe. Nunca se le pasa asi texto de la persona: va por la entrada. */
 export const hay = id => { if (AGY && id === 'antigravity') return 'node.exe'; const f = programaDe(id === 'gemini-cli' ? 'gemini' : id); return f && (id !== 'antigravity' || !W || /\.exe$/i.test(f)) ? f : null }
@@ -138,11 +139,11 @@ class Antigravity {
 // ---- Gemini CLI ----
 class Gemini {
   constructor(o) { this.o = o; this.sesion = null; this.f = path.join(o.dir, 'consolas', 'gemini.json') }
-  #lee() { try { return JSON.parse(fs.readFileSync(this.f, 'utf8')) } catch { return [] } }
-  #apunta(id, nuevos) { const L = this.#lee(), ya = L.find(s => s.id === id), s = ya ?? { id, cwd: this.o.cwd, titulo: corto(nuevos[0].x), dicho: [] }; s.fecha = Date.now(); s.dicho = [...s.dicho, ...nuevos].slice(-200); fs.mkdirSync(path.dirname(this.f), { recursive: true }); fs.writeFileSync(this.f, JSON.stringify([s, ...L.filter(x => x !== ya)].slice(0, 100)), { mode: 0o600 }) }
+  lee() { try { return JSON.parse(fs.readFileSync(this.f, 'utf8')) } catch { return [] } }
+  apunta(id, nuevos) { const L = this.lee(), ya = L.find(s => s.id === id), s = ya ?? { id, cwd: this.o.cwd, titulo: corto(nuevos[0].x), dicho: [] }; s.fecha = Date.now(); s.dicho = [...s.dicho, ...nuevos].slice(-200); fs.mkdirSync(path.dirname(this.f), { recursive: true }); fs.writeFileSync(this.f, JSON.stringify([s, ...L.filter(x => x !== ya)].slice(0, 100)), { mode: 0o600 }) }
   async modelos() { return { modelos: { '': 'El de siempre', pro: 'Pro', flash: 'Flash', 'flash-lite': 'Flash Lite' }, modelo: '' } }
-  async lista() { return this.#lee().filter(s => mismo(s.cwd, this.o.cwd)).map(({ id, titulo, fecha }) => ({ id, titulo, fecha })) }
-  async carga(id) { const s = this.#lee().find(s => s.id === id); if (!s) throw Error('Esa conversación ya no está'); this.sesion = id; return s.dicho }
+  async lista() { return this.lee().filter(s => mismo(s.cwd, this.o.cwd)).map(({ id, titulo, fecha }) => ({ id, titulo, fecha })) }
+  async carga(id) { const s = this.lee().find(s => s.id === id); if (!s) throw Error('Esa conversación ya no está'); this.sesion = id; return s.dicho }
 /** Gemini trabaja en una carpeta propia de Clipper con sus ajustes: las herramientas de Clipper sin preguntar, y ni terminal ni cambiar archivos.
    * Por GEMINI_CLI_SYSTEM_SETTINGS_PATH no: desde la 0.7x los ignora si la carpeta no es del administrador, y se queda sin herramientas y sin limites. */
   #carpeta() { const [command, ...args] = conNode(this.o.puente), d = path.join(this.o.dir, 'consolas', 'gemini'), f = path.join(d, '.gemini', 'settings.json'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify({ mcpServers: { clipper: { command, args, env: { CLIPPER_DATOS: this.o.dir }, trust: true } }, tools: { exclude: ['run_shell_command', 'write_file', 'replace'] } }), { mode: 0o600 }); return d }
@@ -155,11 +156,42 @@ class Gemini {
       else if (j.type === 'message' && j.role === 'assistant' && j.content) { dice += j.content; emitir({ tipo: 'texto', texto: j.content }) }
       else if (j.type === 'tool_use') { const n = String(j.tool_name ?? '').replace(/^(mcp_)?clipper_+/, 'mcp__clipper__'); emitir({ tipo: 'hace', id: j.tool_id, nombre: suya(n) ? pelado(n) : null, titulo: queHace(n) }) } else if (j.type === 'tool_result') emitir({ tipo: 'hecho', id: j.tool_id, error: j.status === 'error' ? 'no' : null })
     })
-    const c = await fin(p); signal.removeEventListener('abort', para); if (this.sesion) this.#apunta(this.sesion, [{ yo: true, x }, ...(dice ? [{ x: dice }] : [])]); if (signal.aborted) return
+    const c = await fin(p); signal.removeEventListener('abort', para); if (this.sesion) this.apunta(this.sesion, [{ yo: true, x }, ...(dice ? [{ x: dice }] : [])]); if (signal.aborted) return
     if (c || r?.status !== 'success') { const m = r?.error?.message || p.fallo.trim(); if (/sign|log ?in|auth/i.test(m)) throw sinSesion('Gemini CLI'); throw Error('Gemini CLI: ' + (m.slice(-400) || 'se ha cerrado sin responder')) }
   }
   nueva() { this.sesion = null }
   cerrar() {}
 }
+// ---- Codex ----
+// Las conversaciones las apunta Clipper, como las de Gemini.
+class Codex extends Gemini {
+  constructor(o) { super(o); this.f = path.join(o.dir, 'consolas', 'codex.json') }
+  async #dice(args) { const p = arranca(hay('codex') ?? '', args, { cwd: this.o.cwd }); let s = ''; p.stdout.on('data', d => { s += d }); p.stdin.end(); const t = setTimeout(() => mata(p), 30000), c = await fin(p); clearTimeout(t); return { c, s } }
+  async modelos() {
+    if ((await this.#dice(['login', 'status'])).c) throw sinSesion('Codex')
+    let L = []; try { const j = JSON.parse((await this.#dice(['debug', 'models'])).s); L = (j.models ?? j).filter(m => m.visibility === 'list').map(m => [m.slug, m.display_name ?? m.slug]) } catch {} // las versiones viejas no saben decirlos
+    return { modelos: { '': 'El de siempre', ...Object.fromEntries(L) }, modelo: '' }
+  }
+  async enviar(x, extra, { modelo, web, signal, emitir }) {
+    // sin sus ajustes (--ignore-user-config): solo las herramientas de Clipper, sin preguntar, sin terminal y sin cambiar archivos. La cuenta sigue siendo la suya
+    // las rutas van entre comillas triples de TOML: valen con espacios y apostrofos, y cmd.exe no las toca
+    const c = (k, v) => ['-c', k + '=' + v], q = v => `'''${v}'''`, m = 'mcp_servers.clipper.'
+    const args = ['exec', ...(this.sesion ? ['resume'] : []), '--json', '--skip-git-repo-check', '--ignore-user-config', ...c('sandbox_mode', 'read-only'), ...c('web_search', web ? 'live' : 'disabled'), ...['shell_tool', 'multi_agent', 'apps', 'plugins'].flatMap(f => c('features.' + f, 'false')),
+      ...c(m + 'command', q(this.o.exe)), ...c(m + 'args', `[${q(this.o.puente)}]`), ...c(m + 'env.ELECTRON_RUN_AS_NODE', q(1)), ...c(m + 'env.CLIPPER_DATOS', q(this.o.dir)), ...c(m + 'default_tools_approval_mode', 'approve'), ...c(m + 'tool_timeout_sec', '3600'),
+      ...(modelo ? ['-m', modelo] : []), ...(this.sesion ? [this.sesion] : []), '-']
+    const antes = this.sesion ? '' : this.o.guia() + '\n\n', p = arranca(hay('codex') ?? '', args, { cwd: this.o.cwd }), para = () => mata(p); signal.addEventListener('abort', para)
+    let bien = false, mal = '', dice = ''; p.stdin.end(antes + junta(x, extra))
+    lineas(p, j => {
+      const e = j.item
+      if (j.type === 'thread.started') this.sesion = j.thread_id
+      else if (j.type === 'turn.completed') bien = true
+      else if (j.type === 'turn.failed' || j.type === 'error') mal = j.error?.message ?? j.message ?? mal
+      else if (e?.type === 'agent_message' && j.type === 'item.completed') { const x = (dice ? '\n\n' : '') + e.text; dice += x; emitir({ tipo: 'texto', texto: x }) }
+      else if (e?.type === 'mcp_tool_call' || e?.type === 'web_search') { const n = e.type === 'web_search' ? 'web_search' : e.tool; if (j.type === 'item.started') emitir({ tipo: 'hace', id: e.id, nombre: e.server === 'clipper' ? n : null, titulo: queHace(n) }); else if (j.type === 'item.completed') emitir({ tipo: 'hecho', id: e.id, error: e.status === 'failed' ? 'no' : null }) }
+    })
+    await fin(p); signal.removeEventListener('abort', para); if (this.sesion) this.apunta(this.sesion, [{ yo: true, x }, ...(dice ? [{ x: dice }] : [])]); if (signal.aborted) return
+    if (!bien) { let m = mal || p.fallo.trim(); try { m = JSON.parse(m).error.message } catch {} if (/not logged in|log ?in again|authenticat|401/i.test(m)) throw sinSesion('Codex'); if (/no rollout found|session not found/i.test(m)) this.sesion = null; if (/model is not supported/i.test(m)) m += ' Elige otro modelo o actualiza Codex.'; throw Error('Codex: ' + (m.slice(-400) || 'se ha cerrado sin responder')) }
+  }
+}
 /** o: cwd (carpeta de Clipper), dir (sus datos), exe, puente, guia() y permiso({ titulo, detalle }) -> si o no */
-export const consola = (id, o) => new { 'claude-code': ClaudeCode, opencode: OpenCode, antigravity: Antigravity, 'gemini-cli': Gemini }[id](o)
+export const consola = (id, o) => new { 'claude-code': ClaudeCode, opencode: OpenCode, antigravity: Antigravity, 'gemini-cli': Gemini, codex: Codex }[id](o)
