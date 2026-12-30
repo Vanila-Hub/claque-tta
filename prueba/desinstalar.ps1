@@ -3,6 +3,7 @@
 param([string]$Instalador)
 if (-not $env:GITHUB_ACTIONS) { Write-Host 'Solo en GitHub: borra los datos de Clipper'; exit 2 }
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+Add-Type -Namespace W -Name U -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(System.IntPtr h, uint m, System.IntPtr w, System.IntPtr l);'
 $datos = "$env:APPDATA\Clipper"; $sitio = "$env:LOCALAPPDATA\Programs\Clipper"; $videos = Join-Path ([Environment]::GetFolderPath('MyVideos')) 'Clipper'
 function Fallo($m) { Write-Host "::error title=Desinstalar::$m"; exit 1 }
 # espera una ventana cuyo texto case y pulsa el boton con ese numero (1 aceptar, 6 si, 7 no)
@@ -11,7 +12,7 @@ function Pulsa($texto, $boton) {
   for ($i = 0; $i -lt 120; $i++) {
     foreach ($v in $A::RootElement.FindAll($T::Children, (New-Object System.Windows.Automation.PropertyCondition($A::ClassNameProperty, '#32770')))) {
       $todo = $v.FindAll($T::Descendants, [System.Windows.Automation.Condition]::TrueCondition); $dice = ($todo | ForEach-Object { $_.Current.Name }) -join ' | '; $visto = $dice
-      if ($dice -match $texto) { $b = $todo | Where-Object { $_.Current.AutomationId -eq "$boton" } | Select-Object -First 1; if ($b) { $b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); return $dice } }
+      if ($dice -match $texto) { $b = $todo | Where-Object { $_.Current.AutomationId -eq "$boton" } | Select-Object -First 1; if ($b) { [W.U]::PostMessage([IntPtr]$v.Current.NativeWindowHandle, 0x111, [IntPtr]$boton, [IntPtr]$b.Current.NativeWindowHandle) | Out-Null; Start-Sleep 1; return $dice <# lo mismo que manda el boton: el clic no vale si la ventana no esta delante #> } }
     }
     Start-Sleep -Milliseconds 500
   }
