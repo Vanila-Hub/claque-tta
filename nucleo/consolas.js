@@ -7,7 +7,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { spawn, spawnSync } from 'node:child_process'
-import { programaDe } from './conectar.js'
+import { conNode, programaDe } from './conectar.js'
 const W = process.platform === 'win32'
 export const CONSOLAS = { 'claude-code': { nombre: 'Claude Code' }, opencode: { nombre: 'OpenCode' }, antigravity: { nombre: 'Antigravity' }, 'gemini-cli': { nombre: 'Gemini CLI' } }
 const AGY = process.env.CLIPPER_PRUEBA && process.env.CLIPPER_AGY // en las pruebas, un programa de Node que hace de Antigravity
@@ -145,7 +145,7 @@ class Gemini {
   async carga(id) { const s = this.#lee().find(s => s.id === id); if (!s) throw Error('Esa conversación ya no está'); this.sesion = id; return s.dicho }
 /** Gemini trabaja en una carpeta propia de Clipper con sus ajustes: las herramientas de Clipper sin preguntar, y ni terminal ni cambiar archivos.
    * Por GEMINI_CLI_SYSTEM_SETTINGS_PATH no: desde la 0.7x los ignora si la carpeta no es del administrador, y se queda sin herramientas y sin limites. */
-  #carpeta() { const d = path.join(this.o.dir, 'consolas', 'gemini'), f = path.join(d, '.gemini', 'settings.json'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify({ mcpServers: { clipper: { command: this.o.exe, args: [this.o.puente], env: { ELECTRON_RUN_AS_NODE: '1', CLIPPER_DATOS: this.o.dir }, trust: true } }, tools: { exclude: ['run_shell_command', 'write_file', 'replace'] } }), { mode: 0o600 }); return d }
+  #carpeta() { const [command, ...args] = conNode(this.o.puente), d = path.join(this.o.dir, 'consolas', 'gemini'), f = path.join(d, '.gemini', 'settings.json'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify({ mcpServers: { clipper: { command, args, env: { CLIPPER_DATOS: this.o.dir }, trust: true } }, tools: { exclude: ['run_shell_command', 'write_file', 'replace'] } }), { mode: 0o600 }); return d }
   async enviar(x, extra, { modelo, signal, emitir }) {
     // el texto va por la entrada: el programa es un .cmd y no se le puede pasar como argumento
     const antes = this.sesion ? '' : this.o.guia() + '\n\n', p = arranca(hay('gemini-cli') ?? '', ['--output-format', 'stream-json', '--include-directories', this.o.cwd, ...(this.sesion ? ['--resume', this.sesion] : []), ...(modelo ? ['--model', modelo] : [])], { cwd: this.#carpeta(), env: { GEMINI_CLI_TRUST_WORKSPACE: 'true' } }), para = () => mata(p); signal.addEventListener('abort', para)

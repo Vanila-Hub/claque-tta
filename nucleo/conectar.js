@@ -25,7 +25,7 @@ const LISTA = [
   { id: 'claude-app', nombre: 'Claude (aplicación)', clase: 'app', hay: carpetaClaude, archivo: () => path.join(carpetaClaude(), 'claude_desktop_config.json'), llave: 'mcpServers', luego: 'Cierra Claude del todo (también junto al reloj) y ábrelo otra vez.' },
   { id: 'claude-code', nombre: 'Claude Code', clase: 'cli', orden: 'claude', mira: () => path.join(casa(), '.claude.json'), antes: ['mcp', 'remove', '-s', 'user', 'clipper'], alta: (v, c) => ['mcp', 'add', '-s', 'user', 'clipper', ...v.flatMap(x => ['-e', x]), '--', ...c] },
   { id: 'codex', nombre: 'ChatGPT y Codex', clase: 'cli', orden: 'codex', otra: codexDeExtension, mira: () => path.join(casa(), '.codex', 'config.toml'), alta: (v, c) => ['mcp', 'add', 'clipper', ...v.flatMap(x => ['--env', x]), '--', ...c], luego: 'La aplicación de ChatGPT y su extensión de VS Code usan la misma lista: reinícialas.' },
-  { id: 'gemini', nombre: 'Gemini CLI', clase: 'cli', orden: 'gemini', mira: () => path.join(casa(), '.gemini', 'settings.json'), alta: (v, c) => ['mcp', 'add', '-s', 'user', ...v.flatMap(x => ['-e', x]), 'clipper', ...c] },
+  { id: 'gemini', nombre: 'Gemini CLI', clase: 'cli', orden: 'gemini', mira: () => path.join(casa(), '.gemini', 'settings.json'), antes: ['mcp', 'remove', '-s', 'user', 'clipper'], conNode: true, alta: (v, c) => ['mcp', 'add', '-s', 'user', ...v.flatMap(x => ['-e', x]), 'clipper', ...c] },
   { id: 'opencode', nombre: 'OpenCode', clase: 'cli', orden: 'opencode', mira: () => ['opencode.jsonc', 'opencode.json'].map(f => path.join(casa(), '.config', 'opencode', f)).find(existe) ?? '', alta: (v, c) => ['mcp', 'add', 'clipper', '--global', ...v.flatMap(x => ['--env', x]), '--', ...c], despues: ['reload'], luego: 'Si usas un agente tuyo con permisos cerrados, permite en él las herramientas clipper_*.' },
   { id: 'copilot', nombre: 'GitHub Copilot CLI', clase: 'cli', orden: 'copilot', archivo: () => path.join(process.env.COPILOT_HOME ?? path.join(casa(), '.copilot'), 'mcp-config.json'), llave: 'mcpServers', extra: { type: 'stdio', tools: ['*'] } },
   { id: 'vscode', nombre: 'VS Code', clase: 'app', hay: () => existe(path.join(datos(), 'Code', 'User')), archivo: () => path.join(datos(), 'Code', 'User', 'mcp.json'), llave: 'servers', extra: { type: 'stdio' }, luego: 'En el chat de VS Code, elige el modo agente.' },
@@ -44,6 +44,8 @@ const LISTA = [
 const guias = a => a.id === 'claude-code' ? ['.claude'] : a.id === 'cline' ? ['.cline'] : a.id === 'vscode' ? ['.copilot'] : ['claude-app', 'lmstudio', 'warp', 'cursor'].includes(a.id) ? [] : ['.agents']
 const de = id => LISTA.find(a => a.id === id) ?? (() => { throw Error('Aplicación desconocida') })()
 const programa = a => enPath(a.orden) ?? a.otra?.() ?? null
+/** Gemini CLI no deja arrancar el puente con ELECTRON_RUN_AS_NODE (la bloquea por seguridad). El ya funciona con Node, asi que el puente va con ese mismo Node. */
+export const conNode = puente => [enPath('node') ?? (() => { throw Error('Gemini CLI necesita Node.js y no lo encuentro. Instálalo desde nodejs.org, reinicia Clipper y vuelve a probar') })(), puente]
 /** El programa de consola de esa IA, si esta en este ordenador. */
 export const programaDe = id => { const f = programa(de(id)), w = path.join(local(), 'Microsoft', 'WinGet', 'Links', de(id).orden + '.exe'); return f ?? (W && existe(w) ? w : null) }
 const clase = a => a.app && !programa(a) ? 'app' : a.clase
@@ -61,7 +63,7 @@ function ejecuta(f, args) {
 export async function conectar(id, { exe, puente, guia }) {
   const a = de(id); if (!instalada(a)) throw Error(`${a.nombre} no está en este ordenador`)
   if (a.alta) {
-    const f = programa(a); if (a.antes) await ejecuta(f, a.antes).catch(() => {}); await ejecuta(f, a.alta(['ELECTRON_RUN_AS_NODE=1'], [exe, puente])).catch(e => { if (!/already exists/i.test(e.message)) throw Error(`${a.nombre}: ${e.message}`) })
+    const f = programa(a); if (a.antes) await ejecuta(f, a.antes).catch(() => {}); await ejecuta(f, a.conNode ? a.alta([], conNode(puente)) : a.alta(['ELECTRON_RUN_AS_NODE=1'], [exe, puente])).catch(e => { if (!/already exists/i.test(e.message)) throw Error(`${a.nombre}: ${e.message}`) })
     if (a.despues) await ejecuta(f, a.despues).catch(() => {}) // OpenCode tiene un servicio de fondo que no relee su configuracion solo
   } else {
     const f = a.archivo(), t = lee(f); let j = {}; if (t.trim()) try { j = JSON.parse(t) } catch { throw Error(`No entiendo la configuración de ${a.nombre} y no la he tocado. Usa "Otra aplicación"`) }
