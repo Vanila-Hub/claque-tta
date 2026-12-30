@@ -5,10 +5,10 @@
 **Cómo está**
 - Todo el código está en `main` de `Vanila-Hub/claque-tta`, sin nada a medias.
 - **0.16.0 publicada y probada en GitHub**: «Reto de dedos» y «Reto de pies».
-- **0.17.0 en marcha al escribir esto** (Franky dijo que sí a publicarla): etiqueta `v0.17.0`, ejecución `52774232625`. Lleva las carpetas por día y plataforma y el botón «Conectar con YouTube». GitHub la prueba y la publica solo si todo pasa.
+- **0.17.0 publicada y probada en GitHub** (ejecución `52774232625`). Lleva las carpetas por día y plataforma y el botón «Conectar con YouTube».
 
 **Lo primero**
-1. Mira si salió: `bash herramientas/mira-run.sh 52774232625` y [la última versión](https://github.com/Vanila-Hub/claque-tta/releases/latest). A Franky se le prometió avisarle con el enlace. Si falló, lee el motivo en la ejecución; un fallo ya visto una vez es que la actualización no quita la versión vieja a tiempo (más abajo).
+1. Pregunta a Franky qué tal la 0.17.0: aún no la ha probado. Para vigilar una publicación: `bash herramientas/mira-run.sh <ejecución>`.
 2. **YouTube de verdad**: solo está probado con un Google de mentira. Franky tiene que registrar Clipper en Google (guía dentro de la app y en `docs/youtube.md`) y elegir él el archivo en Clipper; ese archivo no va ni al chat ni al repositorio. Se le recomendó que el primer vídeo sea Privado.
 3. **Retos con una canción de verdad**: el ritmo solo está medido con canciones hechas por Clipper. Falta su opinión.
 
