@@ -1,6 +1,6 @@
 // El examen de guiones: los que salieron mal de verdad suspenden y los que cuentan algo pasan. Uso: node prueba/historia.mjs [-v]
 import assert from 'node:assert/strict'
-import { cosaAuto, imagenFalla, mundo } from '../nucleo/mundo.js'
+import { conLoNombrado, cosaAuto, imagenFalla, mundo } from '../nucleo/mundo.js'
 import { EJEMPLO, examina, gancho, numeros } from '../nucleo/historia.js'
 const v = process.argv.includes('-v'), voz = t => t.trim().split('\n').map(x => x.trim()), mira = (n, L, o) => { const r = examina(L, o); if (v) console.log(`\n== ${n}\n` + [...r.fallos.map(x => ' X ' + x), ...r.avisos.map(x => ' - ' + x)].join('\n')); return r }
 const MAL = {
@@ -33,4 +33,6 @@ assert.match(imagenFalla(['mar', 'mar', 'cocina', 'mar', 'campo'].map(lugar => (
 { const L = ['castillo', 'castillo', 'desierto', 'castillo'].map(lugar => ({ lugar, quien: [{ quien: 'Arturo', hace: 'camina' }], cosas: [{ cosa: 'trono' }], voz: 'Arturo saca la espada' })); assert.match(imagenFalla(L).join(), /Arturo: la voz los nombra/); assert.deepEqual(imagenFalla(L, { Arturo: { armadura: '#8d949b', corona: true } }), []); const q = mundo(L[0], 0, { Arturo: { armadura: 'gris', capa: '#2c6b3f', corona: true, pecho: 'ESTRELLA' } }).quien[0]; assert.deepEqual([q.armadura, q.capa, q.corona, q.pecho], ['#9aa1a8', '#2c6b3f', true, 'estrella']) }
 assert.deepEqual(numeros('escribe dos coma cero cero veinticuatro y mide tres coma catorce'), numeros('2,0024 y 3.14')); assert.deepEqual(numeros('que coma dos peras'), [2])
 { const c = [], m = mundo({ lugar: 'taller', quien: [{ quien: 'Leo', hace: 'se hunde' }], cosas: [{ cosa: 'barco' }] }, 0, {}, { cambio: (x, f) => f && c.push(x) }); assert.deepEqual([m.lugar, m.quien[0].hace, c.length], ['laboratorio', 'cae', 0]) }
+{ const q = n => mundo({ lugar: 'mar', quien: [{ quien: n }] }).quien[0]; assert.ok(q('capitan').traje && q('Rey Arturo').corona && !q('Leo').traje); assert.equal(cosaAuto('El casco es hueco')?.cosa, 'barco') }
+assert.deepEqual(conLoNombrado([{ cosa: 'esfera' }, { cosa: 'cartel', texto: 'x' }], 'Así el barco flota').map(c => c.cosa), ['barco', 'cartel']); assert.equal(conLoNombrado([{ cosa: 'cubo' }], 'Un bloque se hunde')[0].cosa, 'cubo')
 console.log('historia: bien')
