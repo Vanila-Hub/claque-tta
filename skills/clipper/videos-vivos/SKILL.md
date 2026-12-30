@@ -80,6 +80,7 @@ Una linea por escena, con las palabras exactas de la voz. Si no puedes rellenar 
 - **Cosas:** las de la lista o cualquier emoji. "mueve" les da vida: cae, crece, tiembla, pasa, sube, se-abre. "texto" escribe en carteles, moviles y pantallas. Un objeto raro se hace con "torno" (perfil) o "tubo" (puntos).
 - **Algo sobre la cabeza** (nube, bombilla, corazon): "en":[0,0.1,2.15] con "tam" 0.5 y "camara":["general"]. Mas alto se sale del cuadro. **Algo pequeno al lado** (una taza): "tam" 0.35; con "donde":"delante" tapa a la persona.
 - **Escala:** "tam" cambia el sentido. Una moneda de tam 4 junto a una persona es un problema enorme.
+- **Que se vea de lo que hablas.** Si la frase va de una cosa (un agujero, un cartel, un zapato), pon "camara":["general"] o ["dron"]: sin decirlo, con una persona en la escena la camara se va a su cara y la cosa no sale. Lo enorme se ensena primero desde arriba, de dia y con gente alrededor. Con "clima":"niebla" lo que esta lejos desaparece. La cosa "torre" es la Torre Eiffel; el pueblo ya trae su torre con reloj.
 - **Dos personajes** dan drama gratis: uno corre y otro duerme; uno celebra y otro mira asustado.
 
 ## Que estilo
@@ -140,7 +141,6 @@ Esas palabras no dicen que cambiar, y si las repites sale lo mismo con mas cosas
 La imagen no espera a la voz: lo que pasa cae justo en su palabra o un pelo antes, nunca despues.
 
 ## Sonido
-- **Que se vea de lo que hablas.** Si la frase va de una cosa (un agujero, un cartel, un zapato), pon "camara":["general"] o ["dron"]: sin decirlo, con una persona en la escena la camara se va a su cara y la cosa no sale. Lo enorme se ensena primero desde arriba, de dia y con gente alrededor. Con "clima":"niebla" lo que esta lejos desaparece. La cosa "torre" es la Torre Eiffel; el pueblo ya trae su torre con reloj.
 - **La voz tiene que sonar a lo que se cuenta.** La de siempre es "animada": rapida y con subidas. "euforica", para los cuentos de "En este pueblo" y el humor. "intriga", para un misterio que se va abriendo. Solo para algo triste o muy serio, "animo":"tranquila". Y cambia de voz: "voz" es quien narra (que pegue con quien cuenta: "nino", "nina", "ximena", "rodrigo", "abuelo"), y "dice":"Ana" en una escena hace que esa frase la diga Ana. Una voz apagada sobre una pelea hace que la gente se vaya.
 - Con voz animada escribe para ella: exclamaciones donde pega el golpe, y una frase corta despues de una larga ("Y cae."). Nunca varias cortas sueltas seguidas: suena a telegrama y no se entiende. Que no haya dos frases seguidas igual de largas.
 - La voz sale sola. Escribe como se habla: frases cortas, numeros con letra si suenan raro, una coma donde quieras una pausa.

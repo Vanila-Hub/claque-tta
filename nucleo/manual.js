@@ -50,8 +50,21 @@ El fallo que mas se ha quejado la gente: la voz habla de un emperador y en panta
 - Contar un "¿que pasaria si?" como una lista de datos. Es un plan de obra (molde I): cada paso arregla el problema que deja el anterior, cada uno con su cifra corriendo ("contador" en la escena), y a dos tercios "¿Y tu?".
 - "En este pueblo..." contado desde fuera, como un documental. Lo cuenta quien vive ahi, y la regla se rompe a mitad (molde J). Si el cielo es lo raro, ponlo: "cielo":"mar" en la escena.
 - Calles vacias, gente diminuta y un sitio distinto por frase. Quien manda se ve grande antes de segundo y medio, hay vecinos a lo suyo ("vecinos") y se vuelve a los mismos 3 o 4 sitios.
-- Un guion de moda contado con el molde que no toca: "En este pueblo" es J, "si haces X ya tienes Y" es K, "todos nacen con un poder" es L. Los tres, con ejemplo entero, en skills {"nombre":"guion-que-engancha"}. El estilo que les va es "barrio".
+- Un guion de moda contado con el molde que no toca: "En este pueblo" es J, "si haces X ya tienes Y" es K, "todos nacen con un poder" es L, un misterio que se investiga es M. Los cuatro, con ejemplo entero, en skills {"nombre":"guion-que-engancha"}. El estilo que les va es "barrio".
 - Caras de susto todo el rato. Dos en todo el video: si todo es un susto, nada lo es.
+- La misma voz de hombre en todos los videos. "voz" es quien cuenta la historia: un nino, "nino"; una mujer, "ximena". Cada dialogo, en su propia escena con "dice":"Abuela", y sale con la voz de ella.
+- La voz sin animo, o tan rapida que no se sigue. Unas tres palabras por segundo: "animo":"euforica" si es de risa, "intriga" si es un misterio, "tranquila" solo si es triste. No subas "velocidad" para que quepa: quita frases.
+- El ruido que se repite ("huss, huss, huss") escrito dentro de la frase: suena leido. Va en "coro" de la escena, de tres a seis veces en el video, y cada vez significa otra cosa. En un misterio serio, ninguno.
+- Hablar de una cosa y ensenar una cara. Si la frase va de un agujero, un cartel o un zapato, "camara":["general"] o ["dron"]. Uno de cada tres planos, sin nadie: la cosa enorme, el objeto, el sitio vacio.
+- Lo enorme visto a ras de suelo: no se ve que es enorme. La primera vez, "camara":["dron"], de dia y con gente al lado. Un gigante es "talla":5 y lejos, "en":[0,-13].
+- Un objeto tan grande o tan cerca que es una mancha. Un zapato, una taza o una nota: "tam" 0.3 a 0.7.
+- Pedir una "torre" y que salga la Torre Eiffel: esa cosa es ella. El pueblo ya trae su torre con reloj.
+- Niebla sobre lo que hay que ver. "clima":"niebla" borra todo lo que no este cerca.
+- Personas en un sitio cerrado que tapan la escalera, el cartel o a otra persona. Dales sitio con "en":[x, z], a un metro o mas, y compruebalo en "ver".
+- Dos frases que dicen lo mismo con otras palabras. La segunda cuenta algo nuevo o se quita.
+- Un cuento en el que cada frase es un vecino mas. Desde la mitad, cada frase la provoca la anterior: "pero", "asi que", "por eso".
+- Contestar la duda y quedarse ahi. Cada respuesta abre otra mas grande, una cada quince segundos, y la ultima imagen ya habia salido antes con otro sentido.
+- Dar por buena la voz o la imagen sin comprobarlo. Mira TODAS las escenas con "ver", arregla las dos mas flojas, y di que has comprobado y que no.
 - Copiar frases o cifras de estos ejemplos.
 - Cambiar de protagonista en cada escena.
 
