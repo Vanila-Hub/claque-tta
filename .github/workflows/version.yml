@@ -9,6 +9,7 @@ permissions:
   contents: write
 jobs:
   windows:
+    if: ${{ !contains(github.event.head_commit.message, '[solo gemini]') }}
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
@@ -81,3 +82,20 @@ jobs:
         run: |
           $exe = (Get-ChildItem dist/Clipper-Instalar-*.exe | Select-Object -First 1).FullName
           gh release create $env:GITHUB_REF_NAME $exe dist/SHA256.txt --title "Clipper $($env:GITHUB_REF_NAME.TrimStart('v'))" --notes-file docs/version.md
+  # sin instalador, para probar deprisa el Gemini de verdad con el código de la rama
+  gemini:
+    if: github.ref == 'refs/heads/instalador' && contains(github.event.head_commit.message, '[solo gemini]')
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - shell: pwsh
+        run: |
+          npm install -g @google/gemini-cli@0.74.1
+          node prueba/gemini.mjs
+          if ($LASTEXITCODE) { exit 1 }
