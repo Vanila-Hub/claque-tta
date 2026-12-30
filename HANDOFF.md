@@ -13,7 +13,7 @@
 2. **YouTube de verdad**: solo está probado con un Google de mentira. Franky tiene que registrar Clipper en Google (guía dentro de la app y en `docs/youtube.md`) y elegir él el archivo en Clipper; ese archivo no va ni al chat ni al repositorio. Se le recomendó que el primer vídeo sea Privado.
 3. **Retos con una canción de verdad**: el ritmo solo está medido con canciones hechas por Clipper. Falta su opinión.
 
-**Botón de YouTube sin archivo** (lo pide Franky): ya está hecho, falta meter su registro de Google en el instalador. Franky crea en GitHub los secretos `CLIPPER_GOOGLE_ID` y `CLIPPER_GOOGLE_CLAVE` (los escribe él, nunca en el chat) y se publica una versión nueva. Desde esa, el botón abre Google directamente y nadie ve la guía ni el archivo. Para abrirlo a cualquiera hay que pulsar «Publicar aplicación» en Google; sin verificar, sale un aviso y admite 100 personas en total.
+**Acceso de YouTube**: Franky decidió el 30-12-2026 que, por ahora, cada persona pone en la app sus propias credenciales de Google con la guía de «Conectar con YouTube». Dejarlo así hasta que diga otra cosa. Más adelante, para que el botón vaya directo sin archivo (el código ya lo admite): Franky crea en GitHub los secretos `CLIPPER_GOOGLE_ID` y `CLIPPER_GOOGLE_CLAVE` (los escribe él, nunca en el chat) y se publica una versión nueva. Desde esa, el botón abre Google directamente y nadie ve la guía ni el archivo. Para abrirlo a cualquiera hay que pulsar «Publicar aplicación» en Google; sin verificar, sale un aviso y admite 100 personas en total.
 
 **Preparar el PC nuevo**
 1. Git y Node (aquí se usaba el 26). `git clone https://github.com/Vanila-Hub/claque-tta.git claqueta` dentro de `Documentos\GitHub` y `npm ci`.
