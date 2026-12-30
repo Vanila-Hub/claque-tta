@@ -47,6 +47,7 @@ El fallo que mas se ha quejado la gente: la voz habla de un emperador y en panta
 - Pedir acciones, sitios o cosas que no existen ("se hunde", "taller"): usa las palabras de la lista de "crear_video" o un emoji.
 - Presentar una teoria de fans como si fuera un hecho: di "los fans creen" o "¿y si...?".
 - Alargar las frases con relleno para llegar a la duracion ("se hunde sin ayuda alguna ya"). Si queda corto, anade una escena con algo nuevo; si no hay nada nuevo, dejalo corto.
+- Contar un "¿que pasaria si?" como una lista de datos. Es un plan de obra (molde I): cada paso arregla el problema que deja el anterior, cada uno con su cifra corriendo ("contador" en la escena), y a dos tercios "¿Y tu?".
 - Copiar frases o cifras de estos ejemplos.
 - Cambiar de protagonista en cada escena.
 

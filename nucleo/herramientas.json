@@ -504,7 +504,30 @@
          }
         },
         "contador": {
-         "type": "number"
+         "anyOf": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "de": {
+             "type": "number"
+            },
+            "a": {
+             "type": "number"
+            },
+            "unidad": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "a"
+           ],
+           "additionalProperties": false
+          }
+         ],
+         "description": "{\"de\":0,\"a\":200,\"unidad\":\"metros\"}: la cifra de ESTA escena, corre mientras se habla. Un numero suelto solo vale con el contador de todo el video"
         },
         "fondo": {
          "type": "string"
