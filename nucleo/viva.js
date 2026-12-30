@@ -2,7 +2,7 @@
 import { BrowserWindow } from 'electron'
 import fs from 'node:fs'
 import path from 'node:path'
-import { ANIMO, VIVAS } from './voces.js'
+import { MANDOS, VIVAS } from './voces.js'
 import { bajaPaquete, hayPaquete } from './voz.js'
 export const VIVA = { N: 'zonos3-mini-8843977b', de: 'https://huggingface.co/Zyphra/ZONOS3-Mini/resolve/8843977b1f3340c2bd8d7082692809ad5189e33c/web/', que: 'la voz nueva', carpetas: true, archivos: [
   ['backbone/manifest.json', 33646, 'f814bd3f85cf039b99492f1fce92580adee9b879649bb18ee6d9c52411cd6362'],
@@ -62,7 +62,7 @@ export async function leeViva(frases, { dir, voz, animo, alHacer }) {
   try {
     await abre(); await tope(lista ??= js(`import('clipper://app/nucleo/zonos/engine.js').then(m => (window.M = m).engine.init(() => {}, { base: '${BASE}', cache: false })).then(() => true)`), 90, 'La voz tarda demasiado en prepararse'); let gasta = 0, suena = 0
     for (const [i, { texto, archivo }] of frases.entries()) {
-      const t = limpia(texto), mandos = animo === 'animada' && ANIMO[voz]; let x = null, peor = null
+      const t = limpia(texto), mandos = MANDOS[animo]?.[voz]; let x = null, peor = null
       for (const [semilla, vivo] of mandos ? [[42, 1], [7, 1], [99, 1], [42, 0], [7, 0]] : [[42, 0], [7, 0], [99, 0]]) {
         const q = JSON.stringify({ text: t, language: 'es', stream: false, format: 'pcm', seed: semilla, speaker_embedding_id: id, ...(vivo && { speaker_mode: 'embedding', controls: mandos }) }), [s, d] = await tope(js(`(async () => { const t = performance.now(), r = await M.localFetch('/v2/generate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: ${JSON.stringify(q)} }); if (!r.ok) throw Error((await r.text()).slice(0, 200)); const f = new Float32Array(await r.arrayBuffer()), b = new Uint8Array(Int16Array.from(f, v => Math.max(-1, Math.min(1, v)) * 32767).buffer); let q = ''; for (let i = 0; i < b.length; i += 32768) q += String.fromCharCode(...b.subarray(i, i + 32768)); return [(performance.now() - t) / 1000, btoa(q)] })()`), 60, 'La voz tarda demasiado')
         const b = Buffer.from(d, 'base64'), y = recorta(new Int16Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length))), dura = y.length / S; gasta += s; suena += dura

@@ -5,6 +5,9 @@ Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información*
 ### Novedades
 - **Estilo nuevo «En este pueblo»**: muñecos de cajas con ropa de tela y pelo a mechones, en un pueblo gastado con luz de película, y vecinos haciendo su vida detrás.
 - **Tres formas nuevas de contar**, con ejemplo entero para la IA: «En este pueblo…» (una regla imposible, contada por la única persona a la que no le pasa), «el don inútil» (el poder más tonto acaba salvando a todos) y «construye, falla, arregla» (un invento pieza a pieza). También el «¿qué pasaría si…?» contado como un plan de obra.
+- **Voces por personaje**: ya no narra siempre un hombre. Hay niño, niña, abuela, abuelo, gigante y duende, y cada personaje puede decir sus frases con la suya.
+- **El «huss, huss, huss»**: un ruido que se repite a compás, con bombo, la cámara saltando y todo el pueblo botando. Con más energía en la voz y una música más movida en los cuentos.
+- **Gigantes, vuelos y nubes**: personajes de cualquier tamaño y un sitio nuevo encima de las nubes.
 - **Clipper comprueba que el guion siga su forma**: que lo cuente alguien que vive ahí, que la regla se rompa y que cada arreglo traiga el fallo siguiente.
 - **Cielos imposibles**: el mar en el cielo, con peces, o el cielo del color que pida la historia.
 - **Más cosas para las escenas**: una ola gigante, un charco, un agujero, trajes con corbata y pelo revuelto.

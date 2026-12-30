@@ -95,7 +95,7 @@ crear_video {"formato":"9:16","reparto":{"Leo":{"ropa":"#c0392b"},"Ana":{"ropa":
  {"lugar":"pueblo","quien":[{"quien":"Ana","hace":"empuja"}],"voz":"Es lo que haces tú con un columpio: si empujas a tiempo, sube altísimo."},
  {"lugar":"mar","quien":[{"quien":"Leo","hace":"cae"}],"pasa":["temblor"],"voz":"Hasta que el puente cayó por un lado y unos cuarenta hombres acabaron en el río."},
  {"lugar":"campo","quien":[{"quien":"Leo","hace":"camina"}],"voz":"Por eso los soldados rompen el paso antes de cruzar un puente: para no volver a romperlo andando."}]}
-De ahi sale el video entero: cada escena dura lo que su frase, con camara, cortes, subtitulos, musica y sonidos. La voz sale rapida y con energia; para un cuento, algo triste o muy serio, "animo":"tranquila". No pongas "dur", "camara", "estilo", "fondo" ni "color".
+De ahi sale el video entero: cada escena dura lo que su frase, con camara, cortes, subtitulos, musica y sonidos. La voz sale rapida y con energia; para algo triste o muy serio, "animo":"tranquila". "voz" arriba es quien narra: que pegue con quien cuenta, y no siempre la misma. No pongas "dur", "camara", "estilo", "fondo" ni "color".
 Una escena, una frase acabada de 8 a 20 palabras; alterna larga y corta. Para un minuto, de 10 a 14 escenas.
 Estilo: si el usuario dice uno ("cómic", "plastilina", "de cine", "de goma"), ponlo en "dibujo". Si no, no lo pongas: vale el que tenga elegido en Estilos.
 Un objeto de cerca (producto, invento, por dentro): "lugar":"estudio" sin "quien", con "cosas":[{"cosa":"taza","mueve":"gira"}].
