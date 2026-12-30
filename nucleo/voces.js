@@ -12,20 +12,14 @@ export const SUPLENTE = { rodrigo: 'hugo', ximena: 'lucia' }
 
 /** Como se lee cada animo. "euforica": cuentos con humor; sube y baja mas que la animada. "intriga": misterio que se va abriendo, seguido y sin correr. Las dos, a unas 3 palabras por segundo (medido): a 4 no se siguen. */
 export const MANDOS = { animada: ANIMO, euforica: { rodrigo: { 'pitch.pitch_range': 2.6, 'mood.arousal': 2, 'delivery.tempo': -.4 }, ximena: { 'pitch.pitch_range': 2.6, 'mood.arousal': 1.9, 'delivery.tempo': -.6 } }, intriga: { rodrigo: { 'texture.authoritative': 1.5, 'pitch.pitch_range': 1.8, 'mood.arousal': .9, 'delivery.tempo': -.6 }, ximena: { 'pitch.pitch_range': 1.8, 'mood.arousal': .9, 'delivery.tempo': -.8 } } }
-/** Papeles: una voz de las de siempre, subida o bajada en semitonos. Ninguna imita a nadie de verdad. */
-export const PAPELES = { nino: ['ximena', 4], nina: ['ximena', 5.5], chico: ['rodrigo', 2], abuela: ['ximena', -2], abuelo: ['rodrigo', -1.5], gigante: ['rodrigo', -5], duende: ['ximena', 8] }
-export const TODAS = [...Object.keys(PAPELES), ...Object.keys(VOCES)]
 const llano = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
-/** La voz de un personaje: la que traiga, o la que pega con lo que es. */
+/** La voz de un personaje: la que traiga, o la natural que pega con su nombre. Nada de subir o bajar el tono para hacer de nino o de gigante: suena falso y no gusto. */
 export function papelDe(nombre, r = {}) {
-  if (TODAS.includes(r.voz)) return r.voz; const n = llano(nombre), s = llano(r.ser ?? r.tipo)
-  if (/gigante|monstruo|ogro|demonio|troll|dragon/.test(n + s)) return 'gigante'; if (/duende|hada|raton/.test(n + s)) return 'duende'; if (/abuela|bisabuela|anciana|vieja/.test(n)) return 'abuela'; if (/abuelo|anciano|viejo/.test(n)) return 'abuelo'
-  const ella = !r.barba && (/^(madre|mama|mujer|profesora|doctora|carmen|isabel|raquel|ines|beatriz|pilar|luz|sol)\b/.test(n) || /a$/.test(n.split(/\s+/)[0]) && !/^(papa|luca|policia|guardia|artista|borja|noa?h)\b/.test(n))
-  if (s === 'nino' || /^(nino|nina|hijo|hija|bebe)\b/.test(n)) return ella ? 'nina' : 'nino'; return ella ? 'ximena' : 'rodrigo'
+  if (r.voz in VOCES) return r.voz; const n = llano(nombre)
+  const ella = !r.barba && (/^(madre|mama|mujer|nina|hija|abuela|profesora|doctora|carmen|isabel|raquel|ines|beatriz|pilar|luz|sol)\b/.test(n) || /a$/.test(n.split(/\s+/)[0]) && !/^(papa|luca|policia|guardia|artista|borja|noa?h)\b/.test(n))
+  return ella ? 'ximena' : 'rodrigo'
 }
-/** El animo de un cuento: si hay ruido a compas o es de risa, euforica; si se investiga algo, intriga. */
-export const animoCuento = (texto, coro) => !coro && (llano(texto).match(/nadie sabe|secreto|descubr|bajamos|bajo tierra|sotano|mapa|nota|documento|maquina|antepasad|regla|escrit|investig|desaparec|puerta|guerra|nunca/g) ?? []).length >= 3 ? 'intriga' : 'euforica'
-/** Quien narra si nadie lo ha dicho. Un cuento en primera persona lo cuenta su protagonista, con voz de crio; lo demas, una vez ella y otra el, segun el nombre del video. */
-export function narradorDe(nombre, { cuento = false, prota, reparto = {} } = {}) {
-  if (cuento) { const p = papelDe(prota ?? '', reparto[prota]); return { rodrigo: reparto[prota]?.barba || reparto[prota]?.traje ? 'rodrigo' : 'nino', ximena: 'nina' }[p] ?? p } return [...String(nombre ?? '')].reduce((a, c) => (a * 31 + c.codePointAt(0)) >>> 0, 7) % 2 ? 'ximena' : 'rodrigo'
-}
+/** El animo de un cuento: si es de risa, euforica; si se investiga algo, intriga. */
+export const animoCuento = texto => (llano(texto).match(/nadie sabe|secreto|descubr|bajamos|bajo tierra|sotano|mapa|nota|documento|maquina|antepasad|regla|escrit|investig|desaparec|puerta|guerra|nunca/g) ?? []).length >= 3 ? 'intriga' : 'euforica'
+/** Quien narra si nadie lo ha dicho: una vez ella y otra el, segun el nombre del video. Asi no suena siempre la misma voz. */
+export const narradorDe = nombre => [...String(nombre ?? '')].reduce((a, c) => (a * 31 + c.codePointAt(0)) >>> 0, 7) % 2 ? 'ximena' : 'rodrigo'

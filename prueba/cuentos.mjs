@@ -1,0 +1,12 @@
+// Los cuentos de "En este pueblo": quien habla, con que animo y el ejemplo del molde M. Sin abrir la app. Uso: node prueba/cuentos.mjs
+import assert from 'node:assert/strict'
+import { animoCuento, MANDOS, narradorDe, papelDe, VIVAS } from '../nucleo/voces.js'
+import { esCuento, examina } from '../nucleo/historia.js'
+import { mundo } from '../nucleo/mundo.js'
+for (const m of Object.values(MANDOS)) assert.deepEqual(Object.keys(m), Object.keys(VIVAS))
+for (const [n, v] of [['Abuela', 'ximena'], ['Ana', 'ximena'], ['Leo', 'rodrigo'], ['Policia', 'rodrigo'], ['Gigante', 'rodrigo']]) assert.equal(papelDe(n), v); assert.equal(papelDe('Leo', { voz: 'marta' }), 'marta')
+{ const n = [...Array(40)].map((_, i) => narradorDe('Video ' + i)), k = n.filter(x => x === 'ximena').length; assert.ok(k > 10 && k < 30, 'una voz sale demasiado: ' + k) }
+assert.ok(esCuento(['En este pueblo, nadie puede hacer ruido.'])); assert.ok(!esCuento(['Tu nevera no enfría nada.'])); assert.ok(!esCuento([]))
+{ const m = mundo({ lugar: 'pueblo', quien: ['Gigante'] }, 0, { Gigante: { talla: 99 } }, { dibujo: 'barrio' }); assert.equal(m.quien[0].talla, 12) }
+{ const V = ["En este pueblo hay un agujero en la plaza, y lleva mil años sin llenarse.", "Y solo hay una regla: nunca tires nada dentro.", "Nadie sabe por qué, pero nuestros bisabuelos la tallaron en piedra.", "Así que vivimos alrededor, y hasta mi escuela da al agujero.", "Pero ayer, a mi amiga Nora se le cayó un zapato dentro.", "Esperamos a oír el golpe del zapato, y el golpe no llegó.", "Esta mañana, el zapato estaba encima de mi cama.", "Estaba mojado, y dentro había una nota escrita a mano.", "\"Dejad de tirar cosas\".", "Así que Nora y yo bajamos por el agujero con una cuerda.", "Pero abajo no había fondo: había una plaza igual que la nuestra, con su torre y su reloj.", "En aquella torre también había una regla escrita, pero no era la misma.", "\"Nunca contestéis a los de arriba\".", "Entonces miré al cielo de nuestro pueblo, y vi que no era cielo.", "Era el fondo de otro agujero, y nosotros éramos los de abajo.", "Y de allí arriba, muy despacio, estaba cayendo un zapato."]; assert.deepEqual(examina(V, { idea: { pregunta: '¿Qué hay en el fondo del agujero de la plaza?', respuesta: 'otro pueblo igual: nosotros también somos los de abajo de otro agujero' } }).fallos, []); assert.equal(animoCuento(V.join(' ')), 'intriga'); assert.equal(animoCuento('En este pueblo, si te ríes, sales volando'), 'euforica') }
+console.log('cuentos: bien')

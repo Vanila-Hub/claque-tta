@@ -36,9 +36,11 @@ export class Agenda {
   del(d) { const x = this.toca(d); return x.tema ? { ...x, sitios: this.sitios(x) } : x }
   toca(d) {
     const v = this.videos[d], t = this.cuando(d).getTime(), hora = this.hora(d), fecha = d.slice(0, 10); if (v) return { ...v, dia: d, fecha, hora, titulo: v.titulo || v.nombre, ...(v.estado === 'programado' && t < this.ahora() && { estado: 'publicado' }), pasado: t < this.ahora() }
-    const n = deDia(d).getDay() || 7, D = this.ajustes.dias, H = this.ajustes.horas.length, r = rueda(this.temas); if (t < this.ahora()) return { dia: d, fecha, hora, estado: 'pasado', pasado: true }; if (!D.includes(n) || !r.length || turno(d) >= H) return { dia: d, fecha, hora, estado: 'libre' }
+    const n = deDia(d).getDay() || 7, D = this.ajustes.dias, H = this.ajustes.horas.length, r = rueda(this.temas), paso = t < this.ahora(); if (paso && fecha === dia(new Date(this.ahora()))) return { dia: d, fecha, hora: this.#ya(), estado: 'libre' }; if (paso) return { dia: d, fecha, hora, estado: 'pasado', pasado: true }; if (!D.includes(n) || !r.length || turno(d) >= H) return { dia: d, fecha, hora, estado: 'libre' }
     const semana = Math.round((deDia(lunes(d)) - new Date(2024, 0, 1)) / 6048e5), k = this.temas.find(x => x.id === r[((semana * D.length + D.indexOf(n)) * H + turno(d)) % r.length]); return { dia: d, fecha, hora, estado: 'idea', tema: k.id, nombre: k.nombre, color: k.color }
   }
+  /** La hora mas cercana para algo puesto hoy cuando la suya ya ha pasado: la siguiente en punto, con media hora de margen. */
+  #ya() { const a = new Date(this.ahora()), h = new Date(this.ahora() + 9e5 * 2); h.setMinutes(h.getMinutes() ? 60 : 0, 0, 0); return dia(h) === dia(a) ? `${z(h.getHours())}:00` : '23:59' }
   /** Siete dias desde el que se pida; sin pedir, desde hoy, y por delante lo de dias pasados que aun quede por aprobar o subir. */
   semana(d) { const hoy = dia(new Date(this.ahora())), de = esDia(d) ? d : hoy, antes = esDia(d) ? [] : Array.from({ length: 7 }, (_, i) => this.#delDia(suma(hoy, i - 7))).flat().filter(x => ['revisar', 'listo'].includes(x.estado)); return [...antes, ...Array.from({ length: 7 }, (_, i) => this.#delDia(suma(de, i))).flat()] }
   /** Los turnos de un dia, por hora: los que tocan y los que ya tienen video aunque luego se quitara esa hora. */
@@ -68,7 +70,7 @@ export class Agenda {
     const n = String(nombre ?? v.nombre ?? '').replace(/\s+/g, ' ').trim().slice(0, 80) || falla('Escribe un tema'); if (dibujo && !DIBUJOS.includes(dibujo)) falla('Ese estilo no existe')
     // si es uno de los temas del canal, el dia pasa a ser suyo; un dia libre tambien se puede llenar
     const t = this.temas.find(t => t.nombre.toLowerCase() === n.toLowerCase())
-    this.videos[d] = { ...this.videos[d], tema: t?.id ?? v.tema ?? 'suelto', nombre: n, color: t?.color ?? v.color ?? COLORES[0], estado: v.estado === 'libre' ? 'idea' : v.estado, ...(dibujo !== undefined && { dibujo: dibujo || undefined }) }; this.guarda()
+    this.videos[d] = { ...this.videos[d], tema: t?.id ?? v.tema ?? 'suelto', nombre: n, color: t?.color ?? v.color ?? COLORES[0], estado: v.estado === 'libre' ? 'idea' : v.estado, ...(this.cuando(d).getTime() < this.ahora() && d.slice(0, 10) === dia(new Date(this.ahora())) && { hora: this.#ya() }), ...(dibujo !== undefined && { dibujo: dibujo || undefined }) }; this.guarda()
   }
   /** A que redes va un video: a las tres mientras no se quite ninguna. */
   sitios(v) { return v?.sitios ?? (v?.sitio ? [v.sitio] : Object.keys(SITIOS)) }
@@ -102,7 +104,7 @@ export const encargo = (v, hechos, { forma, dibujo, nota, dur = 45 } = {}) => [`
   nota && `Lo que quiero para este tema: ${nota}`,
   'Escribe el guion con "guion" antes de montar nada: una sola historia que entienda quien no sabe del tema, con gancho, hilo y un final que lo contesta. Corrige hasta que diga AL NIVEL.',
   'Piensa tú la idea: usa "ideas", apunta diez, y quédate con la que más sorprenda y mejor se vea, con gancho.',
-  FORMAS[forma] && `Esta vez cuéntalo como ${FORMAS[forma]}.`,
+  dibujo === 'barrio' ? 'Este estilo trae su forma de contar: "En este pueblo...", en primera persona, con el molde J de "guion" (o el M si es un misterio).' : FORMAS[forma] && `Esta vez cuéntalo como ${FORMAS[forma]}.`,
   hechos.length > 0 && `Que sea distinto de los que ya tengo, también en el gancho, el sitio y el final:\n${hechos.map(t => '- ' + t).join('\n')}`,
   dibujo ? `Estilo de dibujo ya elegido: ${DIBUJO[dibujo]} ("${dibujo}"). No lo cambies.` : 'Elige tú el estilo de dibujo que mejor le vaya a la idea, y no siempre el mismo.',
   'Comprueba los datos antes de contarlos y aporta algo tuyo: una comparación o una cuenta que no sea lo primero que sale al buscar.',

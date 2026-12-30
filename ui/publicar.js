@@ -31,7 +31,7 @@ export function publicar(o) {
     const boton = (cls, svg, nombre, f, haz) => { const b = el('button', cls); b.type = 'button'; b.innerHTML = svg; b.title = b.ariaLabel = nombre; b.dataset.f = f; b.onclick = haz; return b }
     /** El video de un dia en la fila de una plataforma: su tema sobre el estilo, o el hueco para ponerlo. */
     const casilla = (d, s, n) => {
-      const c = recibe(el('div', 'celdia'), d); if (!d?.tema) { c.append(el('div', 'cart e-libre')); return c }
+      const c = recibe(el('div', 'celdia'), d); if (!d?.tema) { if (d?.estado === 'libre') c.append(boton('cart fuera', MAS, tx`Poner un vídeo el ${fecha(d.dia, { weekday: 'long', day: 'numeric' })}`, 'v' + s + d.dia, () => cambiaDia(d))); else c.append(el('div', 'cart e-libre')); return c }
       const va = d.sitios.includes(s), largo = fecha(d.dia, { weekday: 'long', day: 'numeric' }), pon = () => que('editar', { dia: d.dia, sitio: s })
       if (!va) { const b = boton('cart fuera', MAS, tx`Publicar en ${n}: ${largo}`, 'p' + s + d.dia, pon); b.setAttribute('aria-pressed', false); b.style.setProperty('--c', `var(--${d.color})`); c.append(b); return c }
       const k = el('button', 'cart e-' + d.estado); k.type = 'button'; k.dataset.f = 'k' + d.dia; k.dataset.s = s; k.style.setProperty('--c', `var(--${d.color})`); k.onclick = () => ficha(d.dia); k.ariaLabel = `${n}, ${largo}, ${d.hora}. ${d.titulo ?? d.nombre}. ${EST[d.estado]}`
@@ -58,7 +58,7 @@ export function publicar(o) {
   }
   /** La ventanita del lapiz: tema y estilo de ese dia. */
   function cambiaDia(d) {
-    $('tdn').value = d.nombre; $('tdm').textContent = ''; $('tdl').replaceChildren(...[...new Set([...V.temas.map(t => t.nombre), ...SUG])].map(n => new Option(n)))
+    $('tdn').value = d.nombre ?? ''; $('tdm').textContent = ''; $('tdl').replaceChildren(...[...new Set([...V.temas.map(t => t.nombre), ...SUG])].map(n => new Option(n)))
     $('tde').replaceChildren(new Option(tx('El de siempre'), ''), ...GALERIA.map(k => new Option(nombreEstilo(k), k))); $('tde').value = d.dibujo ?? ''
     $('tdno').onclick = () => $('dtd').close(); $('ftd').onsubmit = async e => { e.preventDefault(); if (await que('editar', { dia: d.dia, nombre: $('tdn').value, dibujo: $('tde').value })) $('dtd').close(); else $('tdm').textContent = $('pubm').textContent }; $('dtd').showModal(); $('tdn').select()
   }

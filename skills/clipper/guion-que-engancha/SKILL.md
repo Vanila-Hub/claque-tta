@@ -112,9 +112,8 @@ La receta sale de mirar cinco cuentos de este tipo con entre 1,3 y 12,9 millones
 | 50-85 % | Los demas no pueden. Su defecto es justo lo que hacia falta |
 | Ultimos 5 s | Vuelve la frase o el objeto del principio, con otro sentido. Se corta ahi |
 
-- Una palabra, un gesto o un ruido tonto que se repite de tres a seis veces es lo que la gente copia en los comentarios. Inventa el tuyo.
-- **El ruido** ("huss, huss, huss"): una silaba tonta que hace quien cuenta, a compas. En la escena: "coro":{"dice":"huss","veces":4}. Clipper lo dice con la voz del personaje, le pone bombo y hace botar a todos. De tres a seis veces en el video, y cada una significa otra cosa: primero da verguenza, luego le gusta a alguien, luego asusta, luego lo hacen todos (ahi "veces":8), y al final cierra. Tiene que ser parte de la historia (un hipo, un esfuerzo, una risa), no un adorno. Inventa el motivo.
-- **Quien habla**: el cuento lo narra su protagonista, con voz de crio si no dices otra cosa ("voz":"nino" o "nina"). Cada dialogo, en su propia escena con "dice":"Abuela": sale con la voz de la abuela. No escribas "me dijo mi abuela" si se la oye a ella. Voces de personaje: nino, nina, chico, abuela, abuelo, gigante, duende, ximena, rodrigo.
+- Una frase o un gesto que se repite de tres a seis veces es lo que la gente copia en los comentarios. Inventa el tuyo.
+- **Quien habla**: el cuento va en primera persona, con una voz natural ("voz":"ximena" o "rodrigo") y con animo. Cada dialogo, en su propia escena con "dice":"Abuela": sale con la otra voz. No escribas "me dijo mi abuela" si se la oye a ella.
 - Cada frase es un plano. Si dos frases se ven igual, sobra una.
 - La regla no se explica nunca. Las consecuencias, si.
 - Hablan los personajes: "Sueltame", "Aun no", "Baja de ahi". Menos de 8 palabras.

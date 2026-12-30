@@ -54,9 +54,6 @@ export function bajaPaquete(dir, aviso, Q) {
 const lanza = (obrero, d, orden, alHacer) => new Promise((ok, mal) => { const p = fork(obrero, [d, orden], { env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }, windowsHide: true }); let r; p.on('message', x => { if (x.hecha) alHacer?.(x.hecha); else { r = x; setTimeout(() => p.kill(), 4000).unref() } }); p.on('error', mal); p.on('close', () => r?.listo ? ok() : mal(Error(r?.error ?? 'Ha fallado la voz'))) })
 /** Lee frases en voz alta con la voz buena si esta lista, y si no con la rapida. Devuelve cual ha sido. */
 export async function hablar(frases, q) {
-  const r = await lee(frases, q), tono = 2 ** ((Number(q.tono) || 0) / 12); if (tono !== 1) for (const { archivo } of frases) { const t = archivo + '.t.wav'; await ff(['-i', archivo, '-af', `aresample=44100,asetrate=${Math.round(44100 * tono)},aresample=44100,atempo=${(1 / tono).toFixed(4)}`, t]); fs.renameSync(t, archivo) } return r // un nino, una abuela, un gigante: la misma voz, mas aguda o mas grave
-}
-async function lee(frases, q) {
   let { dir, aviso, estudio, timbres, voz = 'lucia', lengua = 'es', velocidad = 1.05, animo, alHacer, viva } = q; if (!(voz in VOCES)) return rapida(frases, q) // da el error
   const alPaso = async () => { const v = Math.min(1.6, Math.max(.7, Number(velocidad) || 1.05)) / 1.05; if (Math.abs(v - 1) > .01) for (const { archivo } of frases) { const t = archivo + '.v.wav'; await ff(['-i', archivo, '-af', `atempo=${v.toFixed(3)}`, t]); fs.renameSync(t, archivo) } }
   if (voz in VIVAS) { if (viva) try { aviso('Grabando la voz'); await viva(frases, { dir, voz, animo, alHacer }); await alPaso(); return 'viva' } catch (e) { console.error('Voz viva:', e.message); aviso('La voz nueva ha fallado: lee otra') } voz = q.suplente ?? SUPLENTE[voz]; q = { ...q, voz } }
