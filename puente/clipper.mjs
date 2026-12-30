@@ -37173,6 +37173,7 @@ var DIBUJOS = Object.keys(DIBUJO);
 var RETIRADOS = ["realista", "anime", "ladrillos", "retro", "acuarela", "oleo", "pizarra", "boceto", "plano", "holograma", "riso", "archivo", "termica", "sombras", "vidriera", "arcade", "soleado"];
 var NUEVOS = ["cubos", "manga"];
 var GALERIA = ["macro", "esquema", ...NUEVOS, ...DIBUJOS.filter((x) => !["esquema", "macro"].includes(x) && !NUEVOS.includes(x) && !RETIRADOS.includes(x))];
+var COSA_NO = new Set("agua aire acero hierro metal madera viento fuego luz calor frio presion fuerza peso empuje gravedad sangre dinero tiempo energia densidad casco motor".split(" "));
 
 // nucleo/escenas.js
 var u = (n) => `calc(var(--u)*${n})`;

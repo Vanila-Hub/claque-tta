@@ -1,0 +1,16 @@
+// Hace un video de un guion en JSON con la app de prueba y lo exporta. Uso: node prueba/recrea.mjs guion.json carpeta   [--sin] (sin exportar) [--estilos=cine,anime] (una muestra de cada)   (tarda unos minutos)
+import { spawn } from 'node:child_process'
+import fs from 'node:fs'
+import path from 'node:path'
+import electron from 'electron'
+const [de, sale] = process.argv.slice(2), G = JSON.parse(fs.readFileSync(de, 'utf8')), D = path.resolve('prueba/sal/' + sale), dorme = s => new Promise(r => setTimeout(r, s * 1000)); fs.rmSync(D, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); fs.mkdirSync(D, { recursive: true })
+const app = spawn(electron, ['.'], { env: { ...process.env, CLIPPER_PRUEBA: D, PATH: path.resolve('../Clipper/resources/ff') + path.delimiter + process.env.PATH }, stdio: ['ignore', 'pipe', 'pipe'] }); let log = '', mal = 0; for (const s of [app.stdout, app.stderr]) s.on('data', d => { log += d }); setTimeout(() => { console.log('FALLO: atascada'); app.kill(); process.exit(1) }, 1500000).unref(); while (!log.includes('LISTA')) await dorme(.2)
+const C = JSON.parse(fs.readFileSync(D + '/puente.json')), T = async (h, a = {}) => { const j = await (await fetch(`http://127.0.0.1:${C.puerto}/${h}`, { method: 'POST', headers: { Authorization: 'Bearer ' + C.clave, 'Content-Type': 'application/json' }, body: JSON.stringify(a) })).json(); if (j.error) throw Error(j.error); return j.ok }
+try {
+  await T('proyecto', { accion: 'nuevo', nombre: G.nombre, formato: '9:16' }); const g = { ...G.guion, escenas: G.escenas.map(e => ({ voz: e.voz, abre: e.abre, plano: e.lugar })) }; for (let i = 0; i < 2; i++) { const r = await T('guion', g); console.log(r.nivel, r.arregla ?? '', r.avisos ?? '') }
+  let a = { ...G.video, escenas: G.escenas.map(({ abre, ...e }) => e) }, r; for (;;) try { r = await T('crear_video', a); break } catch (e) { if (!/seguir/.test(e.message)) throw e; a = { seguir: true } }
+  console.log(r.duracion, 's', JSON.stringify(r.falta ?? ''), JSON.stringify(r.cambiado ?? '')); for (let i = 0; i < 60 && !/(^|")(musica|fondo)/i.test(JSON.stringify((await T('estado')).pistas)); i++) await dorme(2)
+  const ts = r.escenas.flatMap(e => [e.inicio + e.dur * .3, e.inicio + e.dur * .8]); for (let i = 0; i < ts.length; i += 9) fs.writeFileSync(`${D}/ver${i / 9}.jpg`, Buffer.from((await T('ver', { tiempos: ts.slice(i, i + 9).map(x => +x.toFixed(2)) })).imagen, 'base64')); console.log(JSON.stringify((await T('revisar')).avisos).slice(0, 1500)); await T('proyecto', { accion: 'guardar', ruta: D + '/video.clipper' })
+  const P = process.argv.find(x => x.startsWith('--estilos='))?.slice(10).split(',') ?? []; for (const x of P) { await T('editar', { operaciones: [{ op: 'formato', dibujo: x }] }); fs.writeFileSync(`${D}/estilo-${x}.jpg`, Buffer.from((await T('ver', { tiempos: [2, 3, 7, 8, 11].map(i => +(r.escenas[i - 1].inicio + r.escenas[i - 1].dur * .35).toFixed(2)) })).imagen, 'base64')) }
+  if (!process.argv.includes('--sin')) { console.log(JSON.stringify(await T('exportar', { destino: 'tiktok' })).slice(0, 300)); for (;;) { await dorme(4); const x = JSON.stringify(await T('exportaciones')); if (!/"(en marcha|cola|en cola)"/.test(x)) { console.log(x.slice(0, 600)); break } } }
+} catch (e) { mal = 1; console.log('MAL', e.stack) } app.kill(); setTimeout(() => process.exit(mal), 500)
