@@ -3,7 +3,7 @@ export const PUNTOS = [
   'Un hecho real que parece mentira: alguien normal provoca algo enorme sin querer',
   'Algo que todo el mundo hace cada dia y casi nadie sabe por que funciona',
   'Que pasaria si... (desaparece, se para o se multiplica una cosa concreta), segundo a segundo',
-  'En este pueblo... (una regla imposible que todos cumplen, y el dia en que deja de cumplirse). Inventado',
+  'En este pueblo... (una regla imposible que se ve, vecinos que la sufren, y quien cuenta es la excepcion). Inventado',
   'Todos nacen con un poder y el mio es el mas tonto, hasta que hace falta. Inventado',
   'Si haces X ya tienes Y, pero falla: se construye por piezas, arreglando un fallo cada vez',
   'Por dentro: que ocurre en un objeto o en el cuerpo mientras tu no miras',

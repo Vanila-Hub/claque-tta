@@ -117,7 +117,7 @@
         },
         "lugar": {
          "type": "string",
-         "description": "pueblo, ciudad, campo, bosque, playa, mar, submarino, montana, desierto, habitacion, oficina, aula, laboratorio, cocina, luna, espacio, datos, estudio, estadio, ring, castillo"
+         "description": "pueblo, ciudad, campo, bosque, playa, mar, submarino, montana, desierto, habitacion, oficina, aula, laboratorio, cocina, luna, espacio, datos, estudio, estadio, ring, castillo, nubes"
         },
         "hora": {
          "type": "string",

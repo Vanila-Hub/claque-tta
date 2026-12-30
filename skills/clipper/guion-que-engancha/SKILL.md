@@ -100,16 +100,24 @@ Una escena por parte; los bloques largos, dos. En "plano" el nuevo gancho lleva 
 | Cierre | "No es un cohete a la Luna. Es una gasolinera y un relevo." | Las tres naves juntas |
 | Llamada | "Esta noche mira la Luna: ahi es donde van." | La Luna desde la Tierra |
 
-## Otro formato: el mundo con una regla ("En este pueblo, cada vez que...")
-Historia inventada, ideal cuando no hay datos que contar. Todo sale de UNA regla absurda sobre algo que todos hacemos. En 40-45 s:
-1. **La regla**, tal cual, en la primera frase. Sin explicar por que.
-2. **Como funciona**, con un numero: "Una queja, una nubecita. Diez, tormenta."
-3. **Tres casos con nombre**, cada uno mas exagerado. El del medio, el mas corto.
-4. **¿Y yo?** Quien cuenta es la excepcion. Aqui cambia el tono.
-5. **Se desmadra**: la regla llevada al extremo afecta a todos.
-6. **Alguien prueba lo contrario** y funciona... demasiado bien.
-7. **Ultima frase corta**: la regla vuelve al reves.
-Elige una regla que se vea sin sonido (crecer, encoger, flotar, llover, cambiar de color) y que hable de la gente: mentir, quejarse, presumir, dar las gracias. Cada caso, un sitio distinto. Inventa la tuya: el molde es de todos, las historias no.
+## El mundo con una regla ("En este pueblo...")
+La receta sale de mirar cinco cuentos de este tipo con entre 1,3 y 12,9 millones de visitas (diciembre de 2026). Los cinco hacen lo mismo:
+| Cuando | Que pasa |
+|---|---|
+| 0-3 s | La regla, en una frase, como si fuera normal. Se entiende sin sonido: flotar, encoger, quedarse pegado, llover solo encima de uno |
+| 3-20 s | Tres o cuatro vecinos que la sufren, uno cada 2 o 3 segundos, cada uno mas exagerado. En serio, sin avisar de que es un chiste |
+| 10-30 s | Quien cuenta: es la excepcion, el pequeno, el ultimo. Le falta algo que los demas tienen |
+| 20-35 s | A quien quiere, y la frase, el objeto o la costumbre que comparten. Parece un detalle: es el final |
+| 35-50 % | "Hasta que el viernes...": la regla va a por esa persona. Desde aqui, prisa |
+| 50-85 % | Los demas no pueden. Su defecto es justo lo que hacia falta |
+| Ultimos 5 s | Vuelve la frase o el objeto del principio, con otro sentido. Se corta ahi |
+
+- Una palabra, un gesto o un ruido tonto que se repite de tres a seis veces es lo que la gente copia en los comentarios. Inventa el tuyo.
+- Cada frase es un plano. Si dos frases se ven igual, sobra una.
+- La regla no se explica nunca. Las consecuencias, si.
+- Hablan los personajes: "Sueltame", "Aun no", "Baja de ahi". Menos de 8 palabras.
+- Prueba: cuenta solo la primera y la ultima frase. Si la ultima no te dice nada sin lo de en medio, y con lo de en medio te da un vuelco, esta bien.
+- La receta es de todos; las historias, no. Nunca copies la regla, el chiste ni el final de un video que hayas visto.
 
 ## Repaso
 0. Lee en voz alta y tacha: toda frase que se pueda quitar sin que se pierda la historia, fuera. Suele sobrar un tercio.
@@ -132,7 +140,10 @@ YouTube no castiga usar IA. Deja sin ingresos a los canales con videos en serie,
 # Tres narraciones de moda, con un ejemplo entero
 Son los moldes J, K y L de "guion". Los ejemplos ensenan la forma: no copies la regla, el poder ni el invento.
 
-**J. En este pueblo.** Una regla imposible contada como si nada, por alguien que vive ahi.
+**J. En este pueblo.** Una regla imposible contada como si nada, por alguien que vive ahi. Fijate en "No tiene gracia": se planta a mitad y cierra.
+> En este pueblo, si te ríes, sales volando. / Cuanto más te ríes, más subes, y nadie sabe bajar. / Por eso los payasos son ilegales desde hace cuarenta años. / Mi vecino vio un gato con sombrero, y lleva desde marzo en el tejado. / El alcalde se rio en su propia boda, y ahora gobierna desde una nube. / Yo soy el único que no se ha reído nunca. / Mi padre era el más gracioso del pueblo, y una noche se rio tanto que ya no volvió. / Desde entonces, mi abuela me cuenta el mismo chiste cada noche: "¿Qué hace una abeja en el gimnasio? Zumba". / Y yo siempre le contesto lo mismo: "No tiene gracia, abuela". / Pero el viernes, a la abuela se le escapó la risa a ella. / Le agarré la mano, pero sus zapatos ya no tocaban el suelo. / "Suéltame", me dijo, "que pesas mucho". / El pueblo probó con una escalera, y luego con dos, pero la abuela ya era un puntito. / Así que hice lo que no había hecho nunca: conté el chiste yo. / "¿Qué hace una abeja en el gimnasio?", dije, y me entró la risa. / Subí por encima del vecino, por encima del alcalde y por encima de las nubes. / Allí estaba la abuela, sentada al lado de un hombre con mi misma cara. / "Has tardado doce años en pillar el chiste", me dijo mi padre. / Y yo, llorando de risa, le contesté: "No tiene gracia, papá".
+
+Lo mismo, en version inquietante (final "no es que X, es que Y"):
 > En este pueblo, cuando el reloj da las doce, todos nos quedamos quietos. / Si no te quedas quieto, por la mañana ya no estás, y nadie pregunta por ti. / Yo llevaba veinte años quedándome quieto, y hasta me parecía cómodo. / Pero hace una semana, el reloj se atrasó un minuto. / El alcalde dijo que el reloj estaba perfecto, pero a él le temblaba la llave en la mano. / Así que anoche corrí a la torre. / Dentro no había ningún reloj, solo una foto del pueblo, y en la foto todos teníamos una llave en la espalda. / Esa llave es para darnos cuerda. / Alguien de fuera nos da cuerda cada noche, y hace una semana que llega tarde. / Hoy el reloj marca las doce y cinco, y en este pueblo no ha venido nadie.
 
 La llave sale en la mano del alcalde antes de que nadie sepa que significa: eso es plantar la prueba.

@@ -3,8 +3,8 @@
 Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información* y *Ejecutar de todas formas*. Con el *Control inteligente de aplicaciones* activado no se puede abrir. / Clipper is not signed yet: if Windows warns you, choose *More info*, then *Run anyway*. It will not open with *Smart App Control* turned on.
 
 ### Novedades
-- **Estilo nuevo «En este pueblo»**: muñecos cabezones de sudadera, con luz de película, caras que se leen en el móvil y vecinos haciendo su vida detrás.
-- **Tres formas nuevas de contar**, con ejemplo entero para la IA: «En este pueblo…» (una regla imposible que un día se rompe), «el don inútil» (el poder más tonto acaba salvando a todos) y «construye, falla, arregla» (un invento pieza a pieza). También el «¿qué pasaría si…?» contado como un plan de obra.
+- **Estilo nuevo «En este pueblo»**: muñecos de cajas con ropa de tela y pelo a mechones, en un pueblo gastado con luz de película, y vecinos haciendo su vida detrás.
+- **Tres formas nuevas de contar**, con ejemplo entero para la IA: «En este pueblo…» (una regla imposible, contada por la única persona a la que no le pasa), «el don inútil» (el poder más tonto acaba salvando a todos) y «construye, falla, arregla» (un invento pieza a pieza). También el «¿qué pasaría si…?» contado como un plan de obra.
 - **Clipper comprueba que el guion siga su forma**: que lo cuente alguien que vive ahí, que la regla se rompa y que cada arreglo traiga el fallo siguiente.
 - **Cielos imposibles**: el mar en el cielo, con peces, o el cielo del color que pida la historia.
 - **Más cosas para las escenas**: una ola gigante, un charco, un agujero, trajes con corbata y pelo revuelto.

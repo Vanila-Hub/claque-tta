@@ -1,6 +1,6 @@
 // Palabras que entiende el motor 3D propio (mundo/), y su repaso. Sin three.js: lo usan el motor, las herramientas y las pruebas.
 const falla = m => { throw Error(m) }, llano = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/\s+/g, '-')
-export const LUGARES = ['pueblo', 'ciudad', 'campo', 'bosque', 'playa', 'mar', 'submarino', 'montana', 'desierto', 'habitacion', 'oficina', 'aula', 'laboratorio', 'cocina', 'luna', 'espacio', 'datos', 'estudio', 'estadio', 'ring', 'castillo']
+export const LUGARES = ['pueblo', 'ciudad', 'campo', 'bosque', 'playa', 'mar', 'submarino', 'montana', 'desierto', 'habitacion', 'oficina', 'aula', 'laboratorio', 'cocina', 'luna', 'espacio', 'datos', 'estudio', 'estadio', 'ring', 'castillo', 'nubes']
 export const HORAS = ['dia', 'atardecer', 'noche', 'gris'], CLIMAS = ['lluvia', 'nieve', 'niebla', 'viento', 'chispas']
 export const ACCIONES = ['quieto', 'habla', 'explica', 'camina', 'corre', 'salta', 'saluda', 'senala', 'piensa', 'celebra', 'baila', 'cae', 'sentado', 'escribe', 'trepa', 'mira-arriba', 'asustado', 'triste', 'empuja', 'lee', 'flota', 'duerme', 'boxea']
 export const CARAS = ['normal', 'feliz', 'sorpresa', 'enfado', 'miedo', 'triste', 'duda'], SERES = ['persona', 'nino', 'robot', 'astronauta', 'perro', 'gato']

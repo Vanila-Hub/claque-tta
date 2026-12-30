@@ -37155,7 +37155,7 @@ var MATERIALES2 = ["acero", "aluminio", "laton", "cobre", "oro", "hierro", "plas
 var FLUJOS = ["luz", "electricidad", "aire", "calor", "frio", "agua", "granos"];
 
 // nucleo/mundo.js
-var LUGARES = ["pueblo", "ciudad", "campo", "bosque", "playa", "mar", "submarino", "montana", "desierto", "habitacion", "oficina", "aula", "laboratorio", "cocina", "luna", "espacio", "datos", "estudio", "estadio", "ring", "castillo"];
+var LUGARES = ["pueblo", "ciudad", "campo", "bosque", "playa", "mar", "submarino", "montana", "desierto", "habitacion", "oficina", "aula", "laboratorio", "cocina", "luna", "espacio", "datos", "estudio", "estadio", "ring", "castillo", "nubes"];
 var HORAS = ["dia", "atardecer", "noche", "gris"];
 var CLIMAS = ["lluvia", "nieve", "niebla", "viento", "chispas"];
 var ACCIONES = ["quieto", "habla", "explica", "camina", "corre", "salta", "saluda", "senala", "piensa", "celebra", "baila", "cae", "sentado", "escribe", "trepa", "mira-arriba", "asustado", "triste", "empuja", "lee", "flota", "duerme", "boxea"];

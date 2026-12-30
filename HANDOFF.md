@@ -318,7 +318,7 @@ La imagen original sale de un TikTok y es pequeña. Para publicarlo hacen falta 
 ## Narraciones de moda y estilo «En este pueblo» (0.15.0, 30-12-2026)
 - Pedido de Franky a partir de tres TikTok (solo la forma: ni su historia, ni sus personajes, ni la marca Roblox). Todo queda en la app para cualquier IA.
 - `nucleo/historia.js`: moldes I (el plan imposible), J (en este pueblo), K (construye, falla, arregla) y L (el don inútil). `examina` los reconoce por la primera frase (`REGLA`, `DON`, `OBRA`) y exige: primera persona y un día en que cambia (J y L), y varias vueltas de «pero / así que» (K). Ejemplos enteros en `skills/clipper/guion-que-engancha`.
-- Estilo `barrio` (modo 39): cuerpo de bloques de `mundo/gente.js` con cabeza grande, sudadera, `mechones` y `caraBarrio`. Vecinos solos en pueblo, ciudad, campo y playa (`vecinos`, `vecinos_hacen`, `vecinos_cara`); no cuentan para la cámara.
+- Estilo `barrio` (modo 39): todo en `mundo/barrio.js`: `muneco` (cajas de tela con arrugas, cara pequeña), `gastado` (manchas y relieve en cualquier material), `aldea` (el pueblo) y `techoDeMar`. La primera versión, cabezona, a Franky le pareció de dibujos: no volver a ella. Vecinos solos en pueblo, ciudad, campo y playa (`vecinos`, `vecinos_hacen`, `vecinos_cara`); no cuentan para la cámara.
 - Escena: `cielo` («mar» o un color). Cosas nuevas: `ola`, `charco`, `agujero`. `traje` lleva camisa y corbata en los muñecos de bloques.
 - Mirar escenas sueltas sin abrir la app: `npx electron prueba/hoja.mjs datos.json salida.jpg`.
 - Reddit no se pudo leer (bloqueado): lo que se sabe de cómo se hacen esos vídeos viene de guías y de dos repos MIT (`playlikemen/roblox-reels-skill`, `laSenu/roblox-in-this-town`), leídos, no copiados.
