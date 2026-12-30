@@ -1,8 +1,9 @@
-**Descarga `Clipper-Instalar-0.17.0.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.17.0.exe` and open it.** 64-bit Windows 10 or 11.
+**Descarga `Clipper-Instalar-0.17.1.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.17.1.exe` and open it.** 64-bit Windows 10 or 11.
 
 Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información* y *Ejecutar de todas formas*. Con el *Control inteligente de aplicaciones* activado no se puede abrir. / Clipper is not signed yet: if Windows warns you, choose *More info*, then *Run anyway*. It will not open with *Smart App Control* turned on.
 
 ### Novedades
+- **Arrastra un estilo a un vídeo del calendario** y cambia solo ese. Si lo pulsas, cambia el de todo el canal, como antes.
 - **Conectar con YouTube**: un botón en Publicar. Entras con tu cuenta de Google en el navegador y Clipper sube a tu canal los vídeos que apruebes. La primera vez, una guía de cinco pasos te ayuda a registrar Clipper en Google. Puedes quitar el permiso cuando quieras.
 - **Los vídeos del calendario, ordenados**: una carpeta por día y, dentro, una por plataforma (YouTube, TikTok, Instagram). Al lado de cada vídeo va un texto con su título, descripción y etiquetas para copiar y pegar. Si cambias el título, el día o las plataformas, las carpetas se corrigen solas.
 - **Arreglado**: un vídeo al que le quitas YouTube ya no se sube allí.
