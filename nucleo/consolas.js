@@ -143,11 +143,12 @@ class Gemini {
   async modelos() { return { modelos: { '': 'El de siempre', pro: 'Pro', flash: 'Flash', 'flash-lite': 'Flash Lite' }, modelo: '' } }
   async lista() { return this.#lee().filter(s => mismo(s.cwd, this.o.cwd)).map(({ id, titulo, fecha }) => ({ id, titulo, fecha })) }
   async carga(id) { const s = this.#lee().find(s => s.id === id); if (!s) throw Error('Esa conversación ya no está'); this.sesion = id; return s.dicho }
-/** Ajustes solo para esta llamada: las herramientas de Clipper sin preguntar, y ni terminal ni cambiar archivos. */
-  #ajustes() { const f = path.join(this.o.dir, 'consolas', 'gemini-ajustes.json'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify({ mcpServers: { clipper: { command: this.o.exe, args: [this.o.puente], env: { ELECTRON_RUN_AS_NODE: '1', CLIPPER_DATOS: this.o.dir }, trust: true } }, tools: { exclude: ['run_shell_command', 'write_file', 'replace'] } }), { mode: 0o600 }); return f }
+/** Gemini trabaja en una carpeta propia de Clipper con sus ajustes: las herramientas de Clipper sin preguntar, y ni terminal ni cambiar archivos.
+   * Por GEMINI_CLI_SYSTEM_SETTINGS_PATH no: desde la 0.7x los ignora si la carpeta no es del administrador, y se queda sin herramientas y sin limites. */
+  #carpeta() { const d = path.join(this.o.dir, 'consolas', 'gemini'), f = path.join(d, '.gemini', 'settings.json'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify({ mcpServers: { clipper: { command: this.o.exe, args: [this.o.puente], env: { ELECTRON_RUN_AS_NODE: '1', CLIPPER_DATOS: this.o.dir }, trust: true } }, tools: { exclude: ['run_shell_command', 'write_file', 'replace'] } }), { mode: 0o600 }); return d }
   async enviar(x, extra, { modelo, signal, emitir }) {
     // el texto va por la entrada: el programa es un .cmd y no se le puede pasar como argumento
-    const antes = this.sesion ? '' : this.o.guia() + '\n\n', p = arranca(hay('gemini-cli') ?? '', ['--output-format', 'stream-json', ...(this.sesion ? ['--resume', this.sesion] : []), ...(modelo ? ['--model', modelo] : [])], { cwd: this.o.cwd, env: { GEMINI_CLI_SYSTEM_SETTINGS_PATH: this.#ajustes(), GEMINI_CLI_TRUST_WORKSPACE: 'true' } }), para = () => mata(p); signal.addEventListener('abort', para)
+    const antes = this.sesion ? '' : this.o.guia() + '\n\n', p = arranca(hay('gemini-cli') ?? '', ['--output-format', 'stream-json', '--include-directories', this.o.cwd, ...(this.sesion ? ['--resume', this.sesion] : []), ...(modelo ? ['--model', modelo] : [])], { cwd: this.#carpeta(), env: { GEMINI_CLI_TRUST_WORKSPACE: 'true' } }), para = () => mata(p); signal.addEventListener('abort', para)
     let r = null, dice = ''; p.stdin.end(antes + junta(x, extra))
     lineas(p, j => {
       if (j.type === 'init') this.sesion = j.session_id ?? this.sesion; else if (j.type === 'result') r = j
