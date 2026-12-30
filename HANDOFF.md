@@ -6,10 +6,10 @@
 - Todo el código está en `main` de `Vanila-Hub/claque-tta`, sin nada a medias.
 - **0.16.0 publicada y probada en GitHub**: «Reto de dedos» y «Reto de pies».
 - **0.17.0 publicada y probada en GitHub** (ejecución `52774232625`). Lleva las carpetas por día y plataforma y el botón «Conectar con YouTube».
-- **0.17.1** (etiqueta `v0.17.1`; comprueba que salió): en el calendario, los estilos de «Con qué estilo» se arrastran a un vídeo y cambian solo ese (pulsarlos sigue cambiando los de todo el canal). Solo en vídeos por hacer o a medias; los ya hechos no lo admiten. Los temas se siguen arrastrando igual.
+- **0.17.1** (etiqueta `v0.17.1`, ejecución `52777127279`; al irse Franky del PC viejo seguía probándose): en el calendario, los estilos de «Con qué estilo» se arrastran a un vídeo y cambian solo ese (pulsarlos sigue cambiando los de todo el canal). Solo en vídeos por hacer o a medias; los ya hechos no lo admiten. Los temas se siguen arrastrando igual.
 
 **Lo primero**
-1. Pregunta a Franky qué tal la 0.17.0: aún no la ha probado. Para vigilar una publicación: `bash herramientas/mira-run.sh <ejecución>`.
+1. Mira si salió la 0.17.1: `bash herramientas/mira-run.sh 52777127279`, y dale a Franky el enlace de [la última versión](https://github.com/Vanila-Hub/claque-tta/releases/latest). Si falló, lee el motivo en la ejecución. Después pregúntale qué tal.
 2. **YouTube de verdad**: solo está probado con un Google de mentira. Franky tiene que registrar Clipper en Google (guía dentro de la app y en `docs/youtube.md`) y elegir él el archivo en Clipper; ese archivo no va ni al chat ni al repositorio. Se le recomendó que el primer vídeo sea Privado.
 3. **Retos con una canción de verdad**: el ritmo solo está medido con canciones hechas por Clipper. Falta su opinión.
 
