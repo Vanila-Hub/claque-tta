@@ -1,6 +1,46 @@
 # Clipper: traspaso
 
-29 de diciembre de 2026. Preparada la **0.13.0**: estilo «Por dentro» en 3D con su herramienta `por_dentro` (ver el final), estilos Batalla de cubos y Manga de acción, página de inicio nueva con proyectos y sesiones, y la semana en rejilla. Pasadas las pruebas `vivo auto estilos cambio-estilo todas idiomas publicar calendario inicio crear guiones revisar texto sencillo proyectos esquema skills por-dentro`. La anterior publicada es la 0.12.15.
+## EMPIEZA AQUÍ: cambio de PC (30 de diciembre de 2026)
+
+**Cómo está**
+- Todo el código está en `main` de `Vanila-Hub/claque-tta`, sin nada a medias.
+- **0.16.0 publicada y probada en GitHub**: «Reto de dedos» y «Reto de pies».
+- **0.17.0 en marcha al escribir esto** (Franky dijo que sí a publicarla): etiqueta `v0.17.0`, ejecución `52774232625`. Lleva las carpetas por día y plataforma y el botón «Conectar con YouTube». GitHub la prueba y la publica solo si todo pasa.
+
+**Lo primero**
+1. Mira si salió: `bash herramientas/mira-run.sh 52774232625` y [la última versión](https://github.com/Vanila-Hub/claque-tta/releases/latest). A Franky se le prometió avisarle con el enlace. Si falló, lee el motivo en la ejecución; un fallo ya visto una vez es que la actualización no quita la versión vieja a tiempo (más abajo).
+2. **YouTube de verdad**: solo está probado con un Google de mentira. Franky tiene que registrar Clipper en Google (guía dentro de la app y en `docs/youtube.md`) y elegir él el archivo en Clipper; ese archivo no va ni al chat ni al repositorio. Se le recomendó que el primer vídeo sea Privado.
+3. **Retos con una canción de verdad**: el ritmo solo está medido con canciones hechas por Clipper. Falta su opinión.
+
+**Preparar el PC nuevo**
+1. Git y Node (aquí se usaba el 26). `git clone https://github.com/Vanila-Hub/claque-tta.git claqueta` dentro de `Documentos\GitHub` y `npm ci`.
+2. FFmpeg: las pruebas lo buscan en `../Clipper/resources/ff` (`ffmpeg.exe` y `ffprobe.exe`). Instala Clipper y copia ahí `%LOCALAPPDATA%\Programs\Clipper\resources\ff`.
+3. `node herramientas/puente.mjs` y `npm start`. No abras a la vez la versión instalada y la de desarrollo: comparten `%APPDATA%\Clipper`.
+4. Prueba corta: `node prueba/reto.mjs`, `node prueba/carpetas.mjs`, `bash prueba/tanda.sh idiomas publicar calendario`. No pases `prueba/desinstalar.ps1` ni `prueba/salto.mjs` en un PC de uso: instalan y borran de verdad; son para GitHub.
+
+**Lo que NO viaja con el repositorio** (sigue en el PC viejo)
+- `%APPDATA%\Clipper`: calendario (`publicar.json`), conversaciones, ajustes y modelos de voz (3 GB, se vuelven a bajar). Las claves y la cuenta de YouTube van cifradas para ese Windows: en el nuevo se escriben otra vez.
+- `Vídeos\Clipper`: proyectos y vídeos (unos 360 MB). Se copian a mano si Franky los quiere. Los proyectos guardan rutas completas: si cambia el usuario de Windows, puede no encontrar el material.
+- `prueba/sal`: restos de pruebas. No hace falta.
+- `~/.claude/skills` y `~/.claude/tools` (earshot, real-sfx, real-sound): eran para medir sonido desde Claude Code. Clipper lleva lo suyo dentro.
+
+**Publicar una versión**: cambia el número en `package.json` y `package-lock.json`, escribe las novedades en `docs/version.md`, haz el commit y sube la etiqueta `vX.Y.Z`. GitHub crea el `.exe`, lo instala, actualiza, desinstala y publica (unos 25 minutos).
+
+**Lo que ha pedido Franky en esta tanda**
+- Lo aprendido se queda **dentro de Clipper** (guías de `skills/`, manual, herramientas), porque lo usan otras IAs.
+- En los retos se elige siempre una canción, y sin avisos de derechos.
+- YouTube sin límite a Shorts. Instagram y TikTok tendrán el mismo botón, más adelante.
+- «Píxel por dentro» va sin narrador.
+- La opción «Completa» está desactivada hasta que decida su pantalla.
+
+**Pendiente, sin prisa**
+- La actualización automática falló una vez de cuatro en GitHub; en las siguientes fue bien.
+- «En este pueblo» tarda de 20 a 60 s en salir la primera vez con datos nuevos. No se le ha contado a Franky.
+- Ajustes: fallan `#tab-addskill` y «Añadir desde una carpeta».
+- «Por dentro»: botones de ambiente y miniaturas propias. Vestuario en Píxel. Nariz rosa en las máscaras de Ilustrado. Seis subtítulos demasiado rápidos en los cuentos.
+- Gemini CLI avisa de que `tools.exclude` desaparecerá en su versión 1.0.
+
+El resto de este documento es la historia por versiones: léelo por el apartado que toque. Para el aspecto, `DESIGN.md`.
 
 ## Qué quiere Franky
 Un editor de vídeo para gente que no sabe editar. Pones vídeos de referencia y tu material, hablas con Claude, acordáis el guion y él monta. Tiene que ser **abrir y usar**: sin buscar repos ni instalar piezas. Para canales, vídeos explicativos y redes, muy basado en CapCut, y combinado con Blender y DaVinci.
@@ -35,7 +75,7 @@ Franky vio a la IA decir «el guion guardado no guarda el campo de voz», «el c
 - Las IAs repetían una llamada que se había cortado y duplicaban escenas o voces: `crear_video`, `esquema` y `voz` guardan 3 minutos de resultados por datos idénticos y, si llega la misma llamada otra vez, devuelven el anterior sin aplicar nada (`nota_reintento`).
 - `voz` sustituye la voz y los subtítulos que ocupaban el trozo (cambio de narrador sin desmontar) y conserva el ritmo si las frases son las de antes.
 
-## Primero que hay que hacer
+## Pendiente desde el 26 de diciembre (lo urgente está arriba del todo)
 1. **Nombre.** Montora no vale: ya hay dos editores de vídeo llamados así (App Store y GitHub). Franky quiere uno que suene a IA, edición y generación de vídeo. Sin "Claude", que es marca de Anthropic. Sin uso conocido el 26 de diciembre (dominios `.com`, `.app` y `.ai`, App Store, GitHub y npm; falta el registro de marcas): Promptaje, Claquetia, Videomente, Clipmente y Montaprompt. MotionIA (propuesta de ChatGPT): `.com` ocupado y muy parecido a Mootion, que hace vídeo con IA. Mientras, sigue siendo Clipper.
 2. Probar el chat con **claves reales** de Claude, OpenAI y Gemini. Las escribe Franky en la app, nunca en un chat ni en un archivo.
 3. Probar **Blender** (aviso de permiso) e importar un FCPXML en **DaVinci**. La app los detecta a los dos.
