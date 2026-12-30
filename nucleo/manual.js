@@ -46,6 +46,7 @@ El fallo que mas se ha quejado la gente: la voz habla de un emperador y en panta
 - Una persona hablando en todas las escenas: tiene que pasar algo en cada una.
 - Pedir acciones, sitios o cosas que no existen ("se hunde", "taller"): usa las palabras de la lista de "crear_video" o un emoji.
 - Presentar una teoria de fans como si fuera un hecho: di "los fans creen" o "¿y si...?".
+- Alargar las frases con relleno para llegar a la duracion ("se hunde sin ayuda alguna ya"). Si queda corto, anade una escena con algo nuevo; si no hay nada nuevo, dejalo corto.
 - Copiar frases o cifras de estos ejemplos.
 - Cambiar de protagonista en cada escena.
 
