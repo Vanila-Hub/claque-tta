@@ -7,7 +7,9 @@ Se hace una vez. Google da un archivo que identifica a Clipper; con él, cada pe
 3. En [Google Auth Platform](https://console.cloud.google.com/auth/overview) rellena el nombre de la app y tu correo, y elige público **Externo**.
 4. En **Público**, añade tu cuenta de Google como usuario de prueba.
 5. En **Clientes**, crea uno de tipo **App de escritorio** y descarga su archivo JSON.
-6. En Clipper: **Publicar › YouTube › Elegir archivo**. Elige ese JSON y pulsa **Conectar**.
+6. En Clipper: **Publicar › Conectar con YouTube › Elegir archivo**. Elige ese JSON; se abre Google y entras con tu cuenta.
+
+Clipper enseña estos mismos pasos al pulsar **Conectar con YouTube**. Sube cualquier vídeo; YouTube trata como Short los verticales o cuadrados de hasta 3 minutos.
 
 Mientras la app de Google esté en modo de prueba, solo entran los usuarios que añadas (100 como mucho) y hay que volver a conectar cada 7 días. Para abrirla a todo el mundo hay que pulsar **Publicar aplicación** y pasar la verificación de Google.
 
