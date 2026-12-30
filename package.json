@@ -1,6 +1,6 @@
 {
   "name": "clipper",
-  "version": "0.17.1",
+  "version": "0.18.0",
   "description": "Editor de vídeo que montas hablando con la IA que prefieras",
   "main": "main.js",
   "scripts": {
