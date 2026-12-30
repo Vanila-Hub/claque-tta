@@ -7,7 +7,9 @@ description: Explicar como funciona algo por dentro (maquinas, motores, organos,
 
 Para un objeto o una maquina en 3D realista (cerradura, reloj, motor, ordenador), usa mejor "por_dentro" (skills {"nombre":"por-dentro-3d"}). Esta guia es la del pixel art: cuerpo, heridas, volcanes, instalaciones con tubos.
 
-"esquema" dibuja un corte de la cosa y la pone en marcha: liquidos que corren por tubos, fuego, rotores que giran, pistones, capas. Tu dices que piezas hay y donde; Clipper pone la luz, el grano, el peso, la voz, los subtitulos y los sonidos.
+"esquema" dibuja un corte de la cosa y la pone en marcha: liquidos que corren por tubos, fuego, rotores que giran, pistones, capas. Tu dices que piezas hay y donde; Clipper pone la luz, el grano, el peso, la musica y los sonidos.
+
+**Va SIEMPRE sin narrador.** Ni "guion", ni "voz", ni subtitulos. Lo cuenta la animacion: se tiene que entender con el movil en silencio. El "rotulo" de arriba dice que pasa, las "notas" ponen nombre a las piezas y el resto lo hacen la camara y lo que se mueve.
 
 ## El orden
 1. **investigacion**: reconstruye el camino completo de lo que circula. Entra por aqui, pasa por alli, sale por alla. Si no sabes el siguiente paso, busca; no lo inventes.
@@ -48,20 +50,21 @@ Todas llevan "id" corto y "tipo". Con "en_marcha":true ya estan funcionando al e
 Los tubos se dibujan DESPUES de los huecos que unen y su camino entra 5 pixeles dentro de cada uno: asi la pared queda abierta. Las formas que van dentro de un hueco (el cafe, un filtro) van despues de el.
 
 ## Escenas
-Una frase, una cosa que pasa. Dura lo que la voz.
+Una cosa que pasa, y se ve pasar. Dura lo que se tarda en leerla y verla (de 3 a 6 s); con "dur" mandas tu.
+- **rotulo**: lo que esta pasando, de 2 a 7 palabras y 44 letras como mucho. Uno distinto por escena; se escribe solo, letra a letra. Seguidos se leen como una historia. No describe el dibujo ("Tubo con agua"): dice lo que ocurre ("El vapor queda encerrado").
 - **marcha**: lo que arranca en esa escena, en el orden en que le llega. {"id":"tubo-1","en":1.5} para decir el segundo. Un tubo se llena poco a poco: pon lo siguiente uno o dos segundos despues.
-- **mira** y **zoom**: 1 es pantalla llena; 1.5, de cerca; sin "mira", todo el dibujo. "hasta":{"mira","zoom"} viaja mientras habla la voz.
+- **mira** y **zoom**: 1 es pantalla llena; 1.5, de cerca; sin "mira", todo el dibujo. "hasta":{"mira","zoom"} viaja durante la escena.
 - **notas**: el nombre de la pieza, de 1 a 3 palabras, la primera vez que sale. Dos por escena como mucho. "a": el segundo en que aparece.
 - **golpe**: true en el momento clave (se enciende, explota, encaja). Dos o tres en todo el video.
 - **muestra**/**quita** para comparar: ensena la forma mala, quitala y pon la buena.
 - **mueve**: {"valvula":[0,-12]} la desplaza con rebote.
 
 ## Que enganche
-- Empieza con TODO funcionando a la vez, lo mas espectacular, y una frase con intriga. En la segunda escena, "para":["todo"], y se monta desde cero.
+- Empieza con TODO funcionando a la vez, lo mas espectacular, y un rotulo con intriga. En la segunda escena, "para":["todo"], y se monta desde cero.
 - Sigue lo que circula: la camara va con el. No saltes de pieza en pieza sin que algo las una.
-- Cada paso contesta "¿y para que?". Pregunta y respuesta en la voz.
+- Cada paso contesta "¿y para que?". Pregunta en un rotulo, respuesta en el siguiente: que se vea antes de leerse.
 - Un color por sustancia y siempre el mismo.
-- Acaba con todo en marcha y la frase que lo explica: enlaza con el principio.
+- Acaba con todo en marcha y el rotulo que lo explica: enlaza con el principio.
 - De 25 a 60 segundos; de 8 a 13 escenas.
 
 ## Ejemplo entero: la cafetera italiana
@@ -75,15 +78,16 @@ esquema {"mundo":[270,480],"fondo":"taller","piezas":[
  {"id":"fuente","tipo":"chorro","x":135,"y":164,"hacia":-90,"sustancia":"#8a4c22","velocidad":75,"abre":26,"suelo":212,"cantidad":0.7,"en_marcha":true},
  {"id":"vapor","tipo":"chorro","x":135,"y":126,"hacia":-90,"sustancia":"vapor","velocidad":60,"cantidad":0.5,"en_marcha":true}],
 "escenas":[
- {"voz":"Esta cafetera no tiene motor, y aun así empuja el agua hacia arriba.","golpe":true},
- {"voz":"Todo empieza abajo: agua fría, y nada más.","para":["todo"],"marcha":[{"id":"abajo","en":0.6}],"mira":"abajo","notas":[{"texto":"Agua","en":"abajo"}]},
- {"voz":"El fuego la calienta, y el vapor se queda encerrado encima.","marcha":["llama"],"mira":[135,400],"zoom":1.4,"notas":[{"texto":"Vapor","en":[92,336],"a":1.6}]},
- {"voz":"El vapor aprieta. ¿Y por dónde escapa el agua? ¡Por el tubo!","marcha":[{"id":"tubo","en":2.2}],"mira":[135,360],"zoom":1.5,"notas":[{"texto":"Tubo","en":"tubo","a":2.4}]},
- {"voz":"Sube a presión y atraviesa el café molido.","mira":"cafe","zoom":1.8,"golpe":0.8,"marcha":[{"id":"sale","en":1.4}],"notas":[{"texto":"Café molido","en":"cafe"}]},
- {"voz":"Y arriba, por fin, sale el café.","marcha":[{"id":"fuente","en":0.5},{"id":"arriba","en":0.9},{"id":"vapor","en":1.4}],"mira":"arriba"},
- {"voz":"Así que no la mueve un motor: la mueve el vapor."}]}
+ {"rotulo":"Sin motor. ¿Cómo sube el agua?","golpe":true},
+ {"rotulo":"Empieza con agua fría","para":["todo"],"marcha":[{"id":"abajo","en":0.6}],"mira":"abajo","notas":[{"texto":"Agua","en":"abajo"}]},
+ {"rotulo":"El vapor queda encerrado","marcha":["llama"],"mira":[135,400],"zoom":1.4,"notas":[{"texto":"Vapor","en":[92,336],"a":1.6}]},
+ {"rotulo":"Aprieta. ¿Por dónde escapa?","marcha":[{"id":"tubo","en":2.2}],"mira":[135,360],"zoom":1.5,"notas":[{"texto":"Tubo","en":"tubo","a":2.4}]},
+ {"rotulo":"Atraviesa el café molido","mira":"cafe","zoom":1.8,"golpe":0.8,"marcha":[{"id":"sale","en":1.4}],"notas":[{"texto":"Café molido","en":"cafe"}]},
+ {"rotulo":"Y arriba sale el café","marcha":[{"id":"fuente","en":0.5},{"id":"arriba","en":0.9},{"id":"vapor","en":1.4}],"mira":"arriba"},
+ {"rotulo":"No la mueve un motor: el vapor"}]}
 
 ## Fallos tipicos
+- Contarlo en vez de ensenarlo: si al quitar los rotulos no se entiende nada, falta animacion. Que arranque, que se llene, que explote, que la camara lo siga.
 - Un ciclo cerrado (nevera, aire acondicionado, caldera): las piezas en CORRO, no en fila, y los tubos por fuera uniendo una con la siguiente, sin cruzarse. El radiador y el evaporador son serpentines, y la bomba o el compresor va dentro de su hueco.
 - "color":"#e0443a" en cualquier pieza tine su material y conserva la textura: un tomate rojo, una nevera azul.
 - Una caja vacia con un nombre no explica nada: ensena lo que lleva dentro.
@@ -101,14 +105,14 @@ Las notas senalan con "en" uno de: piel, epidermis, dermis, arteria, nervio, gra
 Minimo 5 escenas y 4 fases, de 3 a 6 segundos cada una. Explica lo que hace el cuerpo; sin recrearse en el dolor y sin ensenar a hacer dano.
 ```json
 {"piezas":[{"id":"piel","tipo":"tejido","con":"clavo"}],"escenas":[
-{"fase":"entra","voz":"Pisas un clavo, y en un segundo empieza una guerra.","notas":[{"texto":"Clavo","en":"objeto","a":1.6}]},
-{"fase":"sangra","voz":"Se rompe una arteria, y millones de glóbulos rojos salen disparados.","notas":[{"texto":"Glóbulos rojos","en":"sangre"}]},
-{"fase":"saca","voz":"Al sacarlo queda un túnel abierto. ¿Quién lo tapa?"},
-{"fase":"coagula","voz":"Las plaquetas se pegan y lanzan hilos de lado a lado, como una red.","notas":[{"texto":"Plaquetas","en":"plaquetas"},{"texto":"Fibrina","en":"fibrina"}]},
-{"fase":"defiende","voz":"Entonces llegan los macrófagos: se comen todo lo que no es tuyo.","notas":[{"texto":"Macrófagos","en":"defensas"}]},
-{"fase":"repara","voz":"Abajo, el músculo se vuelve a tejer.","notas":[{"texto":"Músculo","en":"musculo"}]},
-{"fase":"cierra","voz":"Y la piel nueva sube hasta cerrar la puerta.","notas":[{"texto":"Piel nueva","en":"herida"}]},
-{"fase":"curada","voz":"Solo queda una línea: la cicatriz."}]}
+{"fase":"entra","rotulo":"Pisas un clavo. ¿Y ahora?","notas":[{"texto":"Clavo","en":"objeto","a":1.6}]},
+{"fase":"sangra","rotulo":"Se rompe una arteria","notas":[{"texto":"Glóbulos rojos","en":"sangre"}]},
+{"fase":"saca","rotulo":"Queda un túnel. ¿Quién lo tapa?"},
+{"fase":"coagula","rotulo":"Las plaquetas tejen una red","notas":[{"texto":"Plaquetas","en":"plaquetas"},{"texto":"Fibrina","en":"fibrina"}]},
+{"fase":"defiende","rotulo":"Se comen lo que no es tuyo","notas":[{"texto":"Macrófagos","en":"defensas"}]},
+{"fase":"repara","rotulo":"El músculo se teje de nuevo","notas":[{"texto":"Músculo","en":"musculo"}]},
+{"fase":"cierra","rotulo":"La piel cierra la puerta","notas":[{"texto":"Piel nueva","en":"herida"}]},
+{"fase":"curada","rotulo":"Solo queda la cicatriz"}]}
 ```
 
 ## Ejemplo del cuerpo: el corazon
@@ -128,11 +132,11 @@ Fijate en las formas con "puntos", el musculo detras, las paredes de organo y to
 {"id":"aorta","tipo":"tubo","camino":[[162,262],[160,90],[196,46],[240,60],[278,60]],"ancho":20,"material":"organo","sustancia":"sangre","velocidad":130,"late":70,"en_marcha":true},
 {"id":"nervio","tipo":"cable","de":[104,150],"a":[136,300],"cuelga":10,"material":"nervio","sustancia":"electricidad","en_marcha":true}],
 "escenas":[
-{"golpe":true,"voz":"Tu corazón no es una bomba. ¡Son dos!"},
-{"rotulo":"sin oxígeno","para":["todo"],"marcha":["cava","AD"],"mira":[95,150],"zoom":1.4,"notas":[{"texto":"Aurícula","en":"AD"}],"voz":"La sangre sin oxígeno llega por arriba y cae en esta aurícula."},
-{"rotulo":"sin oxígeno","marcha":["tricuspide","VD"],"mira":[96,250],"zoom":1.6,"notas":[{"texto":"Ventrículo","en":"VD"}],"voz":"Se abre una puerta, y pasa al ventrículo."},
-{"golpe":0.6,"rotulo":"a los pulmones","marcha":["pulmonar"],"mira":[96,150],"zoom":1.2,"voz":"¡Pum! El músculo aprieta y la manda a los pulmones."},
-{"rotulo":"con oxígeno","marcha":["vuelve","AI","mitral","VI"],"mira":[190,200],"zoom":1.4,"notas":[{"texto":"Vuelve roja","en":[230,132]}],"voz":"Allí coge oxígeno, y vuelve roja por el otro lado."},
-{"golpe":0.5,"rotulo":"a todo el cuerpo","marcha":["aorta","nervio"],"mira":"VI","zoom":1.3,"notas":[{"texto":"Aorta","en":[160,150]}],"voz":"Y este es el golpe fuerte: sale disparada a todo el cuerpo."},
-{"marcha":["todo"],"voz":"Y así cien mil veces al día, sin que tú hagas nada."}]}
+{"rotulo":"No es una bomba. ¡Son dos!","golpe":true},
+{"rotulo":"Llega sin oxígeno","para":["todo"],"marcha":["cava","AD"],"mira":[95,150],"zoom":1.4,"notas":[{"texto":"Aurícula","en":"AD"}]},
+{"rotulo":"Se abre una puerta","marcha":["tricuspide","VD"],"mira":[96,250],"zoom":1.6,"notas":[{"texto":"Ventrículo","en":"VD"}]},
+{"golpe":0.6,"rotulo":"¡Pum! A los pulmones","marcha":["pulmonar"],"mira":[96,150],"zoom":1.2},
+{"rotulo":"Vuelve con oxígeno","marcha":["vuelve","AI","mitral","VI"],"mira":[190,200],"zoom":1.4,"notas":[{"texto":"Vuelve roja","en":[230,132]}]},
+{"golpe":0.5,"rotulo":"Y sale a todo el cuerpo","marcha":["aorta","nervio"],"mira":"VI","zoom":1.3,"notas":[{"texto":"Aorta","en":[160,150]}]},
+{"rotulo":"Cien mil veces al día","marcha":["todo"]}]}
 ```

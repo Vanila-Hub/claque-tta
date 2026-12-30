@@ -101,10 +101,10 @@ export const FORMAS = {
 /** Lo que se le pide a la IA para un video del calendario. */
 export const encargo = (v, hechos, { forma, dibujo, nota, dur = 45 } = {}) => [`Haz un vídeo vertical de unos ${dur} segundos, de principio a fin, sobre este tema: ${v.nombre}.`,
   'El proyecto ya está creado y abierto: trabaja en él, no hagas otro. No me preguntes nada: decide tú y termina.',
-  'Antes de nada, y aunque creas que ya sabes hacerlo, lee con "skills" estas guías y aplícalas: "videos-vivos", "guion-que-engancha", "video-explicativo", "por-dentro-3d" si explica como funciona o se monta algo ("por-dentro" si es el cuerpo o va en pixel art), "sonido-que-se-siente" y, si están, "video-shotcraft" y "motion-principles". Al acabar, usa "ver", "ritmo" y "revisar" y arregla lo que salga.',
+  'Antes de nada, y aunque creas que ya sabes hacerlo, lee con "skills" estas guías y aplícalas: "videos-vivos", "guion-que-engancha", "video-explicativo", "por-dentro-3d" si explica como funciona o se monta algo ("por-dentro" si va en pixel art, siempre sin voz), "sonido-que-se-siente" y, si están, "video-shotcraft" y "motion-principles". Al acabar, usa "ver", "ritmo" y "revisar" y arregla lo que salga.',
   'Nunca una pantalla de texto ni una lista, tampoco al final: personajes u objetos en marcha hasta el último segundo. Si es de acción, deporte o anime, la voz va animada.',
   nota && `Lo que quiero para este tema: ${nota}`,
-  'Escribe el guion con "guion" antes de montar nada: una sola historia que entienda quien no sabe del tema, con gancho, hilo y un final que lo contesta. Corrige hasta que diga AL NIVEL.',
+  dibujo === 'esquema' ? 'Este estilo va siempre SIN narrador: no uses "guion" ni "voz". Lo cuentan la animación, un "rotulo" de 2 a 7 palabras por escena, la música y los sonidos. El primero engancha, cada uno contesta al anterior y el último lo cierra.' : 'Escribe el guion con "guion" antes de montar nada: una sola historia que entienda quien no sabe del tema, con gancho, hilo y un final que lo contesta. Corrige hasta que diga AL NIVEL.',
   'Piensa tú la idea: usa "ideas", apunta diez, y quédate con la que más sorprenda y mejor se vea, con gancho.',
   dibujo === 'barrio' ? 'Este estilo trae su forma de contar: "En este pueblo...", en primera persona, con el molde J de "guion" (o el M si es un misterio).' : FORMAS[forma] && `Esta vez cuéntalo como ${FORMAS[forma]}.`,
   hechos.length > 0 && `Que sea distinto de los que ya tengo, también en el gancho, el sitio y el final:\n${hechos.map(t => '- ' + t).join('\n')}`,

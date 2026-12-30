@@ -1528,7 +1528,7 @@
   },
   {
    "name": "esquema",
-   "description": "Un video que ensena COMO FUNCIONA algo por dentro, en pixel art vivo a 60 imagenes por segundo: depositos, tubos con lo que circula, fuego, bombas y turbinas que giran, pistones, capas de tierra o de cuerpo, y una camara que va a cada pieza. Es la forma normal de explicar organos, plantas, volcanes, instalaciones o circuitos de tubos; para objetos y maquinas en 3D, \"por_dentro\". Pone sola la voz, los subtitulos, la musica y los sonidos.\nAntes: \"investigacion\" (como funciona de verdad, paso a paso) y skills {\"nombre\":\"por-dentro\"} (piezas, medidas y un ejemplo entero). Primero con \"probar\":true, que devuelve una foto de cada escena; corrige y despues sin \"probar\". Si contesta ESPERA, llama otra vez con {\"seguir\":true}.\npiezas: hueco, tubo, forma, capas, tejido, celulas, red, rotor, eje, engranaje, piston, cable, chorro, tobera, serpentin. material: metal, cobre, oro, hierro, hueso, plastico, goma, vidrio, hielo, hormigon, madera, roca, tierra, arena, cesped, piel, musculo, grasa, organo, nervio, epidermis, dermis, verde o \"#rrggbb\". sustancia: oxigeno, metano, hidrogeno, agua, agua-caliente, vapor, aire, sangre, sangre-azul, gasolina, aceite, petroleo, lava, humo, gas-caliente, refrigerante, electricidad, veneno, leche, savia, aire_sucio, luz, comida, acido, plasma, sal o \"#rrggbb\". Medidas en pixeles gordos: la pantalla vertical es 270x480 y \"mundo\" es el tamano del dibujo entero.\nescena: {voz, mira: id o [x,y], zoom, hasta:{mira,zoom}, marcha:[ids que arrancan], para:[ids], muestra:[ids], quita:[ids], mueve:{id:[dx,dy]}, notas:[{texto, en: id o [x,y]}], rotulo, golpe:true}. Piel, heridas, sangre y curacion: una sola pieza \"tejido\" y \"fase\" en cada escena (guia, \"La herida\"). \"todo\" vale por todas las piezas.",
+   "description": "Un video que ensena COMO FUNCIONA algo por dentro, en pixel art vivo a 60 imagenes por segundo: depositos, tubos con lo que circula, fuego, bombas y turbinas que giran, pistones, capas de tierra o de cuerpo, y una camara que va a cada pieza. Es la forma normal de explicar organos, plantas, volcanes, instalaciones o circuitos de tubos; para objetos y maquinas en 3D, \"por_dentro\". Va SIEMPRE sin narrador ni subtitulos: lo explican la animacion, un \"rotulo\" corto por escena y los nombres de las piezas. Pone sola la musica y los sonidos. No necesita \"guion\".\nAntes: \"investigacion\" (como funciona de verdad, paso a paso) y skills {\"nombre\":\"por-dentro\"} (piezas, medidas y un ejemplo entero). Primero con \"probar\":true, que devuelve una foto de cada escena; corrige y despues sin \"probar\". Si contesta ESPERA, llama otra vez con {\"seguir\":true}.\npiezas: hueco, tubo, forma, capas, tejido, celulas, red, rotor, eje, engranaje, piston, cable, chorro, tobera, serpentin. material: metal, cobre, oro, hierro, hueso, plastico, goma, vidrio, hielo, hormigon, madera, roca, tierra, arena, cesped, piel, musculo, grasa, organo, nervio, epidermis, dermis, verde o \"#rrggbb\". sustancia: oxigeno, metano, hidrogeno, agua, agua-caliente, vapor, aire, sangre, sangre-azul, gasolina, aceite, petroleo, lava, humo, gas-caliente, refrigerante, electricidad, veneno, leche, savia, aire_sucio, luz, comida, acido, plasma, sal o \"#rrggbb\". Medidas en pixeles gordos: la pantalla vertical es 270x480 y \"mundo\" es el tamano del dibujo entero.\nescena: {rotulo: lo que pasa, de 2 a 7 palabras (el primero engancha), mira: id o [x,y], zoom, hasta:{mira,zoom}, marcha:[ids que arrancan], para:[ids], muestra:[ids], quita:[ids], mueve:{id:[dx,dy]}, notas:[{texto, en: id o [x,y]}], golpe:true, dur}. Piel, heridas, sangre y curacion: una sola pieza \"tejido\" y \"fase\" en cada escena (guia, \"La herida\"). \"todo\" vale por todas las piezas.",
    "input_schema": {
     "type": "object",
     "properties": {
@@ -1558,7 +1558,7 @@
         "items": {
          "type": "object",
          "properties": {
-          "voz": {
+          "rotulo": {
            "type": "string"
           },
           "dur": {
@@ -1622,50 +1622,11 @@
      "inicio": {
       "type": "number"
      },
-     "sin_voz": {
-      "type": "boolean"
-     },
-     "voz": {
-      "type": "string",
-      "enum": [
-       "lucia",
-       "sara",
-       "elena",
-       "marta",
-       "nora",
-       "hugo",
-       "mateo",
-       "leo",
-       "bruno",
-       "dario",
-       "rodrigo",
-       "ximena"
-      ]
-     },
-     "idioma": {
-      "type": "string"
-     },
-     "animo": {
-      "type": "string",
-      "enum": [
-       "tranquila",
-       "animada",
-       "euforica",
-       "intriga"
-      ]
-     },
-     "subtitulos": {
-      "type": "boolean"
-     },
      "musica": {
       "type": "boolean"
      },
      "sonido": {
       "type": "boolean"
-     },
-     "guion_del_usuario": {
-      "type": "boolean",
-      "description": "solo si el texto de la voz lo ha escrito la persona palabra por palabra: entonces no se examina"
      },
      "datos_del_usuario": {
       "type": "boolean"
@@ -1958,7 +1919,7 @@
   },
   {
    "name": "guion",
-   "description": "Escribe el guion de un video con voz. OBLIGATORIO antes de \"crear_video\", \"por_dentro\" o \"esquema\": pasa un examen (gancho, hilo, que se entienda, final) y sin aprobarlo no se graba la voz. Primero llama sin nada: te da el metodo, seis moldes de historia y un ejemplo entero (y si ya hay guion, lo lee; el usuario puede haberlo cambiado). Despues guarda con idea, ganchos y escenas; corrige lo que diga \"arregla\", repasa el \"hilo\" y guarda otra vez.",
+   "description": "Escribe el guion de un video con voz. OBLIGATORIO antes de \"crear_video\" o \"por_dentro\" (\"esquema\" va sin voz y no lo necesita): pasa un examen (gancho, hilo, que se entienda, final) y sin aprobarlo no se graba la voz. Primero llama sin nada: te da el metodo, seis moldes de historia y un ejemplo entero (y si ya hay guion, lo lee; el usuario puede haberlo cambiado). Despues guarda con idea, ganchos y escenas; corrige lo que diga \"arregla\", repasa el \"hilo\" y guarda otra vez.",
    "input_schema": {
     "type": "object",
     "properties": {
