@@ -1,0 +1,16 @@
+// "Reto de ritmo": la partitura se puede tocar de verdad, la musica cae en las notas, y la herramienta lo monta sin voz. Uso: node prueba/reto.mjs
+import assert from 'node:assert/strict'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'
+import { AIRES, CUERPOS, examen, partitura, repasa, TRAMPAS } from '../nucleo/reto/ficha.js'
+import { cancion } from '../nucleo/reto/musica.js'
+const t0 = Date.now()
+for (const cuerpo of CUERPOS) for (const aire in AIRES) for (let i = 0; i < 25; i++) {
+  const E = repasa({ cuerpo, aire, titulo: 'Reto ' + i }), P = partitura(E); assert.deepEqual(examen(E), []); assert.deepEqual(P, partitura(E), 'cambia al repetir'); assert.ok(P[0].t < 1, 'no empieza ya'); assert.ok(P.at(-1).ultima && P.at(-1).t < E.dur)
+  const u = [-9, -9, -9, -9]; let ant = -9; for (const n of P) { assert.ok(n.c < (cuerpo === 'pies' ? 2 : 4)); assert.ok(n.t - u[n.c] > .19, `${cuerpo} ${aire} ${i}: el mismo sitio dos veces en ${(n.t - u[n.c]).toFixed(2)} s`); if (cuerpo === 'dedos') { assert.ok(n.t - ant > .105 || n.ultima, 'al pulgar no le da tiempo'); ant = n.t + (n.largo ?? 0) } u[n.c] = n.t + (n.largo ?? 0) }
+  const ritmo = E.niveles.map(n => P.filter(x => x.t >= n.de - .01 && x.t < n.de + n.dur - .01).length / n.dur); assert.ok(ritmo.at(-1) > ritmo[0], 'el final no aprieta mas que el principio')
+  if (cuerpo === 'dedos') assert.ok(Math.max(...P.filter(x => x.t < E.niveles[0].dur - .01).map(x => x.c)) <= 1, 'el nivel 1 usa mas de dos dedos'); else for (const [k, n] of E.niveles.entries()) for (const t of n.trampas) assert.ok(P.some(x => x.tipo === t && x.t >= n.de - .01 && x.t < n.de + n.dur - .01), `falta la trampa ${t} en el nivel ${k + 1}`) }
+assert.match(examen(repasa({ titulo: 'x', niveles: [{ dificultad: 3 }, { dificultad: 1 }, { dificultad: 2 }] })).join(), /baja la dificultad/); assert.match(examen(repasa({})).join(), /titulo/); assert.throws(() => repasa({ cuerpo: 'nariz' }), /Hay: dedos/); assert.equal(repasa({ cuerpo: 'mano', aire: 'reggaeton' }).aire, 'dembow'); assert.ok(Object.keys(TRAMPAS).length === 4)
+console.log('BIEN  partitura', Date.now() - t0, 'ms')
+{ const E = repasa({ titulo: 'Son', niveles: [{ compases: 2 }, { compases: 2 }] }), f = path.join(os.tmpdir(), `reto-${process.pid}.wav`); await cancion(f, E); const b = fs.readFileSync(f); fs.rmSync(f); let top = 0; for (let i = 44; i < b.length; i += 2) top = Math.max(top, Math.abs(b.readInt16LE(i))); assert.ok(Math.abs((b.length - 44) / 4 / 44100 - E.dur) < .01); assert.ok(top > 15000 && top < 32700, 'volumen ' + top)
+  // cada nota se oye donde cae: energia nueva justo ahi
+  const en = t => { let s = 0; const i0 = Math.round(t * 44100); for (let i = i0; i < i0 + 1300; i++) s += Math.abs(b.readInt16LE(44 + i * 4) || 0); return s }; const P = partitura(E); assert.ok(P.filter(n => en(n.t) > en(Math.max(0, n.t - .03)) * .9).length > P.length * .7, 'la musica no cae en las notas'); console.log('BIEN  musica', Date.now() - t0, 'ms') }
+const sk = fs.readFileSync(new URL('../skills/clipper/reto-de-ritmo/SKILL.md', import.meta.url), 'utf8'), J = [...sk.matchAll(/^reto (\{.+\})$/gm)].map(m => JSON.parse(m[1])); assert.equal(J.length, 2); for (const e of J) assert.deepEqual(examen(repasa(e)), []); console.log('BIEN  ejemplos de la guia')

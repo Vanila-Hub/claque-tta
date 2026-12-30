@@ -1,0 +1,50 @@
+// "Reto de ritmo": notas que caen por carriles y el publico sigue con los dedos o con los pies. Aqui se repasan los datos y se escribe la partitura. Sin dibujo: lo usan la ficha de la herramienta, la musica, el dibujante (reto/) y las pruebas.
+const falla = m => { throw Error(m) }, llano = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/[\s_]+/g, '-')
+export const CUERPOS = ['dedos', 'pies'], AIRES = { dembow: 104, electro: 126, funk: 130 }, COLORES = ['noche', 'fucsia', 'azul', 'verde'], PIELES = ['clara', 'media', 'morena', 'oscura']
+export const TRAMPAS = { salta: ['¡SALTA!', 'Con los dos pies'], dorada: ['¡DORADA!', 'Cambia de carril'], cruza: ['¡CRUZA!', 'Cruza los pies'], quieto: ['¡QUIETO!', 'Pie arriba, no pises'] }
+const OTROS = { mano: 'dedos', manos: 'dedos', dedo: 'dedos', pie: 'pies', baile: 'pies', reggaeton: 'dembow', regueton: 'dembow', latino: 'dembow', house: 'electro', techno: 'electro', edm: 'electro', dance: 'electro', phonk: 'funk', brasileno: 'funk', doble: 'salta', salto: 'salta', oro: 'dorada', doradas: 'dorada', cruzar: 'cruza', obstaculo: 'quieto', morado: 'noche', rosa: 'fucsia' }
+const de = (L, v, que, d) => { if (v == null || v === '') return d; const k = llano(v); return L.includes(k) ? k : L.includes(OTROS[k]) ? OTROS[k] : falla(`${que} "${v}" no existe. Hay: ${L.join(', ')}`) }
+const num = (v, a, b, d) => { const n = Number(v); return v == null || v === '' || !Number.isFinite(n) ? d : Math.min(b, Math.max(a, n)) }, txt = v => String(v ?? '').replace(/\s+/g, ' ').trim()
+/** Azar siempre igual para el mismo texto: el mismo reto sale dos veces identico. */
+export const azar = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ h >>> 15, 2246822519) + 1831565813 | 0; const t = h ^ h >>> 13; return (t >>> 0) / 4294967296 } }
+const DEDOS = [{ nombre: 'NIVEL 1', frase: 'Índice y medio', dificultad: 1 }, { nombre: 'NIVEL 2', frase: 'Suma el anular', dificultad: 2 }, { nombre: 'NIVEL 3', frase: 'Ahora entra el meñique', dificultad: 3 }, { nombre: 'RECTA FINAL', frase: 'Hasta la última nota', dificultad: 4 }]
+const PIES = [{ nombre: 'NIVEL 1', frase: 'Sigue el ritmo', dificultad: 1 }, { nombre: 'NIVEL 2', frase: 'Más rápido', dificultad: 2, trampas: ['dorada', 'salta'] }, { nombre: 'MODO TURBO', frase: 'No pares', dificultad: 3, turbo: true, compases: 2 }, { nombre: 'NIVEL FINAL', frase: '¡Corre!', dificultad: 4, compases: 6, trampas: ['cruza', 'quieto', 'salta'] }]
+/** Datos completos y con sus topes. Falla explicando que hay. */
+export function repasa(E0 = {}) {
+  const cuerpo = de(CUERPOS, E0.cuerpo, 'cuerpo', 'dedos'), aire = de(Object.keys(AIRES), E0.aire, 'aire', 'dembow'), bpm = num(E0.bpm, 70, 180, AIRES[aire]), base = cuerpo === 'pies' ? PIES : DEDOS, N0 = Array.isArray(E0.niveles) && E0.niveles.length ? E0.niveles : base; if (N0.length > 6) falla('Como mucho 6 niveles')
+  const niveles = N0.map((n, i) => { const b = base[Math.min(i, base.length - 1)], turbo = cuerpo === 'pies' && !!n.turbo; return { nombre: txt(n.nombre || `NIVEL ${i + 1}`), frase: txt(n.frase ?? b.frase), dificultad: Math.round(num(n.dificultad, 1, 4, Math.min(4, i + 1))), compases: 2 * Math.round(num(n.compases, 2, 16, turbo ? 2 : E0.niveles ? 4 : n.compases ?? 4) / 2), turbo, trampas: cuerpo === 'pies' && !turbo ? [...new Set([].concat(n.trampas ?? []).map(t => de(Object.keys(TRAMPAS), t, 'trampa')))] : [] } })
+  const pulso = num(E0.pulso, .3, 1, 60 / bpm), cola = 4 * pulso, comp = 4 * pulso; let t = 0; for (const n of niveles) { n.de = t; n.dur = n.compases * comp; t += n.dur }
+  return { reto: true, cuerpo, aire, bpm: 60 / pulso, pulso, titulo: txt(E0.titulo), instruccion: txt(E0.instruccion || (cuerpo === 'pies' ? 'Pisa cuando llegue la nota' : 'Toca cada dedo con el pulgar')), final: txt(E0.final || '¿Hasta qué nivel llegaste?'), cancion: txt(E0.cancion), firma: txt(E0.firma), color: de(COLORES, E0.color, 'color', 'noche'), piel: de(PIELES, E0.piel, 'piel', 'media'), publico: num(E0.publico, 0, 1, 1), niveles, dur: t + cola, fuerza: E0.fuerza, pantalla: E0.pantalla ?? [1080, 1920], escenas: [{ dur: t + cola }], notas: E0.notas }
+}
+/** Lo que le falta para estar al nivel. */
+export function examen(E) {
+  const F = [], L = E.niveles; if (!E.titulo) F.push('Falta "titulo": 2 o 3 palabras que reten, "Reto de dedos", "¿Aguantas?"'); else if (E.titulo.length > 20) F.push(`El titulo tiene ${E.titulo.length} letras: como mucho 20, se lee en un segundo`)
+  if (E.instruccion.length > 38) F.push('"instruccion": como mucho 38 letras. Es lo que hay que hacer, sin rodeos'); if (E.final.length > 34) F.push('"final": como mucho 34 letras, y que pida contestar en comentarios')
+  if (L.length < 3) F.push('Hacen falta 3 niveles o mas: la gracia es ver si se llega al siguiente'); for (let i = 1; i < L.length; i++) if (L[i].dificultad < L[i - 1].dificultad) F.push(`Nivel ${i + 1}: baja la dificultad. Cada nivel tiene que apretar mas que el anterior`)
+  L.forEach((n, i) => { if (n.nombre.length > 14) F.push(`Nivel ${i + 1}: nombre de 14 letras como mucho`); if (n.frase.length > 28) F.push(`Nivel ${i + 1}: "frase" de 28 letras como mucho`) })
+  if (E.dur < 20) F.push(`Dura ${E.dur.toFixed(0)} s: pon mas "compases" (de 25 a 70 s es lo que funciona)`); if (E.dur > 100) F.push(`Dura ${E.dur.toFixed(0)} s: quita "compases", como mucho 100 s`); if (E.cuerpo === 'pies' && !L.some(n => n.trampas.length)) F.push('Con los pies hacen falta "trampas" (salta, dorada, cruza, quieto) desde el nivel 2: rompen la rutina y hacen reir'); return F
+}
+// dibujos de un compas de 16 casillas, por dificultad: del pulso limpio al contratiempo
+const RITMOS = [[], [[0, 4, 8, 12], [0, 4, 6, 8, 12], [0, 4, 8, 10, 12], [0, 4, 8, 12, 14]], [[0, 3, 6, 8, 12], [0, 4, 6, 8, 11, 14], [0, 3, 6, 8, 11, 14], [0, 2, 4, 8, 10, 12]], [[0, 2, 4, 6, 8, 11, 14], [0, 3, 6, 8, 10, 12, 14], [0, 2, 4, 7, 8, 10, 12, 14]], [[0, 2, 3, 6, 8, 10, 11, 14], [0, 2, 4, 6, 7, 8, 10, 12, 14], [0, 3, 4, 6, 8, 10, 11, 12, 14]]]
+/** La partitura: [{t, c (carril), largo, tipo, de}]. Con una cancion del usuario ("fuerza": lo que pega cada casilla) sigue sus golpes; si no, la cancion se compone encima de ella. */
+export function partitura(E) {
+  if (E.notas) return E.notas; const r = azar(E.titulo + E.cuerpo + E.niveles.length), paso = E.pulso / 4, pies = E.cuerpo === 'pies', N = []; let c = 0, comp0 = 0
+  E.niveles.forEach((n, k) => {
+    const carr = pies ? 2 : Math.min(4, n.dificultad + 1), R = RITMOS[n.dificultad], frase = [0, 1].map(() => R[r() * R.length | 0]), otra = R[r() * R.length | 0], mel = [...Array(24)].map(() => r()), trampas = {}; n.trampas.forEach((x, i) => { trampas[Math.min(n.compases - 1, 1 + Math.round(i * (n.compases - 1) / Math.max(1, n.trampas.length)))] = x })
+    for (let b = 0; b < n.compases; b++) {
+      const cierra = b % 4 === 3, s0 = (comp0 + b) * 16; let P = n.turbo ? [...Array(16).keys()] : cierra ? otra : frase[b % 2]
+      if (E.fuerza) { const cuantas = n.turbo ? 14 : [0, 5, 6, 8, 9][n.dificultad], F = [...Array(16)].map((_, i) => [i, (E.fuerza[s0 + i]?.[0] ?? 0) + (i % 4 ? i % 2 ? n.dificultad > 2 ? -.12 : -.5 : .08 : .3)]).sort((a, z) => z[1] - a[1]).slice(0, cuantas); P = F.map(x => x[0]).sort((a, z) => a - z) }
+      if (!k && !b) P = P.filter(s => s > 2); const tr = trampas[b], larga = !tr && !n.turbo && n.dificultad > 1 && b % 2 === 1 && (n.dificultad < 4 || cierra); if (larga) P = [...P.filter(s => s < 10), 12]; if (tr) P = tr === 'salta' ? [0, 4, 8, 12] : P.filter(s => s < (tr === 'dorada' ? 8 : 6)).concat(tr === 'dorada' ? n.dificultad > 2 ? [8, 11, 14] : [8, 12] : tr === 'cruza' ? [8, 14] : [8, 12, 14]).filter((s, i, L) => !i || s - L[i - 1] > 1)
+      P.forEach((s, i) => {
+        const t = +((s0 + s) * paso).toFixed(4), nota = { t, c: 0, tipo: 'nota' }; if (pies) c = n.turbo || r() < .82 ? 1 - c : c; else if (E.fuerza && E.fuerza[s0 + s]?.[1] != null && r() < .7) c = E.fuerza[s0 + s][1] % carr; else { const q = mel[(b % 2 * 9 + i) % 24]; c = q < [0, .3, .25, .1, 0][n.dificultad] ? c : (c + (q < .7 ? 1 : carr - 1)) % carr } c %= carr; nota.c = c
+        if (tr && s >= 8) nota.tipo = tr; if (tr === 'quieto' && s !== 8) nota.tipo = 'nota'; if (larga && s === 12) nota.largo = +(3.2 * paso).toFixed(4); if (nota.tipo === 'salta') { N.push({ ...nota, c: 0 }, { ...nota, c: 1 }) } else N.push(nota)
+      })
+    }
+    comp0 += n.compases
+  })
+  const u = [], S = []; let ultima = -9; const mismo = pies ? .22 : .2, seguidas = d => pies ? .06 : d > 3 ? .11 : .16 // lo que un cuerpo puede hacer de verdad
+  for (const n of N) { const pega = n.tipo === 'salta' && S.at(-1)?.t === n.t; if (n.tipo === 'quieto' && n.t < (u[n.c] ?? -9) + .36) n.c = 1 - n.c; if (n.t < (u[n.c] ?? -9) + mismo && !pega) { if (!pies || n.tipo !== 'nota' || n.t < (u[1 - n.c] ?? -9) + mismo) continue; n.c = 1 - n.c } if (!pega && n.t < ultima + seguidas(E.niveles.findLast(q => n.t >= q.de - 1e-6).dificultad)) continue; u[n.c] = n.t + (n.largo ?? 0) + (n.tipo === 'quieto' ? .2 : 0); if (!pies) ultima = n.t + (n.largo ?? 0); else ultima = n.t; S.push(n) }
+  const fin = comp0 * 16 * paso; while (S.length && S.at(-1).t + (S.at(-1).largo ?? 0) > fin - .24) S.pop(); for (const c of pies ? [0, 1] : [0]) S.push({ t: +fin.toFixed(4), c, tipo: pies ? 'salta' : 'nota', ultima: true }); return S
+}
+/** Los golpes que pega una cancion en cada casilla: [fuerza 0-1, carril 0-3]. B: lo que da "bandas" con n: 8. */
+export function golpes(B, desde, paso, n) { const { M, ritmo } = B, F = [...Array(n)].map((_, i) => { const q = Math.round((desde + i * paso) * ritmo), s = M.map(m => Math.max(0, Math.max(m[q] ?? 0, m[q + 1] ?? 0) - (m[Math.max(0, q - 2)] ?? 0))); let c = 0; for (let k = 0; k < 4; k++) if (s[2 * k] + s[2 * k + 1] > s[2 * c] + s[2 * c + 1]) c = k; return [s.reduce((a, b) => a + b, 0), c] }), top = Math.max(1e-6, ...F.map(f => f[0])); return F.map(([a, c]) => [+(a / top).toFixed(3), c]) }

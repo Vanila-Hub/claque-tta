@@ -10,12 +10,12 @@ const vivas = new Set(), limpia = E => ({ ...E, escenas: E.escenas.map(e => ({ .
 process.on('exit', () => { for (const p of vivas) p.kill() })
 export const cuanto = e => Math.max(1.5, Number(e.dur) || String(e.voz ?? '').length / 14 + .3)
 /** Una ventana oculta con la escena ya montada. Si el sistema corta el dibujo al arrancar (pasa sin tarjeta grafica), se abre otra. */
-async function abre(E) { for (let i = 0; ; i++) { const v = await ventana(E); try { await v.pide('X.cuadro(.1, 1).width'); return v } catch (e) { v.w.destroy(); if (i > 1 || !/SIN IMAGEN/.test(e.message)) throw e; await new Promise(r => setTimeout(r, 1500)) } } }
+export async function abre(E) { for (let i = 0; ; i++) { const v = await ventana(E); try { await v.pide('X.cuadro(.1, 1).width'); return v } catch (e) { v.w.destroy(); if (i > 1 || !/SIN IMAGEN/.test(e.message)) throw e; await new Promise(r => setTimeout(r, 1500)) } } }
 async function ventana(E) {
   const w = new BrowserWindow({ show: false, width: 200, height: 100, webPreferences: { sandbox: true, contextIsolation: true, backgroundThrottling: false } }); w.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); w.webContents.on('will-navigate', e => e.preventDefault())
   let cae; const caida = new Promise((_, mal) => { cae = mal }); caida.catch(() => {}); w.webContents.on('render-process-gone', () => cae(Error('La ventana que dibuja se ha cerrado sola: puede que falte memoria grafica. Cierra otros programas y repite')))
   const pide = async c => { const r = await Promise.race([caida, w.webContents.executeJavaScript(`(async()=>{try{return{ok:await(${c})}}catch(e){return{mal:e.message}}})()`)]); if (r.mal !== undefined) throw Error(r.mal); return r.ok }
-  try { await w.loadURL('clipper://app/ui/taller.html'); await pide(`(window.X = V.prepara(${JSON.stringify(E).replace(/[\u2028\u2029]/g, ' ')}), 1)`) } catch (e) { w.destroy(); throw e } return { w, pide }
+  try { await w.loadURL(`clipper://app/ui/${E.reto ? 'reto' : 'taller'}.html`); if (E.reto) await pide('new Promise(r => { const f = () => window.LISTO ? r(1) : setTimeout(f, 20); f() })'); await pide(`(window.X = V.prepara(${JSON.stringify(E).replace(/[\u2028\u2029]/g, ' ')}), 1)`) } catch (e) { w.destroy(); throw e } return { w, pide }
 }
 const bytes = u => Buffer.from(u.slice(u.indexOf(',') + 1), 'base64')
 /** Cambios sueltos sobre unos datos guardados: piezas por su id, escenas por su numero (desde 1). */
@@ -30,7 +30,7 @@ export async function pinta(E, archivo, alHacer, fps = 30) {
   const n = Math.ceil(E.escenas.reduce((s, e) => s + e.dur, 0) * fps - 1e-6), d = fs.mkdtempSync(path.join(os.tmpdir(), 'clipper-taller-')), V = []
   try {
     let S = E, v = await abre(S); V.push(v); await v.pide('X.cuadro(.1, 2).width'); const t0 = Date.now(); for (const t of [.2, .4]) await v.pide(`X.cuadro(${t}, 6).toDataURL('image/jpeg', .5).length`)
-    let ms = (Date.now() - t0) / 2; const N = ms < 260 ? 12 : ms < 700 ? 8 : 4; if (ms > 700) { v.w.destroy(); S = { ...E, pantalla: E.pantalla.map(x => 4 * Math.round(x / 8)) }; v = V[0] = await abre(S) } const K = n < 90 || ms > 700 || os.totalmem() < 7e9 ? 1 : 2; if (K > 1) V.push(await abre(S)); const H = V.map(() => 0)
+    let ms = (Date.now() - t0) / 2; const N = E.reto ? ms < 500 ? 5 : 4 : ms < 260 ? 12 : ms < 700 ? 8 : 4; if (ms > 700) { v.w.destroy(); S = { ...E, pantalla: E.pantalla.map(x => 4 * Math.round(x / 8)) }; v = V[0] = await abre(S) } const K = n < 90 || ms > 700 || os.totalmem() < 7e9 ? 1 : 2; if (K > 1) V.push(await abre(S)); const H = V.map(() => 0)
     const esp = V.map(async ({ pide }, k) => { const a = Math.floor(n * k / K), z = Math.floor(n * (k + 1) / K), p = spawn(bin.ffmpeg, ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-', '-vf', `scale=${E.pantalla.join(':')}:flags=lanczos,format=yuv420p`, '-c:v', 'libx264', '-crf', '17', '-preset', 'veryfast', `${d}/p${k}.mp4`], { stdio: ['pipe', 'ignore', 'pipe'], windowsHide: true }); vivas.add(p); let e = ''; p.stderr.on('data', x => { e = (e + x).slice(-2000) }); p.stdin.on('error', () => {}); const fin = new Promise((ok, mal) => { p.on('error', mal); p.on('close', c => { vivas.delete(p); c ? mal(Error('FFmpeg: ' + e.trim().slice(-300))) : ok() }) }); fin.catch(() => {})
       try { for (let i = a; i < z; i++) { const b = bytes(await pide(`X.cuadro(${i / fps}, ${N}).toDataURL('image/jpeg', .95)`)); if (p.exitCode !== null) break; if (!p.stdin.write(b)) await Promise.race([new Promise(r => p.stdin.once('drain', r)), fin]); H[k] = i - a + 1; if (i % 10 === 0) alHacer?.(H.reduce((x, y) => x + y, 0) / n) } } catch (x) { p.kill(); throw x } p.stdin.end(); await fin })
     try { await Promise.all(esp) } finally { await Promise.allSettled(esp) }
