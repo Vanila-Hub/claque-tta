@@ -75,3 +75,9 @@ Vistos fotograma a fotograma, sin sonido.
 | Reflejo plano | el agua devuelve la escena | Falta |
 | Luz de borde, dispersión interna | el sol dibuja el pelo y atraviesa la tela | Falta (solo hay filo en Atleta) |
 | Partículas a miles | polvo que levanta quien pasa | Falta (hay polvo suelto) |
+
+## Seis cosas en vez de «hazlo realista» (30-12-2026)
+
+[@dimitrii_swan](https://vm.tiktok.com/YNvasjjKE/), TikTok, 31 s, 254.400 visitas y 15.500 guardados. El mismo coche y la misma calle, seis peticiones: formas detalladas, texturas, reflejos, resplandor, niebla con volumen, y color con lluvia. La [guía de tododeia](https://www.tododeia.com/community/palabras-juego-3d-claude) (en español, promociona su propio complemento) coincide y da el orden: materiales, luz y al final color.
+
+Pasado al texto de arranque (`GUIA`, en `nucleo/herramientas.js`), traducido a lo que la IA puede tocar en Clipper. Los reflejos de agua y de suelo siguen sin existir. **Sin medir**: falta hacer el mismo vídeo con y sin ese texto y compararlos.
