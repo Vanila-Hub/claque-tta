@@ -1,7 +1,7 @@
 // El calendario: temas con prioridad, de uno a tres videos al dia y lo que le falta a cada uno. La clave de un video es su dia ('2027-02-01') y, si no es el primero, su turno ('2027-02-01.2'). Aqui no se sube nada: lo hace youtube.js cuando la persona aprueba.
 import fs from 'node:fs'
 import path from 'node:path'
-import { DIBUJO, DIBUJOS } from './mundo.js'
+import { DIBUJO, DIBUJOS, esReto } from './mundo.js'
 const falla = m => { throw Error(m) }, z = n => String(n).padStart(2, '0')
 /** Dias como 'AAAA-MM-DD', en la hora de la persona. */
 export const dia = d => `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`, deDia = s => { const [a, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(a, m - 1, d) }
@@ -101,11 +101,11 @@ export const FORMAS = {
 /** Lo que se le pide a la IA para un video del calendario. */
 export const encargo = (v, hechos, { forma, dibujo, nota, dur = 45 } = {}) => [`Haz un vídeo vertical de unos ${dur} segundos, de principio a fin, sobre este tema: ${v.nombre}.`,
   'El proyecto ya está creado y abierto: trabaja en él, no hagas otro. No me preguntes nada: decide tú y termina.',
-  'Antes de nada, y aunque creas que ya sabes hacerlo, lee con "skills" estas guías y aplícalas: "videos-vivos", "guion-que-engancha", "video-explicativo", "por-dentro-3d" si explica como funciona o se monta algo ("por-dentro" si va en pixel art, siempre sin voz), "sonido-que-se-siente" y, si están, "video-shotcraft" y "motion-principles". Al acabar, usa "ver", "ritmo" y "revisar" y arregla lo que salga.',
-  'Nunca una pantalla de texto ni una lista, tampoco al final: personajes u objetos en marcha hasta el último segundo. Si es de acción, deporte o anime, la voz va animada.',
+  !esReto(dibujo) && 'Antes de nada, y aunque creas que ya sabes hacerlo, lee con "skills" estas guías y aplícalas: "videos-vivos", "guion-que-engancha", "video-explicativo", "por-dentro-3d" si explica como funciona o se monta algo ("por-dentro" si va en pixel art, siempre sin voz), "sonido-que-se-siente" y, si están, "video-shotcraft" y "motion-principles". Al acabar, usa "ver", "ritmo" y "revisar" y arregla lo que salga.',
+  !esReto(dibujo) && 'Nunca una pantalla de texto ni una lista, tampoco al final: personajes u objetos en marcha hasta el último segundo. Si es de acción, deporte o anime, la voz va animada.',
   nota && `Lo que quiero para este tema: ${nota}`,
-  dibujo === 'esquema' ? 'Este estilo va siempre SIN narrador: no uses "guion" ni "voz". Lo cuentan la animación, un "rotulo" de 2 a 7 palabras por escena, la música y los sonidos. El primero engancha, cada uno contesta al anterior y el último lo cierra.' : 'Escribe el guion con "guion" antes de montar nada: una sola historia que entienda quien no sabe del tema, con gancho, hilo y un final que lo contesta. Corrige hasta que diga AL NIVEL.',
-  'Piensa tú la idea: usa "ideas", apunta diez, y quédate con la que más sorprenda y mejor se vea, con gancho.',
+  esReto(dibujo) ? 'Este estilo es un reto de ritmo SIN narrador: no uses "guion", "voz" ni "crear_video". Lee skills {"nombre":"reto-de-ritmo"} y haz el vídeo entero con la herramienta "reto". El tema va en el título, los nombres de los niveles, los colores y la canción. No hay a quién preguntar: busca con "buscar_material" una canción que pegue con el tema, distinta de las ya usadas, e impórtala; si no hay ninguna, usa "aire".' : dibujo === 'esquema' ? 'Este estilo va siempre SIN narrador: no uses "guion" ni "voz". Lo cuentan la animación, un "rotulo" de 2 a 7 palabras por escena, la música y los sonidos. El primero engancha, cada uno contesta al anterior y el último lo cierra.' : 'Escribe el guion con "guion" antes de montar nada: una sola historia que entienda quien no sabe del tema, con gancho, hilo y un final que lo contesta. Corrige hasta que diga AL NIVEL.',
+  !esReto(dibujo) && 'Piensa tú la idea: usa "ideas", apunta diez, y quédate con la que más sorprenda y mejor se vea, con gancho.',
   dibujo === 'barrio' ? 'Este estilo trae su forma de contar: "En este pueblo...", en primera persona, con el molde J de "guion" (o el M si es un misterio).' : FORMAS[forma] && `Esta vez cuéntalo como ${FORMAS[forma]}.`,
   hechos.length > 0 && `Que sea distinto de los que ya tengo, también en el gancho, el sitio y el final:\n${hechos.map(t => '- ' + t).join('\n')}`,
   dibujo ? `Estilo de dibujo ya elegido: ${DIBUJO[dibujo]} ("${dibujo}"). No lo cambies.` : 'Elige tú el estilo de dibujo que mejor le vaya a la idea, y no siempre el mismo.',

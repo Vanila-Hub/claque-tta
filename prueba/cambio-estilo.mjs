@@ -22,6 +22,6 @@ try {
   // por dentro: no se finge
   const q = await pon('esquema'); assert.equal(q.estilo.cambian, 0); assert.match(q.estilo.sin_cambiar[0].como, /esquema/); await pon('realista'); assert.ok((await clips()).filter(c => c.mundo).every(c => c.mundo.dibujo === 'realista'))
   // todos los estilos se ponen sobre lo ya montado, y cada uno se ve distinto
-  const vistos = new Map(); for (const d of DIBUJOS.filter(d => d !== 'esquema')) { const t9 = Date.now(); await pon(d); const im = await mira(1); assert.ok(im.length > 3000, d + ' sale vacio'); if (vistos.has(im)) { mal = 1; console.log('MAL', d, 'se ve igual que', vistos.get(im)) } vistos.set(im, d); console.log(d, ((Date.now() - t9) / 1000).toFixed(1) + ' s') } console.log(vistos.size, 'estilos sobre un video montado')
+  const vistos = new Map(); for (const d of DIBUJOS.filter(d => d !== 'esquema' && !d.startsWith('reto-'))) { const t9 = Date.now(); await pon(d); const im = await mira(1); assert.ok(im.length > 3000, d + ' sale vacio'); if (vistos.has(im)) { mal = 1; console.log('MAL', d, 'se ve igual que', vistos.get(im)) } vistos.set(im, d); console.log(d, ((Date.now() - t9) / 1000).toFixed(1) + ' s') } console.log(vistos.size, 'estilos sobre un video montado')
   await T('deshacer'); await T('rehacer'); console.log(mal ? 'FALLO' : 'cambio de estilo: bien')
 } catch (e) { mal = 1; console.log('FALLO', e.stack.slice(0, 1500), log.split('\n').filter(l => /rror/.test(l)).slice(0, 4).join('\n')) } finally { app.kill(); setTimeout(() => process.exit(mal), 400) }
