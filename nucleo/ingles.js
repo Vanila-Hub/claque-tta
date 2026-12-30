@@ -101,4 +101,5 @@ export const MOTOR = {
   "Comprobando…": "Checking…", "Descargando…": "Downloading…", "Instalando…": "Installing…", "No se pudo actualizar": "Could not update",
   "La versión {} está lista. Se pondrá al reiniciar Clipper.": "Version {} is ready. It will install when Clipper restarts.", "Ya tienes la versión {}. Se pondrá al reiniciar Clipper.": "You already have version {}. It will install when Clipper restarts.",
   "Publicar en {}": "Publish to {}",
+  "Consolas de IA": "AI consoles", "Se habla con ellas dentro de Clipper, con tu cuenta. Si te falta alguna, instálala desde aquí.": "You talk to them inside Clipper, with your account. If you are missing one, install it from here.", "Otra IA con clave o en tu ordenador": "Another AI with a key or on your computer", "Añadir otra IA o consola": "Add another AI or console", "Sin instalar": "Not installed", "Instalada": "Installed", "Instalar": "Install", "Se ha abierto una ventana que instala {}. Cuando termine, vuelve aquí.": "A window has opened to install {}. When it finishes, come back here.", "Instalar desde Clipper solo funciona en Windows": "Installing from Clipper only works on Windows",
 }

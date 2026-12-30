@@ -7,6 +7,8 @@ import { spawn } from 'node:child_process'
 const W = process.platform === 'win32', casa = () => process.env.USERPROFILE ?? os.homedir(), datos = () => process.env.APPDATA ?? path.join(casa(), 'AppData', 'Roaming')
 const local = () => process.env.LOCALAPPDATA ?? path.join(casa(), 'AppData', 'Local')
 const enPath = n => { for (const d of (process.env.PATH ?? process.env.Path ?? '').split(path.delimiter).filter(Boolean)) for (const e of W ? ['.exe', '.cmd', '.bat'] : ['']) { const f = path.join(d.replace(/^"|"$/g, ''), n + e); try { if (fs.statSync(f).isFile()) return f } catch {} } return null }
+/** Donde deja npm lo que instala. Recien puesto Node, Clipper aun no lo tiene en su PATH. */
+const deNpm = n => { const f = path.join(casa(), 'AppData', 'Roaming', 'npm', n + '.cmd'); return W && fs.existsSync(f) ? f : null }
 const lee = f => { try { return fs.readFileSync(f, 'utf8') } catch { return '' } }, existe = f => fs.existsSync(f)
 /** Claude ha guardado sus datos en tres sitios segun la version. Al mudarse deja una marca ".user-data-left" en la carpeta vieja, que ya no lee. */
 function carpetaClaude() {
@@ -43,11 +45,13 @@ const LISTA = [
 /** Donde lee cada una las guias (skills). Casi todas miran en ~/.agents/skills. */
 const guias = a => a.id === 'claude-code' ? ['.claude'] : a.id === 'cline' ? ['.cline'] : a.id === 'vscode' ? ['.copilot'] : ['claude-app', 'lmstudio', 'warp', 'cursor'].includes(a.id) ? [] : ['.agents']
 const de = id => LISTA.find(a => a.id === id) ?? (() => { throw Error('Aplicación desconocida') })()
-const programa = a => enPath(a.orden) ?? a.otra?.() ?? null
+// winget y npm dejan sus programas en carpetas que un Clipper ya abierto aun no tiene en el PATH
+const deWinget = n => { const f = path.join(local(), 'Microsoft', 'WinGet', 'Links', n + '.exe'); return W && fs.existsSync(f) ? f : null }
+const programa = a => enPath(a.orden) ?? a.otra?.() ?? deWinget(a.orden) ?? deNpm(a.orden)
 /** Gemini CLI no deja arrancar el puente con ELECTRON_RUN_AS_NODE (la bloquea por seguridad). El ya funciona con Node, asi que el puente va con ese mismo Node. */
 export const conNode = puente => [enPath('node') ?? (() => { throw Error('Gemini CLI necesita Node.js y no lo encuentro. Instálalo desde nodejs.org, reinicia Clipper y vuelve a probar') })(), puente]
 /** El programa de consola de esa IA, si esta en este ordenador. */
-export const programaDe = id => { const f = programa(de(id)), w = path.join(local(), 'Microsoft', 'WinGet', 'Links', de(id).orden + '.exe'); return f ?? (W && existe(w) ? w : null) }
+export const programaDe = id => programa(de(id))
 const clase = a => a.app && !programa(a) ? 'app' : a.clase
 const instalada = a => a.orden ? !!programa(a) || !!(a.app && ventana(a.app)) : !!a.hay()
 export const apps = () => LISTA.filter(instalada).map(a => ({ id: a.id, nombre: a.nombre, clase: clase(a), conectada: /["[.]clipper["\]]/.test(lee(a.archivo ? a.archivo() : a.mira())) }))
@@ -72,6 +76,29 @@ export async function conectar(id, { exe, puente, guia }) {
   }
   if (guia) for (const d of guias(a)) try { const f = path.join(casa(), d, 'skills', 'clipper', 'SKILL.md'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, fs.readFileSync(guia, 'utf8')) } catch {} // sin ella tambien funciona
   return { nombre: a.nombre, clase: clase(a), luego: a.luego ?? null }
+}
+/** Las consolas con las que se puede hablar dentro de Clipper, esten o no. ia: como se llama en el chat. winget lo trae Windows; las de npm necesitan Node. */
+const INSTALABLES = [
+  { id: 'claude-code', ia: 'claude-code', winget: 'Anthropic.ClaudeCode' },
+  { id: 'codex', ia: 'codex', winget: 'OpenAI.Codex' },
+  { id: 'opencode', ia: 'opencode', npm: 'opencode-ai' },
+  { id: 'antigravity', ia: 'antigravity', winget: 'Google.AntigravityCLI' },
+  { id: 'gemini', ia: 'gemini-cli', npm: '@google/gemini-cli' }
+]
+export const consolas = () => INSTALABLES.map(({ id, ia }) => ({ id, ia, nombre: de(id).nombre, instalada: !!programaDe(id) }))
+/** Lo que se ejecuta para instalar una. Solo valen las de la lista: aqui no entra texto de nadie. */
+export function guion(id) {
+  const q = INSTALABLES.find(x => x.id === id); if (!q) throw Error('Aplicación desconocida'); const a = de(id)
+  const winget = p => `winget install --id ${p} -e --accept-source-agreements --accept-package-agreements`
+  const orden = q.winget ? winget(q.winget) : `(where npm >nul 2>nul || ${winget('OpenJS.NodeJS.LTS')}) && set "PATH=%PATH%;%ProgramFiles%\\nodejs;%APPDATA%\\npm" && npm install -g ${q.npm}`
+  return ['@echo off', 'chcp 65001 >nul', `title Instalar ${a.nombre}`, `echo Instalando ${a.nombre}. Puede tardar unos minutos.`, 'echo.', orden.replace(/^winget/, 'call winget').replace('&& npm install', '&& call npm install'),
+    'if errorlevel 1 (echo. & echo No se ha podido instalar. Copia lo de arriba y pregunta, o instálala desde su web.) else (echo. & echo Listo. Vuelve a Clipper, pulsa Abrir para entrar con tu cuenta y luego Conectar.)', 'echo.', 'pause', ''].join('\r\n')
+}
+/** Instala a la vista, en su propia ventana: la persona ve que se ejecuta y puede cerrarla. */
+export function instalar(id, carpeta) {
+  const texto = guion(id); if (!W) throw Error('Instalar desde Clipper solo funciona en Windows'); fs.mkdirSync(carpeta, { recursive: true }); const f = path.join(carpeta, `instalar-${id}.cmd`); fs.writeFileSync(f, texto)
+  const env = { ...process.env }; delete env.ELECTRON_RUN_AS_NODE
+  spawn(process.env.ComSpec ?? 'cmd.exe', ['/d', '/s', '/c', `"start "Instalar" "${f}""`], { windowsVerbatimArguments: true, windowsHide: true, detached: true, stdio: 'ignore', env }).unref(); return true
 }
 /** Abre la consola de esa IA en una ventana nueva. */
 export function abrir(id, carpeta) {
