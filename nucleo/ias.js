@@ -72,6 +72,11 @@ async function turnoChat(o) {
 }
 
 // ---- OpenAI: sus modelos nuevos solo usan herramientas por aqui ----
+/** El fallo que llega a mitad de respuesta. Segun el caso viene suelto, en "error" o en "response.error". */
+function motivo(nombre, e) {
+  const x = e.response?.error ?? e.error ?? e, codigo = [x.code, x.type].join(' ')
+  return Error(/quota|billing|credit/i.test(codigo + x.message) ? `No queda saldo o cuota en tu cuenta de ${nombre}` : `${nombre}: ${x.message || x.code || 'ha fallado'}`)
+}
 function aRespuestas(msgs, sinFotos) {
   const R = [], parte = b => b.type === 'image' ? sinFotos ? { type: 'input_text', text: '(imagen no disponible para este modelo)' } : { type: 'input_image', image_url: foto(b) } : { type: 'input_text', text: b.text }
   for (const m of msgs) {
@@ -86,7 +91,7 @@ async function turnoRespuestas(o) {
   const r = await pedir({ ...o, url: o.url + '/responses', cuerpo }); let f = null; const hechos = []
   for await (const e of eventos(r)) {
     if (e.type === 'response.output_text.delta') o.alTexto(e.delta); else if (e.type === 'response.output_item.done') hechos.push(e.item)
-    else if (e.type === 'response.completed' || e.type === 'response.incomplete') f = e.response; else if (e.type === 'response.failed' || e.type === 'error') throw Error(`${o.nombre}: ${e.response?.error?.message ?? e.message ?? 'ha fallado'}`)
+    else if (e.type === 'response.completed' || e.type === 'response.incomplete') f = e.response; else if (e.type === 'response.failed' || e.type === 'error') throw motivo(o.nombre, e)
   }
   if (!f) throw Error(`${o.nombre}: la respuesta se ha cortado`)
   const S = f.output?.length ? f.output : hechos, B = []; for (const x of S) if (x.type === 'message') { const t = x.content.map(c => c.text ?? c.refusal ?? '').join(''); if (t) B.push({ type: 'text', text: t }) } else if (x.type === 'function_call') B.push({ type: 'tool_use', id: x.call_id, name: x.name, input: entrada(x.arguments) })
