@@ -1,8 +1,17 @@
-**Descarga `Clipper-Instalar-0.13.0.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.13.0.exe` and open it.** 64-bit Windows 10 or 11.
+**Descarga `Clipper-Instalar-0.14.0.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.14.0.exe` and open it.** 64-bit Windows 10 or 11.
 
 Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información* y *Ejecutar de todas formas*. Con el *Control inteligente de aplicaciones* activado no se puede abrir. / Clipper is not signed yet: if Windows warns you, choose *More info*, then *Run anyway*. It will not open with *Smart App Control* turned on.
 
 ### Novedades
+- **Guiones que cuentan una historia**: antes de grabar la voz, Clipper examina el guion (que enganche en la primera frase, que cada escena conteste a la anterior y que el final cierre) y se lo devuelve a la IA si no llega. Con ocho formas de contar, entre ellas «el porqué por piezas», la de los vídeos que no te dejan irte.
+- **Personajes que se reconocen**: armadura, máscara, capucha, capa, túnica, traje, bata, escudo y corona, en todos los estilos menos los de píxel. Un rey ya no sale con camisa.
+- **Se ve lo que se oye**: si la voz habla de un barco, sale un barco. Clipper devuelve las escenas donde solo hay alguien hablando y no deja ninguna vacía.
+- **Fuentes comprobadas de verdad**: Clipper abre cada enlace que da la IA y rechaza los inventados.
+- **Más ritmo**: un cambio de plano cada menos de dos segundos.
+- **Sitio y objetos nuevos**: un castillo con su trono, una pizarra donde se escribe y una máquina.
+- **La IA ya no dice «Listo» con el vídeo vacío.**
+
+### De versiones anteriores
 - **Estilo nuevo «Por dentro», en 3D realista**: dile «cómo funciona una cerradura» o «cómo se monta un ordenador» y Clipper construye la cosa pieza a pieza, la abre, la desmonta y la pone en marcha, con metal, madera, cristal y reflejos, cámara de cine, voz, nombres, sonidos y música. Tres ambientes: taller, estudio y cocina.
 - **Las piezas ya no se atraviesan**: antes de dibujar, Clipper mide todo el vídeo y le dice a la IA qué dos piezas chocan, dónde y cuánto, y si algo queda tapado o flotando. Hasta que no está bien, no lo hace.
 - **Dos estilos más**: *Batalla de cubos* y *Manga de acción*. Y la galería, más corta: se quedan los mejores.

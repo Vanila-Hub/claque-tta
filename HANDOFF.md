@@ -313,3 +313,4 @@ La imagen original sale de un TikTok y es pequeña. Para publicarlo hacen falta 
 - Sitio `castillo`; cosas `trono`, `pizarra` (con "texto") y `maquina`; `pantalla` en la escena pone el texto de la pantalla del sitio.
 - `numeros` entiende decimales hablados ("dos coma cero cero veinticuatro").
 - Las lecciones van en `nucleo/manual.js` ("Que se RECONOZCA..." y "Fallos que ya han pasado"): es lo que lee cualquier IA al empezar. Cada fallo nuevo se apunta ahi y, si se puede, se comprueba en codigo.
+- 0.14.0: la ultima prueba con Nemotron hizo 40 s completos en menos de 6 min, con guion limpio y el barco en pantalla. Antes `medir` decia "hay sitio para N palabras" y el modelo inflaba las frases: ahora pide escenas nuevas y `examina` rechaza el relleno. Repetir con otro tema: `node prueba/crear-real.mjs opencode <modelo> <carpeta> "<encargo>"`.

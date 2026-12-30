@@ -36,4 +36,5 @@ assert.deepEqual(numeros('escribe dos coma cero cero veinticuatro y mide tres co
 { const q = n => mundo({ lugar: 'mar', quien: [{ quien: n }] }).quien[0]; assert.ok(q('capitan').traje && q('Rey Arturo').corona && !q('Leo').traje); assert.equal(cosaAuto('El casco es hueco')?.cosa, 'barco') }
 assert.deepEqual(conLoNombrado([{ cosa: 'esfera' }, { cosa: 'cartel', texto: 'x' }], 'Así el barco flota').map(c => c.cosa), ['barco', 'cartel']); assert.equal(conLoNombrado([{ cosa: 'cubo' }], 'Un bloque se hunde')[0].cosa, 'cubo')
 assert.match(examina(['Un bloque de acero se hunde sin ayuda alguna ya', 'El barco tiene un casco hueco siempre real', 'El agua empuja el casco hacia arriba', 'Por eso el barco flota hoy'], {}).fallos.join(), /relleno/); assert.doesNotMatch(examina(ej.map(m => m[1]), {}).fallos.join(), /relleno/)
+{ const c = mundo({ lugar: 'mar', quien: [{ quien: 'Leo' }], cosas: [{ cosa: 'pizarra' }], voz: 'cambia la densidad del barco' }).cosas[0]; assert.equal(c.texto, 'DENSIDAD'); assert.ok(c.en[1] < -1) }
 console.log('historia: bien')
