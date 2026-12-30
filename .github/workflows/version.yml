@@ -46,6 +46,7 @@ jobs:
           node prueba/salto.mjs $vieja $nueva
           if ($LASTEXITCODE) { exit 1 }
       - name: Instalarlo y probarlo como en un PC recién puesto
+        if: ${{ !cancelled() }}
         shell: pwsh
         run: |
           $exe = Get-ChildItem dist/Clipper-Instalar-*.exe | Select-Object -First 1
@@ -60,13 +61,14 @@ jobs:
           $h = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLower()
           "$h  $($exe.Name)" | Out-File dist/SHA256.txt -Encoding ascii
       - name: Abrir una sesión del Gemini de verdad dentro de Clipper
-        if: github.ref == 'refs/heads/instalador'
+        if: ${{ !cancelled() && github.ref == 'refs/heads/instalador' }}
         shell: pwsh
         run: |
           npm install -g @google/gemini-cli@0.74.1
           node prueba/gemini.mjs "$env:LOCALAPPDATA\Programs\Clipper\Clipper.exe"
           if ($LASTEXITCODE) { exit 1 }
       - name: Desinstalarlo pulsando los botones, sin y con los datos
+        if: ${{ !cancelled() }}
         shell: pwsh
         run: |
           pwsh prueba/desinstalar.ps1 (Get-ChildItem dist/Clipper-Instalar-*.exe | Select-Object -First 1).FullName
