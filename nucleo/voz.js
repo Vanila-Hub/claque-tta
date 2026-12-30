@@ -60,7 +60,7 @@ async function lee(frases, q) {
   let { dir, aviso, estudio, timbres, voz = 'lucia', lengua = 'es', velocidad = 1.05, animo, alHacer, viva } = q; if (!(voz in VOCES)) return rapida(frases, q) // da el error
   const alPaso = async () => { const v = Math.min(1.6, Math.max(.7, Number(velocidad) || 1.05)) / 1.05; if (Math.abs(v - 1) > .01) for (const { archivo } of frases) { const t = archivo + '.v.wav'; await ff(['-i', archivo, '-af', `atempo=${v.toFixed(3)}`, t]); fs.renameSync(t, archivo) } }
   if (voz in VIVAS) { if (viva) try { aviso('Grabando la voz'); await viva(frases, { dir, voz, animo, alHacer }); await alPaso(); return 'viva' } catch (e) { console.error('Voz viva:', e.message); aviso('La voz nueva ha fallado: lee otra') } voz = q.suplente ?? SUPLENTE[voz]; q = { ...q, voz } }
-  if (/^(animada|euforica)$/.test(animo) && q.velocidad == null) { velocidad = 1.22; q = { ...q, velocidad } } // las otras voces no tienen energia: al menos, ritmo
+  if (/^(animada|euforica)$/.test(animo) && q.velocidad == null) { velocidad = animo === 'animada' ? 1.22 : 1.12; q = { ...q, velocidad } } // las otras voces no tienen energia: al menos, ritmo
   if (puedeBuena(lengua) && hayBuena(dir)) {
     const orden = path.join(dir, `h${Date.now()}.json`), L = lengua.slice(0, 2); fs.writeFileSync(orden, JSON.stringify({ frases, lengua: L, timbre: path.join(timbres, `${voz}.${L}.bin`) })); aviso('Grabando la voz')
     try { await lanza(estudio, path.join(dir, BUENA.N), orden, alHacer); await alPaso(); return 'estudio' } catch (e) { console.error('Voz de estudio:', e.message); aviso('La voz de estudio ha fallado: se usa la rapida') } finally { fs.rmSync(orden, { force: true }) }

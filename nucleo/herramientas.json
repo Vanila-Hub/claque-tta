@@ -632,9 +632,10 @@
       "enum": [
        "tranquila",
        "animada",
-       "euforica"
+       "euforica",
+       "intriga"
       ],
-      "description": "como se lee. animada: rapida y con energia (accion, deporte, anime, curiosidades que sorprenden); euforica: cuentos de \"En este pueblo\" y humor; tranquila: algo triste o muy serio. Si no lo pones, Clipper elige"
+      "description": "como se lee. animada: rapida y con energia (accion, deporte, anime, curiosidades que sorprenden); euforica: cuentos con humor; intriga: misterio que se va abriendo; tranquila: algo triste o muy serio. Si no lo pones, Clipper elige"
      },
      "contador": {
       "type": "object",
@@ -889,9 +890,10 @@
       "enum": [
        "tranquila",
        "animada",
-       "euforica"
+       "euforica",
+       "intriga"
       ],
-      "description": "como se lee. animada: rapida y con energia (accion, deporte, anime, curiosidades que sorprenden); euforica: cuentos de \"En este pueblo\" y humor; tranquila: algo triste o muy serio. Si no lo pones, Clipper elige"
+      "description": "como se lee. animada: rapida y con energia (accion, deporte, anime, curiosidades que sorprenden); euforica: cuentos con humor; intriga: misterio que se va abriendo; tranquila: algo triste o muy serio. Si no lo pones, Clipper elige"
      },
      "inicio": {
       "type": "number"
@@ -1550,7 +1552,8 @@
       "enum": [
        "tranquila",
        "animada",
-       "euforica"
+       "euforica",
+       "intriga"
       ]
      },
      "subtitulos": {
@@ -1705,7 +1708,8 @@
       "enum": [
        "tranquila",
        "animada",
-       "euforica"
+       "euforica",
+       "intriga"
       ]
      },
      "subtitulos": {

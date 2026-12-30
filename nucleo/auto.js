@@ -25,7 +25,8 @@ const AIRES = {
   lujo: { bpm: 76, raiz: 53, A: [[0, 3, 7, 10], [5, 8, 12, 15], [-2, 5, 8, 12], [-4, 3, 7, 12]], bombo: .3, brillo: .35 },
   retro: { bpm: 96, raiz: 55, A: [[0, 4, 7, 11], [-3, 0, 4, 9], [2, 5, 9, 12], [-5, 2, 5, 11]], bombo: .6, brillo: .6 },
   comic: { bpm: 112, raiz: 60, A: [[0, 4, 7, 12], [-3, 4, 9, 12], [-7, 0, 5, 9], [-5, 2, 7, 14]], bombo: .7, brillo: .7 },
-  cuento: { bpm: 176, raiz: 52, A: [[0, 3, 7, 12], [0, 3, 7, 10], [-4, 0, 3, 8], [-2, 2, 5, 10]], bombo: 1, brillo: .75 }
+  cuento: { bpm: 176, raiz: 52, A: [[0, 3, 7, 12], [0, 3, 7, 10], [-4, 0, 3, 8], [-2, 2, 5, 10]], bombo: 1, brillo: .75 },
+  misterio: { bpm: 112, raiz: 50, A: [[0, 3, 7, 12], [0, 3, 8, 12], [-2, 3, 7, 10], [-4, 0, 3, 11]], bombo: .55, brillo: .45, seguido: true }
 }; AIRES.limpio = { ...AIRES.papel, raiz: 57, bpm: 96 }; AIRES.impacto = { ...AIRES.neon, bpm: 98, raiz: 50 }
 /** Escribe un .wav con "dur" segundos de musica. Devuelve lo que dura de verdad (nunca mas de dos minutos). */
 export async function musica(archivo, estilo, dur, semilla = 1) {
