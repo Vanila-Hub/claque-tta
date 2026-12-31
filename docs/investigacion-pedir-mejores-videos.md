@@ -93,3 +93,15 @@ Vídeo de @yta.automation.us, 91 s: https://vm.tiktok.com/YNvvXyRru/ (cortos est
 5. **Repaso**: movimiento, espacio y materiales por separado; guardar siempre la última versión buena.
 
 Al texto de arranque se ha pasado: poner nota de 0 a 10 en vez de opinar, arreglar lo más bajo y deshacer si empeora; y sin 3D, que cada frase se vea mientras se oye (esto sale del montaje del propio vídeo). Sin medir todavía.
+
+## Contar una historia real (31-12-2026)
+
+Vídeo de @thatbritishguy10, 139 s: https://vm.tiktok.com/YNcYTemhW/ (cómo capturaron a Maduro, en 3D de noche).
+
+- Abre con una pregunta; cuenta en orden, con frases cortas y sencillas.
+- Cada frase tiene un plano que enseña justo eso, a veces como imagen que lo resume (una silueta gigante, un palé de billetes).
+- Detalles raros y concretos (qué cenaba, sus mascotas) y una historia secundaria (la apuesta) antes del desenlace.
+- El final recoge una frase del principio («que no llegara tarde»).
+- Noche oscura con una sola luz cálida; subtítulos de una línea con las palabras clave en rojo.
+
+Al texto de arranque han pasado las cuatro primeras. El aspecto de ese vídeo es de un motor de juego: el 3D de Clipper es bastante más sencillo. Sin medir.
