@@ -10,7 +10,6 @@ Lo que la gente dice que hay que pedirle a la IA. Resumido con nuestras palabras
 | [La web convertida en reel](https://www.tiktok.com/@artofthepossible.ai/video/7723171711843142920) | Darle el material real (la web, sus colores y letra), decir de qué va, elegir animaciones que peguen con las palabras y **que saque fotos de su propio vídeo y arregle lo que se vea mal** |
 | [Vídeos de lanzamiento](https://www.tiktok.com/@artofthepossible.ai/video/7719716703218732340) | Empezar siempre de referencias, darle las piezas reales, que mire y escuche su propio resultado y seguir dando vueltas: no sale a la primera |
 | [El pelícano](https://www.tiktok.com/@artofthepossible.ai/video/7722243985724525831) | Una foto del producto y **un solo plano** a cámara lenta descrito, construido por código |
-
 | [@viralex.aii, el rally en la nieve](https://www.tiktok.com/@viralex.aii/video/7724850853206822177) (575.000 visitas) | «Haz que parezca real» no sirve. Nombrar la técnica: ruido, relieve, rugosidad, sombra de contacto, cielo real, sombras suaves, reflejo, brillo interior, partículas, haces de luz, estela de movimiento y color. Prompt que propone: empezar con formas simples, añadir una técnica cada vez, enseñar y esperar el visto bueno |
 | [@viralex.aii, el caza](https://www.tiktok.com/@viralex.aii/video/7725004665816927521) | Ocho técnicas, **nunca todas a la vez**. Prompt que propone: añade solo esta técnica, no cambies nada más, enséñame antes y después desde la misma cámara y espera |
 
