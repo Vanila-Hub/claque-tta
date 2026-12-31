@@ -81,3 +81,15 @@ Vistos fotograma a fotograma, sin sonido.
 [@dimitrii_swan](https://vm.tiktok.com/YNvasjjKE/), TikTok, 31 s, 254.400 visitas y 15.500 guardados. El mismo coche y la misma calle, seis peticiones: formas detalladas, texturas, reflejos, resplandor, niebla con volumen, y color con lluvia. La [guía de tododeia](https://www.tododeia.com/community/palabras-juego-3d-claude) (en español, promociona su propio complemento) coincide y da el orden: materiales, luz y al final color.
 
 Pasado al texto de arranque (`GUIA`, en `nucleo/herramientas.js`), traducido a lo que la IA puede tocar en Clipper. Los reflejos de agua y de suelo siguen sin existir. **Sin medir**: falta hacer el mismo vídeo con y sin ese texto y compararlos.
+
+## Método de cinco pasos (31-12-2026)
+
+Vídeo de @yta.automation.us, 91 s: https://vm.tiktok.com/YNvvXyRru/ (cortos estilo Roblox hechos con Claude, sin Blender).
+
+1. **Historia**: un miedo de infancia, un protagonista débil, una regla y un giro. El guionista de Clipper ya cubre gancho y giro.
+2. **Voz**: la suya subida de tono (1,36) y de velocidad (1,25). No se ha cambiado nada.
+3. **Personajes**: probar 10 segundos; no pedir opinión, pedir una nota medida; las bocas siguen la voz.
+4. **Mundo**: una luz clara, calles largas y casas llenas de cosas.
+5. **Repaso**: movimiento, espacio y materiales por separado; guardar siempre la última versión buena.
+
+Al texto de arranque se ha pasado: poner nota de 0 a 10 en vez de opinar, arreglar lo más bajo y deshacer si empeora; y sin 3D, que cada frase se vea mientras se oye (esto sale del montaje del propio vídeo). Sin medir todavía.
