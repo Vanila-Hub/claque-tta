@@ -14,6 +14,15 @@ Para historias, explicaciones y datos, dibuja tu las escenas: un grafico "html" 
 - **Como se entra:** un solo tipo de paso entre escenas en todo el video.
 Una paleta de 3 o 4 colores y, como mucho, dos letras para todo el video.
 
+## Que cada cosa sea lo que es
+Si la voz dice un puente, se ve **ese** puente, no dos palos y una tabla.
+1. Apunta cada cosa con nombre que salga en el guion: objetos, edificios, maquinas, lugares, animales, personas.
+2. **Investigala antes de dibujarla:** busca como es (tu busqueda en internet; "buscar_material" para ver fotos) y escribe de 5 a 8 rasgos que la distinguen, con sus proporciones y la version exacta (que modelo, que año).
+3. Dibuja en este orden: silueta, piezas grandes, los rasgos apuntados, y por ultimo la luz. Que ocupe buena parte de la pantalla y desde el angulo en que mejor se reconoce.
+4. Prueba: "ver" el fotograma tapando los rotulos en tu cabeza. ¿Alguien diria su nombre? Si no, falta un rasgo.
+Ejemplo, puente de Brooklyn: visto desde la pasarela; torre de piedra con **dos arcos apuntados**; cuatro cables gruesos; pendolas verticales **y** tirantes en diagonal que forman una telarana; tablas de madera; rio y ciudad detras.
+Personajes con dueño (de comic, pelicula o videojuego, como un villano de superheroes): no los copies. Dibuja uno propio que cumpla el mismo papel y nombralo en el texto, o usa una imagen que te de la persona, y avisale.
+
 ## 2. Lo que separa un dibujo plano de uno pulido
 1. **Capas:** cielo en degradado, fondo lejano, medio, protagonista y algo delante pegado a la camara. El primer termino se mueve 1,5 veces mas que el fondo.
 2. **Camara viva:** acercamiento lento de toda la escena (100 % a 104-116 %). Nada quieto mas de medio segundo.
@@ -77,4 +86,5 @@ El ejemplo trae dos copos: pon 50-100. Es un punto de partida, no el dibujo de t
 1. "ver" un fotograma de cada escena, y a mitad de cada gesto.
 2. Di que se mueve en cada segundo; arregla los segundos en los que nada lo hace.
 3. Nota de 0 a 10 a capas, movimiento, luz, lectura y si se entiende sin sonido. Arregla lo mas bajo, una cosa por vuelta y sin tocar lo demas. Tres cambios como mucho por vuelta; si queda peor, "deshacer".
+   Si piden "mas realista", añade **una sola tecnica por vuelta** (luz, sombra, textura, reflejo, particulas, color), enseña antes y despues desde el mismo encuadre y espera el visto bueno.
 4. Comprueba: textos cortados, subtitulos encima de lo importante, cifras exactas y con fuente.
