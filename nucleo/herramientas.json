@@ -705,6 +705,10 @@
         "pecho_color": {
          "type": "string"
         },
+        "dorsal": {
+         "type": "number",
+         "description": "numero de camiseta, 0 a 99: sale vestido de jugador"
+        },
         "armadura": {
          "type": "string",
          "description": "color del metal"
