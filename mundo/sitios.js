@@ -77,6 +77,47 @@ const S = {
     for (let i = 0; i < 7; i++) g.add(en(bloque(.8, .25, .1, mat('#ffffff', { e: '#fff1cf', ei: 4 }), .02), -7.2 + i * 2.4, 7.8, -11))
     return { g, cielo: ['#070912', '#161b30'], luces: [[-3, 5, 2.5], [3, 5, 2], [0, 5.5, -5]], colorLuz: ['#ffe8c4', '#fff4e0', '#c4d6ff'], nubes: null }
   },
+  /** El senado romano: marmol, columnas, hornacinas con bustos, puerta de bronce y senadores sin cara en las gradas. */
+  senado(r, x) {
+    const g = new T.Group(), f = [], marmol = mat('#ded5c4', { r: .3 }), rojo = mat('#6e241f', { r: .28 }), verde = mat('#18382b', { r: .28 }), ocre = mat('#b98b45', { r: .4 }), oro = especial('oro'), madera = mat('#3c1d0e', { r: .4 }), piel = mat('#d9ccb6', { r: .6 })
+    g.add(suelo(null, 1, '#cfc4b0', 80, { r: .25 }))
+    const losas = [[], []]; for (let i = -9; i <= 9; i++) for (let j = -16; j < 10; j++) if ((i + j) & 1) losas[j % 4 ? 0 : 1].push({ p: [i * .6, .004, j * .6], s: [.58, .008, .58] }); g.add(muchos(new T.BoxGeometry(1, 1, 1), verde, losas[0], false), muchos(new T.BoxGeometry(1, 1, 1), rojo, losas[1], false))
+    const Z = -9.4, caja = (w, h, d, m, X, Y, z) => g.add(en(bloque(w, h, d, m, .02), X, Y, z))
+    caja(20, 8, .4, ocre, 0, 4, Z - .3); caja(20, 1.4, .5, rojo, 0, .7, Z - .1); for (const [y, h, m] of [[1.45, .08, oro], [1.6, .2, marmol], [4.9, .34, marmol], [5.14, .07, oro], [5.3, .16, marmol]]) caja(20, h, .6, m, 0, y, Z)
+    caja(2.1, 3.1, .2, mat('#7d5f2f', { r: .4, m: .8 }), 0, 3.2, Z); for (let i = 0; i < 6; i++) for (let j = 0; j < 9; j++) g.add(en(forma(new T.SphereGeometry(.05, 10, 8), oro), -.75 + i * .3, 1.95 + j * .31, Z + .12))
+    for (const X of [-4.6, -2.7, 2.7, 4.6]) { caja(1, 1.7, .12, madera, X, 2.9, Z - .02); g.add(en(forma(new T.CircleGeometry(.5, 40), madera), X, 3.75, Z + .05), en(forma(new T.TorusGeometry(.53, .06, 10, 40, Math.PI), marmol), X, 3.75, Z + .08)); caja(.6, .14, .3, marmol, X, 2.2, Z + .12); g.add(en(forma(new T.CapsuleGeometry(.2, .14, 6, 16), marmol), X, 2.55, Z + .14), en(forma(new T.SphereGeometry(.17, 20, 16), marmol), X, 2.98, Z + .14)) }
+    const columna = (X, z, m, alto) => { g.add(en(forma(new T.CylinderGeometry(.24, .28, alto, 24), m), X, alto / 2, z)); caja(.8, .22, .8, marmol, X, .11, z); caja(.78, .24, .78, marmol, X, alto + .12, z); g.add(en(forma(new T.CylinderGeometry(.3, .3, .1, 24), oro), X, alto - .08, z)) }
+    for (const X of [-1.55, 1.55]) columna(X, Z + .45, rojo, 4.6); for (const X of [-3.65, 3.65]) columna(X, Z + .45, verde, 4.6); for (const X of [-6.6, 6.6]) for (const z of [-7.6, -3.8, 0]) columna(X, z, marmol, 5.6)
+    const tunicas = [], cabezas = [], bandas = [], hojas = []
+    for (const lado of [-1, 1]) for (let i = 0; i < 4; i++) {
+      const X = lado * (2.9 + i * .78), h = .34 + i * .42
+      caja(.8, h, 8.4, marmol, X + lado * .12, h / 2, -4.4); caja(.52, .08, 8.4, mat('#8d1c17', { r: .7 }), X, h + .04, -4.4); caja(.04, .08, 8.4, oro, X - lado * .29, h - .1, -4.4)
+      for (let k = 0; k < 12; k++) { if (r() < .08) continue; const z = -8.2 + k * .66 + r() * .12, y = h + .08; tunicas.push({ p: [X, y + .36, z], s: [1, 1 + r() * .12, 1] }, { p: [X - lado * .22, y + .1, z], s: [1.1, .5, 1] }); cabezas.push({ p: [X - lado * .02, y + .84, z + (r() - .5) * .06], s: [.92, 1.2, 1] }); bandas.push({ p: [X - lado * .2, y + .42, z], s: [.05, .52, .08], r: [(r() - .5) * .9, 0, 0] }); hojas.push({ p: [X - lado * .02, y + .94, z], r: [Math.PI / 2, 0, 0] }) }
+    }
+    g.add(muchos(new T.CapsuleGeometry(.2, .3, 6, 14), mat('#e6dfcf', { r: .9 }), tunicas, false), muchos(new T.SphereGeometry(.12, 20, 16), piel, cabezas, false), muchos(new T.BoxGeometry(1, 1, 1), mat('#4c164e', { r: .8 }), bandas, false), muchos(new T.TorusGeometry(.115, .022, 8, 24), mat('#3b7a22', { r: .6 }), hojas, false))
+    for (const X of [-2.7, 2.7]) { caja(.6, 1.6, .05, mat('#8d1c17', { r: .7 }), X, 3.9, Z + .42); caja(.64, .09, .07, oro, X, 3.05, Z + .42) }
+    f.push([-3, 4.2, 2], [3, 4.5, -4], [0, 5, -7]); return { g, cielo: ['#1a120c', '#2a1d12'], luces: f, colorLuz: ['#ffd098', '#ffb870', '#ffc98a'], nubes: null, dentro: true }
+  },
+  /** El Coliseo: arena, tres pisos de arcos llenos de gente, el palco del emperador y toldos. */
+  coliseo(r, x) {
+    const g = new T.Group(), piedra = mat('#c9b48e', { r: .95 }), sombra = mat('#3a2a1c', { r: 1 }), rojo = mat('#8d1c17', { r: .8 }), oro = especial('oro'), R = 15, C0 = -3
+    g.add(suelo(null, 1, '#c99d62', 90, { r: 1 }))
+    const granos = []; for (let i = 0; i < 260; i++) { const X = (r() - .5) * 18, z = 5 - r() * 18; granos.push({ p: [X, .015, z], s: [.3 + r(), .15, .3 + r()], c: ['#b98c54', '#d7ae72', '#a97d49'][r() * 3 | 0] }) } g.add(muchos(new T.SphereGeometry(.08, 6, 4), mat('#ffffff', { r: 1 }), granos, false))
+    const L = [], K = [], arcos = [], pilares = [], N = 46
+    for (let piso = 0; piso < 3; piso++) {
+      const rad = R + piso * 1.5, y = 1.8 + piso * 1.9
+      for (let i = 0; i <= N; i++) { const a = -Math.PI * .72 + i / N * Math.PI * 1.44, X = Math.sin(a) * rad, z = C0 - Math.cos(a) * rad, ancho = rad * Math.PI * 1.44 / N
+        const m = bloque(ancho * 1.04, .45, .9, piedra, 0); g.add(en(m, X, y - .5, z, -a)); const ba = bloque(ancho * 1.04, .12, .08, piso ? piedra : rojo, 0); g.add(en(ba, Math.sin(a) * (rad - .5), y - .2, C0 - Math.cos(a) * (rad - .5), -a))
+        arcos.push({ p: [Math.sin(a) * (rad + .5), y + .45, C0 - Math.cos(a) * (rad + .5)], s: [ancho * .6, 1.3, .1], r: [0, -a, 0] }); pilares.push({ p: [Math.sin(a + ancho / rad / 2) * (rad + .35), y + .4, C0 - Math.cos(a + ancho / rad / 2) * (rad + .35)], s: [.22, 1.6, .22], r: [0, -a, 0] })
+        for (let k = -1; k <= 1; k++) { if (r() < .12) continue; const b = a + k * ancho / rad / 3.1, p = [Math.sin(b) * (rad - .1), y + .02 + r() * .08, C0 - Math.cos(b) * (rad - .1)]; L.push({ p, c: ['#e6dfcf', '#d8cdb6', '#a9413a', '#3f66a8', '#c99a3a', '#e6dfcf'][r() * 6 | 0] }); K.push({ p: [p[0], p[1] + .46, p[2]] }) }
+      }
+    }
+    g.add(muchos(new T.BoxGeometry(1, 1, 1), sombra, arcos, false), muchos(new T.BoxGeometry(1, 1, 1), piedra, pilares, false), muchos(new T.CapsuleGeometry(.2, .3, 4, 8), mat('#ffffff', { r: 1 }), L, false), muchos(new T.SphereGeometry(.14, 10, 8), mat('#d9ccb6', { r: .7 }), K, false))
+    for (let i = 0; i <= N; i++) { const a = -Math.PI * .72 + i / N * Math.PI * 1.44, m = bloque(R * Math.PI * 1.44 / N * 1.04, 1.2, .5, piedra, 0); g.add(en(m, Math.sin(a) * (R - .8), .6, C0 - Math.cos(a) * (R - .8), -a)); const t = bloque(.9, .05, 2.6, i % 2 ? rojo : mat('#e6dfcf', { r: .9 }), 0); t.rotation.x = .25; const p = new T.Group(); p.add(t); g.add(en(p, Math.sin(a) * (R + 3.4), 7.6, C0 - Math.cos(a) * (R + 3.4), -a)) }
+    const palco = C0 - R + 1.1; g.add(en(bloque(3.6, 1.5, 1, rojo, .03), 0, .95, palco), en(bloque(3.8, .16, 1.1, oro, .03), 0, 1.76, palco), en(bloque(3.6, .16, 1.3, mat('#4c164e', { r: .8 }), .03), 0, 3.8, palco))
+    for (const X of [-1.7, 1.7]) g.add(en(forma(new T.CylinderGeometry(.1, .1, 2.1, 16), oro), X, 2.8, palco + .4))
+    return { g, luces: [], nubes: null }
+  },
   /** Un ring con focos y publico. Sin cuerdas por delante: taparian a quien pelea. */
   ring(r, x) {
     const g = new T.Group(), q = 4.3, lo = mat('#dfe6ee', { r: .95 }), az = mat('#1c3f94', { r: .7 }), ro = mat('#c9252c', { r: .7 }), bl = mat('#f3f5f8', { r: .6 }), os = mat('#10131d', { r: 1 })

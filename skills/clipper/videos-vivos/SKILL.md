@@ -73,7 +73,7 @@ Una linea por escena, con las palabras exactas de la voz. Si no puedes rellenar 
 | 6-9 | "Pago con una moneda que no valia nada." | datos | Leo senala | monedas, crecen | aparece el culpable |
 
 ## Con que cuentas
-- **Sitios:** pueblo, ciudad, campo, bosque, playa, mar, submarino, montana, desierto, habitacion, oficina, aula, laboratorio, cocina, luna, espacio, datos (dentro de un ordenador), estadio, cancha (baloncesto), ring y estudio (fondo limpio, para objetos).
+- **Sitios:** pueblo, ciudad, campo, bosque, playa, mar, submarino, montana, desierto, habitacion, oficina, aula, laboratorio, cocina, luna, espacio, datos (dentro de un ordenador), estadio, cancha (baloncesto), senado y coliseo (Roma), ring y estudio (fondo limpio, para objetos).
 - **Luz y tiempo:** dia (alegre), atardecer (final, nostalgia), noche (misterio, peligro), gris (tristeza). Lluvia para la caida, nieve para el silencio, niebla para lo desconocido, chispas para la tension.
 - **Acciones que cuentan:** corre (prisa), asustado, empuja (esfuerzo), trepa (superacion), cae (fracaso), mira-arriba (asombro), celebra, piensa, baila, duerme, flota. "habla" y "explica" son lo ultimo que se elige: no cuentan nada.
 - **Que pase algo:** temblor, explosion, destello, confeti, humo, rayo. De uno a tres por video, justo en la palabra que golpea ("cuando", en segundos dentro de la escena). Si los pones en todas, no golpea ninguno.

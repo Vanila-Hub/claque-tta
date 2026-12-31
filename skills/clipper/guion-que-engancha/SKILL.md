@@ -160,4 +160,9 @@ Las piezas ya puestas siguen en pantalla en las escenas siguientes. Hechos con f
 **L. El don inutil.** Lo ridiculo del principio es, mirado al reves, lo que salva a todos.
 > Todos nacen con un poder, y el mío es llegar tarde. / Mi vecina para camiones con un dedo. / Yo pierdo el autobús, siempre por un minuto exacto. / "Vas a llegar tarde hasta a tu propio funeral", dijo Bruno. / La ola venía hacia mí, pero siempre le faltaba un minuto. / Entonces lo entendí: yo no llego tarde a las cosas, las cosas malas llegan tarde a mí. / La foto del periódico era de Bruno, y yo salía detrás, borroso.
 
+**N. ¿Cómo era ser...?** Segunda persona: quien mira es el protagonista. Datos reales y una sola escena contada plano a plano.
+> ¿Cómo era ser vecino del hombre más rico de Roma? / Porque vivías en un bloque tan pegado al de tu vecino que un brasero bastaba para quemar la calle. / Y cuando ardía, Craso aparecía, pero no traía agua: traía una oferta. / Te compraba la casa mientras se quemaba, y también las de tus vecinos, por una miseria. / Tú aceptabas, porque la otra opción era quedarte con un montón de ceniza. / Y después de comprar llegaban sus hombres, más de quinientos albañiles y constructores, y la levantaban otra vez. / Así que, comprando casas quemadas, la mayor parte de Roma acabó siendo de Craso. / Por eso, cuando ardía tu casa, lo peor era ver llegar a tu vecino.
+
+(Fuente: Plutarco, "Vida de Craso", 2.) Se ve con `"dibujo":"maniqui"`: maniquíes sin cara, toga (`"toga"`, `"tunica"`, `"laurel"` en el reparto), lugares `senado` y `coliseo`, cosas `trono` y `balanza`. Rótulos cortos, de 2 a 4 palabras, en mayúsculas.
+
 Falla cuando se explica el chiste, cuando la regla cambia a mitad porque conviene, o cuando el final cuenta lo que ya se ha entendido.
