@@ -73,7 +73,7 @@ Una linea por escena, con las palabras exactas de la voz. Si no puedes rellenar 
 | 6-9 | "Pago con una moneda que no valia nada." | datos | Leo senala | monedas, crecen | aparece el culpable |
 
 ## Con que cuentas
-- **Sitios:** pueblo, ciudad, campo, bosque, playa, mar, submarino, montana, desierto, habitacion, oficina, aula, laboratorio, cocina, luna, espacio, datos (dentro de un ordenador), estadio, ring y estudio (fondo limpio, para objetos).
+- **Sitios:** pueblo, ciudad, campo, bosque, playa, mar, submarino, montana, desierto, habitacion, oficina, aula, laboratorio, cocina, luna, espacio, datos (dentro de un ordenador), estadio, cancha (baloncesto), ring y estudio (fondo limpio, para objetos).
 - **Luz y tiempo:** dia (alegre), atardecer (final, nostalgia), noche (misterio, peligro), gris (tristeza). Lluvia para la caida, nieve para el silencio, niebla para lo desconocido, chispas para la tension.
 - **Acciones que cuentan:** corre (prisa), asustado, empuja (esfuerzo), trepa (superacion), cae (fracaso), mira-arriba (asombro), celebra, piensa, baila, duerme, flota. "habla" y "explica" son lo ultimo que se elige: no cuentan nada.
 - **Que pase algo:** temblor, explosion, destello, confeti, humo, rayo. De uno a tres por video, justo en la palabra que golpea ("cuando", en segundos dentro de la escena). Si los pones en todas, no golpea ninguno.
@@ -178,7 +178,7 @@ La imagen no espera a la voz: lo que pasa cae justo en su palabra o un pelo ante
 
 "a" es quien lo recibe. Ejemplo: {"lugar":"ring","dibujo":"atleta","quien":[{"quien":"Rayo","hace":"boxea"},{"quien":"Toro","hace":"boxea"}],"pasa":[{"que":"radiografia","cuando":1.2,"a":"Toro","zona":"cuerpo"}],"voz":"..."}. Valen en cualquier estilo y tambien para un balon, una caida o un choque. No mas de tres fogonazos por segundo: molesta y puede hacer dano. Gente inventada: ni nombres, ni caras, ni marcas de boxeadores reales salvo que el usuario los pida.
 
-**Deporte (futbol, NFL, baloncesto).** Usa el lugar "estadio" y las cosas "balon", "balon-americano", "porteria" y "trofeo". Cuenta una jugada, una regla rara o una cuenta (velocidad, distancia, tiempo de reaccion), no un resumen. Nunca escudos, camisetas ni caras de jugadores reales: colores inventados. Orden de una jugada: plano general del campo, primer plano de la cara, balon en "detalle", golpe, y un plano entero para ver el resultado.
+**Deporte (futbol, NFL, baloncesto).** Futbol y NFL: lugar "estadio" y las cosas "balon", "balon-americano", "porteria" y "trofeo". Baloncesto: lugar "cancha" (ya trae canasta y gradas) y la cosa "balon-baloncesto". A cada jugador ponle en "reparto" su "dorsal" y el color de su equipo en "ropa" y "pantalon". Cuenta una jugada, una regla rara o una cuenta (velocidad, distancia, tiempo de reaccion), no un resumen. Nunca escudos, camisetas ni caras de jugadores reales: colores inventados. Orden de una jugada: plano general del campo, primer plano de la cara, balon en "detalle", golpe, y un plano entero para ver el resultado.
 
 **Una jugada por dentro.** Molde que engancha: di el final raro en la primera frase ("se tiro al lado equivocado y la paro"), "imaginate que eres el" con dos salidas y lo que pasa en cada una, los metros o las decimas en grande, la decision, el "golpe" en el instante clave, y cierra con una cuenta que se ve ("de diez veces, nueve entran").
 

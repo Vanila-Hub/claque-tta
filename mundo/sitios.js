@@ -52,6 +52,31 @@ const S = {
     for (const [X, Z] of [[-27, -46], [27, -46], [-29, 2], [29, 2]]) { const t = new T.Group(); t.add(en(bloque(.5, 16, .5, mat('#aab2bf', { m: .5, r: .4 }), .02), 0, 8, 0), en(bloque(4.6, 2.4, .4, mat('#39404d'), .03), 0, 16.6, 0)); for (let i = 0; i < 8; i++) t.add(en(bloque(.8, .8, .1, mat('#ffffff', { e: '#fff6dc', ei: x.noche ? 4 : 1.2 }), .02), -1.65 + (i % 4) * 1.1, 16.1 + (i >> 2), .26)); t.rotation.y = Math.atan2(-X, -12 - Z); t.position.set(X, 0, Z); g.add(t) }
     f.push([-5, 6, 3], [5, 6, 3], [0, 7, -9]); return { g, luces: f, nubes: null }
   },
+  /** Una cancha de baloncesto cubierta: parque, zona pintada, canasta con tablero y red, gradas con gente y focos. Colores inventados. */
+  cancha(r, x) {
+    const g = new T.Group(), bl = mat('#f4f1e8', { r: .6 }), linea = (w, d, X, Z) => { const o = bloque(w, .008, d, bl, 0); o.castShadow = false; g.add(en(o, X, .012, Z)) }, aro_ = (r0, X, Z, desde = 0, cuanto = 2 * PI) => { const o = forma(new T.RingGeometry(r0 - .04, r0 + .04, 72, 1, desde, cuanto), bl, X, .014, Z); o.rotation.x = -PI / 2; o.castShadow = false; g.add(o) }
+    g.add(suelo(null, 1, '#191c28'))
+    const C = ['#c98f52', '#bd834a', '#d39a5c', '#b77d45'], tablas = []; for (let i = -31; i <= 31; i++) for (let z = -10.5 + r() * 1.6; z < 12; z += 2.6) tablas.push({ p: [i * .24, .002, z], s: [.232, .004, 2.57], c: C[r() * C.length | 0] })
+    g.add(muchos(new T.BoxGeometry(1, 1, 1), mat('#ffffff', { r: .28 }), tablas, false))
+    const zona = forma(new T.PlaneGeometry(3.6, 4.6), mat('#24408f', { r: .35 }), 0, .008, -6.2); zona.rotation.x = -PI / 2; zona.castShadow = false; g.add(zona)
+    linea(.08, 4.6, -1.8, -6.2); linea(.08, 4.6, 1.8, -6.2); linea(3.68, .08, 0, -3.9); linea(15, .08, 0, -8.5); linea(.08, 21, -7.4, 1.8); linea(.08, 21, 7.4, 1.8); linea(14.8, .08, 0, 5.2)
+    aro_(1.8, 0, -3.9); aro_(6, 0, -8.2, PI, PI); aro_(1.8, 0, 5.2)
+    /* la canasta */
+    const poste = mat('#2a3350', { m: .5, r: .4 }), aro = mat('#ee5a1c', { r: .35 }), red = mat('#f4f4f4', { r: .9 }), Y = 3.05, Z = -7.2
+    g.add(en(bloque(.24, 3.3, .24, poste, .04), 0, 1.65, Z - .85), en(bloque(.16, .16, .8, poste, .03), 0, 3.3, Z - .48), en(bloque(.5, 1.1, .5, mat('#1c3f94', { r: .7 }), .08), 0, .55, Z - .85))
+    const t = en(bloque(1.9, 1.15, .05, new T.MeshPhysicalMaterial({ color: '#dbeaff', roughness: .08, transparent: true, opacity: .22, depthWrite: false }), .01), 0, Y + .4, Z - .08); t.castShadow = false; g.add(t)
+    for (const [w, h, X, y] of [[1.9, .07, 0, .975], [1.9, .07, 0, -.175], [.07, 1.15, -.915, .4], [.07, 1.15, .915, .4], [.66, .05, 0, .5], [.66, .05, 0, .06], [.05, .46, -.31, .28], [.05, .46, .31, .28]]) g.add(en(bloque(w, h, .04, bl, .008), X, Y + y, Z - .04))
+    const a = forma(new T.TorusGeometry(.32, .028, 10, 48), aro, 0, Y, Z + .34); a.rotation.x = PI / 2; g.add(a, en(bloque(.14, .06, .12, aro, .02), 0, Y - .01, Z))
+    const hilo = (p, q) => { const d = q.clone().sub(p), o = forma(new T.CylinderGeometry(.007, .007, d.length(), 4), red); o.position.copy(p).add(q).multiplyScalar(.5); o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()); g.add(o) }
+    for (let i = 0; i < 12; i++) for (const s of [-1, 1]) { const punto = k => { const w = (i + s * k * .55) / 12 * 2 * PI, rad = .31 - k * .055; return new T.Vector3(Math.cos(w) * rad, Y - k * .22, Z + .34 + Math.sin(w) * rad) }; for (let k = 0; k < 2; k++) hilo(punto(k), punto(k + 1)) }
+    /* gradas y publico */
+    const os = mat('#252a3b', { r: 1 }), L = [], P = ['#a9413a', '#c99a3a', '#c4cad8', '#3f66a8', '#a39684', '#8a3d5c', '#343a4e'], grada = (X, z0, ry, largo) => { const c = Math.cos(ry), n = Math.sin(ry), e = new T.Group(); for (let i = 0; i < 10; i++) e.add(en(bloque(largo, .7, 1.1, os, 0), 0, .35 + i * .6, -i * 1.05)); g.add(en(e, X, 0, z0, ry)); for (let i = 0; i < 10; i++) for (let k = -largo / 2 + .3; k < largo / 2; k += .66) { if (r() < .08) continue; const z = -i * 1.05 + .1, q = k + r() * .2; L.push({ p: [X + q * c + z * n, .98 + i * .6 + r() * .1, z0 - q * n + z * c], r: [0, ry, 0], c: P[r() * P.length | 0] }) } }
+    grada(0, -12.6, 0, 28); grada(-10, -1, PI / 2, 22); grada(10, -1, -PI / 2, 22)
+    g.add(muchos(new T.CapsuleGeometry(.21, .34, 3, 8), mat('#ffffff', { r: 1 }), L, false), muchos(new T.SphereGeometry(.15, 8, 6), mat('#ffffff', { r: 1 }), L.map(l => ({ ...l, p: [l.p[0], l.p[1] + .46, l.p[2]], c: ['#e8bd96', '#a86b43', '#7a4a2c', '#f0cdae'][r() * 4 | 0] })), false))
+    const va = ['#1c3f94', '#c9252c', '#1f7a52', '#d08a1e']; for (let i = 0; i < 8; i++) g.add(en(bloque(1.9, .6, .1, mat(va[i % 4], { r: .5 }), .02), -7 + i * 2, .3, -11.4))
+    for (let i = 0; i < 7; i++) g.add(en(bloque(.8, .25, .1, mat('#ffffff', { e: '#fff1cf', ei: 4 }), .02), -7.2 + i * 2.4, 7.8, -11))
+    return { g, cielo: ['#070912', '#161b30'], luces: [[-3, 5, 2.5], [3, 5, 2], [0, 5.5, -5]], colorLuz: ['#ffe8c4', '#fff4e0', '#c4d6ff'], nubes: null }
+  },
   /** Un ring con focos y publico. Sin cuerdas por delante: taparian a quien pelea. */
   ring(r, x) {
     const g = new T.Group(), q = 4.3, lo = mat('#dfe6ee', { r: .95 }), az = mat('#1c3f94', { r: .7 }), ro = mat('#c9252c', { r: .7 }), bl = mat('#f3f5f8', { r: .6 }), os = mat('#10131d', { r: 1 })
