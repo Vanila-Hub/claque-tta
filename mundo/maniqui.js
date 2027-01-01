@@ -60,3 +60,16 @@ export function laurel({ K, cab, cy }) {
     }
   }
 }
+/** Casco de gladiador: cupula, ala, rejilla delante y cresta. Sin cara, es lo que dice hacia donde mira. */
+export function casco({ K, cab, cy }) {
+  const [a, b, d] = K.cab, m = mat('#b08a3e', { m: .8, r: .32 }), osc = mat('#1b140c', { r: .6 }), rojo = mat('#8c1f1f', { r: .8 }), g = new T.Group(); g.position.set(0, cy, 0)
+  m.side = T.DoubleSide
+  const cupula = pon(new T.SphereGeometry(1, 36, 18, 0, 2 * PI, 0, PI * .5), m, 0, b * .12); cupula.scale.set(a * 1.14, b * 1.08, d * 1.14); g.add(cupula)
+  const ala = pon(new T.TorusGeometry(1, .09, 10, 44), m, 0, b * .13); ala.rotation.x = PI / 2; ala.scale.set(a * 1.26, d * 1.26, a * 1.1); g.add(ala)
+  const nuca = pon(new T.CylinderGeometry(1, 1.12, b * .95, 30, 1, true, PI * .42, PI * 1.16), m, 0, -b * .34); nuca.scale.set(a * 1.1, 1, d * 1.1); g.add(nuca)
+  const visor = pon(new T.CylinderGeometry(1, .92, b * .9, 30, 1, true, -PI * .36, PI * .72), osc, 0, -b * .32); visor.scale.set(a * 1.08, 1, d * 1.1); g.add(visor)
+  for (const t of [-.3, -.15, 0, .15, .3]) g.add(pon(new T.CylinderGeometry(a * (t ? .04 : .07), a * (t ? .04 : .07), b * .9, 8), m, S(PI * t) * a * 1.09, -b * .32, C(PI * t) * d * 1.11))
+  const barra = pon(new T.TorusGeometry(1, .05, 8, 30, PI * .72), m, 0, -b * .26); barra.rotation.set(PI / 2, 0, PI * .14); barra.scale.set(a * 1.11, d * 1.13, a); g.add(barra)
+  const cresta = pon(new T.TorusGeometry(1, .14, 10, 30, PI * .9), rojo, 0, b * .2); cresta.rotation.set(0, PI / 2, PI * .05); cresta.scale.set(d * 1.12, b * 1.18, a * .9); g.add(cresta)
+  cab.add(g)
+}

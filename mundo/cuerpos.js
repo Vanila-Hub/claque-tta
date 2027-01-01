@@ -1,5 +1,5 @@
 // El diseno de los personajes de cada estilo: proporciones, formas, cara y manera de moverse. El esqueleto es el mismo para todos, asi que todas las acciones de gente.js sirven.
-import { HUESO, toga, laurel } from './maniqui.js'
+import { HUESO, toga, laurel, casco } from './maniqui.js'
 import * as T from 'three'
 import { mat, bloque, azar } from './util.js'
 import { SIN, careta, vestido, viste } from './ropa.js'
@@ -206,7 +206,7 @@ export function cuerpo(q, dibujo) {
   if (K.plano) { for (const [i, s] of [[0, -1], [1, 1]]) { bra[i].position.z = s * .5; pie[i].position.z = s * .22 } cab.position.z = .1 }
   if (q.mochila || A) { const k = K.brazo[2] + K.sb, m = bloque(k * 1.1, .46, .2, M(A ? '#e3e7ec' : '#c9964a', { r: .9 }), .06); m.position.set(0, K.hy * .62, -(P[3]?.[0] ?? .2) * (K.ez ?? .6) - .1); tr.add(m) }
   const perfil = Array.isArray(P?.[0]) && P.length > 3 ? P : HUMANO.torso; viste(q, { K, tr, cab, cad, bra, pie, cy, P: perfil, M })
-  if (q.toga && !A && !R) toga(q, { K, tr, cad, P: perfil, M }); if (q.laurel && !A && !R) laurel({ K, cab, cy })
+  if (q.toga && !A && !R) toga(q, { K, tr, cad, P: perfil, M }); if (q.laurel && !A && !R) laurel({ K, cab, cy }); if (MQ && q.armadura && !A && !R) casco({ K, cab, cy })
   /* medidas y pintura */
   const alto = K.cad + K.cuello + cy + b, nino = q.ser === 'nino'; if (nino) { g.scale.setScalar(.72); cab.scale.setScalar(1.18) } if (K.plano) g.scale.z *= K.plano
   let ult = ''; const pinta = (ex, o, bo) => { const k = ex + o + bo.toFixed(1); if (k !== ult) { ult = k; if (q.mascara && !R) careta(cx, ex, o, q); else cara(cx, R ? { cara: 'tubo' } : K, ex, o, bo, q, Math.floor(azar('ojo' + q.nombre)() * 5)); if (R) { cx.globalCompositeOperation = 'destination-over'; cx.fillStyle = '#10151d'; cx.beginPath(); cx.roundRect(14, 34, 228, 190, 40); cx.fill(); cx.globalCompositeOperation = 'source-over' } tx.needsUpdate = true; for (const e of bolas) { e.scale.set(ex === 'sorpresa' || ex === 'miedo' ? 1.2 : 1, o ? ex === 'sorpresa' || ex === 'miedo' ? 1.2 : 1 : .12, 1) } } }

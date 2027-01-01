@@ -221,7 +221,7 @@
             "properties": {
              "cosa": {
               "type": "string",
-              "description": "capsula, arbol, casa, edificio, coche, barco, avion, cohete, satelite, planeta, sol, luna, moneda, monedas, billetes, caja, cofre, ordenador, movil, libro, libros, bombilla, reloj, taza, maceta, mesa, silla, pantalla, cartel, flecha, engranaje, nube, fuego, volcan, servidor, corazon, estrella, globo, pez, roca, muro, escalera, torre, farola, gota, atomo, iman, pila, cubo, esfera, cilindro, cono, aro, torno, tubo, balon, balon-americano, balon-baloncesto, trono, balanza, porteria, trofeo, numero, faro, corte, despiece, columna, pierna, trono, pizarra, maquina, ola, charco, agujero o un emoji"
+              "description": "capsula, arbol, casa, edificio, coche, barco, avion, cohete, satelite, planeta, sol, luna, moneda, monedas, billetes, caja, cofre, ordenador, movil, libro, libros, bombilla, reloj, taza, maceta, mesa, silla, pantalla, cartel, flecha, engranaje, nube, fuego, volcan, servidor, corazon, estrella, globo, pez, roca, muro, escalera, torre, farola, gota, atomo, iman, pila, cubo, esfera, cilindro, cono, aro, torno, tubo, balon, balon-americano, balon-baloncesto, trono, balanza, espada, rotulador, sobre, modulo-lunar, panel, porteria, trofeo, numero, faro, corte, despiece, columna, pierna, trono, pizarra, maquina, ola, charco, agujero o un emoji"
              },
              "alto": {
               "type": "number",
