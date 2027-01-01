@@ -193,3 +193,6 @@ La imagen no espera a la voz: lo que pasa cae justo en su palabra o un pelo ante
 - Una sola subida larga por video, y acaba justo en el golpe. Antes del golpe, un hueco de silencio.
 - Dos o tres materiales por video (madera y papel, metal y agua) y nada mas. Elige que NO va a sonar.
 - No digas que algo "suena bien": di lo que has medido.
+
+## Lo que no esta en la lista, se inventa
+"inventos" (arriba en "crear_video"): {"guitarra":[{"forma":"cilindro","tam":[0.9,0.2,0.9],"en":[0,0.5,0],"giro":[90,0,0],"color":"#b5651d"},{"forma":"cilindro","tam":[0.68,0.2,0.68],"en":[0,1.05,0],"giro":[90,0,0],"color":"#b5651d"},{"forma":"caja","tam":[0.14,1,0.08],"en":[0,1.75,0.06],"color":"#3a2415"}]} y en la escena "cosas":[{"cosa":"guitarra"}]. Primero la silueta, despues dos o tres detalles que la delatan. Miralo con "ver": si no sabrias decir que es, le faltan detalles o le sobran piezas.

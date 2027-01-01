@@ -1,14 +1,20 @@
-**Descarga `Clipper-Instalar-0.18.0.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.18.0.exe` and open it.** 64-bit Windows 10 or 11.
+**Descarga `Clipper-Instalar-0.19.0.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.19.0.exe` and open it.** 64-bit Windows 10 or 11.
 
 Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información* y *Ejecutar de todas formas*. Con el *Control inteligente de aplicaciones* activado no se puede abrir. / Clipper is not signed yet: if Windows warns you, choose *More info*, then *Run anyway*. It will not open with *Smart App Control* turned on.
 
 ### Novedades
+- **Clipper monta como un experto**: si la voz nombra algo que no sabe dibujar, ahora la IA lo construye pieza a pieza (una catapulta, una guitarra) en vez de poner un emoji o un cartel.
+- **Repaso antes de grabar**: avisa de fondos vacíos, objetos que saldrían cortados, cifras pegadas, escenas repetidas y guantes de boxeo donde no tocan.
+- **Mirar antes de exportar**: la IA tiene que ver una imagen de cada escena y corregir lo que no se entienda.
+- **Estilo nuevo «Maniquí de cine»**, con la narración «¿Cómo era ser…?»: toga, laurel, casco de gladiador, senado y coliseo.
+- **Personajes del estilo realista** con músculos, manos con dedos, ropa de calle y dorsal, y **cancha de baloncesto**.
+- **Más objetos**: espada, rotulador, sobre, panel de mandos y módulo lunar.
+
+### De versiones anteriores
 - **Codex dentro del chat**, con tu cuenta de ChatGPT.
 - **Añade las consolas que te falten sin salir de Clipper**: en Ajustes > IA, o desde el selector del chat, con «Instalar». Se abre una ventana donde se ve cómo se instala Claude Code, Codex, OpenCode, Antigravity o Gemini CLI.
 - **Arreglado**: en el selector del chat, las consolas instaladas pero sin conectar no se podían pulsar. Ahora se conectan al pulsarlas.
 - **Arreglado**: si el chat con clave de OpenAI falla, dice por qué (por ejemplo, que no queda saldo) en vez de «ha fallado».
-
-### De versiones anteriores
 - **Arrastra un estilo a un vídeo del calendario** y cambia solo ese. Si lo pulsas, cambia el de todo el canal, como antes.
 - **Conectar con YouTube**: un botón en Publicar. Entras con tu cuenta de Google en el navegador y Clipper sube a tu canal los vídeos que apruebes. La primera vez, una guía de cinco pasos te ayuda a registrar Clipper en Google. Puedes quitar el permiso cuando quieras.
 - **Los vídeos del calendario, ordenados**: una carpeta por día y, dentro, una por plataforma (YouTube, TikTok, Instagram). Al lado de cada vídeo va un texto con su título, descripción y etiquetas para copiar y pegar. Si cambias el título, el día o las plataformas, las carpetas se corrigen solas.
