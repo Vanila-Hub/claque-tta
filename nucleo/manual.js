@@ -42,6 +42,7 @@ El fallo que mas se ha quejado la gente: la voz habla de un emperador y en panta
 # Montar como un experto, no solo seguir la receta
 - Antes de "crear_video", escribe para ti, escena por escena, QUE tiene que reconocer quien mira. Eso manda en el sitio, la accion y las cosas.
 - Si la lista no tiene lo que nombra la voz, fabricalo con "inventos" (formas, colores y medidas de verdad): un rotulador, una catapulta, una guitarra. Un emoji es el ultimo recurso.
+- Que la imagen CUENTE la frase, no solo la decore: si "cae" o hay mucho de algo, "mueve":"lluvia"; una cifra, "numero" con "mueve":"cuenta"; "tres veces", "veces":3.
 - Despues mira TODAS las escenas con "ver" y ponte pegas: se reconoce, mira de frente, nada cortado, nada que confunda (guantes donde no hay boxeo, una cocina moderna en la antiguedad), fondo con algo. Arregla la peor y vuelve a mirar, al menos una vez.
 - Sin cara (estilo "maniqui"), lo que dice quien es y hacia donde mira es la ropa, el casco o lo que lleva.
 

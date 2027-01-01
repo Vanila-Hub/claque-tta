@@ -243,7 +243,11 @@
              },
              "mueve": {
               "type": "string",
-              "description": "gira, flota, cae, crece, late, tiembla, rebota, pasa, sube, se-abre, quieto"
+              "description": "gira, flota, cae, crece, late, tiembla, rebota, pasa, sube, se-abre, quieto, lluvia, cuenta. lluvia: muchas a la vez cayendo (cebada, monedas); cuenta: solo en numero, sube desde cero"
+             },
+             "veces": {
+              "type": "number",
+              "description": "2 a 8: la misma cosa repetida, sale una detras de otra (perdio cuatro veces: 4)"
              },
              "color": {
               "type": "string"
