@@ -24,9 +24,9 @@ const pie = (id, i) => { const j = quedan.find(o => o.id === id), p = j.p[Math.m
 const balon = [en(0, 747, 246, .11), en(3, 744, 248, .11), en(6, 737, 247, .11), [...en(9, 757, 255, .11), 'pie'], en(12, 801, 266, .11), en(15, 830, 274, .11), en(18, 858, 281, .11), en(21, 874, 283, .11), [...en(23, 862, 276, .2), 'pie'],
   [...pie(1, 42), 2.2, 'cabeza'], en(45, 484, 288, 1.3), en(48, 556, 323, .15), en(50, 585, 307, .4), en(52, 612, 312, .3), [...en(55, 640, 322, .3), 'pie'], [5.9, 105.7, 35.4, 2.1, 'red'], [6.4, 106.4, 35.2, .11]]
 const datos = {
-  titulo: '¿El gol más importante de 2026?', marcador: { local: 'ESP', visitante: 'ARG', goles: [0, 0], torneo: 'Final del Mundial', fase: 'Prórroga', minuto: '105:31' },
+  titulo: '¿El gol más importante de 2026?', firma: 'CLIPPER', marcador: { local: 'ESP', visitante: 'ARG', goles: [0, 0], torneo: 'Final del Mundial', fase: 'Prórroga', minuto: '105:31' },
   equipos: { local: { camiseta: '#d5122f', pantalon: '#1c2552', medias: '#1c2552' }, visitante: { camiseta: '#f2f4f8', rayas: '#7fb6e4', pantalon: '#f2f4f8', medias: '#f2f4f8', portero: '#5fd13a' } },
-  camara: { x: +C[30][0].toFixed(1), y: +C[30][1].toFixed(1), z: 34 }, jugadores, balon, directo: 6.5, gol: 5.9,
+  camara: { x: +C[30][0].toFixed(1), y: +C[30][1].toFixed(1), z: 40 }, jugadores, balon, directo: 6.5, gol: 5.9,
   repeticion: { de: 3.6, a: 6.2, velocidad: .32, rotulos: [{ t: 4.2, texto: '¡Contacto!', quien: 'j1' }, { t: 5, texto: '¡Llega Ferran!', quien: 'j24' }, { t: 5.55, texto: '¡Zurdazo!', quien: 'j24' }, { t: 5.9, texto: '¡Gloria!', quien: 'j24' }] },
   final: { quien: 'j24', arriba: '¡Feliz 2027!', abajo: 'Así se ganó un Mundial', dur: 3.4 }
 }

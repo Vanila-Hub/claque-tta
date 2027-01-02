@@ -46,7 +46,7 @@ function aficionado(n, arriba) {
   if (q(7) < .18) { r(ropa === '#b3182f' ? '#e2b21c' : '#b3182f', 4, sube, 6, 2); r(ropa === '#b3182f' ? '#e2b21c' : '#b3182f', 3, 2 + sube, 8, 1) }
   if (gesto) { for (const px of [1, 11]) { r(ropa, px, 5, 2, 6); r(piel, px, 2, 2, 3) } if (gesto === 2) { const c2 = q(8) < .5 ? ['#b3182f', '#e2b21c'] : ['#7fb6e4', '#eef0f6']; for (let i = 0; i < 14; i++) r(c2[i >> 1 & 1], i, 0, 1, 3) } }
   else { r(ropa, 1, 10 + sube, 2, 5); r(ropa, 11, 10 + sube, 2, 5); r(piel, 1, 15, 2, 2); r(piel, 11, 15, 2, 2) }
-  x.globalCompositeOperation = 'source-atop'; r('#141a3040', 0, 0, 14, 18); r('#00000030', 9, 8, 4, 10)
+  x.globalCompositeOperation = 'source-atop'; r('#1a1f4470', 0, 0, 14, 18); r('#00000030', 9, 8, 4, 10)
   return contorno(a)
 }
 const GENTE = Array.from({ length: 64 }, (_, n) => [aficionado(n, false), aficionado(n, true)])
@@ -62,7 +62,7 @@ function grada(a, b, t, alegria) {
     if (i % 14 === 7) continue
     const s = i * 31 + f * 7 + z0 * 3 + a[0] + a[1] * 5, salto = alegria * Math.max(0, Math.sin(t * 11 + azar(s) * 6.3)), p = pro(en((i + .5 + (azar(s + 2) - .5) * .25) / n, z0 + f * 1.1 + salto * .35))
     if (!p || p[0] < -20 || p[0] > W + 20 || p[1] < -30 || p[1] > H + 10) continue
-    const e = cam.f * 1.15 / p[2] / 14
+    const e = cam.f * .95 / p[2] / 14
     g.drawImage(GENTE[azar(s + 1) * GENTE.length | 0][salto > .45 ? 1 : 0], Math.round((p[0] - 7 * e) * 2) / 2, Math.round((p[1] - 17 * e) * 2) / 2, Math.ceil(28 * e) / 2, Math.ceil(36 * e) / 2)
   }
   for (let i = 5; i < n - 4; i += 11) { const s = i + a[0] + a[1], z = (azar(s) < .5 ? 3.2 : 12) + azar(s + 1) * 4, col = azar(s + 2) < .5 ? ['#b3182f', '#e2b21c', '#b3182f'] : ['#7fb6e4', '#eef0f6', '#7fb6e4']
@@ -104,39 +104,39 @@ function muneco(j, eq, pose, paso, espalda, perfil) {
   const camisa = j.portero ? eq.portero : eq.camiseta, corre = pose === 'corre', fase = paso / 8 * 6.283, bota = ['#f23f8e', '#3fe0c8', '#f2e33f', '#f4f4f4'][j.n % 4], guante = j.portero ? '#f4f4f4' : j.piel
   const polar = (p, ang, largo) => [p[0] + Math.sin(ang) * largo, p[1] + Math.cos(ang) * largo]
   const inclina = corre && perfil ? 4 : pose === 'chuta' ? -3 : 0, bote = corre ? Math.round(Math.abs(Math.sin(fase)) * 2) - 1 : 0
-  const cadera = [24, 39 - bote], hombro = [24 + inclina, 23 - bote], cabeza = [24 + inclina * 1.5, 13 - bote]
+  const cadera = [24, 35 - bote], hombro = [24 + inclina, 20 - bote], cabeza = [24 + inclina * 1.4, 12 - bote]
   // piernas: [rodilla, tobillo] de cada una
-  const pierna = i => { const h = [cadera[0] + (perfil ? (i ? 1 : -1) : (i ? 4 : -4)), cadera[1]]
+  const pierna = i => { const h = [cadera[0] + (perfil ? (i ? 1 : -1) : (i ? 3 : -3)), cadera[1]]
     if (perfil) { let m = 0, d = 0
       if (corre) { const f = fase + (i ? Math.PI : 0); m = Math.sin(f) * .85; d = Math.max(0, Math.cos(f)) * 1.5 + .15 }
       else if (pose === 'chuta') { m = i ? 1.15 : -.15; d = i ? .25 : .25 }
       else { m = i ? .2 : -.2; d = .05 }
-      const k = polar(h, m, 10); return [h, k, polar(k, m - d, 10)] }
+      const k = polar(h, m, 12); return [h, k, polar(k, m - d, 12)] }
     const f = fase + (i ? Math.PI : 0), alza = corre ? Math.max(0, Math.sin(f)) * 8 : pose === 'chuta' && i ? 7 : 0
     const abre = pose === 'celebra' || pose === 'cabecea' ? (i ? 3 : -3) : 0, dobla = pose === 'cabecea' ? 5 : 0
-    return [h, [h[0] + abre * .6, 49 - bote - alza * .6], [h[0] + abre + (i ? 1 : -1), 58 - bote - alza - dobla]] }
+    return [h, [h[0] + abre * .6, 47 - bote - alza * .6], [h[0] + abre + (i ? 1 : -1), 58 - bote - alza - dobla]] }
   // brazos: [codo, mano]
-  const brazo = i => { const lado = i ? 1 : -1, h = [hombro[0] + (perfil ? lado : lado * 8), hombro[1] + 1]
+  const brazo = i => { const lado = i ? 1 : -1, h = [hombro[0] + (perfil ? lado : lado * 6), hombro[1] + 1]
     if (pose === 'celebra') { const k = [h[0] + lado * 6, h[1] - 6]; return [h, k, [k[0] + lado * 2, k[1] - 9]] }
     if (pose === 'estirada') { const k = [h[0] + lado, h[1] - 9]; return [h, k, [k[0] - lado, k[1] - 9]] }
     if (pose === 'cabecea') { const k = [h[0] + lado * 8, h[1] + 3]; return [h, k, [k[0] + lado * 4, k[1] - 6]] }
     if (perfil) { const f = fase + (i ? 0 : Math.PI), m = corre ? Math.sin(f) * 1.1 : pose === 'chuta' ? lado * 1.2 : lado * .12, k = polar(h, m, 7.5); return [h, k, polar(k, m + (corre ? 1.4 : .35), 7.5)] }
     const v = corre ? Math.sin(fase + (i ? 0 : Math.PI)) * 5 : 0, k = [h[0] + lado * 2, h[1] + 7 - Math.max(0, v) * .6]; return [h, k, [k[0] + lado, k[1] + 7 - v]] }
   const dibPierna = (i, sombra) => { const [h, k, t] = pierna(i), m = [mez(h[0], k[0], .6), mez(h[1], k[1], .6)]
-    hueso(j.piel, m, k, 5); hueso(eq.pantalon, h, m, 7, 6); hueso(eq.medias, [mez(k[0], t[0], .1), mez(k[1], t[1], .1)], t, 5, 4)
-    const c1 = [mez(k[0], t[0], .22), mez(k[1], t[1], .22)]; hueso('#f4f4f4', c1, [mez(k[0], t[0], .3), mez(k[1], t[1], .3)], 5)
+    hueso(j.piel, m, k, 4); hueso(eq.pantalon, h, m, 6, 5); hueso(eq.medias, [mez(k[0], t[0], .1), mez(k[1], t[1], .1)], t, 4, 3)
+    const c1 = [mez(k[0], t[0], .22), mez(k[1], t[1], .22)]; hueso('#f4f4f4', c1, [mez(k[0], t[0], .3), mez(k[1], t[1], .3)], 4)
     const bx = Math.round(t[0]), by = Math.round(t[1]); if (perfil) { r(bota, bx - 2, by, 8, 3); r(OSCURA, bx - 2, by + 3, 8, 1) } else { r(bota, bx - 3, by, 6, 3); r(OSCURA, bx - 3, by + 3, 6, 1) }
     if (sombra) { x.globalCompositeOperation = 'source-atop'; x.globalAlpha = .22; hueso(OSCURA, h, t, 5); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over' } }
-  const dibBrazo = (i, lejos) => { const [h, k, m] = brazo(i); hueso(camisa, h, k, 5, 4); hueso(j.portero ? camisa : j.piel, k, m, 3); r(guante, Math.round(m[0]) - 2, Math.round(m[1]) - 2, j.portero ? 5 : 3, j.portero ? 5 : 3); if (lejos) { x.globalCompositeOperation = 'source-atop'; x.globalAlpha = .25; hueso(OSCURA, h, m, 4); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over' } }
+  const dibBrazo = (i, lejos) => { const [h, k, m] = brazo(i); hueso(camisa, h, k, 4, 3); hueso(j.portero ? camisa : j.piel, k, m, 2); r(guante, Math.round(m[0]) - 2, Math.round(m[1]) - 2, j.portero ? 5 : 3, j.portero ? 5 : 3); if (lejos) { x.globalCompositeOperation = 'source-atop'; x.globalAlpha = .25; hueso(OSCURA, h, m, 4); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over' } }
   if (perfil) { dibPierna(0, true); dibBrazo(0, true) } else { dibPierna(0); dibPierna(1) }
   if (perfil) dibPierna(1)
   // tronco, fila a fila para que estreche en la cintura
   const alto = cadera[1] - hombro[1]
-  for (let f = 0; f <= alto; f++) { const k = f / alto, w = Math.round(perfil ? mez(11, 9, k) : mez(16, 11, k)), cx = mez(hombro[0], cadera[0], k), x0 = Math.round(cx - w / 2), y = hombro[1] + f
+  for (let f = 0; f <= alto; f++) { const k = f / alto, w = Math.round(perfil ? mez(9, 7, k) : mez(13, 9, k)), cx = mez(hombro[0], cadera[0], k), x0 = Math.round(cx - w / 2), y = hombro[1] + f
     r(camisa, x0, y, w, 1)
     if (eq.rayas && !j.portero) for (let q = 2; q < w - 1; q += 4) r(eq.rayas, x0 + q, y, 2, 1)
     r('#00000033', x0 + w - 3, y, 3, 1); r('#ffffff26', x0 + 1, y, 1, 1) }
-  r(eq.pantalon, cadera[0] - (perfil ? 5 : 6), cadera[1] - 1, perfil ? 10 : 12, 4); r('#ffffff55', cadera[0] - (perfil ? 5 : 6), cadera[1] - 1, perfil ? 10 : 12, 1)
+  r(eq.pantalon, cadera[0] - (perfil ? 4 : 5), cadera[1] - 1, perfil ? 8 : 10, 4); r('#ffffff55', cadera[0] - (perfil ? 4 : 5), cadera[1] - 1, perfil ? 8 : 10, 1)
   if (!perfil) { dibBrazo(0); dibBrazo(1) }
   // dorsal
   if (j.n && !perfil) { const t = String(j.n), grande = espalda ? 2 : 1, w = (t.length * 4 - 1) * grande, x0 = Math.round(hombro[0] - w / 2), y0 = hombro[1] + (espalda ? 3 : 4), tinta = eq.rayas && !j.portero ? '#101018' : '#ffe9a0'
@@ -144,14 +144,14 @@ function muneco(j, eq, pose, paso, espalda, perfil) {
   if (perfil) dibBrazo(1)
   // cabeza
   const cx = Math.round(cabeza[0]), cy = Math.round(cabeza[1]), tipo = (j.n + j.id.length * 3 + j.id.charCodeAt(j.id.length - 1)) % 4
-  r(j.piel, cx - 2, cy + 5, 4, 5); r(j.piel, cx - 5, cy - 4, 10, 10); r(j.piel, cx - 4, cy - 5, 8, 12); r('#00000030', cx + 3, cy - 3, 2, 9)
-  r(j.pelo, cx - 5, cy - 6, 10, 4); r(j.pelo, cx - 4, cy - 7, 8, 1)
-  if (tipo === 1) { r(j.pelo, cx - 6, cy - 8, 12, 5); r(j.pelo, cx - 5, cy - 9, 10, 1) }
-  if (tipo === 2) { r(j.pelo, cx - 6, cy - 4, 2, 9); r(j.pelo, cx + 4, cy - 4, 2, 9) }
-  if (tipo === 3) r(j.pelo, cx - 1, cy - 9, 5, 3)
-  if (espalda && !perfil) r(j.pelo, cx - 5, cy - 3, 10, 7)
-  else if (perfil) { r(j.pelo, cx - 5, cy - 3, 4, 6); r(j.piel, cx + 5, cy, 2, 2); r(OSCURA, cx + 2, cy - 1, 2, 2); r('#7a3a2a', cx + 2, cy + 3, 3, 1); r('#00000040', cx - 1, cy, 2, 2) }
-  else { r(OSCURA, cx - 3, cy - 1, 2, 2); r(OSCURA, cx + 1, cy - 1, 2, 2); r(j.piel, cx - 6, cy, 1, 3); r(j.piel, cx + 5, cy, 1, 3); r('#7a3a2a', cx - 1, cy + 3, 3, 1) }
+  r(j.piel, cx - 2, cy + 4, 3, 5); r(j.piel, cx - 4, cy - 3, 8, 8); r(j.piel, cx - 3, cy - 4, 6, 10); r('#00000030', cx + 2, cy - 2, 2, 7)
+  r(j.pelo, cx - 4, cy - 5, 8, 3); r(j.pelo, cx - 3, cy - 6, 6, 1)
+  if (tipo === 1) { r(j.pelo, cx - 5, cy - 7, 10, 4); r(j.pelo, cx - 4, cy - 8, 8, 1) }
+  if (tipo === 2) { r(j.pelo, cx - 5, cy - 3, 2, 8); r(j.pelo, cx + 3, cy - 3, 2, 8) }
+  if (tipo === 3) r(j.pelo, cx - 1, cy - 8, 4, 3)
+  if (espalda && !perfil) r(j.pelo, cx - 4, cy - 2, 8, 6)
+  else if (perfil) { r(j.pelo, cx - 4, cy - 2, 3, 5); r(j.piel, cx + 4, cy, 1, 2); r(OSCURA, cx + 2, cy - 1, 1, 2); r('#7a3a2a', cx + 1, cy + 3, 3, 1) }
+  else { r(OSCURA, cx - 2, cy - 1, 1, 2); r(OSCURA, cx + 1, cy - 1, 1, 2); r('#7a3a2a', cx - 1, cy + 3, 2, 1) }
   cache = contorno(a); hechos.set(clave, cache); return cache
 }
 const en = (R, t) => { let i = 1; while (i < R.length && R[i][0] < t) i++; const a = R[i - 1], b = R[Math.min(i, R.length - 1)], k = b[0] > a[0] ? ent(a[0], b[0], t) : 0; return [mez(a[1], b[1], k), mez(a[2], b[2], k)] }
@@ -175,7 +175,7 @@ function jugador(E, j, t, marca) {
   const e = cam.f * 1.75 * 1.5 / p[2] / 38, s = pro([x, y, z]); if (!s) return
   g.fillStyle = '#0a2a1466'; g.beginPath(); g.ellipse(p[0], p[1], 9 * e, 3 * e, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(p[0] + 11 * e, p[1] - e, 12 * e, 1.8 * e, -.08, 0, 7); g.fill()
   if (marca) { g.strokeStyle = '#ffd21e'; g.lineWidth = 2; g.beginPath(); g.ellipse(p[0], p[1], 14 * e, 5 * e, 0, 0, 7); g.stroke() }
-  g.save(); g.translate(Math.round(s[0]), Math.round(s[1])); if (tumba) { g.translate(0, -8 * e * Math.sin(tumba)); g.rotate(tumba * (pose === 'estirada' ? lado : dr < 0 ? -1 : 1)) } if (vuelto) g.scale(-1, 1); const m = e * .9; g.drawImage(sprite, -24 * m, -60 * m, 48 * m, 64 * m); g.restore()
+  g.save(); g.translate(Math.round(s[0]), Math.round(s[1])); if (tumba) { g.translate(0, -8 * e * Math.sin(tumba)); g.rotate(tumba * (pose === 'estirada' ? lado : dr < 0 ? -1 : 1)) } if (vuelto) g.scale(-1, 1); const m = e * .76; g.drawImage(sprite, -24 * m, -60 * m, 48 * m, 64 * m); g.restore()
 }
 function pelota(p, t) {
   const s = pro(p), suelo = pro([p[0], p[1], 0]); if (!s) return; const r = Math.max(2, cam.f * .2 / s[2])
@@ -196,8 +196,8 @@ function escena(E, t, marca, alegria) {
 const sigue = (E, t) => { let x = 0, y = 0; for (let i = -6; i <= 6; i++) { const b = balon(E.balon, Math.max(0, t + i * .09)); x += b[0] / 13; y += b[1] / 13 } return [Math.min(99, x), y] }
 /** Desde donde miraba la tele: misma posicion, apuntando al balon. */
 const desde = (C, x, y, tele, cy) => { const h = Math.hypot(x - C.x, y - C.y); mira(x, y, Math.hypot(h, C.z - 1), Math.atan2(y - C.y, x - C.x), Math.atan2(C.z - 1, h), tele * Math.hypot(h, C.z - 1), cy) }
-const directa = (E, t) => { if (E.camara) { const [x, y] = sigue(E, t), k = ent(80, 99, x); desde(E.camara, mez(x, 99, k * .45), mez(y, 35, k * .4), mez(15, 18, k), H * .62); return } const [x, y] = sigue(E, t), k = ent(75, 97, x); mira(mez(x + 2, 98, k * .6), mez(y, 35, k * .6), mez(40, 30, k), mez(-1.15, -.72, k), mez(.5, .42, k)) }
-const cercana = (E, t) => { if (E.camara) { const [x, y] = sigue(E, t), k = ent(E.repeticion.de, E.repeticion.a, t); desde({ ...E.camara, z: 22 }, mez(x, 101, .3), mez(y, 35, .3), mez(15, 21, suave(k)), H * .62); return } const [x, y] = sigue(E, t), k = ent(E.repeticion.de, E.repeticion.a, t); mira(mez(x, 100, .25), mez(y, 34, .25), mez(21, 16, k), mez(-.5, -.2, k), mez(.34, .22, k), 370, H * .6) }
+const directa = (E, t) => { if (E.camara) { const [x, y] = sigue(E, t), k = ent(80, 99, x); desde(E.camara, mez(x, 99, k * .45), mez(y, 35, k * .4), mez(19, 22, k), H * .68); return } const [x, y] = sigue(E, t), k = ent(75, 97, x); mira(mez(x + 2, 98, k * .6), mez(y, 35, k * .6), mez(40, 30, k), mez(-1.15, -.72, k), mez(.5, .42, k)) }
+const cercana = (E, t) => { if (E.camara) { const [x, y] = sigue(E, t), k = ent(E.repeticion.de, E.repeticion.a, t); desde({ ...E.camara, z: 34 }, mez(x, 101, .3), mez(y, 35, .3), mez(20, 27, suave(k)), H * .6); return } const [x, y] = sigue(E, t), k = ent(E.repeticion.de, E.repeticion.a, t); mira(mez(x, 100, .25), mez(y, 34, .25), mez(21, 16, k), mez(-.5, -.2, k), mez(.34, .22, k), 370, H * .6) }
 // ---------- rotulos ----------
 function marcador(E, t, gol) {
   const m = E.marcador, y = 34, caja = (x, w, c) => { g.fillStyle = '#0b0b16'; g.fillRect(x - 1, y - 1, w + 2, 20); g.fillStyle = c; g.fillRect(x, y, w, 18) }
@@ -208,6 +208,7 @@ function marcador(E, t, gol) {
   if (m.minuto) { const [mi, se] = m.minuto.split(':').map(Number), n = mi * 60 + se + Math.floor(t), r = `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; caja(146, 52, '#12122a'); escribe(g, r, 146 + (52 - ancho(r, 1.5 | 0 || 1)) / 2 | 0, y + 6, 1, '#ffd21e', null) }
   if (m.torneo) escribe(g, m.torneo, 14, y + 23, 1, '#ffffff'); if (m.fase) escribe(g, m.fase, 14 + (m.torneo ? ancho(m.torneo, 1) + 8 : 0), y + 23, 1, '#ffd21e')
 }
+const sello = s => { if (!s) return; const w = ancho(s, 1); g.fillStyle = '#0b0b16cc'; g.fillRect(W - w - 16, 37, w + 10, 13); escribe(g, s, W - w - 11, 40, 1, '#ffffff', null) }
 function chispas(t, cx, cy, i) { const k = (t * .8 + i * .37) % 1, col = ['#ffd21e', '#ff5a5a', '#6ad1ff', '#ffffff'][i % 4]; g.fillStyle = col; for (let a = 0; a < 14; a++) { const an = a / 14 * 6.283, r = k * 34; if (k < .85) g.fillRect(cx + Math.cos(an) * r | 0, cy + Math.sin(an) * r + k * k * 14 | 0, 2, 2) } }
 function cuadro(E, t) {
   const R = E.repeticion, d1 = E.directo, d2 = d1 + (R.a - R.de) / R.velocidad
@@ -234,6 +235,7 @@ function cuadro(E, t) {
     let yy = 86; if (E.final.arriba) yy = titular(E.final.arriba, yy, 3, '#ffd21e') + 4; if (E.final.abajo) titular(E.final.abajo, yy, 2, '#ffffff')
     if (j.nombre) { const s = j.nombre, w = ancho(s, 2); g.fillStyle = '#0b0b16cc'; g.fillRect((W - w) / 2 - 8, 392, w + 16, 26); escribe(g, s, (W - w) / 2 | 0, 398, 2, '#ffffff') }
   }
+  sello(E.firma)
   // cortinilla entre partes
   for (const c of [d1, d2]) { const k = (t - c + .16) / .32; if (k > 0 && k < 1) for (let i = 0; i < 12; i++) { const h = H / 12, a = k * 2.4 - i * .03 - .2; g.fillStyle = i % 2 ? '#ffd21e' : '#0b0b16'; g.fillRect((a - 1) * W | 0, i * h, W * .9, h + 1) } }
 }
