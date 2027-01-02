@@ -47,6 +47,17 @@ El fallo que mas se ha quejado la gente: la voz habla de un emperador y en panta
 - Despues mira TODAS las escenas con "ver" y ponte pegas: se reconoce, mira de frente, nada cortado, nada que confunda (guantes donde no hay boxeo, una cocina moderna en la antiguedad), fondo con algo. Arregla la peor y vuelve a mirar, al menos una vez.
 - Sin cara (estilo "maniqui"), lo que dice quien es y hacia donde mira es la ropa, el casco o lo que lleva.
 
+# Las ocho capas, en TODOS los videos
+Un plano pulido no es uno con mas texto: es uno al que no le falta ninguna capa. Repasalas en cada escena antes de dar el video por hecho.
+1. Formas: lo que nombra la voz se reconoce por su silueta ("inventos" si no esta en la lista).
+2. Color: cada cosa con el suyo de verdad ("color"), y los personajes distintos entre si.
+3. Texturas: un sitio de verdad, con suelo y paredes, nunca "estudio".
+4. Materiales: lo que es metal, oro, madera o cristal lleva su "material".
+5. Luz: elige "hora" a proposito segun lo que se cuenta (atardecer para lo epico, noche para la intriga). No todo de dia.
+6. Vida: algo se mueve siempre: la gente hace algo, las cosas llevan "mueve", en la calle hay "vecinos".
+7. Ambiente: "clima" (lluvia, nieve, niebla, viento, chispas) o "pasa" (humo, confeti, rayo) donde la historia lo pida.
+8. Acabado: "ver" y corregir lo que se vea pobre, vacio o tapado.
+
 # Fallos que ya han pasado. No los repitas
 - Decir "Listo" con el video vacio o a medias. Mira "estado" y "ver" antes de hablar.
 - Escribir el guion en el chat y no guardarlo con "guion".
