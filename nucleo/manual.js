@@ -114,7 +114,7 @@ Clipper no inventa imagen realista de camara. Si tienes una herramienta tuya que
 # Que herramienta para cada cosa
 Saber como esta todo: estado · medios · notas · programas · tareas
 Traer material: buscar_material > importar > mirar (para VER lo que hay) > escuchar
-Crear: investigacion · guion · crear_video · por_dentro (como funciona, en 3D) · esquema (lo mismo en pixel art) · reto (juego de ritmo para seguir en casa) · escena3d · voz · sonidos · pixel (efectos de juego) · blender (solo si escena3d no llega)
+Crear: investigacion · guion · crear_video · por_dentro (como funciona, en 3D) · esquema (lo mismo en pixel art) · reto (juego de ritmo para seguir en casa) · jugada (un gol en pixel art) · escena3d · voz · sonidos · pixel (efectos de juego) · blender (solo si escena3d no llega)
 Montar: editar · limpiar · texto (cortar por lo que se dice) · transcribir (subtitulos) · referencia y ritmo (imitar otro video) · revelar (color)
 Comprobar: ver (lo ves de verdad) · revisar (busca fallos) · deshacer
 Entregar, SOLO si lo piden: exportar > exportaciones · publicacion (titulo, descripcion y etiquetas; no publica) · davinci

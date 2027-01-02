@@ -15,7 +15,7 @@ async function ventana(E) {
   const w = new BrowserWindow({ show: false, width: 200, height: 100, webPreferences: { sandbox: true, contextIsolation: true, backgroundThrottling: false } }); w.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); w.webContents.on('will-navigate', e => e.preventDefault())
   let cae; const caida = new Promise((_, mal) => { cae = mal }); caida.catch(() => {}); w.webContents.on('render-process-gone', () => cae(Error('La ventana que dibuja se ha cerrado sola: puede que falte memoria grafica. Cierra otros programas y repite')))
   const pide = async c => { const r = await Promise.race([caida, w.webContents.executeJavaScript(`(async()=>{try{return{ok:await(${c})}}catch(e){return{mal:e.message}}})()`)]); if (r.mal !== undefined) throw Error(r.mal); return r.ok }
-  try { await w.loadURL(`clipper://app/ui/${E.reto ? 'reto' : 'taller'}.html`); if (E.reto) await pide('new Promise(r => { const f = () => window.LISTO ? r(1) : setTimeout(f, 20); f() })'); await pide(`(window.X = V.prepara(${JSON.stringify(E).replace(/[\u2028\u2029]/g, ' ')}), 1)`) } catch (e) { w.destroy(); throw e } return { w, pide }
+  try { await w.loadURL(`clipper://app/ui/${E.reto ? 'reto' : E.jugada ? 'jugada' : 'taller'}.html`); if (E.reto || E.jugada) await pide('new Promise(r => { const f = () => window.LISTO ? r(1) : setTimeout(f, 20); f() })'); await pide(`(window.X = V.prepara(${JSON.stringify(E).replace(/[\u2028\u2029]/g, ' ')}), 1)`) } catch (e) { w.destroy(); throw e } return { w, pide }
 }
 const bytes = u => Buffer.from(u.slice(u.indexOf(',') + 1), 'base64')
 /** Cambios sueltos sobre unos datos guardados: piezas por su id, escenas por su numero (desde 1). */
