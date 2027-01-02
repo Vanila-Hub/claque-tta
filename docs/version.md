@@ -1,12 +1,14 @@
-**Descarga `Clipper-Instalar-0.22.0.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.22.0.exe` and open it.** 64-bit Windows 10 or 11.
+**Descarga `Clipper-Instalar-0.23.0.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.23.0.exe` and open it.** 64-bit Windows 10 or 11.
 
 Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información* y *Ejecutar de todas formas*. Con el *Control inteligente de aplicaciones* activado no se puede abrir. / Clipper is not signed yet: if Windows warns you, choose *More info*, then *Run anyway*. It will not open with *Smart App Control* turned on.
 
 ### Novedades
-- **«Jugada», en pruebas**: pídele a la IA un gol y lo recrea en píxel, con marcador, estadio con público, repetición lenta y celebración.
-- **Rascacielos al atardecer**: una prueba de imagen con rayos de luz y reflejos en el agua (para quien programa).
+- **Conectar con Instagram**: apruebas el vídeo y Clipper publica el Reel a su hora, si está abierto. Necesitas una cuenta profesional enlazada a una página de Facebook y tu propia app de Meta. Aún sin probar con una cuenta de verdad.
+- **Conectar con TikTok**: a su hora el vídeo te llega como borrador al móvil y tú lo publicas. Necesitas tu propia app de TikTok en modo de pruebas. Aún sin probar con una cuenta de verdad.
 
 ### De versiones anteriores
+- **«Jugada», en pruebas**: pídele a la IA un gol y lo recrea en píxel, con marcador, estadio con público, repetición lenta y celebración.
+- **Rascacielos al atardecer**: una prueba de imagen con rayos de luz y reflejos en el agua (para quien programa).
 - **«De esto a esto»**: el mismo plano ganando calidad en ocho pasos, con el antes y el después. En una sola escena sale un estadio en mitad de una ciudad, con autopista, focos, lluvia, humo y fuegos.
 - **Ocho capas en todos los vídeos**: la IA las recibe en sus instrucciones, hay partículas flotando en los sitios sin lluvia ni nieve, gente por la calle y un aviso si el vídeo sale plano.
 - **Escenarios que cuentan**: celda de cuartel y cementerio nuevos; Coliseo, castillo, campo, bosque, playa, montaña, desierto y luna, con cosas cerca de quien actúa. La IA puede vestir el fondo con objetos de la época.
@@ -123,6 +125,8 @@ Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información*
 - Estas consolas solo pueden editar en Clipper: no usan la terminal ni cambian tus archivos.
 
 ### What's new
+- **Connect Instagram**: approve a video and Clipper posts the Reel on time, if it is open. You need a professional account linked to a Facebook Page and your own Meta app. Not yet tried with a real account.
+- **Connect TikTok**: on time the video reaches your phone as a draft and you post it. You need your own TikTok app in sandbox mode. Not yet tried with a real account.
 - **New "Cutaway" style, realistic 3D**: ask "how does a lock work" or "how do you build a PC" and Clipper builds the thing part by part, opens it, takes it apart and runs it, with metal, wood, glass and reflections, a cinema camera, voice, labels, sounds and music. Three settings: workshop, studio and kitchen.
 - **Parts no longer pass through each other**: before drawing, Clipper measures the whole video and tells the AI which parts collide, where and by how much, and whether anything is hidden or floating. It will not draw it until that is fixed.
 - **Two more styles**: *Block battle* and *Action manga*. The gallery is shorter too: only the best ones stay.
