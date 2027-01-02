@@ -1,12 +1,14 @@
-**Descarga `Clipper-Instalar-0.21.0.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.21.0.exe` and open it.** 64-bit Windows 10 or 11.
+**Descarga `Clipper-Instalar-0.22.0.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.22.0.exe` and open it.** 64-bit Windows 10 or 11.
 
 Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información* y *Ejecutar de todas formas*. Con el *Control inteligente de aplicaciones* activado no se puede abrir. / Clipper is not signed yet: if Windows warns you, choose *More info*, then *Run anyway*. It will not open with *Smart App Control* turned on.
 
 ### Novedades
-- **«De esto a esto»**: el mismo plano ganando calidad en ocho pasos, con el antes y el después. En una sola escena sale un estadio en mitad de una ciudad, con autopista, focos, lluvia, humo y fuegos.
-- **Ocho capas en todos los vídeos**: la IA las recibe en sus instrucciones, hay partículas flotando en los sitios sin lluvia ni nieve, gente por la calle y un aviso si el vídeo sale plano.
+- **«Jugada», en pruebas**: pídele a la IA un gol y lo recrea en píxel, con marcador, estadio con público, repetición lenta y celebración.
+- **Rascacielos al atardecer**: una prueba de imagen con rayos de luz y reflejos en el agua (para quien programa).
 
 ### De versiones anteriores
+- **«De esto a esto»**: el mismo plano ganando calidad en ocho pasos, con el antes y el después. En una sola escena sale un estadio en mitad de una ciudad, con autopista, focos, lluvia, humo y fuegos.
+- **Ocho capas en todos los vídeos**: la IA las recibe en sus instrucciones, hay partículas flotando en los sitios sin lluvia ni nieve, gente por la calle y un aviso si el vídeo sale plano.
 - **Escenarios que cuentan**: celda de cuartel y cementerio nuevos; Coliseo, castillo, campo, bosque, playa, montaña, desierto y luna, con cosas cerca de quien actúa. La IA puede vestir el fondo con objetos de la época.
 - **Maniquí de cine, más nítido**: menos desenfoque detrás y planos amplios más cercanos. La taza y otras cosas pequeñas en la mano ya no tapan la cara.
 - **Animaciones que cuentan la frase**: cosas que llueven, cifras que suben contando y cosas repetidas una tras otra.
