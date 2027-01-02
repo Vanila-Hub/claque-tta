@@ -34,7 +34,7 @@ Hace falta Windows 10 u 11 de 64 bits. No hay que instalar nada más.
 - **Copiar el ritmo** de un vídeo de referencia con tu material.
 - **Revisar y arreglar.** Busca huecos en negro, voz tapada, textos que no se leen… y tú decides qué se arregla.
 - **Exportar** para TikTok, Reels, Shorts, YouTube y más, o llevarlo a DaVinci Resolve.
-- **Publicar solo.** Eliges temas y prioridades, Clipper hace un vídeo para cada día tú lo apruebas. A su hora te avisa, copia el texto y abre YouTube, TikTok o Instagram para que lo subas. Si conectas YouTube, lo publica solo (hace falta [crear antes un acceso de Google](docs/youtube.md)).
+- **Publicar solo.** Eliges temas y prioridades, Clipper hace un vídeo para cada día tú lo apruebas. A su hora te avisa, copia el texto y abre YouTube, TikTok o Instagram para que lo subas. Si conectas YouTube, lo publica solo (hace falta [crear antes un acceso de Google](docs/youtube.md)). Con [Instagram](docs/instagram.md) conectado sale solo a su hora, y con [TikTok](docs/tiktok.md) te llega como borrador al móvil.
 - **En español y en inglés.**
 
 Tus vídeos originales nunca se modifican.

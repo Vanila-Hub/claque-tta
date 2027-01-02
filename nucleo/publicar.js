@@ -16,6 +16,7 @@ export class Agenda {
     this.f = path.join(dir, 'publicar.json'); this.ahora = ahora; let j = null; try { j = JSON.parse(fs.readFileSync(this.f, 'utf8')) } catch {}
     this.temas = Array.isArray(j?.temas) ? j.temas : []; const { hora, ...aj } = j?.ajustes ?? {}; this.ajustes = { horas: [hora ?? '18:00'], dias: [1, 2, 3, 4, 5, 6, 7], dibujo: '', dur: 45, solo: false, ...aj }; this.videos = j?.videos ?? {}
     for (const [k, v] of Object.entries(this.videos)) if (v.estado === 'subiendo') Object.assign(v, { estado: 'revisar', error: 'La subida se quedó a medias. Vuelve a aprobarlo' }); else if (v.estado === 'haciendo') { if (v.proyecto) v.estado = 'cortado'; else delete this.videos[k] }
+    for (const v of Object.values(this.videos)) for (const s of Object.keys(v.redes ?? {})) if (v.redes[s] === 'enviando') v.redes[s] = 'Se quedó a medias. Mira en la app si llegó a salir antes de repetir'
   }
   guarda() { fs.writeFileSync(this.f + '.tmp', JSON.stringify({ temas: this.temas, ajustes: this.ajustes, videos: this.videos }, null, 1)); fs.renameSync(this.f + '.tmp', this.f) }
   #tema(id) { return this.temas.find(t => t.id === id) ?? falla('Ese tema ya no está') }
@@ -35,7 +36,7 @@ export class Agenda {
   /** Que toca un dia: lo que ya tiene o, si esta libre, el tema que le corresponde. */
   del(d) { const x = this.toca(d); return x.tema ? { ...x, sitios: this.sitios(x) } : x }
   toca(d) {
-    const v = this.videos[d], t = this.cuando(d).getTime(), hora = v ? this.hora(d) : this.#tarde(d).hora ?? this.hora(d), fecha = d.slice(0, 10); if (v) return { ...v, dia: d, fecha, hora, titulo: v.titulo || v.nombre, ...(v.estado === 'programado' && t < this.ahora() && { estado: 'publicado' }), pasado: t < this.ahora() }
+    const v = this.videos[d], t = this.cuando(d).getTime(), hora = v ? this.hora(d) : this.#tarde(d).hora ?? this.hora(d), fecha = d.slice(0, 10); if (v) return { ...v, dia: d, fecha, hora, titulo: v.titulo || v.nombre, ...(v.estado === 'programado' && !v.cola?.length && t < this.ahora() && { estado: 'publicado' }), pasado: t < this.ahora() }
     const n = deDia(d).getDay() || 7, D = this.ajustes.dias, H = this.ajustes.horas.length, r = rueda(this.temas); if (t < this.ahora() && !this.#tarde(d).hora) return { dia: d, fecha, hora, estado: 'pasado', pasado: true }; if (!D.includes(n) || !r.length || turno(d) >= H) return { dia: d, fecha, hora, estado: 'libre' }
     const semana = Math.round((deDia(lunes(d)) - new Date(2024, 0, 1)) / 6048e5), k = this.temas.find(x => x.id === r[((semana * D.length + D.indexOf(n)) * H + turno(d)) % r.length]); return { dia: d, fecha, hora, estado: 'idea', tema: k.id, nombre: k.nombre, color: k.color }
   }
@@ -64,8 +65,18 @@ export class Agenda {
   /** Los que esperan a que la persona los suba y ya es su hora. Cada uno se avisa una vez. */
   tocan() { const L = Object.entries(this.videos).filter(([k, v]) => v.estado === 'listo' && !v.avisado && this.cuando(k).getTime() <= this.ahora()).map(([k]) => k); for (const k of L) this.videos[k].avisado = true; if (L.length) this.guarda(); return L }
   /** Subido por la persona, o de vuelta a revisar. */
-  aMano(d, si) { const v = this.videos[d] ?? falla('Ese día no tiene vídeo'); if (v.estado !== 'listo') falla('Ese vídeo todavía no está listo'); this.cambia(d, { estado: si ? 'publicado' : 'revisar', avisado: false }) }
-  quita(d) { const v = this.videos[d]; if (v?.estado === 'subiendo') falla('Se está subiendo. Páralo antes'); if (v && this.del(d).estado === 'programado') falla('Ya está en YouTube. Quítalo desde YouTube Studio'); delete this.videos[d]; this.guarda() }
+  aMano(d, si) { const v = this.videos[d] ?? falla('Ese día no tiene vídeo'); if (v.estado !== 'listo' && !(!si && v.estado === 'programado' && !v.youtube)) falla('Ese vídeo todavía no está listo'); this.cambia(d, { estado: si ? 'publicado' : 'revisar', avisado: false, ...(!si && { cola: [] }) }) }
+  /**
+   * Lo aprobado para TikTok o Instagram cuya hora ha llegado. Sale de la cola antes de mandarlo: si algo falla, nunca se publica dos veces.
+   * Con mas de 12 horas de retraso no se manda: que decida la persona.
+   */
+  porEnviar() {
+    const L = []; let algo = false
+    for (const [d, v] of Object.entries(this.videos)) { const t = this.cuando(d).getTime(); if (!v.cola?.length || v.estado === 'subiendo' || t > this.ahora()) continue; algo = true
+      const tarde = this.ahora() - t > 12 * 36e5; for (const s of v.cola) { v.redes = { ...v.redes, [s]: tarde ? 'Se pasó la hora con Clipper cerrado. Vuelve a revisarlo para mandarlo' : 'enviando' }; if (!tarde) L.push([d, s]) } v.cola = []; if (tarde && !v.youtube) Object.assign(v, { estado: 'listo', avisado: false }) }
+    if (algo) this.guarda(); return L
+  }
+  quita(d) { const v = this.videos[d]; if (v?.estado === 'subiendo' || Object.values(v?.redes ?? {}).includes('enviando')) falla('Se está subiendo. Páralo antes'); if (v?.youtube && this.del(d).estado === 'programado') falla('Ya está en YouTube. Quítalo desde YouTube Studio'); delete this.videos[d]; this.guarda() }
   /** El tema y el estilo de un solo dia, mientras ese video no este hecho. Los demas dias no cambian. */
   ponDia(d, { nombre, dibujo } = {}) {
     if (!esClave(d)) falla('Ese día no existe'); const v = this.del(d); if (!['idea', 'cortado', 'libre'].includes(v.estado)) falla('Ese vídeo ya no se puede cambiar aquí')

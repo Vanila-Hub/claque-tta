@@ -39,6 +39,7 @@ import { Skills } from './nucleo/skills.js'
 import { destinos, NOMBRES, ordena } from './nucleo/carpetas.js'
 import { Agenda, encargo, retoque, SITIOS, textoPara } from './nucleo/publicar.js'
 import { YouTube } from './nucleo/youtube.js'
+import { Instagram, TikTok } from './nucleo/redes.js'
 import { duraEscena, escena, letraSub } from './nucleo/escenas.js'
 import { METODO, PUNTOS } from './nucleo/ideas.js'
 import { anima, conLoNombrado, cosaAuto, imagenFalla, inventario, inventosDe, repasoExperto, DIBUJO, DIBUJOS, enEscena, esMundo, esReto, letraVivo, lugarAuto, mundo, otroLugar, repartoDe, ruidos } from './nucleo/mundo.js'
@@ -519,14 +520,22 @@ return lanza3d({ script, nombre, fps })
 }
 let colaX = Promise.resolve()
 // ---- calendario: hacer, revisar y subir. Solo lo mueve la ventana: ninguna IA puede aprobar ni publicar ----
-let agenda, yt, colaP = Promise.resolve(); const subiendo = new Map(), grabando = new Map(), cartel = d => path.join(app.getPath('userData'), 'carteles', d + '.jpg'), deProyecto = f => f && ed.ruta === f ? structuredClone(ed.p) : leeJson(f)
-const verAgenda = d => { const S = agenda.semana(d); return { dias: S.map(x => ({ ...x, sesion: undefined, archivo: undefined, copias: undefined, sello: undefined, video: x.archivo && fs.existsSync(x.archivo) ? Math.round(fs.statSync(x.archivo).mtimeMs) : null, grabando: grabando.get(x.dia)?.progreso, cartel: x.proyecto && fs.existsSync(cartel(x.dia)) ? Math.round(fs.statSync(cartel(x.dia)).mtimeMs) : null, progreso: subiendo.get(x.dia)?.progreso })), temas: agenda.temas, ajustes: agenda.ajustes, pendientes: agenda.pendientes(), conWindows: arranca.ver(), youtube: yt.estado() } }
+let agenda, yt, tk, ig, colaP = Promise.resolve(); const subiendo = new Map(), grabando = new Map(), cartel = d => path.join(app.getPath('userData'), 'carteles', d + '.jpg'), deProyecto = f => f && ed.ruta === f ? structuredClone(ed.p) : leeJson(f)
+const verAgenda = d => { const S = agenda.semana(d); return { dias: S.map(x => ({ ...x, sesion: undefined, archivo: undefined, copias: undefined, sello: undefined, video: x.archivo && fs.existsSync(x.archivo) ? Math.round(fs.statSync(x.archivo).mtimeMs) : null, grabando: grabando.get(x.dia)?.progreso, cartel: x.proyecto && fs.existsSync(cartel(x.dia)) ? Math.round(fs.statSync(cartel(x.dia)).mtimeMs) : null, progreso: subiendo.get(x.dia)?.progreso })), temas: agenda.temas, ajustes: agenda.ajustes, pendientes: agenda.pendientes(), conWindows: arranca.ver(), youtube: yt.estado(), tiktok: tk.estado(), instagram: ig.estado() } }
 async function hazCartel(d) { try { const D = duracion(ed.p); fs.mkdirSync(path.dirname(cartel(d)), { recursive: true }); const b = await ver(ed.p, [Math.min(D * .5, 2.5)], lienzo, { ancho: 360 }); fs.writeFileSync(cartel(d), Buffer.isBuffer(b) ? b : b.img) } catch {} }
-function aprueba(dias, todos = false) { // sin cuenta, o si la persona le ha quitado YouTube, no se sube: queda listo para subirlo ella
-  const aMano = d => todos || !agenda.sitios(agenda.videos[d]).includes('youtube')
-  if (!Array.isArray(dias) || !dias.length) falla('No hay nada que aprobar'); if (!dias.every(aMano) && !yt.estado().conectada) falla('Conecta tu cuenta de YouTube')
+/** Que hace Clipper con cada red de un video: sube ya a YouTube, deja para su hora TikTok e Instagram, y lo demas lo sube la persona. */
+function reparto(d, todos) {
+  const v = agenda.videos[d], S = agenda.sitios(v), hay = { youtube: yt, tiktok: tk, instagram: ig }
+  // "solo yo" u oculto es para probar: a Instagram no va nada que no sea publico
+  const solo = S.filter(s => !todos && hay[s].estado().conectada && (s !== 'instagram' || (v?.visibilidad ?? 'publico') === 'publico'))
+  return { youtube: solo.includes('youtube'), cola: solo.filter(s => s !== 'youtube'), aparte: S.filter(s => !solo.includes(s)) }
+}
+function aprueba(dias, todos = false) { // sin cuenta, o si la persona quita esa red, no se sube: queda listo para subirlo ella
+  if (!Array.isArray(dias) || !dias.length) falla('No hay nada que aprobar')
+  const aMano = d => !reparto(d, todos).youtube, sinYt = d => !todos && agenda.sitios(agenda.videos[d]).includes('youtube') && !yt.estado().conectada && !reparto(d, todos).cola.length
+  if (dias.some(sinYt)) falla('Conecta tu cuenta de YouTube')
   for (const d of dias) { const v = agenda.videos[d], n = v?.titulo || v?.nombre, mano = aMano(d); if (v?.estado !== 'revisar') falla('Ese vídeo todavía no está listo'); if (!v.titulo?.trim()) falla(`A "${n}" le falta el título`); if (!mano && (v.visibilidad ?? 'publico') === 'publico' && agenda.cuando(d) < Date.now() + 6e5) falla(`La hora de "${n}" ya ha pasado o está muy cerca. Cámbiala`) }
-  for (const d of dias) { const mano = aMano(d), s = { progreso: 0, corte: new AbortController(), mano }; subiendo.set(d, s); agenda.cambia(d, { estado: 'subiendo', mano, avisado: false, error: null }); colaP = colaP.then(() => publicaDia(d, s)) } emitir('publicar', {})
+  for (const d of dias) { const mano = aMano(d), s = { progreso: 0, corte: new AbortController(), mano, ...reparto(d, todos) }; subiendo.set(d, s); agenda.cambia(d, { estado: 'subiendo', mano, avisado: false, error: null, cola: [], redes: {} }); colaP = colaP.then(() => publicaDia(d, s)) } emitir('publicar', {})
 }
 const ocupado = d => Object.entries(agenda.videos).filter(([k]) => k !== d && k.slice(0, 10) === d.slice(0, 10)).flatMap(([, v]) => [v.archivo, ...(v.copias ?? [])]).filter(Boolean)
 /** Pone el video de un dia en sus carpetas: publicar/<dia>/<plataforma>, con el texto al lado. Se repasa al cambiar titulo, dia o plataformas. */
@@ -543,15 +552,26 @@ async function publicaDia(d, s) {
   const di = p => { s.progreso = +p.toFixed(3); emitir('publicar', { dia: d, progreso: s.progreso }) }, sigue = () => { if (s.corte.signal.aborted) throw Error('cancelada') }; let v = agenda.videos[d]
   try {
     sigue(); await grabando.get(d)?.fin; sigue(); await grabaDia(d, { signal: s.corte.signal, alProgreso: x => di(s.mano ? x : x * .5) }); sigue()
-    if (s.mano) { agenda.cambia(d, { estado: 'listo' }); return setImmediate(avisaListos) }
+    if (s.mano) { agenda.cambia(d, { estado: s.cola.length && !s.aparte.length ? 'programado' : 'listo', cola: s.cola }); return setImmediate(() => { avisaListos(); enviaCola() }) }
     v = agenda.videos[d]; const publico = (v.visibilidad ?? 'publico') === 'publico', r = await yt.subir({ archivo: v.archivo, titulo: v.titulo, descripcion: v.descripcion, etiquetas: v.etiquetas, visibilidad: v.visibilidad, ia: v.ia ?? true, ninos: v.ninos, lengua: cual(), publicar: publico ? agenda.cuando(d).toISOString() : null, sesion: v.sesion, signal: s.corte.signal, alProgreso: x => di(.5 + x * .5), alEmpezar: u => agenda.cambia(d, { sesion: u }) })
-    agenda.cambia(d, { estado: publico ? 'programado' : 'subido', youtube: r.id, sesion: null })
+    agenda.cambia(d, { estado: publico ? 'programado' : 'subido', youtube: r.id, sesion: null, cola: s.cola }); setImmediate(enviaCola)
   } catch (e) { agenda.cambia(d, { estado: 'revisar', error: s.corte.signal.aborted ? null : e.message }); if (!s.corte.signal.aborted) emitir('aviso', e.message) } finally { subiendo.delete(d); emitir('publicar', {}) }
 }
 /** A la hora de un video que sube la persona, Windows la avisa. Si Clipper estaba cerrado, al abrirlo. */
 function avisaListos() {
-  for (const d of agenda.tocan()) { const v = agenda.videos[d], abre = () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus() } emitir('publicar', { toca: d }) }; if (PRUEBA) console.log('AVISO ' + d); else if (Notification.isSupported()) { const n = new Notification({ title: tx('Toca subir tu vídeo'), body: v.titulo || v.nombre, icon: path.join(AQUI, 'icono.png') }); n.on('click', abre); n.show(); avisosVivos.add(n); n.on('close', () => avisosVivos.delete(n)) } emitir('publicar', {}) }
+  for (const d of agenda.tocan()) { avisa(tx('Toca subir tu vídeo'), d); emitir('publicar', {}) }
 }
+/** A su hora, lo aprobado sale solo en Instagram y llega como borrador a TikTok. Clipper tiene que estar abierto. */
+let enviando = Promise.resolve()
+function enviaCola() {
+  const L = agenda.porEnviar(); if (L.length) emitir('publicar', {})
+  for (const [d, s] of L) enviando = enviando.then(async () => {
+    const v = agenda.videos[d]; if (!v) return; const pon = x => { agenda.cambia(d, { redes: { ...agenda.videos[d].redes, [s]: x } }); emitir('publicar', {}) }
+    try { if (!v.archivo || !fs.existsSync(v.archivo)) falla('No encuentro el vídeo'); await (s === 'tiktok' ? tk : ig).subir({ archivo: v.archivo, texto: textoPara(v, s), ia: v.ia ?? true }); pon('ok'); if (s === 'tiktok') avisa(tx('Tu vídeo está en TikTok: ábrelo y publícalo'), d) }
+    catch (e) { pon(e.message); if (!agenda.videos[d].youtube) agenda.cambia(d, { estado: 'listo', avisado: false }); emitir('aviso', e.message) }
+  }).catch(e => emitir('aviso', e.message))
+}
+function avisa(titulo, d) { const v = agenda.videos[d], abre = () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus() } emitir('publicar', { toca: d }) }; if (PRUEBA) console.log('AVISO ' + d); else if (Notification.isSupported()) { const n = new Notification({ title: titulo, body: v.titulo || v.nombre, icon: path.join(AQUI, 'icono.png') }); n.on('click', abre); n.show(); avisosVivos.add(n); n.on('close', () => avisosVivos.delete(n)) } }
 const avisosVivos = new Set() // sin esto, el aviso se pierde antes de poder pulsarlo
 let conWindows = false; const arranca = { ver: () => app.isPackaged && !PRUEBA ? app.getLoginItemSettings().openAtLogin : conWindows, pon: si => { if (app.isPackaged && !PRUEBA) app.setLoginItemSettings({ openAtLogin: si }); else conWindows = si } }
 const PUBLICAR = {
@@ -572,7 +592,10 @@ const PUBLICAR = {
   async abrir(d) { const f = agenda.videos[d]?.proyecto; if (!f || !fs.existsSync(f)) falla('No encuentro el proyecto de ese vídeo'); return f },
   editar: (x, d) => { if ((x.nombre !== undefined || x.dibujo !== undefined) && Object.keys(x).every(k => ['dia', 'nombre', 'dibujo'].includes(k))) { agenda.ponDia(x.dia, x); return verAgenda(d) } if (x.sitio !== undefined && Object.keys(x).every(k => ['dia', 'sitio'].includes(k))) { agenda.ponSitio(x.dia, x.sitio); if (!subiendo.has(x.dia)) enCarpetas(x.dia); return verAgenda(d) } const a = agenda.edita(x.dia, x); if (a !== x.dia && fs.existsSync(cartel(x.dia))) fs.renameSync(cartel(x.dia), cartel(a)); if (!subiendo.has(a)) enCarpetas(a); return { ...verAgenda(d), dia: a } },
   quitar: (x, d) => { agenda.quita(x); fs.rmSync(cartel(x), { force: true }); return verAgenda(d) }, aprobar: (x, d) => { if (Array.isArray(x)) aprueba(x); else aprueba(x?.dias, !!x?.mano); return verAgenda(d) }, parar: (x, d) => { subiendo.get(x)?.corte.abort(); return verAgenda(d) },
-  async conectar(x, d) { await yt.conectar(); if (win) { if (win.isMinimized()) win.restore(); win.focus() } return verAgenda(d) }, cancelar: (x, d) => { yt.cancelar(); return verAgenda(d) }, salir: async (x, d) => { await yt.salir(); return verAgenda(d) },
+  async conectar(x, d) { await yt.conectar(); if (win) { if (win.isMinimized()) win.restore(); win.focus() } return verAgenda(d) }, cancelar: (x, d) => { yt.cancelar(); tk.cancelar(); return verAgenda(d) }, salir: async (x, d) => { await yt.salir(); return verAgenda(d) },
+  /** Conectar TikTok o Instagram con las claves que escribe la persona. */
+  async conectaRed({ red, ...datos } = {}, d) { if (red === 'tiktok') { if (datos.id || datos.clave) tk.ponApp(datos); await tk.conectar() } else if (red === 'instagram') await ig.conectar(datos); else falla('No conozco ese sitio'); if (win) { if (win.isMinimized()) win.restore(); win.focus() } return verAgenda(d) },
+  salirRed: async (red, d) => { await (red === 'tiktok' ? tk : red === 'instagram' ? ig : falla('No conozco ese sitio')).salir(); return verAgenda(d) },
   async acceso(x, d) { const r = PRUEBA && x ? { filePaths: [x] } : await dialog.showOpenDialog(win, { filters: [{ name: 'JSON', extensions: ['json'] }], properties: ['openFile'] }); if (r.filePaths?.[0]) yt.ponApp(r.filePaths[0]); return verAgenda(d) },
   estudio: d => { const id = agenda.videos[d]?.youtube; if (/^[\w-]{5,20}$/.test(id ?? '')) return shell.openExternal(`https://studio.youtube.com/video/${id}/edit`) }
 }
@@ -656,6 +679,9 @@ app.whenReady().then(async () => {
   skills = new Skills({ dir: app.getPath('userData'), base: app.isPackaged ? [path.dirname(process.execPath), process.resourcesPath].map(d => path.join(d, 'skills')).find(d => fs.existsSync(d)) : path.join(AQUI, 'skills'), ...(PRUEBA && { baja: async () => { throw Error() } }) })
   if (ACTUALIZA) { act = new Actualizador({ dir: app.getPath('userData'), version: app.getVersion(), ...(PRUEBA && { api: process.env.CLIPPER_ACT, origen: process.env.CLIPPER_ACT, lanza: (f, a) => { fs.writeFileSync(path.join(PRUEBA, 'lanzado.json'), JSON.stringify([f, a])) } }), avisa: e => emitir('version', e) }); setTimeout(() => act.mira(), PRUEBA ? 500 : 8000); setInterval(() => act.mira(), 4 * 36e5) }
   agenda = new Agenda({ dir: app.getPath('userData') }); yt = new YouTube({ dir: app.getPath('userData'), cifrar: x => cifra ? safeStorage.encryptString(x).toString('base64') : null, descifrar: x => safeStorage.decryptString(Buffer.from(x, 'base64')), abrir: u => PRUEBA ? void fetch(u) : shell.openExternal(u), fabrica: leeJson(path.join(AQUI, 'nucleo', 'google.json')), ...(PRUEBA && process.env.CLIPPER_GOOGLE && { casa: Object.fromEntries(['entrar', 'pase', 'salir', 'subir'].map(k => [k, process.env.CLIPPER_GOOGLE + '/' + k])) }) })
+  const caja = { dir: app.getPath('userData'), cifrar: x => cifra ? safeStorage.encryptString(x).toString('base64') : null, descifrar: x => safeStorage.decryptString(Buffer.from(x, 'base64')), ...(PRUEBA && { pausa: 20 }) }, falsa = (v, k) => PRUEBA && process.env[v] && { casa: Object.fromEntries(k.map(x => [x, process.env[v] + '/' + x])) }
+  tk = new TikTok({ ...caja, abrir: u => PRUEBA ? void fetch(u) : shell.openExternal(u), ...falsa('CLIPPER_TIKTOK', ['entrar', 'api']) }); ig = new Instagram({ ...caja, ...falsa('CLIPPER_META', ['api', 'subida']) })
+  setTimeout(enviaCola, PRUEBA ? 300 : 8000); setInterval(enviaCola, PRUEBA ? 1000 : 30000)
   ipcMain.handle('publicar', deVentana(async (q, a, d) => { try { return { ok: await (Object.hasOwn(PUBLICAR, q) ? PUBLICAR[q] : falla)(a, d) } } catch (e) { return { error: e.message } } }))
   ipcMain.handle('skills', deVentana(async (q, a) => { try { return { ok: await ({ lista: () => skills.lista(), poner: () => skills.poner(a), agregar: () => skills.agregar(a), carpeta: () => skills.agregarCarpeta(String(a)), quitar: () => skills.quitar(a) }[q] ?? falla)() } } catch (e) { return { error: e.message } } }))
   ipcMain.handle('idioma', deVentana(q => { ponIdioma(q); fs.writeFileSync(fIdioma, JSON.stringify(cual())); carga() }))
