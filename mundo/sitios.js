@@ -148,8 +148,8 @@ const S = {
   },
   /** El Coliseo: arena, tres pisos de arcos llenos de gente, el palco del emperador y toldos. */
   coliseo(r, x) {
-    const g = new T.Group(), piedra = mat('#c9b48e', { r: .95 }), sombra = mat('#3a2a1c', { r: 1 }), rojo = mat('#8d1c17', { r: .8 }), oro = especial('oro'), R = 15, C0 = -3
-    g.add(suelo(null, 1, '#c99d62', 90, { r: 1 }))
+    const g = new T.Group(), piedra = mat('#e4cfa8', { r: .9, mapa: tex('ladrillo'), rep: [2, 1], relieve: 4 }), sombra = mat('#3a2a1c', { r: 1 }), rojo = mat('#8d1c17', { r: .8 }), oro = especial('oro'), R = 15, C0 = -3
+    g.add(suelo('arena', 34, '#e8bd7e', 90))
     const granos = []; for (let i = 0; i < 260; i++) { const X = (r() - .5) * 18, z = 5 - r() * 18; granos.push({ p: [X, .015, z], s: [.3 + r(), .15, .3 + r()], c: ['#b98c54', '#d7ae72', '#a97d49'][r() * 3 | 0] }) } g.add(muchos(new T.SphereGeometry(.08, 6, 4), mat('#ffffff', { r: 1 }), granos, false))
     const L = [], K = [], arcos = [], pilares = [], N = 46
     for (let piso = 0; piso < 3; piso++) {
