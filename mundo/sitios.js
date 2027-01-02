@@ -1,5 +1,6 @@
 // Los sitios: suelo, cielo y lo que hay alrededor. El centro (0,0) queda libre para quien actua; la camara mira desde +z.
 import { aldea } from './barrio.js'
+import { metropoli } from './metropoli.js'
 import * as T from 'three'
 import { mat, bloque, forma, muchos, tex, rotulo, especial, azar } from './util.js'
 import { arbol, pino, casa, edificio, farola, banderines, nubes, COSA } from './cosas.js'
@@ -36,6 +37,8 @@ const tienda = c => { const g = new T.Group(), m = mat(c, { r: 1, dos: true }); 
 const hoguera = r => { const g = new T.Group(); for (let i = 0; i < 9; i++) { const a = i * 2 * PI / 9; g.add(en(forma(new T.IcosahedronGeometry(.12, 0), mat('#7d7a74', { r: 1, plano: true })), Math.cos(a) * .42, .07, Math.sin(a) * .42)) } for (let i = 0; i < 3; i++) { const t = tronco(.62, .06); t.rotation.y = i * PI / 3; g.add(t) } g.add(llama(0, .12, 0, 1.1)); return g }
 
 const S = {
+  /** Estadio en mitad de una ciudad, desde el aire (metropoli.js). */
+  metropoli: (r, x) => metropoli(x.semilla),
   /** Cementerio: filas de tumbas, verja de hierro, arboles pelados, velas y una ermita al fondo. */
   cementerio(r, x) {
     const g = new T.Group(), hierro = especial('metal', '#23211f'), cl_ = nubes(r, 5)

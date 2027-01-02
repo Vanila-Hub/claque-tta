@@ -117,7 +117,7 @@
         },
         "lugar": {
          "type": "string",
-         "description": "pueblo, ciudad, campo, bosque, playa, mar, submarino, montana, desierto, habitacion, oficina, aula, laboratorio, cocina, luna, espacio, datos, estudio, estadio, cancha, senado, coliseo, celda, cementerio, ring, castillo, nubes"
+         "description": "pueblo, ciudad, campo, bosque, playa, mar, submarino, montana, desierto, habitacion, oficina, aula, laboratorio, cocina, luna, espacio, datos, estudio, estadio, cancha, senado, coliseo, celda, cementerio, metropoli, ring, castillo, nubes"
         },
         "hora": {
          "type": "string",
@@ -129,7 +129,7 @@
         },
         "etapa": {
          "type": "string",
-         "description": "\"De esto a esto\" (molde O): \"comparar\" parte la imagen en antes y despues; 1 a 8 ensena el mismo plano en ese paso (modelado, color, texturas, materiales, luz, vida, ambiente, acabado). Deja lugar, quien y cosas iguales en todas"
+         "description": "\"De esto a esto\" (molde O): \"todo\" hace el video entero en una sola escena; \"comparar\" parte la imagen en antes y despues; 1 a 8 ensena el mismo plano en ese paso (modelado, color, texturas, materiales, luz, vida, ambiente, acabado). Deja lugar, quien y cosas iguales en todas"
         },
         "vecinos": {
          "type": "number",
