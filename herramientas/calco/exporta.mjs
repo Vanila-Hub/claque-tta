@@ -1,4 +1,4 @@
-// Del calco a los datos de la herramienta "jugada".
+// PROTOTIPO del calco: recorridos a datos de "jugada" (balon y dorsales a mano, para este clip).
 import fs from 'node:fs'
 const J = JSON.parse(fs.readFileSync('jugadores.json')), C = JSON.parse(fs.readFileSync('camaras.json')), N = C.length
 // fuera los dobles: dos recorridos del mismo equipo casi encima uno del otro
@@ -31,3 +31,11 @@ const datos = {
   final: { quien: 'j24', arriba: '¡Feliz 2027!', abajo: 'Así se ganó un Mundial', dur: 3.4 }
 }
 fs.writeFileSync('datos.json', JSON.stringify(datos)); console.log(jugadores.length, 'jugadores')
+
+// Solo los que cuentan: los de la jugada y los mas cercanos al balon, sin amontonarse.
+const pos = (R, t) => { let i = 1; while (i < R.length && R[i][0] < t) i++; const a = R[i - 1], b = R[Math.min(i, R.length - 1)], k = b[0] > a[0] ? Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0]))) : 0; return [a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k] }
+const T = Array.from({ length: 33 }, (_, i) => i * .2), lejos = j => Math.min(...T.map(t => { const p = pos(j.ruta, t), b = pos(balon, t); return Math.hypot(p[0] - b[0], p[1] - b[1]) }))
+const fijos = ['j24', 'j1', 'j8', 'j21'], elegidos = jugadores.filter(j => fijos.includes(j.id))
+const encima = j => elegidos.some(o => T.filter(t => { const p = pos(j.ruta, t), q = pos(o.ruta, t); return Math.hypot(p[0] - q[0], p[1] - q[1]) < 2.2 }).length > 6)
+for (const j of jugadores.filter(j => !fijos.includes(j.id) && j.equipo !== 'arbitro').sort((a, b) => lejos(a) - lejos(b))) if (elegidos.length < 11 && !encima(j)) elegidos.push(j)
+datos.jugadores = elegidos; fs.writeFileSync('datos.json', JSON.stringify(datos)); console.log('quedan', elegidos.length, elegidos.map(j => j.id + ':' + j.equipo[0]).join(' '))
