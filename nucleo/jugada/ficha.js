@@ -5,21 +5,23 @@ const num = (v, a, b, d) => { const n = Number(v); return v == null || v === '' 
 const color = (v, d) => /^#[0-9a-f]{6}$/i.test(v) ? v : d
 export const HACE = ['chuta', 'cabecea', 'estirada', 'cae', 'celebra'], TOQUES = ['pie', 'cabeza', 'red', 'mano']
 const equipo = (e, d) => ({ camiseta: color(e?.camiseta, d.camiseta), rayas: e?.rayas ? color(e.rayas, '') : d.rayas ?? '', pantalon: color(e?.pantalon, d.pantalon), medias: color(e?.medias, d.medias), portero: color(e?.portero, d.portero) })
+const ARBITRO = { camiseta: '#1b1b22', rayas: '', pantalon: '#1b1b22', medias: '#1b1b22', portero: '#1b1b22' }
 /** Datos completos y con sus topes. Falla explicando que falta. */
 export function repasa(E0 = {}) {
   const L = E0.jugadores, B = E0.balon
   if (!Array.isArray(L) || L.length < 2) falla('Falta "jugadores": [{"id","equipo":"local|visitante","n":7,"ruta":[[segundo,x,y],...]}], al menos el que marca y el portero')
   if (!Array.isArray(B) || B.length < 2) falla('Falta "balon": [[segundo,x,y,altura,"pie|cabeza|red"],...] con cada toque')
-  if (L.length > 22) falla('Como mucho 22 jugadores')
+  if (L.length > 28) falla('Como mucho 28 personas en el campo')
   const punto = (p, que) => { if (!Array.isArray(p) || ![p[0], p[1], p[2]].every(v => Number.isFinite(+v))) falla(`${que}: cada punto es [segundo, x, y]`); return [num(p[0], 0, 20, 0), num(p[1], -4, 109, 50), num(p[2], -4, 72, 34)] }
   const balon = B.map(p => [...punto(p, 'balon'), num(p[3], 0, 15, .11), TOQUES.includes(p[4]) ? p[4] : '']).sort((a, b) => a[0] - b[0])
   const directo = num(E0.directo, 3, 15, Math.min(15, balon.at(-1)[0] + 1.4)), red = balon.find(p => p[4] === 'red'), gol = E0.gol === null ? null : num(E0.gol, 0, directo, red ? red[0] : null)
-  const jugadores = L.map((j, i) => { const id = txt(j.id, 24) || 'j' + i; if (!Array.isArray(j.ruta) || !j.ruta.length) falla(`El jugador "${id}" no tiene "ruta"`); return { id, equipo: j.equipo === 'visitante' ? 'visitante' : 'local', portero: !!j.portero, n: Math.round(num(j.n, 0, 99, 0)), nombre: txt(j.nombre, 14).toUpperCase(), pelo: color(j.pelo, '#2a1a10'), piel: color(j.piel, '#d9a374'), ruta: j.ruta.map(p => punto(p, id)).sort((a, b) => a[0] - b[0]), acciones: [].concat(j.acciones ?? []).filter(a => HACE.includes(a?.tipo)).map(a => ({ t: num(a.t, 0, 20, 0), tipo: a.tipo })) } })
+  const jugadores = L.map((j, i) => { const id = txt(j.id, 24) || 'j' + i; if (!Array.isArray(j.ruta) || !j.ruta.length) falla(`El jugador "${id}" no tiene "ruta"`); return { id, equipo: ['visitante', 'arbitro'].includes(j.equipo) ? j.equipo : 'local', portero: !!j.portero, n: Math.round(num(j.n, 0, 99, 0)), nombre: txt(j.nombre, 14).toUpperCase(), pelo: color(j.pelo, '#2a1a10'), piel: color(j.piel, '#d9a374'), ruta: j.ruta.map(p => punto(p, id)).sort((a, b) => a[0] - b[0]), acciones: [].concat(j.acciones ?? []).filter(a => HACE.includes(a?.tipo)).map(a => ({ t: num(a.t, 0, 20, 0), tipo: a.tipo })) } })
   const m = E0.marcador ?? {}, marcador = { local: txt(m.local || 'LOC', 3).toUpperCase(), visitante: txt(m.visitante || 'VIS', 3).toUpperCase(), goles: [0, 1].map(i => Math.round(num(m.goles?.[i], 0, 99, 0))), marca: m.marca === 'visitante' ? 1 : 0, torneo: txt(m.torneo, 24).toUpperCase(), fase: txt(m.fase, 16).toUpperCase(), minuto: /^\d{1,3}:\d\d$/.test(m.minuto) ? m.minuto : '' }
   const R = E0.repeticion ?? {}, de = num(R.de, 0, directo - .5, Math.max(0, (gol ?? directo) - 2.6)), rep = { de, a: num(R.a, de + .5, directo, Math.min(directo, (gol ?? directo) + .8)), velocidad: num(R.velocidad, .2, 1, .4), rotulos: [].concat(R.rotulos ?? []).slice(0, 6).map(r => ({ t: num(r.t, 0, directo, de), texto: txt(r.texto, 16).toUpperCase(), quien: txt(r.quien, 24) })).filter(r => r.texto) }
   const F = E0.final ?? {}, final = { dur: num(F.dur, 2, 6, 3.4), quien: jugadores.find(j => j.id === F.quien)?.id ?? jugadores[0].id, arriba: txt(F.arriba, 22).toUpperCase(), abajo: txt(F.abajo, 40).toUpperCase() }
   const dur = directo + (rep.a - rep.de) / rep.velocidad + final.dur
-  return { jugada: true, titulo: txt(E0.titulo, 44).toUpperCase(), firma: txt(E0.firma, 24).toUpperCase(), marcador, equipos: { local: equipo(E0.equipos?.local, { camiseta: '#c8102e', pantalon: '#1d2a5b', medias: '#1d2a5b', portero: '#f2c200' }), visitante: equipo(E0.equipos?.visitante, { camiseta: '#f4f4f4', pantalon: '#16161c', medias: '#f4f4f4', portero: '#3ec46d' }) }, jugadores, balon, directo, gol, repeticion: rep, final, dur, pantalla: E0.pantalla ?? [1080, 1920], escenas: [{ dur }] }
+  const K = E0.camara, camara = K && [K.x, K.y, K.z].every(Number.isFinite) ? { x: num(K.x, -50, 160, 64), y: num(K.y, 72, 180, 90), z: num(K.z, 6, 60, 20) } : null
+  return { jugada: true, camara, titulo: txt(E0.titulo, 44).toUpperCase(), firma: txt(E0.firma, 24).toUpperCase(), marcador, equipos: { local: equipo(E0.equipos?.local, { camiseta: '#c8102e', pantalon: '#1d2a5b', medias: '#1d2a5b', portero: '#f2c200' }), visitante: equipo(E0.equipos?.visitante, { camiseta: '#f4f4f4', pantalon: '#16161c', medias: '#f4f4f4', portero: '#3ec46d' }), arbitro: ARBITRO }, jugadores, balon, directo, gol, repeticion: rep, final, dur, pantalla: E0.pantalla ?? [1080, 1920], escenas: [{ dur }] }
 }
 /** Lo que le falta para estar al nivel. */
 export function examen(E) {

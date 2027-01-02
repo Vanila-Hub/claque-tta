@@ -42,9 +42,10 @@ function grada(a, b, t, alegria) {
 function campo(t, alegria, firma) {
   g.fillStyle = '#141830'; g.fillRect(0, 0, W, H)
   grada([-8, -7], [112, -7], t, alegria); grada([112, -7], [112, 75], t, alegria)
-  poli([[-8, -7, 0], [112, -7, 0], [112, 75, 0], [-8, 75, 0]], '#3f9e46')
-  for (let i = 0; i < 20; i++) if (i % 2) poli([[i * 5.25, 0, 0], [(i + 1) * 5.25, 0, 0], [(i + 1) * 5.25, 68, 0], [i * 5.25, 68, 0]], '#4cb050')
+  poli([[-8, -7, 0], [112, -7, 0], [112, 75, 0], [-8, 75, 0]], '#47b04a')
+  for (let i = 0; i < 20; i++) if (i % 2) poli([[i * 5.25, 0, 0], [(i + 1) * 5.25, 0, 0], [(i + 1) * 5.25, 68, 0], [i * 5.25, 68, 0]], '#5cc455')
   for (let i = 0; i < 1500; i++) { const p = pro([42 + azar(i) * 68, azar(i + 9999) * 74 - 3, 0]); if (p) { g.fillStyle = i % 2 ? '#63c45c' : '#358a3d'; g.fillRect(Math.round(p[0]), Math.round(p[1]), 2, 1) } }
+  for (const [a, b, c2] of [[38, 47, 16], [62, 66, 40], [70, 76, 48]]) poli([[-8, a, 0], [112, a - c2 * .6, 0], [112, b - c2 * .6, 0], [-8, b, 0]], '#06301a38')
   raya(0, 0, 105, 0); raya(0, 68, 105, 68); raya(105, 0, 105, 68); raya(52.5, 0, 52.5, 68)
   for (const [f, w] of [[16.5, 20.16], [5.5, 9.16]]) { raya(105 - f, 34 - w, 105, 34 - w); raya(105 - f, 34 + w, 105, 34 + w); raya(105 - f, 34 - w, 105 - f, 34 + w) }
   const arco = (cx, cy, r, a0, a1) => { for (let i = 0; i < 20; i++) { const a = mez(a0, a1, i / 20), b = mez(a0, a1, (i + 1) / 20); raya(cx + r * Math.cos(a), cy + r * Math.sin(a), cx + r * Math.cos(b), cy + r * Math.sin(b)) } }
@@ -64,12 +65,13 @@ const hechos = new Map(), CIFRAS = ['75557', '26227', '71747', '71717', '55711',
 function muneco(j, eq, pose, paso, espalda, vuelto) {
   const clave = [j.id, pose, paso, espalda, vuelto].join(); let c = hechos.get(clave); if (c) return c
   const [a, x] = lienzo(32, 44), r = (col, px, py, w, h) => { x.fillStyle = col; x.fillRect(px, py, w, h) }
-  const camisa = j.portero ? eq.portero : eq.camiseta, corre = pose === 'corre', zanc = corre ? [[-4, 3], [-1, 1], [3, -4], [1, -1]][paso] : pose === 'chuta' ? [-2, 7] : [0, 0]
-  ;[-1, 1].forEach((lado, i) => { const dx = zanc[i], alto = corre && paso % 2 === i ? 3 : pose === 'chuta' && i ? 5 : 0, px = 16 + (lado < 0 ? -5 : 1); r(j.piel, px + Math.round(dx * .3), 29, 4, 4); r(eq.medias, px + Math.round(dx * .7), 32 - Math.round(alto * .4), 4, 7 - Math.round(alto * .4)); r('#15151c', px + dx - (lado < 0 ? 1 : 0), 38 - alto, 5, 3) })
+  const camisa = j.portero ? eq.portero : eq.camiseta, corre = pose === 'corre', zanc = corre ? [[-5, 4], [-3, 3], [0, 1], [4, -5], [3, -3], [1, 0]][paso] : pose === 'chuta' ? [-2, 7] : [0, 0]
+  ;[-1, 1].forEach((lado, i) => { const dx = zanc[i], alto = corre && (paso % 3 === 1) === !!i && paso % 3 ? 4 : pose === 'chuta' && i ? 5 : 0, px = 16 + (lado < 0 ? -5 : 1); r(j.piel, px + Math.round(dx * .3), 29, 4, 4); r(eq.medias, px + Math.round(dx * .7), 32 - Math.round(alto * .4), 4, 7 - Math.round(alto * .4)); r('#ffffff', px + Math.round(dx * .7), 34 - Math.round(alto * .4), 4, 1); r(['#f23f8e', '#3fe0c8', '#f2e33f', '#ffffff'][j.n % 4], px + dx - (lado < 0 ? 1 : 0), 38 - alto, 5, 3) })
   r(eq.pantalon, 10, 24, 12, 6); r(camisa, 10, 14, 12, 11)
   if (eq.rayas && !j.portero) for (const px of [12, 17]) r(eq.rayas, px, 14, 3, 11)
-  const alza = pose === 'celebra' || pose === 'estirada', mueve = corre ? [2, 0, -2, 0][paso] : 0
+  const alza = pose === 'celebra' || pose === 'estirada', mueve = corre ? [3, 2, 0, -3, -2, 0][paso] : 0
   for (const [px, s] of [[6, 1], [22, -1]]) if (alza) { r(camisa, px, 9, 4, 8); r(j.portero ? '#eeeeee' : j.piel, px + (s > 0 ? -1 : 1), 2, 4, 8) } else if (pose === 'cabecea') { r(camisa, px - s * 2, 14, 4, 5); r(j.piel, px - s * 5, 16, 5, 3) } else { r(camisa, px, 14 + Math.max(0, s * mueve), 4, 6); r(j.portero ? '#eeeeee' : j.piel, px, 20 + s * mueve, 4, 6) }
+  r('#00000038', 19, 14, 3, 11); r('#00000038', 18, 24, 4, 6); r('#ffffff30', 10, 14, 2, 8)
   r(j.piel, 14, 12, 4, 3); r(j.piel, 11, 4, 10, 9); r(j.pelo, 11, 2, 10, 4)
   if (espalda) { r(j.pelo, 11, 5, 10, 6); const s = String(j.n || ''); [...s].forEach((d, k) => { const f = CIFRAS[+d]; [...f].forEach((fila, py) => { for (let q = 0; q < 3; q++) if (+fila >> 2 - q & 1) r(eq.rayas && !j.portero ? '#101018' : '#ffe9a0', vuelto ? 31 - (16 - s.length * 2 + k * 4 + q) : 16 - s.length * 2 + k * 4 + q, 16 + py, 1, 1) }) }) }
   else { r('#1b1210', 13, 7, 2, 2); r('#1b1210', 18, 7, 2, 2); r(j.pelo, 10, 4, 2, 4) }
@@ -93,9 +95,9 @@ function jugador(E, j, t, marca) {
     if (a.tipo === 'estirada' && d > -.15) { pose = 'estirada'; const k = suave(ent(-.15, .3, d)); tumba = 1.35 * k; z = Math.max(0, .9 * Math.sin(ent(-.15, .6, d) * Math.PI)); lado = Math.sign(aCam([x1, j.ruta.at(-1)[2], 0])[0] - aCam([x, y, 0])[0]) || 1 }
     if (a.tipo === 'cae' && d > 0) { pose = 'quieto'; tumba = 1.5 * suave(ent(0, .25, d)) } }
   const vb = balon(E.balon, t), hacia = v > 1.2 ? [x1 - x, y1 - y] : [vb[0] - x, vb[1] - y], dr = hacia[0] * cam.R[0] + hacia[1] * cam.R[1], df = hacia[0] * cam.F[0] + hacia[1] * cam.F[1], espalda = df > 0, vuelto = dr < 0 && !tumba
-  const paso = pose === 'corre' ? Math.floor(andado(j.ruta, t) * 1.7) % 4 : 0, sprite = muneco(j, E.equipos[j.equipo], pose, paso, espalda, vuelto)
+  const paso = pose === 'corre' ? Math.floor(andado(j.ruta, t) * 2.4) % 6 : 0, sprite = muneco(j, E.equipos[j.equipo], pose, paso, espalda, vuelto)
   const e = cam.f * 1.75 * 1.5 / p[2] / 38, s = pro([x, y, z]); if (!s) return
-  g.fillStyle = '#0a2a1466'; g.beginPath(); g.ellipse(p[0], p[1], 9 * e, 3 * e, 0, 0, 7); g.fill()
+  g.fillStyle = '#0a2a1466'; g.beginPath(); g.ellipse(p[0], p[1], 9 * e, 3 * e, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(p[0] + 11 * e, p[1] - e, 12 * e, 1.8 * e, -.08, 0, 7); g.fill()
   if (marca) { g.strokeStyle = '#ffd21e'; g.lineWidth = 2; g.beginPath(); g.ellipse(p[0], p[1], 14 * e, 5 * e, 0, 0, 7); g.stroke() }
   g.save(); g.translate(Math.round(s[0]), Math.round(s[1])); if (tumba) { g.translate(0, -8 * e * Math.sin(tumba)); g.rotate(tumba * (pose === 'estirada' ? lado : dr < 0 ? -1 : 1)) } if (vuelto) g.scale(-1, 1); g.drawImage(sprite, -16 * e, -40 * e, 32 * e, 44 * e); g.restore()
 }
@@ -116,8 +118,10 @@ function escena(E, t, marca, alegria) {
 }
 // ---------- camaras de cada parte ----------
 const sigue = (E, t) => { let x = 0, y = 0; for (let i = -6; i <= 6; i++) { const b = balon(E.balon, Math.max(0, t + i * .09)); x += b[0] / 13; y += b[1] / 13 } return [Math.min(99, x), y] }
-const directa = (E, t) => { const [x, y] = sigue(E, t), k = ent(75, 97, x); mira(mez(x + 2, 98, k * .6), mez(y, 35, k * .6), mez(40, 30, k), mez(-1.15, -.72, k), mez(.5, .42, k)) }
-const cercana = (E, t) => { const [x, y] = sigue(E, t), k = ent(E.repeticion.de, E.repeticion.a, t); mira(mez(x, 100, .25), mez(y, 34, .25), mez(21, 16, k), mez(-.5, -.2, k), mez(.34, .22, k), 370, H * .6) }
+/** Desde donde miraba la tele: misma posicion, apuntando al balon. */
+const desde = (C, x, y, tele, cy) => { const h = Math.hypot(x - C.x, y - C.y); mira(x, y, Math.hypot(h, C.z - 1), Math.atan2(y - C.y, x - C.x), Math.atan2(C.z - 1, h), tele * Math.hypot(h, C.z - 1), cy) }
+const directa = (E, t) => { if (E.camara) { const [x, y] = sigue(E, t), k = ent(80, 99, x); desde(E.camara, mez(x, 99, k * .45), mez(y, 35, k * .4), mez(12, 14, k), H * .6); return } const [x, y] = sigue(E, t), k = ent(75, 97, x); mira(mez(x + 2, 98, k * .6), mez(y, 35, k * .6), mez(40, 30, k), mez(-1.15, -.72, k), mez(.5, .42, k)) }
+const cercana = (E, t) => { if (E.camara) { const [x, y] = sigue(E, t), k = ent(E.repeticion.de, E.repeticion.a, t); desde({ ...E.camara, z: 22 }, mez(x, 101, .3), mez(y, 35, .3), mez(15, 21, suave(k)), H * .62); return } const [x, y] = sigue(E, t), k = ent(E.repeticion.de, E.repeticion.a, t); mira(mez(x, 100, .25), mez(y, 34, .25), mez(21, 16, k), mez(-.5, -.2, k), mez(.34, .22, k), 370, H * .6) }
 // ---------- rotulos ----------
 function marcador(E, t, gol) {
   const m = E.marcador, y = 34, caja = (x, w, c) => { g.fillStyle = '#0b0b16'; g.fillRect(x - 1, y - 1, w + 2, 20); g.fillStyle = c; g.fillRect(x, y, w, 18) }
@@ -140,6 +144,8 @@ function cuadro(E, t) {
     cercana(E, u); escena(E, u, rot?.quien, E.gol != null && u >= E.gol ? 1 : 0)
     // por donde va a ir el balon
     const fin = E.gol ?? R.a; for (let s = u + .1; s <= fin; s += .09) { const p = pro(balon(E.balon, s)); if (p) { g.fillStyle = '#0b0b16'; g.fillRect(p[0] - 2, p[1] - 5, 4, 4); g.fillStyle = '#ffd21e'; g.fillRect(p[0] - 1, p[1] - 4, 2, 2) } }
+    const por = E.jugadores.find(j => j.portero), vuela = por?.acciones.find(a => a.tipo === 'estirada')
+    if (vuela && u > vuela.t - .45 && u < vuela.t + .25) { const [px, py] = en(por.ruta, vuela.t), q = pro([px - .3, py + 1.8, 1.5]); if (q) { const e = cam.f * 2.6 / q[2] / 38; g.save(); g.globalAlpha = .55; g.translate(Math.round(q[0]), Math.round(q[1])); g.rotate(1.2); g.drawImage(muneco({ ...por, id: 'fantasma' }, { ...E.equipos.visitante, portero: '#59e6ff' }, 'estirada', 0, false, false), -16 * e, -22 * e, 32 * e, 44 * e); g.restore(); escribe(g, '¡NO LLEGA!', Math.round(q[0]) - 30, Math.round(q[1]) + 14, 1, '#59e6ff') } }
     if ((t * 2 | 0) % 2) { g.fillStyle = '#ff3b3b'; g.fillRect(14, 38, 8, 8) } escribe(g, 'REPETICIÓN', 28, 35, 2, '#ffffff')
     if (rot) { const k = ent(rot.t - .05, rot.t + .08, u), e = k < 1 ? 4 : 3, y = 92, w = ancho(rot.texto, e); g.fillStyle = '#0b0b16cc'; g.fillRect((W - w) / 2 - 8, y - 7, w + 16, 7 * e + 14); escribe(g, rot.texto, (W - w) / 2 | 0, y, e, '#ffd21e') }
   } else {                                                        // celebracion
