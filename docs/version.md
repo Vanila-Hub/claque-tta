@@ -1,14 +1,16 @@
-**Descarga `Clipper-Instalar-0.20.0.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.20.0.exe` and open it.** 64-bit Windows 10 or 11.
+**Descarga `Clipper-Instalar-0.21.0.exe`, ábrelo y listo.** Windows 10 u 11 de 64 bits. / **Download `Clipper-Instalar-0.21.0.exe` and open it.** 64-bit Windows 10 or 11.
 
 Clipper aún no lleva firma digital: si Windows avisa, pulsa *Más información* y *Ejecutar de todas formas*. Con el *Control inteligente de aplicaciones* activado no se puede abrir. / Clipper is not signed yet: if Windows warns you, choose *More info*, then *Run anyway*. It will not open with *Smart App Control* turned on.
 
 ### Novedades
+- **«De esto a esto»**: el mismo plano ganando calidad en ocho pasos, con el antes y el después. En una sola escena sale un estadio en mitad de una ciudad, con autopista, focos, lluvia, humo y fuegos.
+- **Ocho capas en todos los vídeos**: la IA las recibe en sus instrucciones, hay partículas flotando en los sitios sin lluvia ni nieve, gente por la calle y un aviso si el vídeo sale plano.
+
+### De versiones anteriores
 - **Escenarios que cuentan**: celda de cuartel y cementerio nuevos; Coliseo, castillo, campo, bosque, playa, montaña, desierto y luna, con cosas cerca de quien actúa. La IA puede vestir el fondo con objetos de la época.
 - **Maniquí de cine, más nítido**: menos desenfoque detrás y planos amplios más cercanos. La taza y otras cosas pequeñas en la mano ya no tapan la cara.
 - **Animaciones que cuentan la frase**: cosas que llueven, cifras que suben contando y cosas repetidas una tras otra.
 - **Arreglado**: una escena que solo trae su frase ya no sale como un decorado vacío.
-
-### De versiones anteriores
 - **Clipper monta como un experto**: si la voz nombra algo que no sabe dibujar, ahora la IA lo construye pieza a pieza (una catapulta, una guitarra) en vez de poner un emoji o un cartel.
 - **Repaso antes de grabar**: avisa de fondos vacíos, objetos que saldrían cortados, cifras pegadas, escenas repetidas y guantes de boxeo donde no tocan.
 - **Mirar antes de exportar**: la IA tiene que ver una imagen de cada escena y corregir lo que no se entienda.
