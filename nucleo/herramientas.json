@@ -117,7 +117,7 @@
         },
         "lugar": {
          "type": "string",
-         "description": "pueblo, ciudad, campo, bosque, playa, mar, submarino, montana, desierto, habitacion, oficina, aula, laboratorio, cocina, luna, espacio, datos, estudio, estadio, cancha, senado, coliseo, ring, castillo, nubes"
+         "description": "pueblo, ciudad, campo, bosque, playa, mar, submarino, montana, desierto, habitacion, oficina, aula, laboratorio, cocina, luna, espacio, datos, estudio, estadio, cancha, senado, coliseo, celda, ring, castillo, nubes"
         },
         "hora": {
          "type": "string",
@@ -148,6 +148,24 @@
         "rotulo": {
          "type": "string",
          "description": "de 1 a 4 palabras arriba; opcional"
+        },
+        "decorado": {
+         "type": "array",
+         "items": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "object",
+            "propertyNames": {
+             "type": "string"
+            },
+            "additionalProperties": {}
+           }
+          ]
+         },
+         "description": "lo que viste el FONDO de la escena, ademas del sitio: hasta 6 cosas de la lista o de \"inventos\" (anforas, antorchas, banderas, cajas). La camara no las encuadra. Un fondo con detalles de la epoca se nota mucho"
         },
         "pantalla": {
          "type": "string",
