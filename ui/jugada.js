@@ -54,35 +54,35 @@ const PANCARTAS = ['¡VAMOS ESPAÑA!', 'FINAL 2026', 'ARGENTINA', 'LA ROJA', 'AL
 /** Dos pisos de butacas con pasillos, barandilla con pancartas, banderas y techo. */
 function grada(a, b, t, alegria) {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]), en = (k, z) => [mez(a[0], b[0], k), mez(a[1], b[1], k), z], banda = (z0, z1, col) => poli([en(0, z0), en(1, z0), en(1, z1), en(0, z1)], col)
-  const n = Math.floor(l), PISO = [2, 10.8]
+  const n = Math.floor(l), PISO = [3.7, 12.5]
   banda(0, 30, '#171a2e'); banda(19, 30, '#0e1020')
-  for (const z0 of PISO) for (let f = 6; f >= 0; f--) banda(z0 + f * 1.1 - .1, z0 + f * 1.1 + .35, '#2c3150')
+  for (const z0 of PISO) for (let f = z0 > 10 ? 8 : 6; f >= 0; f--) banda(z0 + f * 1.1 - .1, z0 + f * 1.1 + .35, '#2c3150')
   for (let i = 7; i < n; i += 14) for (const z0 of PISO) { poli([en((i - .6) / n, z0 - .1), en((i + .6) / n, z0 - .1), en((i + .6) / n, z0 + 7.9), en((i - .6) / n, z0 + 7.9)], '#555a78'); for (let k = 0; k < 14; k++) recta(en((i - .6) / n, z0 + k * .56), en((i + .6) / n, z0 + k * .56), '#8388a6') }
-  for (const z0 of [10.8, 2]) for (let f = 6; f >= 0; f--) for (let i = 0; i < n; i++) {
+  for (const z0 of [12.5, 3.7]) for (let f = z0 > 10 ? 8 : 6; f >= 0; f--) for (let i = 0; i < n; i++) {
     if (i % 14 === 7) continue
     const s = i * 31 + f * 7 + z0 * 3 + a[0] + a[1] * 5, salto = alegria * Math.max(0, Math.sin(t * 11 + azar(s) * 6.3)), p = pro(en((i + .5 + (azar(s + 2) - .5) * .25) / n, z0 + f * 1.1 + salto * .35))
     if (!p || p[0] < -20 || p[0] > W + 20 || p[1] < -30 || p[1] > H + 10) continue
     const e = cam.f * .95 / p[2] / 14
     g.drawImage(GENTE[azar(s + 1) * GENTE.length | 0][salto > .45 ? 1 : 0], Math.round((p[0] - 7 * e) * 2) / 2, Math.round((p[1] - 17 * e) * 2) / 2, Math.ceil(28 * e) / 2, Math.ceil(36 * e) / 2)
   }
-  for (let i = 5; i < n - 4; i += 11) { const s = i + a[0] + a[1], z = (azar(s) < .5 ? 3.2 : 12) + azar(s + 1) * 4, col = azar(s + 2) < .5 ? ['#b3182f', '#e2b21c', '#b3182f'] : ['#7fb6e4', '#eef0f6', '#7fb6e4']
+  for (let i = 5; i < n - 4; i += 11) { const s = i + a[0] + a[1], z = (azar(s) < .5 ? 4.9 : 13.7) + azar(s + 1) * 4, col = azar(s + 2) < .5 ? ['#b3182f', '#e2b21c', '#b3182f'] : ['#7fb6e4', '#eef0f6', '#7fb6e4']
     for (let k = 0; k < 6; k++) { const onda = Math.sin(t * 6 + k * .9 + i) * .22, x0 = (i + k * .55) / n, x1 = (i + (k + 1) * .55) / n; col.forEach((cl, h) => poli([en(x0, z + onda + h * .55), en(x1, z + onda * .6 + h * .55), en(x1, z + onda * .6 + (h + 1) * .55), en(x0, z + onda + (h + 1) * .55)], cl)) } }
-  banda(9.4, 10.8, '#101a3a'); banda(10.65, 10.9, '#c9cde0'); banda(0, 1.7, '#101a3a'); banda(1.55, 1.75, '#f2c200')
-  for (let i = 9; i < n; i += 18) { const q = pro(en(i / n, 10.1)), s = PANCARTAS[(i / 18 | 0) % PANCARTAS.length]; if (q && q[0] > -60 && q[0] < W + 60 && q[1] > 70) escribe(g, s, Math.round(q[0] - ancho(s, 1) / 2), Math.round(q[1]) - 3, 1, '#ffd21e', null) }
-  banda(18.9, 19.6, '#3a4066'); for (let i = 4; i < n; i += 9) { const q = pro(en(i / n, 18.9)); if (q) { g.fillStyle = '#fff6c8'; g.fillRect(q[0] - 3, q[1], 6, 2); g.fillStyle = '#fff6c825'; g.fillRect(q[0] - 7, q[1] - 2, 14, 7) } }
+  banda(11.1, 12.5, '#101a3a'); banda(12.35, 12.6, '#c9cde0'); banda(0, 3.4, '#101a3a'); banda(3.25, 3.5, '#c9cde0'); banda(0, .25, '#f2c200')
+  for (let i = 9; i < n; i += 18) { const q = pro(en(i / n, 11.8)), s = PANCARTAS[(i / 18 | 0) % PANCARTAS.length]; if (q && q[0] > -60 && q[0] < W + 60 && q[1] > 150) escribe(g, s, Math.round(q[0] - ancho(s, 1) / 2), Math.round(q[1]) - 3, 1, '#ffd21e', null) }
+  banda(22.8, 23.5, '#3a4066'); for (let i = 4; i < n; i += 9) { const q = pro(en(i / n, 22.8)); if (q) { g.fillStyle = '#fff6c8'; g.fillRect(q[0] - 3, q[1], 6, 2); g.fillStyle = '#fff6c825'; g.fillRect(q[0] - 7, q[1] - 2, 14, 7) } }
 }
 function campo(t, alegria, firma) {
   g.fillStyle = '#141830'; g.fillRect(0, 0, W, H)
   grada([-8, -7], [112, -7], t, alegria); grada([112, -7], [112, 75], t, alegria)
   poli([[-8, -7, 0], [112, -7, 0], [112, 75, 0], [-8, 75, 0]], '#47b04a')
   for (let i = 0; i < 20; i++) if (i % 2) poli([[i * 5.25, 0, 0], [(i + 1) * 5.25, 0, 0], [(i + 1) * 5.25, 68, 0], [i * 5.25, 68, 0]], '#5cc455')
-  for (let i = 0; i < 1500; i++) { const p = pro([42 + azar(i) * 68, azar(i + 9999) * 74 - 3, 0]); if (p) { g.fillStyle = i % 2 ? '#63c45c' : '#358a3d'; g.fillRect(Math.round(p[0]), Math.round(p[1]), 2, 1) } }
+  for (let i = 0; i < 900; i++) { const p = pro([42 + azar(i) * 68, azar(i + 9999) * 74 - 3, 0]); if (p) { g.fillStyle = i % 2 ? '#63c45c' : '#358a3d'; const x = Math.round(p[0]), y = Math.round(p[1]); g.fillRect(x, y, 5, 1); if (i % 5 === 0) { g.fillRect(x + 1, y - 2, 1, 2); g.fillRect(x + 3, y - 3, 1, 3) } } }
   for (const [a, b, c2] of [[38, 47, 16], [62, 66, 40], [70, 76, 48]]) poli([[-8, a, 0], [112, a - c2 * .6, 0], [112, b - c2 * .6, 0], [-8, b, 0]], '#06301a38')
   raya(0, 0, 105, 0); raya(0, 68, 105, 68); raya(105, 0, 105, 68); raya(52.5, 0, 52.5, 68)
   for (const [f, w] of [[16.5, 20.16], [5.5, 9.16]]) { raya(105 - f, 34 - w, 105, 34 - w); raya(105 - f, 34 + w, 105, 34 + w); raya(105 - f, 34 - w, 105 - f, 34 + w) }
   const arco = (cx, cy, r, a0, a1) => { for (let i = 0; i < 20; i++) { const a = mez(a0, a1, i / 20), b = mez(a0, a1, (i + 1) / 20); raya(cx + r * Math.cos(a), cy + r * Math.sin(a), cx + r * Math.cos(b), cy + r * Math.sin(b)) } }
   arco(52.5, 34, 9.15, 0, 6.283); arco(94, 34, 9.15, Math.PI * .705, Math.PI * 1.295)
-  if (firma) for (const x of [24, 58, 86]) { const p = pro([x + 6, -7, .9]); if (p && p[0] > -90 && p[0] < W + 90) escribe(g, firma, Math.round(p[0] - ancho(firma, 1) / 2), Math.round(p[1]) - 6, 1, '#ffffff', null) }
+  if (firma) for (let x = 12; x < 110; x += 16) { const p = pro([x, -7, 1.8]); if (p && p[0] > -90 && p[0] < W + 90) { const k = cam.f / p[2] > 9 ? 2 : 1; escribe(g, firma, Math.round(p[0] - ancho(firma, k) / 2), Math.round(p[1]) - 3 * k, k, x % 32 < 16 ? '#ffffff' : '#ff9d2e') } }
 }
 /** Porteria: postes, larguero y red. Si el balon entra, la red cede donde pega. */
 function porteria(golpe) {
@@ -175,7 +175,7 @@ function jugador(E, j, t, marca) {
   const e = cam.f * 1.75 * 1.5 / p[2] / 38, s = pro([x, y, z]); if (!s) return
   g.fillStyle = '#0a2a1466'; g.beginPath(); g.ellipse(p[0], p[1], 9 * e, 3 * e, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(p[0] + 11 * e, p[1] - e, 12 * e, 1.8 * e, -.08, 0, 7); g.fill()
   if (marca) { g.strokeStyle = '#ffd21e'; g.lineWidth = 2; g.beginPath(); g.ellipse(p[0], p[1], 14 * e, 5 * e, 0, 0, 7); g.stroke() }
-  g.save(); g.translate(Math.round(s[0]), Math.round(s[1])); if (tumba) { g.translate(0, -8 * e * Math.sin(tumba)); g.rotate(tumba * (pose === 'estirada' ? lado : dr < 0 ? -1 : 1)) } if (vuelto) g.scale(-1, 1); const m = e * .76; g.drawImage(sprite, -24 * m, -60 * m, 48 * m, 64 * m); g.restore()
+  g.save(); g.translate(Math.round(s[0]), Math.round(s[1])); if (tumba) { g.translate(0, -8 * e * Math.sin(tumba)); g.rotate(tumba * (pose === 'estirada' ? lado : dr < 0 ? -1 : 1)) } if (vuelto) g.scale(-1, 1); const m = e * .86; g.drawImage(sprite, -24 * m, -60 * m, 48 * m, 64 * m); g.restore()
 }
 function pelota(p, t) {
   const s = pro(p), suelo = pro([p[0], p[1], 0]); if (!s) return; const r = Math.max(2, cam.f * .2 / s[2])
@@ -194,10 +194,9 @@ function escena(E, t, marca, alegria) {
 }
 // ---------- camaras de cada parte ----------
 const sigue = (E, t) => { let x = 0, y = 0; for (let i = -6; i <= 6; i++) { const b = balon(E.balon, Math.max(0, t + i * .09)); x += b[0] / 13; y += b[1] / 13 } return [Math.min(99, x), y] }
-/** Desde donde miraba la tele: misma posicion, apuntando al balon. */
-const desde = (C, x, y, tele, cy) => { const h = Math.hypot(x - C.x, y - C.y); mira(x, y, Math.hypot(h, C.z - 1), Math.atan2(y - C.y, x - C.x), Math.atan2(C.z - 1, h), tele * Math.hypot(h, C.z - 1), cy) }
-const directa = (E, t) => { if (E.camara) { const [x, y] = sigue(E, t), k = ent(80, 99, x); desde(E.camara, mez(x, 99, k * .45), mez(y, 35, k * .4), mez(19, 22, k), H * .68); return } const [x, y] = sigue(E, t), k = ent(75, 97, x); mira(mez(x + 2, 98, k * .6), mez(y, 35, k * .6), mez(40, 30, k), mez(-1.15, -.72, k), mez(.5, .42, k)) }
-const cercana = (E, t) => { if (E.camara) { const [x, y] = sigue(E, t), k = ent(E.repeticion.de, E.repeticion.a, t); desde({ ...E.camara, z: 34 }, mez(x, 101, .3), mez(y, 35, .3), mez(20, 27, suave(k)), H * .6); return } const [x, y] = sigue(E, t), k = ent(E.repeticion.de, E.repeticion.a, t); mira(mez(x, 100, .25), mez(y, 34, .25), mez(21, 16, k), mez(-.5, -.2, k), mez(.34, .22, k), 370, H * .6) }
+/** De lado, con las lineas rectas; al acercarse el balon a la porteria gira a mirarla. */
+const directa = (E, t) => { const [x, y] = sigue(E, t), k = suave(E.gol != null ? ent(E.gol - 2.6, E.gol - 1.1, t) : ent(78, 97, x)), d = 60, tele = mez(16.5, 18, k); mira(mez(x, 97, k * .5), mez(y, mez(23, 33, k), .7), d, mez(-1.5708, -.98, k), mez(.52, .5, k), tele * d, H * mez(.75, .62, k)) }
+const cercana = (E, t) => { const [x, y] = sigue(E, t), k = suave(ent(E.repeticion.de, E.repeticion.a, t)), d = 55, tele = mez(17, 22, k); mira(mez(x, 100, .35), mez(y, 34, .35), d, mez(-1.12, -.82, k), .48, tele * d, H * .6) }
 // ---------- rotulos ----------
 function marcador(E, t, gol) {
   const m = E.marcador, y = 34, caja = (x, w, c) => { g.fillStyle = '#0b0b16'; g.fillRect(x - 1, y - 1, w + 2, 20); g.fillStyle = c; g.fillRect(x, y, w, 18) }
